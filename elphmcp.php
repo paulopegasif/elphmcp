@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       ELPHMCP
- * Plugin URI:        https://github.com/paulosilva/elphmcp
+ * Plugin URI:        https://github.com/paulopegasif/elphmcp
  * Description:       Turns WordPress into an MCP server for AI agents — build Elementor and Gutenberg pages, run the site, and verify the result visually.
  * Version:           0.1.0-dev
  * Requires at least: 6.9

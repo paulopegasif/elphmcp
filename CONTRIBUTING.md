@@ -7,7 +7,7 @@ Thanks for being here. Bug reports, docs fixes, prompts, and new tools are all g
 - **Want a plugin supported?** [Request an integration](https://github.com/msrbuilds/elementor-mcp/issues/new?template=integration_request.yml)
 - **Just an idea or a question?** [Start a discussion](https://github.com/msrbuilds/elementor-mcp/issues/new?template=idea.yml)
 
-User documentation lives at **[elphmcp.dev/docs](https://elphmcp.dev/docs/)**. This file is about working on the plugin itself.
+User documentation lives at **[github.com/paulopegasif/elphmcp](https://github.com/paulopegasif/elphmcp#readme)**. This file is about working on the plugin itself.
 
 ## Ways to contribute
 

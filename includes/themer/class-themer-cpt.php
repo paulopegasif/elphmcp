@@ -205,7 +205,7 @@ class ELPHMCP_Themer_CPT {
 			esc_html__( 'You\'re on ELPHMCP Themer Free', 'elphmcp' ),
 			esc_html__( 'Free includes 1 template per type with site-wide / post-type / archive conditions. Upgrade to Pro for unlimited templates per type, granular display conditions (specific pages, terms, authors, dates), Exclude rules, and priority ordering.', 'elphmcp' ),
 			$chips, // Already escaped above.
-			esc_url( function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://elphmcp.dev/pricing' ),
+			esc_url( function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp' ),
 			esc_html__( 'Upgrade to Pro', 'elphmcp' ),
 			esc_html__( 'Unlimited templates + conditions', 'elphmcp' )
 		);

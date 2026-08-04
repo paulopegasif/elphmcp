@@ -35,7 +35,7 @@ const MCP_REST_PATH = '/mcp/elphmcp-server';
 // A named User-Agent so WAFs/CDNs (Cloudflare, etc.) that block requests with
 // a missing/empty UA don't reject the proxy as a bot. Aggressive bot-protection
 // modes may still block it — those need a host-side allow rule for the MCP path.
-const PROXY_UA = 'elphmcp-proxy/1.9.2 (+https://elphmcp.dev; MCP client)';
+const PROXY_UA = 'elphmcp-proxy/1.9.2 (+https://github.com/paulopegasif/elphmcp MCP client)';
 const MCP_LOG_FILE = process.env.MCP_LOG_FILE || '';
 const MCP_PROTOCOL_VERSION = process.env.MCP_PROTOCOL_VERSION || '';
 

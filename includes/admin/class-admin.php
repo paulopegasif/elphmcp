@@ -2566,7 +2566,7 @@ class ELPHMCP_Admin {
 					'title' => __( 'ELPHMCP Cloud is live', 'elphmcp' ),
 					'text'  => __( 'Back up, sync and sell your blocks, widgets and snippets across every site you run.', 'elphmcp' ),
 					'cta'   => __( 'Explore Cloud', 'elphmcp' ),
-					'url'   => 'https://elphmcp.dev/cloud',
+					'url'   => 'https://github.com/paulopegasif/elphmcp',
 				),
 			);
 			if ( $elphmcp_show_upgrade ) {
@@ -2577,7 +2577,7 @@ class ELPHMCP_Admin {
 					'title' => __( 'Lifetime deal ends soon', 'elphmcp' ),
 					'text'  => __( 'Pay once, own ELPHMCP Pro forever — this lifetime deal is going away for good.', 'elphmcp' ),
 					'cta'   => __( 'Get the LTD', 'elphmcp' ),
-					'url'   => function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://elphmcp.dev/pricing',
+					'url'   => function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp',
 				);
 			}
 			$elphmcp_annc_rotate = count( $elphmcp_anncs ) > 1;
@@ -2654,10 +2654,10 @@ class ELPHMCP_Admin {
 						</button>
 						<div class="elphmcp-help-dropdown" role="menu">
 							<a role="menuitem" href="https://support.msrbuilds.com/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span><?php esc_html_e( 'Ticket Support', 'elphmcp' ); ?></a>
-							<a role="menuitem" href="https://elphmcp.dev/docs" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></a>
+							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></a>
 							<a role="menuitem" href="https://www.facebook.com/groups/elphmcp" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-groups" aria-hidden="true"></span><?php esc_html_e( 'Community', 'elphmcp' ); ?></a>
 							<a role="menuitem" href="https://discord.gg/vJfksd3S9j" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-format-chat" aria-hidden="true"></span><?php esc_html_e( 'Discord', 'elphmcp' ); ?></a>
-							<a role="menuitem" href="https://elphmcp.dev/tutorials" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-video-alt3" aria-hidden="true"></span><?php esc_html_e( 'Tutorials', 'elphmcp' ); ?></a>
+							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-video-alt3" aria-hidden="true"></span><?php esc_html_e( 'Tutorials', 'elphmcp' ); ?></a>
 						</div>
 					</div>
 				</div>

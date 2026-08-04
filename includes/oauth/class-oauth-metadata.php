@@ -58,7 +58,7 @@ class ELPHMCP_OAuth_Metadata {
 			'authorization_servers'    => array( self::issuer() ),
 			'bearer_methods_supported' => array( 'header' ),
 			'scopes_supported'         => array( ELPHMCP_OAuth_Server::SCOPE ),
-			'resource_documentation'   => 'https://elphmcp.dev/docs/',
+			'resource_documentation'   => 'https://github.com/paulopegasif/elphmcp#readme',
 		);
 	}
 

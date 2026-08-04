@@ -17,7 +17,7 @@ class ELPHMCP_Cloud {
 	const OPTION_CONNECTION = 'elphmcp_cloud_connection';
 	const OPTION_BASE_URL   = 'elphmcp_cloud_base_url';
 	const OPTION_SITE_UUID  = 'elphmcp_site_uuid';
-	const DEFAULT_BASE_URL  = 'https://elphmcp.dev';
+	const DEFAULT_BASE_URL  = 'https://github.com/paulopegasif/elphmcp';
 	const SCOPES            = 'openid cloud offline_access';
 
 	/**

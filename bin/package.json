@@ -16,7 +16,7 @@
   },
   "license": "GPL-2.0-or-later",
   "author": "MSR Builds",
-  "homepage": "https://elphmcp.dev/docs/connecting/claude-desktop/",
+  "homepage": "https://github.com/paulopegasif/elphmcp#readmeconnecting/claude-desktop/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/msrbuilds/elementor-mcp.git",

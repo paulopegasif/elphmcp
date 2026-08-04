@@ -385,7 +385,7 @@ $elphmcp_videos = array(
 					<span class="elphmcp-dash-promo-icon dashicons dashicons-star-filled" aria-hidden="true"></span>
 					<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'Unlock the full toolkit', 'elphmcp' ); ?></h3>
 					<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'Widget & block builder, AI Chat, SEO & accessibility, Themer, Templates, and more.', 'elphmcp' ); ?></p>
-					<a class="elphmcp-dash-promo-cta" href="<?php echo esc_url( function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://elphmcp.dev/pricing' ); ?>" target="_blank" rel="noopener noreferrer">
+					<a class="elphmcp-dash-promo-cta" href="<?php echo esc_url( function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp' ); ?>" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Upgrade to Pro', 'elphmcp' ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
 					</a>
 				<?php else : ?>
@@ -424,7 +424,7 @@ $elphmcp_videos = array(
 					</span>
 				</a>
 			<?php endforeach; ?>
-			<a class="elphmcp-dash-video elphmcp-dash-video--more" href="https://elphmcp.dev/tutorials" target="_blank" rel="noopener noreferrer">
+			<a class="elphmcp-dash-video elphmcp-dash-video--more" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer">
 				<span class="elphmcp-dash-more-inner">
 					<span class="elphmcp-dash-more-icon"><span class="dashicons dashicons-playlist-video" aria-hidden="true"></span></span>
 					<span class="elphmcp-dash-more-title"><?php esc_html_e( 'Watch More', 'elphmcp' ); ?></span>
@@ -481,7 +481,7 @@ $elphmcp_videos = array(
 			</div>
 		<?php endif; ?>
 		<div class="elphmcp-dash-help">
-			<a class="elphmcp-dash-help-link" href="https://elphmcp.dev/docs" target="_blank" rel="noopener noreferrer">
+			<a class="elphmcp-dash-help-link" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer">
 				<span class="dashicons dashicons-book" aria-hidden="true"></span>
 				<span>
 					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></span>

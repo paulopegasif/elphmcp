@@ -26,7 +26,7 @@ $elphmcp_elementor_active   = ELPHMCP_Bootstrap::elementor_active();
 // Whether this build can run Pro code. Pro tool sections stay visible on free
 // (as an upsell) but locked; get_all_tools() already flags their tools.
 $elphmcp_is_pro             = true;
-$elphmcp_upgrade_url        = function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://elphmcp.dev/pricing/';
+$elphmcp_upgrade_url        = function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp';
 
 /**
  * Per-tab enabled/total counts, computed from the stored disabled set.

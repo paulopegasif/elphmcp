@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
   - name: 📚 Documentation
-    url: https://elphmcp.dev/docs/
+    url: https://github.com/paulopegasif/elphmcp#readme
     about: Setup, connecting your AI client, the full tool reference, and troubleshooting.
   - name: 🔌 Connection or "no tools appearing" problems
-    url: https://elphmcp.dev/docs/troubleshooting/no-tools-appearing/
+    url: https://github.com/paulopegasif/elphmcp#readmetroubleshooting/no-tools-appearing/
     about: Most connection problems are covered here. Worth a look before opening an issue.
   - name: 💬 Community
     url: https://discord.gg/vJfksd3S9j

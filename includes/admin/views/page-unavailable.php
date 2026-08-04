@@ -41,7 +41,7 @@ $elphmcp_unavailable_feature = isset( $elphmcp_unavailable_feature )
 		?>
 	</h2>
 	<p><?php esc_html_e( 'ELPHMCP is open source and this part is still being written. Nothing here is paywalled — the feature simply does not exist yet. Follow along, or help build it.', 'elphmcp' ); ?></p>
-	<a class="button button-primary button-hero" href="https://github.com/paulosilva/elphmcp" target="_blank" rel="noopener noreferrer">
+	<a class="button button-primary button-hero" href="https://github.com/paulopegasif/elphmcp" target="_blank" rel="noopener noreferrer">
 		<?php esc_html_e( 'View on GitHub', 'elphmcp' ); ?>
 	</a>
 </div>

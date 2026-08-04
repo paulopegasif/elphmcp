@@ -69,7 +69,7 @@ Requires WordPress 6.9+ and PHP 8.1+. Elementor 3.20+ is optional (4.0+ for
 atomic elements). The MCP Adapter and Abilities API need no separate install.
 
 ```bash
-git clone https://github.com/paulosilva/elphmcp.git wp-content/plugins/elphmcp
+git clone https://github.com/paulopegasif/elphmcp.git wp-content/plugins/elphmcp
 cd wp-content/plugins/elphmcp && composer install --no-dev
 ```
 
