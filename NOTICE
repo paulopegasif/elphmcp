@@ -1,0 +1,53 @@
+Aria
+====
+
+Aria is a WordPress plugin that exposes a site as an MCP server for AI agents.
+
+Licensed under the GNU General Public License v2.0 or later. See LICENSE.
+
+
+Attribution
+-----------
+
+Aria is a fork of **EMCP Tools** (also distributed as "MCP Tools for Elementor"),
+copyright (c) Mian Shahzad Raza, licensed GPL-2.0-or-later.
+
+  Upstream: https://github.com/msrbuilds/elementor-mcp
+  Forked at: v3.8.0 (commit 6a048cb44c25e52377ff39ea940c84e3bd47df20)
+
+The substantial majority of the code in this repository originates from that
+project, and its full commit history is preserved in this repository's git
+history. Aria would not exist without it. If you want the upstream product,
+including its commercially supported Pro tier, go to https://emcptools.com.
+
+"EMCP", "EMCP Tools", and the associated logos are the trademarks of the
+upstream author. Trademarks are **not** licensed by the GPL, so this fork does
+not use them: all branding, naming, and artwork have been replaced.
+
+
+How Aria diverges
+-----------------
+
+1. **No paid tier.** The upstream project is open-core: a free plugin plus a
+   proprietary `pro/` overlay distributed as a private git submodule and gated
+   at runtime by the Freemius licensing SDK. Aria removes the Freemius SDK and
+   every license gate; there is no premium build and no upgrade path to sell.
+
+2. **Pro features reimplemented in the open.** The functionality upstream keeps
+   in its private overlay is being written from scratch here under the GPL. It
+   is NOT copied from the upstream Pro code, which is not public and which the
+   authors of this fork have not seen.
+
+3. **New capability: visual verification.** Aria adds a render/screenshot/diff
+   loop so an agent can see what it built and correct itself. This has no
+   upstream equivalent.
+
+
+Bundled third-party code
+------------------------
+
+  wordpress/mcp-adapter      Apache-2.0 / GPL-compatible  (vendor/wordpress)
+  automattic/jetpack-autoloader                    GPL-2.0 (vendor/automattic)
+  enshrined/svg-sanitize                              GPL-2.0 (vendor/enshrined)
+
+See vendor/composer/installed.json for exact versions and licenses.

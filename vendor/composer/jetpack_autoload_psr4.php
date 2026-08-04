@@ -6,6 +6,10 @@ $vendorDir = dirname(__DIR__);
 $baseDir   = dirname($vendorDir);
 
 return array(
+	'enshrined\\svgSanitize\\' => array(
+		'version' => '0.22.0.0',
+		'path'    => array( $vendorDir . '/enshrined/svg-sanitize/src' )
+	),
 	'WP\\McpSchema\\' => array(
 		'version' => '0.1.2.0',
 		'path'    => array( $vendorDir . '/wordpress/php-mcp-schema/src' )
@@ -13,6 +17,14 @@ return array(
 	'WP\\MCP\\' => array(
 		'version' => '0.5.0.0',
 		'path'    => array( $vendorDir . '/wordpress/mcp-adapter/includes' )
+	),
+	'PhpParser\\' => array(
+		'version' => '5.7.0.0',
+		'path'    => array( $vendorDir . '/nikic/php-parser/lib/PhpParser' )
+	),
+	'DeepCopy\\' => array(
+		'version' => '1.13.4.0',
+		'path'    => array( $vendorDir . '/myclabs/deep-copy/src/DeepCopy' )
 	),
 	'Automattic\\Jetpack\\Autoloader\\' => array(
 		'version' => '5.0.20',

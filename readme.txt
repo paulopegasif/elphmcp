@@ -21,7 +21,7 @@ As of v3.0.0 the 62 per-widget tools were folded into a catalog-backed model, so
 * **Query & Discovery**: List widgets, inspect page structures, read element settings, browse templates, and view global design tokens.
 * **WordPress Content (beyond Elementor)**: Create and manage posts, pages, and any custom post type (content, status, taxonomy terms, custom fields, and featured images) via MCP, without touching Elementor data. Built on WP core; every post carries an `is_elementor` flag that steers agents to the Elementor tools for builder pages. (v3.0.0)
 * **WordPress Settings (beyond Elementor)**: Read and batch-update core WordPress settings (general/reading/writing/discussion/media/permalinks) over MCP. Curated allowlist only: no arbitrary option access; `admin_email` is read-only; permalink changes auto-flush rewrite rules. `manage_options`. (v3.0.0)
-* **Plugins & Themes (beyond Elementor)**: Discover, install (wordpress.org only), update, activate/deactivate, and delete plugins and themes over MCP. EMCP Tools and Elementor are protected; install/update/delete are disabled-by-default and per-op capability-gated. (v3.0.0)
+* **Plugins & Themes (beyond Elementor)**: Discover, install (wordpress.org only), update, activate/deactivate, and delete plugins and themes over MCP. Aria and Elementor are protected; install/update/delete are disabled-by-default and per-op capability-gated. (v3.0.0)
 * **Media Library (beyond Elementor)**: Fetch full attachment detail, edit metadata (alt text, title, caption, description), and delete attachments over MCP. get/update are enabled by default; delete is disabled-by-default and requires explicit confirmation. (v3.0.0)
 * **Users (beyond Elementor)**: List and read WordPress users, and safely create/edit non-admin profiles over MCP. No delete and no role changes; new users get an auto-generated password by email (never returned); administrators are off-limits to editing. Reads enabled by default; create/update disabled-by-default. (v3.0.0)
 * **ACF / ACF PRO (beyond Elementor)**: Read and write Advanced Custom Fields values on posts and options pages, discover and author field groups, and register ACF-managed Custom Post Types and taxonomies (ACF 6.1+), enough to build a full content structure end-to-end. Full Pro field support (repeater, flexible content, gallery, group, clone) as nested JSON. Only registers when ACF is active; the 7 write tools ship disabled-by-default; no deletes and no slug/field renames. (v3.2.1)
@@ -67,9 +67,9 @@ As of v3.0.0 the 62 per-widget tools were folded into a catalog-backed model, so
 
 == Installation ==
 
-1. Upload the `emcp-tools` folder to `/wp-content/plugins/`.
+1. Upload the `aria` folder to `/wp-content/plugins/`.
 2. Activate the plugin through the 'Plugins' menu in WordPress. The MCP Adapter is bundled. No separate install is required (WordPress 6.9+/7.0 already includes the Abilities API).
-3. Open the new **EMCP Tools** top-level menu, go to the **Connection** tab, and confirm **Activate Abilities API for EMCP** is enabled (on by default) to expose the MCP server.
+3. Open the new **Aria** top-level menu, go to the **Connection** tab, and confirm **Activate Abilities API for Aria** is enabled (on by default) to expose the MCP server.
 4. (Optional) Install and activate [Elementor](https://wordpress.org/plugins/elementor/) (version 3.20+) to enable the Elementor tool family (page design, widgets, layout, templates, brand kits, and more). All beyond-Elementor tools are fully functional without it.
 
 = WP-CLI Connection (Local) =
@@ -79,9 +79,9 @@ Add to your MCP client configuration:
 `
 {
   "mcpServers": {
-    "emcp-tools": {
+    "aria": {
       "command": "wp",
-      "args": ["mcp-adapter", "serve", "--server=emcp-tools-server", "--user=admin", "--path=/path/to/wordpress"]
+      "args": ["mcp-adapter", "serve", "--server=aria-server", "--user=admin", "--path=/path/to/wordpress"]
     }
   }
 }
@@ -93,7 +93,7 @@ Add to `~/.codex/config.toml` or `.codex/config.toml`:
 
 `
 [mcp_servers.elementor-mcp]
-url = "https://your-site.com/wp-json/mcp/emcp-tools-server"
+url = "https://your-site.com/wp-json/mcp/aria-server"
 
 [mcp_servers.elementor-mcp.http_headers]
 "Authorization" = "Basic BASE64_ENCODED_CREDENTIALS"
@@ -106,12 +106,12 @@ For local development, use `mcp-remote` to bridge your AI client to the WordPres
 `
 {
   "mcpServers": {
-    "emcp-tools": {
+    "aria": {
       "command": "npx",
       "args": [
         "-y",
         "mcp-remote",
-        "http://localhost:10003/wp-json/mcp/emcp-tools-server",
+        "http://localhost:10003/wp-json/mcp/aria-server",
         "--header",
         "Authorization: Basic BASE64_ENCODED_CREDENTIALS"
       ]
@@ -130,7 +130,7 @@ Replace `localhost:10003` with your local WordPress address and `BASE64_ENCODED_
 `
 {
   "mcpServers": {
-    "emcp-tools": {
+    "aria": {
       "command": "node",
       "args": ["bin/mcp-proxy.mjs"],
       "env": {
@@ -155,7 +155,7 @@ Yes. The free/core widgets are added via `add-free-widget` and work with free El
 
 = Can I disable specific tools? =
 
-Yes. Open the **EMCP Tools** top-level admin menu and use the **Tools** screen to toggle individual tools on or off. If your MCP client has a strict tool cap (e.g. Antigravity's 100-tool limit), flip on **Low-tools mode** at the top of that screen to expose only a curated set of essentials.
+Yes. Open the **Aria** top-level admin menu and use the **Tools** screen to toggle individual tools on or off. If your MCP client has a strict tool cap (e.g. Antigravity's 100-tool limit), flip on **Low-tools mode** at the top of that screen to expose only a curated set of essentials.
 
 = Does this plugin require the WordPress MCP Adapter? =
 
@@ -167,7 +167,7 @@ The plugin enforces WordPress capability checks on every tool. Read operations r
 
 = A remote MCP connector intermittently says "the connector's server isn't responding" =
 
-On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/buffering or timing out the request, not the plugin. The MCP route already sends no-store/no-cache headers; in addition: exclude `/wp-json/mcp/` from LiteSpeed Cache (Cache -> Excludes -> Do Not Cache URIs), raise PHP `max_execution_time` (>=60) and the concurrent PHP worker limit, and check the new **EMCP Tools -> MCP Log** tab (with `WP_DEBUG` on it records the underlying error) to tell a real error from a transport timeout. For large operations use `build-page` `dry_run`, `sideload-image` `convert_webp:false`, and `get-page-structure` `summary:true`.
+On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/buffering or timing out the request, not the plugin. The MCP route already sends no-store/no-cache headers; in addition: exclude `/wp-json/mcp/` from LiteSpeed Cache (Cache -> Excludes -> Do Not Cache URIs), raise PHP `max_execution_time` (>=60) and the concurrent PHP worker limit, and check the new **Aria -> MCP Log** tab (with `WP_DEBUG` on it records the underlying error) to tell a real error from a transport timeout. For large operations use `build-page` `dry_run`, `sideload-image` `convert_webp:false`, and `get-page-structure` `summary:true`.
 
 == Screenshots ==
 
@@ -177,26 +177,26 @@ On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/bu
 == Changelog ==
 
 = 3.8.0 =
-EMCP Cloud — back up, sync, and share your work — plus OAuth/connector reliability fixes and Forminator support.
-* Added: EMCP Cloud (Pro). Connect your site to an EMCP Cloud account to back up your Sandbox blocks, widgets, and PHP snippets, sync them across every connected site, and publish them to a community/Pro Marketplace. A new Marketplace admin tab browses published artifacts (search, type/category/access filters, and the author's avatar, name, and Verified badge) and installs them as drafts to review. One-click "Save to Cloud" buttons on the Sandbox back up an artifact, and a "Publish to Marketplace" button (enabled once an artifact is backed up) takes you to the website's submission page for it.
+Aria Cloud — back up, sync, and share your work — plus OAuth/connector reliability fixes and Forminator support.
+* Added: Aria Cloud (Pro). Connect your site to an Aria Cloud account to back up your Sandbox blocks, widgets, and PHP snippets, sync them across every connected site, and publish them to a community/Pro Marketplace. A new Marketplace admin tab browses published artifacts (search, type/category/access filters, and the author's avatar, name, and Verified badge) and installs them as drafts to review. One-click "Save to Cloud" buttons on the Sandbox back up an artifact, and a "Publish to Marketplace" button (enabled once an artifact is backed up) takes you to the website's submission page for it.
 * Added: live Sandbox cloud controls. Each artifact shows its real cloud state — Save to Cloud / Update cloud / Saved — plus Publish to Marketplace, View on Marketplace, and Push update to re-publish an edited listing for review. A page-level "Refresh cloud status" button resyncs every artifact against the cloud and clears a stale "Saved" if it was deleted from the cloud elsewhere.
-* Added: Settings Sync (paid Cloud). Copy your EMCP settings — tool toggles, active modules, compact-tool mode, and preferences — between connected sites from the Connection tab. Secrets, API keys, and the site's own connection are never synced.
+* Added: Settings Sync (paid Cloud). Copy your Aria settings — tool toggles, active modules, compact-tool mode, and preferences — between connected sites from the Connection tab. Secrets, API keys, and the site's own connection are never synced.
 * Added: Forminator integration (Pro). Two dispatcher tools (forminator-read / forminator-write) list forms with their shortcodes, read fields and submissions, and delete a submission (confirm:true). Verified against Forminator 1.56.2.
 * Added: MCP Log admin tab. A record of recent MCP requests (tool, status, duration, request id) so a connector failure can be matched to a server-side outcome; with WP_DEBUG on it also captures the underlying error.
 * Added: get-page-structure gains summary and max_depth options so very large pages return a shallow, workable tree instead of timing out.
 * Added: build-page gains a dry_run option that validates a structure and reports the element count and any coerced or skipped widgets without writing a page, and warns when a page is large enough to risk a remote-connector timeout.
 * Added: sideload-image and add-stock-image gain a convert_webp option — set false to skip WebP conversion when it is timing out on shared hosting.
-* Changed: the Connection page is reorganised into three tabs — MCP, Cloud, and 3rd Party Services — with the EMCP Cloud connect and settings-sync section moved into its own Cloud tab. History moved next to Changelog in the app bar.
-* Changed: Sandbox artifacts (snippets, widgets, blocks, PHP theme templates) now live in one dedicated wp-content/emcp-sandbox directory instead of being scattered under wp-content/uploads. Existing sites are migrated automatically and safely on update — active artifacts keep working with no rebuild.
+* Changed: the Connection page is reorganised into three tabs — MCP, Cloud, and 3rd Party Services — with the Aria Cloud connect and settings-sync section moved into its own Cloud tab. History moved next to Changelog in the app bar.
+* Changed: Sandbox artifacts (snippets, widgets, blocks, PHP theme templates) now live in one dedicated wp-content/aria-sandbox directory instead of being scattered under wp-content/uploads. Existing sites are migrated automatically and safely on update — active artifacts keep working with no rebuild.
 * Changed: the dashboard gains Cloud and Pro promo banners and a permanent top strip; the MCP Log moved into the app bar; "Affiliate Program" is now just "Affiliate"; Marketplace cards show the full 1200x630 artifact screenshot.
-* Fixed: spurious "Reconnect needed" for EMCP Cloud caused by two concurrent OAuth token refreshes (the provider rotates the refresh token each time, so one request poisoned the connection). Refresh is now serialized and rotation-race-safe, and a transient blip no longer flips the connection to "Reconnect needed".
+* Fixed: spurious "Reconnect needed" for Aria Cloud caused by two concurrent OAuth token refreshes (the provider rotates the refresh token each time, so one request poisoned the connection). Refresh is now serialized and rotation-race-safe, and a transient blip no longer flips the connection to "Reconnect needed".
 * Fixed: OAuth-connected MCP clients no longer disconnect mid-chat when a token refreshes. The previous access token is left to expire on its own short lifetime instead of being revoked instantly, so in-flight tool calls are not dropped. App Password connections were unaffected.
 * Fixed: stale-domain connectors now fail loudly. If a connector is left pointed at an old domain after a site URL change, the MCP endpoint returns an explicit "Site URL mismatch" error (HTTP 421) with the correct URL instead of a generic tool-execution failure.
 * Fixed: intermittent "connector isn't responding" on shared LiteSpeed hosting. The MCP route now sends no-store/no-cache headers so LiteSpeed/QUIC never caches or buffers MCP responses; a new FAQ covers cache-exclusion and PHP-limit tuning.
 
 = 3.7.0 =
 Custom Gutenberg blocks, plus a memory so your AI stops guessing.
-* Added: Gutenberg Block authoring in the Sandbox (Pro). Your AI agent designs a custom block from a structured spec, the plugin compiles it into a sandboxed dynamic block under wp-content/uploads (never your theme or core), and you review and activate it before it goes live. Active blocks appear in the editor inserter under "EMCP Custom" with a live preview and a Settings panel. The Sandbox page is now split into Blocks, Widgets, and PHP Snippets, each with its own management screen. Blocks and widgets can be exported and imported as portable JSON bundles.
+* Added: Gutenberg Block authoring in the Sandbox (Pro). Your AI agent designs a custom block from a structured spec, the plugin compiles it into a sandboxed dynamic block under wp-content/uploads (never your theme or core), and you review and activate it before it goes live. Active blocks appear in the editor inserter under "Aria Custom" with a live preview and a Settings panel. The Sandbox page is now split into Blocks, Widgets, and PHP Snippets, each with its own management screen. Blocks and widgets can be exported and imported as portable JSON bundles.
 * Added: Agent Project Memory (Pro). The plugin now remembers your site across agent sessions so a connected AI stops guessing. Approved guidance (guardrails, facts, conventions, instructions) is injected into the agent's context, and three MCP tools let the agent recall what it knows, propose new guidance, and save a session summary. Agent-proposed guidance stays inactive until you approve it on the new Memory tab, which is the hallucination gate. Session history is built automatically from the change ledger.
 
 = 3.6.5 =
@@ -231,8 +231,8 @@ Two fixes for problems that could block real work.
 Elementor addon plugins over MCP, plus a fix for a fatal that could lock you out of wp-admin.
 * Added: Elementor Addons domain. Essential Addons and Premium Addons get a discovery tool each (their widgets are placed with the ordinary add-free-widget); Ultimate Addons for Elementor, formerly Header Footer Elementor, gets a read/write pair covering both its widgets and its header/footer templates with display conditions. (Pro)
 * Added: filtered widget schemas. A single addon widget can report 400 to 700 controls, so get-widget-schema returns content-bearing controls by default and reports total_controls vs shown; pass full:true for everything. (Pro)
-* Added: EMCP Themer / Ultimate Addons conflict handling. Both build headers and footers into the same slots, so an admin notice explains the clash and EMCP Themer takes priority per slot until you pick one. Any slot Themer does not claim still renders from Ultimate Addons.
-* Added: new agent skill emcp-plugins/addons covering the discover, inspect, place workflow and the template-record versus template-content split. (Pro)
+* Added: Aria Themer / Ultimate Addons conflict handling. Both build headers and footers into the same slots, so an admin notice explains the clash and Aria Themer takes priority per slot until you pick one. Any slot Themer does not claim still renders from Ultimate Addons.
+* Added: new agent skill aria-plugins/addons covering the discover, inspect, place workflow and the template-record versus template-content split. (Pro)
 * Fixed: #100, fatal error on every wp-admin page load and REST request. Server-side malware scanners were quarantining our malware-audit file, because a malware scanner necessarily contains the webshell signatures it looks for. Signature literals are now assembled at runtime, so no intact signature sits on disk; detection is byte-identical.
 * Fixed: a missing class can no longer take down the site. The security scanner builds its audits lazily and ability registration is guarded, so one unavailable tool group degrades to those tools being absent instead of fataling wp-admin.
 
@@ -240,9 +240,9 @@ Elementor addon plugins over MCP, plus a fix for a fatal that could lock you out
 A redesigned AI Chat (local models, vision, skills) + three connectivity/builder fixes.
 * Added: AI Chat gets a full-width two-column settings screen (built-in controls + default model on the left, providers on the right). (Pro)
 * Added: AI Chat providers DeepSeek, Moonshot, Z.ai, plus local runtimes Ollama and LM Studio, auto-detected on localhost, no API key needed. Refresh-models button; remembers your last provider/model. (Pro)
-* Added: AI Chat loads the EMCP agent skills, and handles images for text-only models via a local vision model or a built-in dependency-free image reader. (Pro)
+* Added: AI Chat loads the Aria agent skills, and handles images for text-only models via a local vision model or a built-in dependency-free image reader. (Pro)
 * Changed: AI Chat hardened for small local models, lean tool schemas, capped tool results, empty-turn recovery, reasoning-stream capture, one-page-per-request and background-format guidance; list-skills is now a compact catalog. (Pro)
-* Fixed: #99, a different MCP-adapter version bundled by another active plugin (e.g. Rank Math) caused "McpServerError: Session terminated"; EMCP now serves the whole WP\MCP namespace from its bundled copy so the server starts regardless of load order.
+* Fixed: #99, a different MCP-adapter version bundled by another active plugin (e.g. Rank Math) caused "McpServerError: Session terminated"; Aria now serves the whole WP\MCP namespace from its bundled copy so the server starts regardless of load order.
 * Fixed: #97, duplicating a v4 atomic element now re-mints its local style classes so the copy keeps its styling.
 * Fixed: #98, verify-and-fallback when Elementor's document save reports success but persists nothing (CLI/proxy), so edits aren't silently lost.
 * Fixed: backgrounds emitted as a nested/array shorthand now render, the factory coerces them to Elementor's flat keys and adds the required classic activator (the "sideloaded photo doesn't show" cause).
@@ -254,7 +254,7 @@ Forms + SEO plugin integrations, 15 plugins over MCP.
 * Added: SEO integrations, two dispatcher tools per plugin (read/write) for 7 SEO plugins: Slim SEO (free) plus Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, and SureRank (Pro). Read/write the SEO metadata each plugin stores (title, description, canonical, robots, focus keyword, Open Graph / Twitter) for posts and terms, over one unified field vocabulary, plus schema-read where supported. Distinct from the SEO & Accessibility toolkit (which audits/generates).
 * Changed: Pro tool sections (WooCommerce, SEO & Accessibility, Widget Builder) now always appear on free builds, Pro-badged, disabled, with an Upgrade link, so it's clear what Pro unlocks.
 * Changed: Dashboard "Your usage" is now a 4-card activity panel (Usage, History, Most used, Sandbox). The Plugins tab is grouped by category (Dynamic Content, E-Commerce, Forms, SEO).
-* New agent skills: emcp-plugins/forms and emcp-plugins/seo (Pro).
+* New agent skills: aria-plugins/forms and aria-plugins/seo (Pro).
 
 = 3.4.2 =
 WooCommerce integration + template & prompt usage insights.
@@ -289,7 +289,7 @@ Foundation release: understand a page from one call, undo any change, and reuse 
 * Added: AI-safe transactions: a unified change ledger + rollback (list-changes / get-change / rollback-change). Every AI-made Elementor edit, filesystem write, and database write is recorded, and any recorded change can be undone (restore a page's prior data, restore/remove a file from its backup, or inverse a database write from its before-image). Requires manage_options; the ledger is capped by count and size.
 * Added: Content search (search-content / reindex-search): find the site's own pages, templates, widgets, and global styles by natural-language query so an AI agent can reuse existing content instead of rebuilding it. Lexical, field-weighted ranking over a materialized index that also updates when pages/templates are saved.
 * Added: Content mirror (export-content / restore-content / list-content-exports): export Elementor page/template content to git-trackable JSON files for external version control, with an opt-in auto-export-on-save toggle. The plugin maintains the files; your git/CI versions them.
-* Added: Multi-site proxy (@msrbuilds/emcp-proxy 1.9.0): drive several WordPress installs from one MCP connection via a site registry (EMCP_SITES) with emcp_list_sites / emcp_use_site to switch sites mid-session.
+* Added: Multi-site proxy (@msrbuilds/aria-proxy 1.9.0): drive several WordPress installs from one MCP connection via a site registry (ARIA_SITES) with aria_list_sites / aria_use_site to switch sites mid-session.
 
 = 3.2.1 =
 Atomic-element write fixes + a new ACF / ACF PRO integration.
@@ -304,7 +304,7 @@ Atomic-element write fixes + a new ACF / ACF PRO integration.
 * Added: set-social-image (Pro SEO): sets the Open Graph + Twitter/X share image for a page via the active SEO plugin's meta (Yoast: opengraph-image(-id)/twitter-image(-id); Rank Math: facebook/twitter image(_id)), so link previews use the image you choose instead of the first content image Yoast otherwise keeps. Disabled-by-default with the SEO toolkit. (#82)
 * Added: a full_bleed flag on add-container that seeds an edge-to-edge container recipe (full content width, 100% width, zero padding, zero flex/gap, column + stretch), the correct top-level container for Elementor Canvas pages, where the boxed defaults leave white strips. Explicit settings still override the preset. (#83)
 * Fixed: list-posts now accepts array post_type / status (multi-type and multi-status queries) instead of stringifying arrays to "Array" and silently returning wrong or unfiltered results. (#80)
-* Fixed: get-post now returns protected meta keys a site opts into via the emcp_tools_content_allowed_protected_meta filter, matching create/update-post (read-after-write no longer broken). (#77)
+* Fixed: get-post now returns protected meta keys a site opts into via the aria_content_allowed_protected_meta filter, matching create/update-post (read-after-write no longer broken). (#77)
 
 = 3.2.0 =
 A core-engine release, and a rewrite of the Premium Prompts.
@@ -318,7 +318,7 @@ A core-engine release, and a rewrite of the Premium Prompts.
 * Changed: the Prompts screen shows a one-time, per-user notice explaining the rewritten prompts.
 * Added: Compact tool mode (opt-in Tools-tab toggle): surfaces 3 dispatcher meta-tools (list-tools / get-tool-schema / call-tool) instead of ~140 individual tools, so clients that cap tool counts can still reach the whole surface. call-tool delegates each tool's own permission check; your per-tool toggles still apply. Replaces the old Low-tools mode.
 * Added: richer discovery context: the server description now includes a compact environment summary (WordPress/PHP/Elementor versions, atomic-element support, notable active plugins) so agents orient without extra calls.
-* Added (Pro): Agent-facing Skills: the bundled Agent Skills are now discoverable and loadable by any connected MCP agent at runtime via two read-only tools, list-skills and get-skill, plus a Skills catalog in the discovery context. The bundle grows to 7 skills (Elementor page building, Gutenberg, EMCP Themer, performance, security, SEO & accessibility, PHP snippets). The Skills page now shows two ways to use them: install locally or load at runtime.
+* Added (Pro): Agent-facing Skills: the bundled Agent Skills are now discoverable and loadable by any connected MCP agent at runtime via two read-only tools, list-skills and get-skill, plus a Skills catalog in the discovery context. The bundle grows to 7 skills (Elementor page building, Gutenberg, Aria Themer, performance, security, SEO & accessibility, PHP snippets). The Skills page now shows two ways to use them: install locally or load at runtime.
 * Added (Pro): Agent Skills module (Modules tab, on by default): the on/off switch for that runtime exposure; turn it off to remove the injection (the local Skills download is unaffected).
 * Changed: the bundled MCP Adapter is now a Composer dependency loaded via the Automattic Jetpack Autoloader, which arbitrates the highest adapter version process-wide when multiple active plugins bundle it (WooCommerce, Automattic MCP), with no "class already declared" clashes regardless of load order.
 * Changed: removed Low-tools mode (superseded by Compact tool mode).
@@ -327,13 +327,13 @@ A core-engine release, and a rewrite of the Premium Prompts.
 = 3.1.3 =
 A bug-fix patch (thanks @gthibo for two detailed reports).
 * Fixed: the "update available" notice no longer persists after you update the plugin. The free GitHub updater compared against the compiled version constant, which is stale in the same request right after a self-update; it now uses the version WordPress parsed from the plugin header and clears the update transient immediately.
-* Fixed: MCP tool-name collision: the EMCP Themer and Elementor Pro Theme Builder tools both claimed create-theme-template / set-template-conditions, so one was silently dropped. The Elementor Pro tools are renamed to create-elementor-theme-template / set-elementor-template-conditions; the Themer keeps the originals. (#71)
+* Fixed: MCP tool-name collision: the Aria Themer and Elementor Pro Theme Builder tools both claimed create-theme-template / set-template-conditions, so one was silently dropped. The Elementor Pro tools are renamed to create-elementor-theme-template / set-elementor-template-conditions; the Themer keeps the originals. (#71)
 * Fixed: debug-log noise ("Ability ... not found") from the admin tool-catalog drift check on environment-gated tools (resize-media, Themer PHP). Now uses a silent registry check. (#71)
-* Fixed: the Node proxy (@msrbuilds/emcp-proxy) corrupted non-ASCII text on large responses (multi-byte characters split across network chunks). Now buffers and decodes once. Update with npx @msrbuilds/emcp-proxy@latest (>= 1.8.4). (#70)
+* Fixed: the Node proxy (@msrbuilds/aria-proxy) corrupted non-ASCII text on large responses (multi-byte characters split across network chunks). Now buffers and decodes once. Update with npx @msrbuilds/aria-proxy@latest (>= 1.8.4). (#70)
 
 = 3.1.2 =
 A bug-fix patch for three community-reported issues (thanks @Mrshahidali420).
-* Fixed: MCP endpoint 404 when WooCommerce 10.5+ is active: WooCommerce autoloads the same MCP Adapter but only boots it behind its own off-by-default flag; EMCP now boots the already-loaded adapter itself so /wp-json/mcp/emcp-tools-server works regardless. (#64)
+* Fixed: MCP endpoint 404 when WooCommerce 10.5+ is active: WooCommerce autoloads the same MCP Adapter but only boots it behind its own off-by-default flag; Aria now boots the already-loaded adapter itself so /wp-json/mcp/aria-server works regardless. (#64)
 * Fixed: move-block could silently delete a block when moving it inside a later container or across levels (the target index shifted on removal). The index compensation now covers every mode/depth, and a move into the block's own subtree is a no-op. (#67)
 * Fixed: write-file/edit-file/delete-file now invalidate OPcache after writing PHP, so edits take effect immediately on hosts with opcache.validate_timestamps=0 instead of running stale bytecode. (#66)
 
@@ -341,19 +341,19 @@ A bug-fix patch for three community-reported issues (thanks @Mrshahidali420).
 A follow-up patch to 3.1.0.
 * Added: Resize images over MCP: the Image Optimization module adds an in-place image resizer and a resize-media tool (scale to fit, or crop:true for exact width x height); the original is backed up (reversible) and all sub-sizes + WebP are regenerated. Registers only when the Image Optimization module is enabled.
 * Added: Themer PHP Templates review screen is now a full editor: CodeMirror (PHP syntax highlighting) plus Title and Type fields; saving re-validates and recompiles an attached template.
-* Added: Codex connection help: a field-by-field guide for Codex's "Custom MCP" form, and a Node-proxy (npx) config.toml option (via @msrbuilds/emcp-proxy) alongside the streamable-HTTP config.
-* Added: EMCP Themer now shows a Free-limits banner (free installs only) on the templates screen, a per-type usage chip for each slot (Header/Footer/Single/Archive/Search/404, used/cap) so the 1-per-type limit is visible before you hit it, with a one-click Upgrade to Pro for unlimited templates and granular conditions.
-* Changed: Generated MCP client configs now name the server after the site's domain (e.g. emcp-your-site-com) instead of a fixed "emcp-tools", so connecting several sites in one AI client no longer collides.
+* Added: Codex connection help: a field-by-field guide for Codex's "Custom MCP" form, and a Node-proxy (npx) config.toml option (via @msrbuilds/aria-proxy) alongside the streamable-HTTP config.
+* Added: Aria Themer now shows a Free-limits banner (free installs only) on the templates screen, a per-type usage chip for each slot (Header/Footer/Single/Archive/Search/404, used/cap) so the 1-per-type limit is visible before you hit it, with a one-click Upgrade to Pro for unlimited templates and granular conditions.
+* Changed: Generated MCP client configs now name the server after the site's domain (e.g. aria-your-site-com) instead of a fixed "aria", so connecting several sites in one AI client no longer collides.
 * Changed: Bundled Freemius SDK updated 2.13.2 -> 2.13.3; optimized an oversized bundled admin logo (~700KB smaller download).
-* Changed: Modules now appears before Tools in both the EMCP Tools sidebar submenu and the page header nav.
+* Changed: Modules now appears before Tools in both the Aria sidebar submenu and the page header nav.
 * Fixed: Changelog page no longer errors ("Sorry, you are not allowed to access this page." / "Cannot load..."). Removing it from the sidebar had broken both its access check and its render hook; it is now kept as a normal submenu (renders + reachable by URL) with only its sidebar row hidden via CSS.
 * Fixed: Codex config.toml now uses http_headers (not headers) so the generated config connects.
 * Fixed: Themer "Render with PHP template" dropdown updates live when the template type changes (new templates no longer stay on "choose a type first").
 
 = 3.1.0 =
-A big feature release: a builder-agnostic theme builder (EMCP Themer), a pluggable Modules framework (with Image Optimization), 10 always-on Gutenberg block tools, an in-editor AI Chat panel for the block editor, a dedicated plugin Dashboard, and in-dashboard updates for free users via GitHub releases.
-* Added: EMCP Themer: a builder-agnostic theme builder (free, on by default). Design Header / Footer / Single / Archive / Search / 404 layouts with any page builder (Gutenberg, Elementor, ...), attach display conditions, and the plugin injects them on the front end. One CPT with its own dashboard menu; a slot-based resolver (header/body/footer) picks one winner per slot by condition specificity, priority, then newest. An Elementor-style step-wise condition builder drives the metabox and warns on overlapping same-type templates. Free = the whole engine + 1 template per type + broad scope selectors + all 8 MCP tools. Per-theme header/footer adapters for Astra/GeneratePress/Kadence/OceanWP/Blocksy/Neve/Hello. Dynamic content elements (Post/Archive Title, Breadcrumbs, Post Meta, Site Logo/Title, Menu, Description, Post Content, Archive Posts) ship for both builders.
-* Added: EMCP Themer PHP Templates (free, off by default). A connected AI agent can author a fully custom PHP region template (header/footer/single/archive) into a validated, hash-verified sandbox; you then select it on a template to take over that region's render. The human selection is the execution gate. An AI can only create drafts, and there is deliberately no attach tool. The strict validator rejects code execution, file loading, network, and file writes. Gated behind a Tools-tab master switch; adds 5 disabled-by-default MCP tools and a PHP Templates review screen.
+A big feature release: a builder-agnostic theme builder (Aria Themer), a pluggable Modules framework (with Image Optimization), 10 always-on Gutenberg block tools, an in-editor AI Chat panel for the block editor, a dedicated plugin Dashboard, and in-dashboard updates for free users via GitHub releases.
+* Added: Aria Themer: a builder-agnostic theme builder (free, on by default). Design Header / Footer / Single / Archive / Search / 404 layouts with any page builder (Gutenberg, Elementor, ...), attach display conditions, and the plugin injects them on the front end. One CPT with its own dashboard menu; a slot-based resolver (header/body/footer) picks one winner per slot by condition specificity, priority, then newest. An Elementor-style step-wise condition builder drives the metabox and warns on overlapping same-type templates. Free = the whole engine + 1 template per type + broad scope selectors + all 8 MCP tools. Per-theme header/footer adapters for Astra/GeneratePress/Kadence/OceanWP/Blocksy/Neve/Hello. Dynamic content elements (Post/Archive Title, Breadcrumbs, Post Meta, Site Logo/Title, Menu, Description, Post Content, Archive Posts) ship for both builders.
+* Added: Aria Themer PHP Templates (free, off by default). A connected AI agent can author a fully custom PHP region template (header/footer/single/archive) into a validated, hash-verified sandbox; you then select it on a template to take over that region's render. The human selection is the execution gate. An AI can only create drafts, and there is deliberately no attach tool. The strict validator rejects code execution, file loading, network, and file writes. Gated behind a Tools-tab master switch; adds 5 disabled-by-default MCP tools and a PHP Templates review screen.
 * Added: Gutenberg block tools (10, always-on). A block-editor counterpart to the Elementor family, pure WordPress core: list-blocks, get-block-schema, get-post-blocks, list-patterns, add-block, update-block, remove-block, move-block, duplicate-block, insert-pattern. All enabled by default (only remove-block badged destructive).
 * Added: Modules framework: a pluggable feature system an admin turns on/off from a new Modules tab. Ships with an Image Optimization module (free, opt-in): compresses image sub-sizes on upload and generates .webp siblings via WP_Image_Editor (no external binaries), serves WebP in REST/CLI + optionally on the front end, preserves originals (reversible), plus a resumable bulk optimizer + restore. Prompts, Brand Kits, and Templates are modules too.
 * Added: AI Chat in the block editor (Pro). The AI Chat editor panel now runs in the Gutenberg editor as well as the Elementor editor. AI Chat is now a proper module (a true on/off kill switch).
@@ -365,23 +365,23 @@ A big feature release: a builder-agnostic theme builder (EMCP Themer), a pluggab
 * Fixed: Themer body templates now fill the theme's content column on flexbox-container themes (e.g. Astra's two-container layout) instead of leaving empty space beside the content.
 
 = 3.0.0 =
-The first major release of the rebranded EMCP Tools, a step beyond Elementor into general WordPress management, plus a leaner catalog-backed widget surface. This single 3.0.0 release bundles the MCP namespace rename, the widget consolidation, and beyond-Elementor domains: WordPress Content (domain 1), Settings (domain 2), Plugins & Themes (domain 3), Media Library (domain 4), Users (domain 5), Performance & Security (domain 6, a Performance Analyzer plus a Security & Malware Scanner), Filesystem (domain 7), and Database (domain 8). (Previous release: 2.2.0.)
-* Changed (BREAKING): MCP namespace + server route renamed elementor-mcp -> emcp-tools. Every tool is now under the emcp-tools/ ability namespace (tool names become emcp-tools-<tool>), and the server route moved from /wp-json/mcp/elementor-mcp-server to /wp-json/mcp/emcp-tools-server (WP-CLI --server=emcp-tools-server). Every existing AI-client connection must be reconnected with the new route. Regenerate configs from EMCP Tools > Connection. Stored per-tool toggles migrate automatically to the new slugs.
+The first major release of the rebranded Aria, a step beyond Elementor into general WordPress management, plus a leaner catalog-backed widget surface. This single 3.0.0 release bundles the MCP namespace rename, the widget consolidation, and beyond-Elementor domains: WordPress Content (domain 1), Settings (domain 2), Plugins & Themes (domain 3), Media Library (domain 4), Users (domain 5), Performance & Security (domain 6, a Performance Analyzer plus a Security & Malware Scanner), Filesystem (domain 7), and Database (domain 8). (Previous release: 2.2.0.)
+* Changed (BREAKING): MCP namespace + server route renamed elementor-mcp -> aria. Every tool is now under the aria/ ability namespace (tool names become aria-<tool>), and the server route moved from /wp-json/mcp/elementor-mcp-server to /wp-json/mcp/aria-server (WP-CLI --server=aria-server). Every existing AI-client connection must be reconnected with the new route. Regenerate configs from Aria > Connection. Stored per-tool toggles migrate automatically to the new slugs.
 * Changed (BREAKING): Widget tools consolidated. The 62 per-widget convenience tools (add-heading, add-button, add-form, ...) and the universal add-widget are removed, replaced by 5 catalog-backed tools: list-widgets (now with tier/category/search filters), get-widget-schema (curated params by default, types[] batch, full:true escape hatch), add-free-widget, add-pro-widget, and update-widget. No capability is lost. Every widget and every curated parameter is still reachable via discover -> inspect -> act. AI scripts that hardcoded an old tool name must switch to add-free-widget / add-pro-widget with a widget_type.
 * Changed: Elementor is now OPTIONAL. The plugin and all beyond-Elementor tools (WordPress content, plugins & themes, users, media, performance, security, filesystem, database) work without Elementor. The Elementor tool family registers only when Elementor is active; otherwise the admin shows a warning, and the Brand Kits / Templates tabs show a notice.
 * Changed: Tools admin page reorganized into Elementor / WordPress sub-tabs. Tool categories are now grouped under two tabs: Elementor (page-building tools + Accessibility) and WordPress (Content, Settings, Plugins & Themes, Users, Stock & Media, PHP Snippets, SEO), so the growing tool set is easier to manage. Presentation only; no change to which tools are enabled or how they're gated.
 * Added: WordPress Content tools: the first step beyond Elementor (domain 1). Eight new MCP tools to manage general WordPress content: list-post-types, list-taxonomies, create-post, get-post, update-post, list-posts, delete-post, and set-post-terms. Create and edit posts, pages, and any custom post type (title, content (classic HTML or block markup), status, slug, author, taxonomy terms, custom fields, and featured image) without touching Elementor data (an is_elementor flag steers you to the Elementor tools for builder pages). Capability-gated and enabled by default; delete-post trashes by default (pass force to permanently delete).
 * Added: WordPress Settings tools (beyond Elementor, domain 2). Two new MCP tools over a curated, typed allowlist of core WordPress settings: get-settings (read general/reading/writing/discussion/media/permalinks settings; doubles as discovery: returns each setting's type, label, enum options, and writable flag; manage_options, read-only) and update-settings (batch-update allowlisted settings; non-allowlisted, read-only, or invalid values are reported in skipped[] without aborting the batch; changing a permalink setting auto-flushes rewrite rules; manage_options). Safety: curated allowlist only, with no arbitrary option access; siteurl/home and users_can_register/default_role are excluded; admin_email is read-only.
-* Added: WordPress Plugins & Themes tools (beyond Elementor, domain 3). Thirteen MCP tools to discover, install (wordpress.org only), update, activate/deactivate, and delete plugins and themes. Guardrails: EMCP Tools and Elementor can never be disabled/deleted; the active plugin/theme is protected; per-op capability gating; direct-filesystem-only. The 2 read tools + 2 search tools are enabled by default; the 9 mutation tools ship disabled-by-default.
+* Added: WordPress Plugins & Themes tools (beyond Elementor, domain 3). Thirteen MCP tools to discover, install (wordpress.org only), update, activate/deactivate, and delete plugins and themes. Guardrails: Aria and Elementor can never be disabled/deleted; the active plugin/theme is protected; per-op capability gating; direct-filesystem-only. The 2 read tools + 2 search tools are enabled by default; the 9 mutation tools ship disabled-by-default.
 * Added: WordPress Media Library tools (beyond Elementor, domain 4). Three MCP tools for existing attachments: get-media (full detail: every registered size, dimensions, metadata, alt/caption/description), update-media (edit title, alt text, caption, description), and delete-media (destructive and effectively permanent: WordPress bypasses Trash for media unless MEDIA_TRASH is defined; disabled-by-default and requires explicit confirm:true). get-media and update-media are enabled by default. URL uploads continue via the existing sideload-image.
 * Added: WordPress Users tools (beyond Elementor, domain 5). Four MCP tools for safe user management: list-users and get-user (read; admin-gated, never expose passwords/auth data) plus create-user and update-user (write). Hard guardrails: create-user can only assign non-admin roles (auto-generates a strong password and emails a set-password link, and the password is never returned); update-user edits profile fields only (no role or password changes) and refuses any user with admin-level capabilities. There is deliberately no delete-user and no role-change tool, so MCP cannot escalate privileges, take over an admin, or lock anyone out. list-users/get-user are enabled by default; create-user/update-user ship disabled-by-default.
 * Added: Filesystem tools. Read/scan any file in the WordPress install (core, plugins, themes, uploads): read-file, list-directory, search-files (enabled by default), and, disabled by default, modify/delete: write-file, edit-file, delete-file. Every path is confined to the WordPress installation (no traversal/symlink escape); writes auto-back up the original, refuse wp-config.php/.htaccess, require the edit_files capability (honoring DISALLOW_FILE_EDIT), record to an audit log, and delete-file needs confirm:true. manage_options.
 * Added: Database tools. Inspect the database with flexible read-only SQL -- list-tables, describe-table, query (SELECT/SHOW/DESCRIBE/EXPLAIN only; writes, DDL, stacked statements, MySQL executable comments, and file-access SQL like INTO OUTFILE/LOAD_FILE are rejected; results capped) -- and, disabled by default, structured parameterized writes: insert-row, update-rows, delete-rows. Writes use $wpdb (no raw write-SQL, so no DDL), force a non-empty WHERE on update/delete, refuse wp_users/wp_usermeta, capture a before-image snapshot into an audit log, and delete-rows needs confirm:true. manage_options.
-* Added: Context page: site-wide guidance for AI agents. A new EMCP Tools > Context screen where you write stable, site-wide guidance (business identity, brand voice, content rules, guardrails) in Markdown. It is delivered to every connecting AI agent as the MCP server's instructions and applied automatically. Includes a starter template, a character/token counter, a live "what agents receive" preview, and an on/off toggle.
+* Added: Context page: site-wide guidance for AI agents. A new Aria > Context screen where you write stable, site-wide guidance (business identity, brand voice, content rules, guardrails) in Markdown. It is delivered to every connecting AI agent as the MCP server's instructions and applied automatically. Includes a starter template, a character/token counter, a live "what agents receive" preview, and an on/off toggle.
 * Added: Connect tab: client-first flow + Claude Desktop one-click bundle. The Connection screen now asks you to pick your AI client first; the connection options (one-click bundle, terminal command, AI setup prompt, or manual JSON) appear only after that choice, tailored to the selected client. Claude Desktop gets a downloadable .mcpb bundle that installs the MCP server without editing any config files.
 * Added: WordPress Performance Analyzer (beyond Elementor). New read-only MCP tool analyze-performance that audits server config, WordPress internals (database size, autoloaded options, post revisions, cron backlog, object cache, OPcache, plugin count), and a target page (defaults to the frontpage; pass url or post_id) for bottlenecks. Returns a scored report (0-100 + A–F grade) with severity-tagged findings and ranked recommendations. Self-contained (no external API); same-host-enforced loopback fetch; degrades gracefully when the page fetch is blocked. manage_options, enabled by default.
 * Added: Security & Malware Scanner: the security counterpart to the Performance Analyzer. New read-only MCP tool scan-security that scans across four dimensions: malware heuristics (eval/base64 obfuscation, request-driven execution, command execution, webshells, encoded blobs, executable PHP under uploads; pass deep:true for the whole tree), WordPress core-file integrity (against official wordpress.org checksums), hardening (file editing, debug output, admin username, XML-RPC, version disclosure, HTTPS, security headers), and outdated/abandoned software (closed/removed wordpress.org plugins, outdated core/plugins/themes). Returns a scored report (0-100 + A–F grade) with severity-tagged findings and ranked recommendations. The malware walk is confined to the WordPress install, bounded by file-count + time caps (partial results flagged), and never returns full file contents (path:line + snippet only). Self-contained (only wordpress.org calls, graceful offline). manage_options, enabled by default. The admin "Performance" tools section was renamed to "Performance & Security".
-* Added: WordPress core's read-only context abilities (core/get-site-info, core/get-user-info, core/get-environment-info) are now surfaced on the EMCP server too.
+* Added: WordPress core's read-only context abilities (core/get-site-info, core/get-user-info, core/get-environment-info) are now surfaced on the Aria server too.
 * Added: A curated widget catalog (62 widgets: 27 free / 30 Pro / 5 WooCommerce) that powers the consolidated widget tools.
 * Changed: Per-turn widget tool-list context cut ~10x (~18-20k -> ~2k tokens), freeing the model's context window and removing the need for Low-tools mode on most clients.
 * Migration: Old per-widget disabled-tool toggles are cleared automatically (defaults seeder v5). Existing pages and templates are unaffected. This changes the tools, not _elementor_data.
@@ -400,7 +400,7 @@ The first major release of the rebranded EMCP Tools, a step beyond Elementor int
 * Developer: PHPUnit suite green again (448 tests); get_all_tools() cross-checks the admin catalog against the live ability registry to catch drift.
 
 = 2.1.0 =
-* New: PHP Code Snippets (Sandbox). A free, capability-gated way for an AI agent to author server-side PHP behind a hard human-approval gate. The AI can validate code and create drafts over MCP, but a draft never runs until an admin activates it in EMCP Tools > Sandbox (there is no "activate" tool). Every snippet passes a static parse + security scan (blocks exec/eval/backticks/variable-functions/file-writes/network/destructive SQL/obfuscation) before it can be saved or activated; activation writes a sha256-verified file that runs inside try/catch with a shutdown guard that auto-deactivates a snippet that fatals. Six tools (validate/create/update/get/list/delete). Off by default.
+* New: PHP Code Snippets (Sandbox). A free, capability-gated way for an AI agent to author server-side PHP behind a hard human-approval gate. The AI can validate code and create drafts over MCP, but a draft never runs until an admin activates it in Aria > Sandbox (there is no "activate" tool). Every snippet passes a static parse + security scan (blocks exec/eval/backticks/variable-functions/file-writes/network/destructive SQL/obfuscation) before it can be saved or activated; activation writes a sha256-verified file that runs inside try/catch with a shutdown guard that auto-deactivates a snippet that fatals. Six tools (validate/create/update/get/list/delete). Off by default.
 * New: list-global-classes tool (#55). Resolves Elementor's Class Manager (Global Classes): maps the opaque g- class IDs on elements back to their human-readable names (g-037bb9c -> card-base) and the CSS each defines, per breakpoint/state, so an AI can understand and debug a design-system-driven page. Read-only; Elementor 4.0+.
 * New: One-click authentication test on the Connection tab (#41). After generating credentials, "Test authentication" sends a real request using only the Authorization header and tells you whether a client will connect, and if your server is stripping the Authorization header (the usual cause of "initialize: Unauthorized" on Plesk/Apache/IIS), it shows the exact .htaccess / nginx fix.
 * New: OpenAI-strict tool schemas (opt-in, #42). A Connection-tab toggle that emits strict JSON Schemas (every property required, optionals nullable, additionalProperties:false) for OpenAI-compatible strict function-calling clients like CrewAI. Off by default. The default schemas keep working for Claude, Gemini and Antigravity.
@@ -418,21 +418,21 @@ The first major release of the rebranded EMCP Tools, a step beyond Elementor int
 * Fixed: First-ever save on the Tools screen could invert (the disabled-tools sanitizer is now idempotent).
 * New: list-media tool (#25). Lets an AI agent discover and search images already in the WordPress Media Library (the site's own uploads) where Openverse only finds generic stock. Backed by a direct WP_Query; optional search matches the title, alt text, caption, and description, with mime-type, pagination, and sort filters. Read-only; not part of the Low-tools essentials.
 * Improved: Tools screen UI: section headers are now collapsible (state remembered per section) and the per-section All / None controls are a segmented button instead of text links.
-* Improved: "Elementor Pro" vs "Pro" badges. Tools that need Elementor Pro (widget shortcuts, theme builder, popups, dynamic tags, Pro custom code) now show a distinct "Elementor Pro" badge, so they aren't confused with the "Pro" badge reserved for EMCP Tools Pro features. The "Pro Widget Shortcuts" section is renamed "Elementor Pro Widgets".
+* Improved: "Elementor Pro" vs "Pro" badges. Tools that need Elementor Pro (widget shortcuts, theme builder, popups, dynamic tags, Pro custom code) now show a distinct "Elementor Pro" badge, so they aren't confused with the "Pro" badge reserved for Aria Pro features. The "Pro Widget Shortcuts" section is renamed "Elementor Pro Widgets".
 
 = 2.0.1 =
-* Fixed: Pro license activation. The premium build now correctly identifies as premium (it reads the bundled .emcp-pro marker), so Freemius shows the license-activation screen instead of the free opt-in. Previously the Pro zip behaved like the free version: if you skipped opt-in or didn't click the confirmation email, no "Activate License" link appeared.
+* Fixed: Pro license activation. The premium build now correctly identifies as premium (it reads the bundled .aria-pro marker), so Freemius shows the license-activation screen instead of the free opt-in. Previously the Pro zip behaved like the free version: if you skipped opt-in or didn't click the confirmation email, no "Activate License" link appeared.
 * Stuck on Pro 2.0.0? Update to 2.0.1 and the Activate License option will appear. If your install is still wedged mid opt-in, run the official Freemius Fixer (https://github.com/Freemius/freemius-fixer) to re-trigger the opt-in, complete the opt-in, then activate your license.
-* New: Community button in the admin header linking to the EMCP Tools Facebook group.
+* New: Community button in the admin header linking to the Aria Facebook group.
 
 = 2.0.0 =
-* ⚠️ PRO USERS, ACTION NEEDED: Because the plugin folder/slug changed (elementor-mcp -> emcp-tools), the new install is a separate plugin to WordPress, so your Pro license does NOT carry over automatically. After deleting the old plugin and activating "EMCP Tools", you will likely need to re-activate your license and complete the Freemius opt-in/connection again. Your license stays valid. This only re-links it to the renamed plugin. Free users have nothing extra to do.
-* Changed: The plugin was renamed from "emcp-tools" to "emcp-tools" as it grows beyond Elementor. The folder, main file, text domain, and all internal PHP identifiers were rebranded. In the Plugins list it now shows as "EMCP Tools" (the old one stays "MCP Tools for Elementor", so it's clear which to remove). Your AI clients keep working unchanged: the MCP tool names and server (emcp-tools/..., emcp-tools-server) are intentionally unchanged, so no connection config or skill needs editing.
-* New: Safe automatic migration. If the old "emcp-tools" plugin is still active, EMCP Tools pauses and shows a notice to deactivate and delete it; your settings and banner dismissals are carried over to the new keys (captured before the old plugin's uninstall can wipe them).
-* Note: Install emcp-tools as a new plugin, then remove the old elementor-mcp one when prompted. All PHP symbols are uniquely re-prefixed so the two coexist during the switch without fatal errors.
+* ⚠️ PRO USERS, ACTION NEEDED: Because the plugin folder/slug changed (elementor-mcp -> aria), the new install is a separate plugin to WordPress, so your Pro license does NOT carry over automatically. After deleting the old plugin and activating "Aria", you will likely need to re-activate your license and complete the Freemius opt-in/connection again. Your license stays valid. This only re-links it to the renamed plugin. Free users have nothing extra to do.
+* Changed: The plugin was renamed from "aria" to "aria" as it grows beyond Elementor. The folder, main file, text domain, and all internal PHP identifiers were rebranded. In the Plugins list it now shows as "Aria" (the old one stays "MCP Tools for Elementor", so it's clear which to remove). Your AI clients keep working unchanged: the MCP tool names and server (aria/..., aria-server) are intentionally unchanged, so no connection config or skill needs editing.
+* New: Safe automatic migration. If the old "aria" plugin is still active, Aria pauses and shows a notice to deactivate and delete it; your settings and banner dismissals are carried over to the new keys (captured before the old plugin's uninstall can wipe them).
+* Note: Install aria as a new plugin, then remove the old elementor-mcp one when prompted. All PHP symbols are uniquely re-prefixed so the two coexist during the switch without fatal errors.
 
 = 1.9.0 =
-* New: AI Widget Builder (Pro): 8 MCP tools let an agent design custom Elementor widgets from a structured spec (no hand-written PHP). The plugin compiles the spec + an HTML template into a sandboxed Widget_Base class under uploads/emcp-widgets/, escaping every value by control type. 35 control types incl. group controls (typography/border/box-shadow/background), repeaters, responsive, and conditions, plus optional per-widget CSS/JS. New widgets auto-activate under a "Custom (EMCP)" category; a runtime safety net keeps a bad widget from breaking the editor. Off-by-default; managed on the new Widget Builder tab.
+* New: AI Widget Builder (Pro): 8 MCP tools let an agent design custom Elementor widgets from a structured spec (no hand-written PHP). The plugin compiles the spec + an HTML template into a sandboxed Widget_Base class under uploads/aria-widgets/, escaping every value by control type. 35 control types incl. group controls (typography/border/box-shadow/background), repeaters, responsive, and conditions, plus optional per-widget CSS/JS. New widgets auto-activate under a "Custom (Aria)" category; a runtime safety net keeps a bad widget from breaking the editor. Off-by-default; managed on the new Widget Builder tab.
 * New: 10 free brand kits: the Brand Kits tab now ships 10 curated color + typography kits anyone can apply for free, with backup-before-apply and restore. The full 50-kit library stays Pro.
 * New: Get Support button in the admin header on every tab, linking to the support portal (support.msrbuilds.com).
 * New: Pagination on the Prompts, Templates, Brand Kits, and Changelog pages, filter-aware, and it revived the Templates category filter.
@@ -445,33 +445,33 @@ The first major release of the rebranded EMCP Tools, a step beyond Elementor int
 * Security: the generator is nonce-protected, requires manage_options plus edit_user on the chosen account, only targets administrator accounts, and won't mint a password over plain HTTP (where it could not authenticate).
 
 = 1.8.2 =
-* New: The Connection tab now generates ready-to-copy npx proxy configs for Claude Code and Claude Desktop ("npx -y @msrbuilds/emcp-proxy@latest"): the recommended way to connect a remote/shared-hosting site, with no local proxy file to maintain. The bundled-proxy-file configs are still offered for local WordPress.
+* New: The Connection tab now generates ready-to-copy npx proxy configs for Claude Code and Claude Desktop ("npx -y @msrbuilds/aria-proxy@latest"): the recommended way to connect a remote/shared-hosting site, with no local proxy file to maintain. The bundled-proxy-file configs are still offered for local WordPress.
 * Fixed: Reorganized the Connection tab proxy section into "Remote (npx)" and "Local (bundled file)" groups so remote users no longer copy a server-side filesystem path that can't work from their machine.
 
 = 1.8.1 =
 * Fixed: Clarified the Node.js proxy docs for remote/shared-hosting setups. The proxy runs as a local subprocess on the machine with your AI client, so its file path must be local, not the copy inside wp-content/plugins on the server. The Connection tab, README, and config examples now make this explicit.
-* New: Zero-install npx runner for remote connections: use "command": "npx", "args": ["-y", "@msrbuilds/emcp-proxy@latest"] instead of maintaining a local copy of the proxy file that can drift from the server version.
+* New: Zero-install npx runner for remote connections: use "command": "npx", "args": ["-y", "@msrbuilds/aria-proxy@latest"] instead of maintaining a local copy of the proxy file that can drift from the server version.
 * Changed: Documented the MCP_PROTOCOL_VERSION=2024-11-05 override in the connection docs (previously only in release notes), for clients that reject the adapter's 2025-06-18 handshake.
 
 = 1.8.0 =
 * New: SEO & Accessibility toolkit for Pro subscribers: 7 new MCP tools that audit and improve a page at the structure level (no external API, no AI cost). SEO: audit-page-seo (scored on-page report), extract-keywords-from-content, generate-meta-tags (writes to Yoast/Rank Math with apply), generate-schema-markup (JSON-LD: Article/LocalBusiness/FAQPage/Service/Product, injects with apply). Accessibility: audit-page-a11y (WCAG-oriented: contrast, alts, heading order, link text, form labels), fix-color-contrast, add-alt-text-from-context.
 * New: Every page-mutating tool is dry-run by default: fixers and the generator write-back only change the site when apply:true is passed, and edits are reversible via Elementor revisions.
-* New: The 7 tools are Pro-gated and disabled-by-default; enable individual tools on the EMCP Tools tab (new "SEO & Accessibility" category).
+* New: The 7 tools are Pro-gated and disabled-by-default; enable individual tools on the Aria tab (new "SEO & Accessibility" category).
 * Changed: CLAUDE.md / documentation corrected to state the real minimums (WordPress 6.9+, PHP 8.0+).
 
 = 1.7.4 =
 * New: The WordPress MCP Adapter is now bundled with the plugin: no separate adapter plugin install required. On WordPress 6.9+/7.0 (where the Abilities API is in core), Elementor is the only thing you need to install. If a standalone MCP Adapter plugin is active, the plugin automatically defers to it.
-* New: "Activate Abilities API for EMCP" toggle on the Connection tab: switch the MCP server on or off for the site (on by default), with a security note that connected AI agents can create, edit, and delete Elementor content when enabled.
+* New: "Activate Abilities API for Aria" toggle on the Connection tab: switch the MCP server on or off for the site (on by default), with a security note that connected AI agents can create, edit, and delete Elementor content when enabled.
 * New: Connection tab now shows the MCP Adapter source (bundled vs. external plugin) and the MCP Server enabled/disabled status.
 * Changed: Dependency checks no longer require a separately installed MCP Adapter; the bundled copy loads automatically. Only the adapter's runtime source is bundled (it has zero runtime dependencies).
 
 = 1.7.3 =
 * New: Industry Skill Packs for the Pro Agent Skill: 10 vertical knowledge files (Dental, Med-Spa, Therapy, Fitness, Automotive, Food & Restaurant, Wedding, Real Estate, Legal, Photography). When the AI agent recognizes the site's industry it reads the matching pack before building and applies that trade's brand voice, SEO keywords, page structure, conversion patterns, compliance notes, and the exact Brand Kit + prompt + template combo.
 * New: Skills admin tab now lists the bundled industry packs and explains how the skill auto-routes to the right vertical, no configuration needed.
-* Changed: The bundled EMCP Agent Skill gained a vertical-routing section so it loads only the one relevant industry pack (progressive disclosure keeps token cost low). Packs ship in the premium build only.
+* Changed: The bundled Aria Agent Skill gained a vertical-routing section so it loads only the one relevant industry pack (progressive disclosure keeps token cost low). Packs ship in the premium build only.
 
 = 1.7.2 =
-* New: Brand Kits Library for Pro subscribers: one-click coordinated color palettes + typography. 16 curated kits across 4 categories (Corporate & Tech, Creative, Hospitality, Trades). Click Apply and the whole site re-skins; back up and restore any time. Auto-synced from the EMCP Tools server with the same 24h cache as Prompts and Templates.
+* New: Brand Kits Library for Pro subscribers: one-click coordinated color palettes + typography. 16 curated kits across 4 categories (Corporate & Tech, Creative, Hospitality, Trades). Click Apply and the whole site re-skins; back up and restore any time. Auto-synced from the Aria server with the same 24h cache as Prompts and Templates.
 * New: Applying a brand kit replaces the four Elementor system color + typography slots AND sets the kit's Theme Style defaults (default body/heading fonts and body/heading/link colors) so the change is visible site-wide, not just on elements that reference global tokens. Google Fonts load automatically.
 * New: Backup-before-apply: current global settings are snapshotted into a private backup before each apply, with a Restore-from-backup section (selective by default, full-clobber option) on the Brand Kits page.
 * New: Four Pro-gated MCP tools: list-brand-kits, apply-brand-kit, replace-system-colors, replace-system-typography, so AI clients can browse and apply kits too.
@@ -479,34 +479,34 @@ The first major release of the rebranded EMCP Tools, a step beyond Elementor int
 * Changed: Admin stats bar shows a Brand Kits count for Pro sites with a synced library.
 
 = 1.7.1 =
-* New: Premium Templates library: apply ready-made Elementor designs to a new draft page or import them into Elementor's Saved Templates library. Auto-synced from the EMCP Tools server, category filter + thumbnails. Accepts Elementor's native template export shape.
-* New: EMCP Agent Skill download for Pro subscribers: pre-written Anthropic Agent Skill with install guides for Claude Code, Claude Desktop, Cursor, Windsurf, Antigravity. New Skills admin tab.
-* New: Global "Upgrade to Pro" admin banner on non-EMCP screens for non-Pro sites. Dismissible per-user.
+* New: Premium Templates library: apply ready-made Elementor designs to a new draft page or import them into Elementor's Saved Templates library. Auto-synced from the Aria server, category filter + thumbnails. Accepts Elementor's native template export shape.
+* New: Aria Agent Skill download for Pro subscribers: pre-written Anthropic Agent Skill with install guides for Claude Code, Claude Desktop, Cursor, Windsurf, Antigravity. New Skills admin tab.
+* New: Global "Upgrade to Pro" admin banner on non-Aria screens for non-Pro sites. Dismissible per-user.
 * New: "Read the Docs" header button in the admin. Upgrade-to-Pro button hidden for active Pro sites.
 * Changed: Prompts tab hides the 5 bundled samples for Pro users: premium library supersedes them.
 * Changed: Stats-bar prompt count reflects the synced premium library size (e.g. 50) on Pro sites.
-* Changed: All in-plugin "Upgrade to Pro" CTAs point at https://emcp.msrbuilds.com/pricing and open in a new tab.
+* Changed: All in-plugin "Upgrade to Pro" CTAs point at https://aria.msrbuilds.com/pricing and open in a new tab.
 * Changed: Reverted the Freemius pricing-screen wrapper: pricing iframe renders native again.
 * Fixed: Premium prompts/templates transient caches and upgrade-banner user-meta scrubbed on uninstall.
 
 = 1.7.0 =
-* New: Premium Prompts library is now live for Pro subscribers: 50+ industry-specific landing-page prompts across 10 categories, auto-synced from the EMCP Tools server. Free users continue to see the 5 bundled sample prompts plus an upgrade CTA.
+* New: Premium Prompts library is now live for Pro subscribers: 50+ industry-specific landing-page prompts across 10 categories, auto-synced from the Aria server. Free users continue to see the 5 bundled sample prompts plus an upgrade CTA.
 * New: Category filter pills + Sync Library button on the Prompts admin page for Pro users.
-* New: "Read the Docs" link in the admin header pointing at the comprehensive docs site at https://emcp.msrbuilds.com/docs.
+* New: "Read the Docs" link in the admin header pointing at the comprehensive docs site at https://aria.msrbuilds.com/docs.
 * New: Two-build distribution: separate free and premium zips so the Freemius account screen labels the install correctly. Paying customers see "Pro version", non-paying customers see "Free version", instead of everyone seeing "Free version" regardless of license.
 * Changed: Premium prompts fetcher now sends authentication via Authorization Bearer header instead of URL query parameters. License keys belong in headers, not query strings.
-* Changed: Default premium prompts endpoint moved to the dedicated subdomain `https://emcp.msrbuilds.com/api/emcp/prompts.json`.
+* Changed: Default premium prompts endpoint moved to the dedicated subdomain `https://aria.msrbuilds.com/api/aria/prompts.json`.
 * Changed: Admin header: removed redundant "Contact Me" button, renamed "Get Premium Prompts" → "Upgrade to Pro" pointing at the Freemius checkout, and hidden for sites with an active Pro license.
-* Changed: Pricing-screen "Get in touch" link points at the new EMCP Tools about page.
+* Changed: Pricing-screen "Get in touch" link points at the new Aria about page.
 * Improved: Uniform 403 error handling for the premium prompts endpoint: no info-leak about which auth condition failed.
 
 = 1.6.1 =
 * Changed: Uninstall logic moved from `uninstall.php` to the Freemius `after_uninstall` hook so Freemius's own cleanup and ours run in the right order. The `uninstall.php` file has been removed.
 * Added: `elementor_mcp_low_tool_mode` and `elementor_mcp_defaults_applied` options are now cleaned up on uninstall (previously missed when those options were added in 1.6.0).
-* Added: Branded chrome around the Freemius pricing screen: gradient header matching the EMCP Tools admin pages, feature highlights card above the pricing iframe, and a collapsible FAQ + contact link below it.
+* Added: Branded chrome around the Freemius pricing screen: gradient header matching the Aria admin pages, feature highlights card above the pricing iframe, and a collapsible FAQ + contact link below it.
 
 = 1.6.0 =
-* New: Dedicated **EMCP Tools** top-level admin menu with Tools, Connection, Prompts, and Changelog submenus (previously a single tabbed screen under Settings).
+* New: Dedicated **Aria** top-level admin menu with Tools, Connection, Prompts, and Changelog submenus (previously a single tabbed screen under Settings).
 * New: Atomic element tools (Elementor 4.0+) are now listed in the admin Tools screen and can be toggled individually.
 * New: **Low-tools mode**: one-click toggle on the Tools screen that filters the registered tool list down to a curated essentials set, keeping the active count under 60 so MCP clients with strict tool caps (Antigravity, Gemini API, etc.) stay under their limits. Your individual toggles are preserved.
 * Changed: Pro widget shortcuts are now disabled by default on fresh installs and on the first admin page load after upgrade. Re-enable any of them from the Tools screen.
@@ -547,7 +547,7 @@ The first major release of the rebranded EMCP Tools, a step beyond Elementor int
 
 = 1.3.2 =
 * Renamed plugin to "MCP Tools for Elementor" to comply with WordPress.org trademark guidelines.
-* Updated admin menu label to "EMCP Tools" for brevity.
+* Updated admin menu label to "Aria" for brevity.
 * Fixed WPCS issues: prefixed all global variables in view templates, escaped integer output, added missing translators comments.
 * Updated "Tested up to" to WordPress 6.9.
 * Added languages/ directory for Domain Path header.

@@ -1,23 +1,67 @@
-name: Sync Fork with Upstream
+name: Check upstream for new commits
+
+# Aria is a rebranded fork: upstream still carries EMCP branding, the Freemius
+# SDK, and license gates. An automatic merge would silently reintroduce all of
+# it, so this workflow never merges. It opens a PR for a human to resolve.
 
 on:
   schedule:
-    - cron: '0 6 * * *'  # Runs daily at 6 AM UTC
-  workflow_dispatch:       # Manual trigger from Actions tab
+    - cron: '0 6 * * 1' # Mondays, 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
-  sync:
+  check:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout fork
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
-      - name: Sync with upstream
+      - name: Fetch upstream
+        id: fetch
         run: |
           git remote add upstream https://github.com/msrbuilds/elementor-mcp.git
-          git fetch upstream
-          git checkout main
-          git merge upstream/main --no-edit
-          git push origin main
+          git fetch upstream main
+          COUNT=$(git rev-list --count HEAD..upstream/main)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "Upstream is $COUNT commits ahead."
+          git log --oneline HEAD..upstream/main | head -50 > /tmp/upstream-log.txt || true
+
+      - name: Open sync PR
+        if: steps.fetch.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="sync/upstream-$(date +%Y%m%d)"
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+
+          # Merge but keep conflicts in the tree for review; never auto-resolve.
+          git merge upstream/main --no-commit --no-ff || true
+          git commit -am "chore: merge upstream (needs rebrand review)" || true
+          git push origin "$BRANCH"
+
+          {
+            echo "Automated upstream sync. **Do not merge without review.**"
+            echo
+            echo "Upstream is ${{ steps.fetch.outputs.count }} commits ahead."
+            echo
+            echo "Before merging, confirm none of the following crept back in:"
+            echo "- \`EMCP\` / \`emcp\` identifiers or branding"
+            echo "- The Freemius SDK or \`can_use_premium_code()\` gates"
+            echo "- References to the private \`pro/\` submodule"
+            echo
+            echo '```'
+            cat /tmp/upstream-log.txt
+            echo '```'
+          } > /tmp/pr-body.md
+
+          gh pr create --title "Sync with upstream ($(date +%Y-%m-%d))" \
+                       --body-file /tmp/pr-body.md \
+                       --base main --head "$BRANCH"

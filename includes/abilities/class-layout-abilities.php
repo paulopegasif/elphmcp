@@ -5,7 +5,7 @@
  * Registers 4 tools for adding containers, moving, removing,
  * and duplicating elements within Elementor page trees.
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   1.0.0
  */
 
@@ -18,15 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class EMCP_Tools_Layout_Abilities {
+class Aria_Layout_Abilities {
 
 	/**
-	 * @var EMCP_Tools_Data
+	 * @var Aria_Data
 	 */
 	private $data;
 
 	/**
-	 * @var EMCP_Tools_Element_Factory
+	 * @var Aria_Element_Factory
 	 */
 	private $factory;
 
@@ -35,10 +35,10 @@ class EMCP_Tools_Layout_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param EMCP_Tools_Data            $data    The data access layer.
-	 * @param EMCP_Tools_Element_Factory $factory The element factory.
+	 * @param Aria_Data            $data    The data access layer.
+	 * @param Aria_Element_Factory $factory The element factory.
 	 */
-	public function __construct( EMCP_Tools_Data $data, EMCP_Tools_Element_Factory $factory ) {
+	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -64,15 +64,15 @@ class EMCP_Tools_Layout_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'emcp-tools/add-container',
-			'emcp-tools/update-container',
-			'emcp-tools/update-element',
-			'emcp-tools/batch-update',
-			'emcp-tools/set-element-label',
-			'emcp-tools/reorder-elements',
-			'emcp-tools/move-element',
-			'emcp-tools/remove-element',
-			'emcp-tools/duplicate-element',
+			'aria/add-container',
+			'aria/update-container',
+			'aria/update-element',
+			'aria/batch-update',
+			'aria/set-element-label',
+			'aria/reorder-elements',
+			'aria/move-element',
+			'aria/remove-element',
+			'aria/duplicate-element',
 		);
 	}
 
@@ -119,12 +119,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_add_container(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/add-container',
+		aria_register_ability(
+			'aria/add-container',
 			array(
-				'label'               => __( 'Add Container', 'emcp-tools' ),
-				'description'         => __( 'Adds a container to a page. Supports both flex (default) and grid layouts via container_type. Omit parent_id for top-level, or provide a parent container ID for nesting. Flex tips: Use flex_direction=row for side-by-side children, flex_wrap=wrap for wrapping, flex_justify_content for main-axis alignment (e.g. space-between, center), flex_align_items for cross-axis alignment. (The shorthand justify_content / align_items are also accepted and remapped to flex_justify_content / flex_align_items.) Grid tips: Set container_type=grid with grid_columns_grid, grid_rows_grid, grid_gaps. Background: set background_background=classic and background_color=#hex. Border: set border_border=solid, border_width, border_color. Also supports min_height, overflow, html_tag, padding, margin, position, z_index, animation.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Add Container', 'aria' ),
+				'description'         => __( 'Adds a container to a page. Supports both flex (default) and grid layouts via container_type. Omit parent_id for top-level, or provide a parent container ID for nesting. Flex tips: Use flex_direction=row for side-by-side children, flex_wrap=wrap for wrapping, flex_justify_content for main-axis alignment (e.g. space-between, center), flex_align_items for cross-axis alignment. (The shorthand justify_content / align_items are also accepted and remapped to flex_justify_content / flex_align_items.) Grid tips: Set container_type=grid with grid_columns_grid, grid_rows_grid, grid_gaps. Background: set background_background=classic and background_color=#hex. Border: set border_border=solid, border_width, border_color. Also supports min_height, overflow, html_tag, padding, margin, position, z_index, animation.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_add_container' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -132,23 +132,23 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'   => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'parent_id' => array(
 							'type'        => 'string',
-							'description' => __( 'Parent container ID for nesting. Omit for top-level.', 'emcp-tools' ),
+							'description' => __( 'Parent container ID for nesting. Omit for top-level.', 'aria' ),
 						),
 						'position'  => array(
 							'type'        => 'integer',
-							'description' => __( 'Insert position. -1 = append (default).', 'emcp-tools' ),
+							'description' => __( 'Insert position. -1 = append (default).', 'aria' ),
 						),
 						'settings'  => array(
 							'type'        => 'object',
-							'description' => __( 'Container settings: flex_direction, flex_wrap, flex_justify_content, flex_align_items, gap, content_width, padding, margin, background, border, etc. (Unprefixed justify_content / align_items / align_content are accepted and remapped to the flex_-prefixed keys.)', 'emcp-tools' ),
+							'description' => __( 'Container settings: flex_direction, flex_wrap, flex_justify_content, flex_align_items, gap, content_width, padding, margin, background, border, etc. (Unprefixed justify_content / align_items / align_content are accepted and remapped to the flex_-prefixed keys.)', 'aria' ),
 						),
 						'full_bleed' => array(
 							'type'        => 'boolean',
-							'description' => __( 'When true, seed an edge-to-edge full-bleed container (full content width, 100% width, zero padding, zero flex/gap, column + stretch). Use for the top-level container on Canvas-template pages so headers/footers and full-width sections have no white strips. Any explicit `settings` you pass still override the preset.', 'emcp-tools' ),
+							'description' => __( 'When true, seed an edge-to-edge full-bleed container (full content width, 100% width, zero padding, zero flex/gap, column + stretch). Use for the top-level container on Canvas-template pages so headers/footers and full-width sections have no white strips. Any explicit `settings` you pass still override the preset.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -196,7 +196,7 @@ class EMCP_Tools_Layout_Abilities {
 		}
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -218,7 +218,7 @@ class EMCP_Tools_Layout_Abilities {
 				'parent_not_found',
 				sprintf(
 					/* translators: %s: parent element ID */
-					__( 'Parent element "%s" not found.', 'emcp-tools' ),
+					__( 'Parent element "%s" not found.', 'aria' ),
 					$parent_id
 				)
 			);
@@ -262,12 +262,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update_container(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/update-container',
+		aria_register_ability(
+			'aria/update-container',
 			array(
-				'label'               => __( 'Update Container', 'emcp-tools' ),
-				'description'         => __( 'Updates settings on an existing container. Settings are merged (partial update). Supports all container controls: flex_direction, flex_justify_content, flex_align_items, flex_wrap, flex_align_content, gap, content_width, min_height, overflow, html_tag, container_type, grid controls, background (set background_background=classic first), border (set border_border=solid first), border_radius, box_shadow, padding, margin, position, z_index, animation, shape dividers, etc. (The unprefixed justify_content / align_items / align_content are accepted and remapped to the flex_-prefixed keys.)', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Update Container', 'aria' ),
+				'description'         => __( 'Updates settings on an existing container. Settings are merged (partial update). Supports all container controls: flex_direction, flex_justify_content, flex_align_items, flex_wrap, flex_align_content, gap, content_width, min_height, overflow, html_tag, container_type, grid controls, background (set background_background=classic first), border (set border_border=solid first), border_radius, box_shadow, padding, margin, position, z_index, animation, shape dividers, etc. (The unprefixed justify_content / align_items / align_content are accepted and remapped to the flex_-prefixed keys.)', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_update_container' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -275,15 +275,15 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The container element ID.', 'emcp-tools' ),
+							'description' => __( 'The container element ID.', 'aria' ),
 						),
 						'settings'   => array(
 							'type'        => 'object',
-							'description' => __( 'Partial settings to merge into the container.', 'emcp-tools' ),
+							'description' => __( 'Partial settings to merge into the container.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id', 'settings' ),
@@ -320,7 +320,7 @@ class EMCP_Tools_Layout_Abilities {
 		$settings   = $input['settings'] ?? array();
 
 		if ( ! $post_id || empty( $element_id ) || empty( $settings ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and settings are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and settings are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -332,17 +332,17 @@ class EMCP_Tools_Layout_Abilities {
 		$element = $this->data->find_element_by_id( $page_data, $element_id );
 
 		if ( null === $element ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		if ( ! self::is_container_type( $element['elType'] ?? '' ) ) {
-			return new \WP_Error( 'not_container', __( 'Element is not a container. Use update-widget for widgets.', 'emcp-tools' ) );
+			return new \WP_Error( 'not_container', __( 'Element is not a container. Use update-widget for widgets.', 'aria' ) );
 		}
 
 		$updated = $this->data->update_element_settings( $page_data, $element_id, $settings );
 
 		if ( ! $updated ) {
-			return new \WP_Error( 'update_failed', __( 'Failed to update container settings.', 'emcp-tools' ) );
+			return new \WP_Error( 'update_failed', __( 'Failed to update container settings.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -359,12 +359,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update_element(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/update-element',
+		aria_register_ability(
+			'aria/update-element',
 			array(
-				'label'               => __( 'Update Element', 'emcp-tools' ),
-				'description'         => __( 'Updates settings on any element (container or widget). Settings are merged (partial update). Works for all element types, no need to know if the target is a container or widget. For v4 atomic elements you may also include a `styles` map (the element\'s local CSS classes) and/or `editor_settings` (e.g. `{ "title": "Hero" }` for the Navigator label) in the settings object, these are routed to the element root automatically. Use set-element-label for just the Navigator name.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Update Element', 'aria' ),
+				'description'         => __( 'Updates settings on any element (container or widget). Settings are merged (partial update). Works for all element types, no need to know if the target is a container or widget. For v4 atomic elements you may also include a `styles` map (the element\'s local CSS classes) and/or `editor_settings` (e.g. `{ "title": "Hero" }` for the Navigator label) in the settings object, these are routed to the element root automatically. Use set-element-label for just the Navigator name.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_update_element' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -372,15 +372,15 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID (container or widget).', 'emcp-tools' ),
+							'description' => __( 'The element ID (container or widget).', 'aria' ),
 						),
 						'settings'   => array(
 							'type'        => 'object',
-							'description' => __( 'Partial settings to merge into the element.', 'emcp-tools' ),
+							'description' => __( 'Partial settings to merge into the element.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id', 'settings' ),
@@ -411,7 +411,7 @@ class EMCP_Tools_Layout_Abilities {
 		$settings   = $input['settings'] ?? array();
 
 		if ( ! $post_id || empty( $element_id ) || empty( $settings ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and settings are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and settings are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -423,13 +423,13 @@ class EMCP_Tools_Layout_Abilities {
 		$element = $this->data->find_element_by_id( $page_data, $element_id );
 
 		if ( null === $element ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		$updated = $this->data->update_element_settings( $page_data, $element_id, $settings );
 
 		if ( ! $updated ) {
-			return new \WP_Error( 'update_failed', __( 'Failed to update element settings.', 'emcp-tools' ) );
+			return new \WP_Error( 'update_failed', __( 'Failed to update element settings.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -450,12 +450,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_batch_update(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/batch-update',
+		aria_register_ability(
+			'aria/batch-update',
 			array(
-				'label'               => __( 'Batch Update Elements', 'emcp-tools' ),
-				'description'         => __( 'Updates multiple elements in a single save operation. Each operation specifies an element_id and settings to merge. Much more efficient than calling update-element multiple times. As with update-element, a per-operation settings object may include a `styles` map and/or `editor_settings` for v4 atomic elements, these are routed to the element root automatically.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Batch Update Elements', 'aria' ),
+				'description'         => __( 'Updates multiple elements in a single save operation. Each operation specifies an element_id and settings to merge. Much more efficient than calling update-element multiple times. As with update-element, a per-operation settings object may include a `styles` map and/or `editor_settings` for v4 atomic elements, these are routed to the element root automatically.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_batch_update' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -463,16 +463,16 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'operations' => array(
 							'type'        => 'array',
-							'description' => __( 'Array of update operations.', 'emcp-tools' ),
+							'description' => __( 'Array of update operations.', 'aria' ),
 							'items'       => array(
 								'type'       => 'object',
 								'properties' => array(
-									'element_id' => array( 'type' => 'string', 'description' => __( 'Element ID to update.', 'emcp-tools' ) ),
-									'settings'   => array( 'type' => 'object', 'description' => __( 'Settings to merge.', 'emcp-tools' ) ),
+									'element_id' => array( 'type' => 'string', 'description' => __( 'Element ID to update.', 'aria' ) ),
+									'settings'   => array( 'type' => 'object', 'description' => __( 'Settings to merge.', 'aria' ) ),
 								),
 								'required'   => array( 'element_id', 'settings' ),
 							),
@@ -505,7 +505,7 @@ class EMCP_Tools_Layout_Abilities {
 		$operations = $input['operations'] ?? array();
 
 		if ( ! $post_id || empty( $operations ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and operations are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and operations are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -560,12 +560,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_set_element_label(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/set-element-label',
+		aria_register_ability(
+			'aria/set-element-label',
 			array(
-				'label'               => __( 'Set Element Label', 'emcp-tools' ),
-				'description'         => __( 'Sets an element\'s Navigator label (stored in editor_settings.title). Works for any element; especially useful on v4 atomic elements to keep the layout readable. A convenience wrapper, the same result can be had via update-element with editor_settings.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Set Element Label', 'aria' ),
+				'description'         => __( 'Sets an element\'s Navigator label (stored in editor_settings.title). Works for any element; especially useful on v4 atomic elements to keep the layout readable. A convenience wrapper, the same result can be had via update-element with editor_settings.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_set_element_label' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -573,15 +573,15 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID to label.', 'emcp-tools' ),
+							'description' => __( 'The element ID to label.', 'aria' ),
 						),
 						'title'      => array(
 							'type'        => 'string',
-							'description' => __( 'The Navigator label to set.', 'emcp-tools' ),
+							'description' => __( 'The Navigator label to set.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id', 'title' ),
@@ -612,7 +612,7 @@ class EMCP_Tools_Layout_Abilities {
 		$title      = sanitize_text_field( $input['title'] ?? '' );
 
 		if ( ! $post_id || empty( $element_id ) || '' === $title ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and title are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and title are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -622,7 +622,7 @@ class EMCP_Tools_Layout_Abilities {
 		}
 
 		if ( null === $this->data->find_element_by_id( $page_data, $element_id ) ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		// editor_settings is a sibling-root key; update_element_settings() hoists
@@ -634,7 +634,7 @@ class EMCP_Tools_Layout_Abilities {
 		);
 
 		if ( ! $updated ) {
-			return new \WP_Error( 'update_failed', __( 'Failed to set element label.', 'emcp-tools' ) );
+			return new \WP_Error( 'update_failed', __( 'Failed to set element label.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -655,12 +655,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_reorder_elements(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/reorder-elements',
+		aria_register_ability(
+			'aria/reorder-elements',
 			array(
-				'label'               => __( 'Reorder Elements', 'emcp-tools' ),
-				'description'         => __( 'Reorders the children of a container by providing an ordered array of element IDs. All IDs must be direct children of the specified container.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Reorder Elements', 'aria' ),
+				'description'         => __( 'Reorders the children of a container by providing an ordered array of element IDs. All IDs must be direct children of the specified container.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_reorder_elements' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -668,16 +668,16 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'      => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'container_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The parent container element ID.', 'emcp-tools' ),
+							'description' => __( 'The parent container element ID.', 'aria' ),
 						),
 						'element_ids'  => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string' ),
-							'description' => __( 'Ordered array of child element IDs in the desired order.', 'emcp-tools' ),
+							'description' => __( 'Ordered array of child element IDs in the desired order.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'container_id', 'element_ids' ),
@@ -706,7 +706,7 @@ class EMCP_Tools_Layout_Abilities {
 		$element_ids  = $input['element_ids'] ?? array();
 
 		if ( ! $post_id || empty( $container_id ) || empty( $element_ids ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, container_id, and element_ids are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, container_id, and element_ids are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -718,11 +718,11 @@ class EMCP_Tools_Layout_Abilities {
 		$container = $this->data->find_element_by_id( $page_data, $container_id );
 
 		if ( null === $container ) {
-			return new \WP_Error( 'element_not_found', __( 'Container not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Container not found.', 'aria' ) );
 		}
 
 		if ( ! self::is_container_type( $container['elType'] ?? '' ) ) {
-			return new \WP_Error( 'not_container', __( 'Element is not a container.', 'emcp-tools' ) );
+			return new \WP_Error( 'not_container', __( 'Element is not a container.', 'aria' ) );
 		}
 
 		$children = $container['elements'] ?? array();
@@ -738,7 +738,7 @@ class EMCP_Tools_Layout_Abilities {
 			if ( ! isset( $children_by_id[ $eid ] ) ) {
 				return new \WP_Error(
 					'invalid_element_id',
-					sprintf( __( 'Element "%s" is not a direct child of the container.', 'emcp-tools' ), $eid )
+					sprintf( __( 'Element "%s" is not a direct child of the container.', 'aria' ), $eid )
 				);
 			}
 		}
@@ -759,7 +759,7 @@ class EMCP_Tools_Layout_Abilities {
 		$applied = $this->reorder_children( $page_data, $container_id, $reordered );
 
 		if ( ! $applied ) {
-			return new \WP_Error( 'reorder_failed', __( 'Failed to reorder elements.', 'emcp-tools' ) );
+			return new \WP_Error( 'reorder_failed', __( 'Failed to reorder elements.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -801,12 +801,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_move_element(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/move-element',
+		aria_register_ability(
+			'aria/move-element',
 			array(
-				'label'               => __( 'Move Element', 'emcp-tools' ),
-				'description'         => __( 'Moves an element to a new parent container and/or position within the page tree.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Move Element', 'aria' ),
+				'description'         => __( 'Moves an element to a new parent container and/or position within the page tree.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_move_element' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -814,19 +814,19 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'          => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id'       => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID to move.', 'emcp-tools' ),
+							'description' => __( 'The element ID to move.', 'aria' ),
 						),
 						'target_parent_id' => array(
 							'type'        => 'string',
-							'description' => __( 'Target parent container ID. Empty string for top-level.', 'emcp-tools' ),
+							'description' => __( 'Target parent container ID. Empty string for top-level.', 'aria' ),
 						),
 						'position'         => array(
 							'type'        => 'integer',
-							'description' => __( 'Position within target parent. -1 = append.', 'emcp-tools' ),
+							'description' => __( 'Position within target parent. -1 = append.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id', 'target_parent_id', 'position' ),
@@ -864,7 +864,7 @@ class EMCP_Tools_Layout_Abilities {
 		$position         = intval( $input['position'] ?? -1 );
 
 		if ( ! $post_id || empty( $element_id ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and element_id are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and element_id are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -877,21 +877,21 @@ class EMCP_Tools_Layout_Abilities {
 		$element = $this->data->find_element_by_id( $page_data, $element_id );
 
 		if ( null === $element ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		// Remove from current position.
 		$removed = $this->data->remove_element( $page_data, $element_id );
 
 		if ( ! $removed ) {
-			return new \WP_Error( 'remove_failed', __( 'Failed to remove element from current position.', 'emcp-tools' ) );
+			return new \WP_Error( 'remove_failed', __( 'Failed to remove element from current position.', 'aria' ) );
 		}
 
 		// Insert at new position.
 		$inserted = $this->data->insert_element( $page_data, $target_parent_id, $element, $position );
 
 		if ( ! $inserted ) {
-			return new \WP_Error( 'insert_failed', __( 'Failed to insert element at target position.', 'emcp-tools' ) );
+			return new \WP_Error( 'insert_failed', __( 'Failed to insert element at target position.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -908,12 +908,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_remove_element(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/remove-element',
+		aria_register_ability(
+			'aria/remove-element',
 			array(
-				'label'               => __( 'Remove Element', 'emcp-tools' ),
-				'description'         => __( 'Removes an element and all its children from a page.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Remove Element', 'aria' ),
+				'description'         => __( 'Removes an element and all its children from a page.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_remove_element' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -921,11 +921,11 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID to remove.', 'emcp-tools' ),
+							'description' => __( 'The element ID to remove.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id' ),
@@ -961,7 +961,7 @@ class EMCP_Tools_Layout_Abilities {
 		$element_id = sanitize_text_field( $input['element_id'] ?? '' );
 
 		if ( ! $post_id || empty( $element_id ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and element_id are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and element_id are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -973,7 +973,7 @@ class EMCP_Tools_Layout_Abilities {
 		$removed = $this->data->remove_element( $page_data, $element_id );
 
 		if ( ! $removed ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -990,12 +990,12 @@ class EMCP_Tools_Layout_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_duplicate_element(): void {
-		emcp_tools_register_ability(
-			'emcp-tools/duplicate-element',
+		aria_register_ability(
+			'aria/duplicate-element',
 			array(
-				'label'               => __( 'Duplicate Element', 'emcp-tools' ),
-				'description'         => __( 'Duplicates an element (including all children) with fresh IDs. The duplicate is placed immediately after the original.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Duplicate Element', 'aria' ),
+				'description'         => __( 'Duplicates an element (including all children) with fresh IDs. The duplicate is placed immediately after the original.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_duplicate_element' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -1003,11 +1003,11 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID to duplicate.', 'emcp-tools' ),
+							'description' => __( 'The element ID to duplicate.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id' ),
@@ -1043,7 +1043,7 @@ class EMCP_Tools_Layout_Abilities {
 		$element_id = sanitize_text_field( $input['element_id'] ?? '' );
 
 		if ( ! $post_id || empty( $element_id ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and element_id are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and element_id are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -1055,7 +1055,7 @@ class EMCP_Tools_Layout_Abilities {
 		$element = $this->data->find_element_by_id( $page_data, $element_id );
 
 		if ( null === $element ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		// Deep-clone and reassign all IDs.
@@ -1065,7 +1065,7 @@ class EMCP_Tools_Layout_Abilities {
 		$inserted = $this->insert_after( $page_data, $element_id, $clone );
 
 		if ( ! $inserted ) {
-			return new \WP_Error( 'insert_failed', __( 'Failed to insert duplicate.', 'emcp-tools' ) );
+			return new \WP_Error( 'insert_failed', __( 'Failed to insert duplicate.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );

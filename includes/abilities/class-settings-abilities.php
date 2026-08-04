@@ -10,10 +10,10 @@
  * users_can_register/default_role (registration escalation) are absent;
  * admin_email is read-only. Both tools require manage_options.
  *
- * Naming: distinct from EMCP_Tools_Settings_Validator (which validates Elementor
+ * Naming: distinct from Aria_Settings_Validator (which validates Elementor
  * widget settings) — unrelated class, no collision.
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   3.0.0
  */
 
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.0.0
  */
-class EMCP_Tools_Settings_Abilities {
+class Aria_Settings_Abilities {
 
 	/**
 	 * Names of the abilities actually registered by register().
@@ -142,20 +142,20 @@ class EMCP_Tools_Settings_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_get_settings(): void {
-		$this->ability_names[] = 'emcp-tools/get-settings';
-		emcp_tools_register_ability(
-			'emcp-tools/get-settings',
+		$this->ability_names[] = 'aria/get-settings';
+		aria_register_ability(
+			'aria/get-settings',
 			array(
-				'label'               => __( 'Get Settings', 'emcp-tools' ),
-				'description'         => __( 'Reads curated WordPress site settings (General, Reading, Writing, Discussion, Media, Permalinks). With no args returns every allowlisted setting; pass "group" to filter to one screen or "keys" for specific settings. Each row carries the value plus metadata (type, label, writable, enum options) so this doubles as discovery for update-settings.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Get Settings', 'aria' ),
+				'description'         => __( 'Reads curated WordPress site settings (General, Reading, Writing, Discussion, Media, Permalinks). With no args returns every allowlisted setting; pass "group" to filter to one screen or "keys" for specific settings. Each row carries the value plus metadata (type, label, writable, enum options) so this doubles as discovery for update-settings.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_get_settings' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'group' => array( 'type' => 'string', 'enum' => self::groups(), 'description' => __( 'Filter to one Settings screen.', 'emcp-tools' ) ),
-						'keys'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Return only these allowlisted keys.', 'emcp-tools' ) ),
+						'group' => array( 'type' => 'string', 'enum' => self::groups(), 'description' => __( 'Filter to one Settings screen.', 'aria' ) ),
+						'keys'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Return only these allowlisted keys.', 'aria' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -243,7 +243,7 @@ class EMCP_Tools_Settings_Abilities {
 	public function execute_update_settings( $input ) {
 		$settings = ( isset( $input['settings'] ) && is_array( $input['settings'] ) ) ? $input['settings'] : array();
 		if ( empty( $settings ) ) {
-			return new \WP_Error( 'missing_params', __( 'A non-empty "settings" map is required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'A non-empty "settings" map is required.', 'aria' ) );
 		}
 
 		$map              = self::allowlist();
@@ -345,19 +345,19 @@ class EMCP_Tools_Settings_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_update_settings(): void {
-		$this->ability_names[] = 'emcp-tools/update-settings';
-		emcp_tools_register_ability(
-			'emcp-tools/update-settings',
+		$this->ability_names[] = 'aria/update-settings';
+		aria_register_ability(
+			'aria/update-settings',
 			array(
-				'label'               => __( 'Update Settings', 'emcp-tools' ),
-				'description'         => __( 'Updates curated WordPress site settings from a map of key → value. Only allowlisted, writable keys are changed; non-allowlisted, read-only (admin_email), or invalid values are returned in "skipped" with a reason, one bad key never aborts the batch. Changing a permalink setting (permalink_structure, category_base, tag_base) flushes rewrite rules automatically.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Update Settings', 'aria' ),
+				'description'         => __( 'Updates curated WordPress site settings from a map of key → value. Only allowlisted, writable keys are changed; non-allowlisted, read-only (admin_email), or invalid values are returned in "skipped" with a reason, one bad key never aborts the batch. Changing a permalink setting (permalink_structure, category_base, tag_base) flushes rewrite rules automatically.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_update_settings' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'settings' => array( 'type' => 'object', 'description' => __( 'Map of allowlisted setting key → new value.', 'emcp-tools' ) ),
+						'settings' => array( 'type' => 'object', 'description' => __( 'Map of allowlisted setting key → new value.', 'aria' ) ),
 					),
 					'required'   => array( 'settings' ),
 				),

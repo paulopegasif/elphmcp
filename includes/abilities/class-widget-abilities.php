@@ -4,11 +4,11 @@
  *
  * Registers two catalog-backed insert tools — add-free-widget and
  * add-pro-widget (the latter only when Elementor Pro is active) — which
- * validate the requested widget's tier against EMCP_Tools_Widget_Catalog,
+ * validate the requested widget's tier against Aria_Widget_Catalog,
  * merge catalog defaults, and delegate to the shared execute_add_widget
  * engine. Also registers the universal update-widget tool.
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   1.0.0
  */
 
@@ -21,25 +21,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class EMCP_Tools_Widget_Abilities {
+class Aria_Widget_Abilities {
 
 	/**
-	 * @var EMCP_Tools_Data
+	 * @var Aria_Data
 	 */
 	private $data;
 
 	/**
-	 * @var EMCP_Tools_Element_Factory
+	 * @var Aria_Element_Factory
 	 */
 	private $factory;
 
 	/**
-	 * @var EMCP_Tools_Schema_Generator
+	 * @var Aria_Schema_Generator
 	 */
 	private $schema_generator;
 
 	/**
-	 * @var EMCP_Tools_Settings_Validator
+	 * @var Aria_Settings_Validator
 	 */
 	private $validator;
 
@@ -55,16 +55,16 @@ class EMCP_Tools_Widget_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param EMCP_Tools_Data               $data             The data access layer.
-	 * @param EMCP_Tools_Element_Factory    $factory          The element factory.
-	 * @param EMCP_Tools_Schema_Generator   $schema_generator The schema generator.
-	 * @param EMCP_Tools_Settings_Validator $validator        The settings validator.
+	 * @param Aria_Data               $data             The data access layer.
+	 * @param Aria_Element_Factory    $factory          The element factory.
+	 * @param Aria_Schema_Generator   $schema_generator The schema generator.
+	 * @param Aria_Settings_Validator $validator        The settings validator.
 	 */
 	public function __construct(
-		EMCP_Tools_Data $data,
-		EMCP_Tools_Element_Factory $factory,
-		EMCP_Tools_Schema_Generator $schema_generator,
-		EMCP_Tools_Settings_Validator $validator
+		Aria_Data $data,
+		Aria_Element_Factory $factory,
+		Aria_Schema_Generator $schema_generator,
+		Aria_Settings_Validator $validator
 	) {
 		$this->data             = $data;
 		$this->factory          = $factory;
@@ -133,11 +133,11 @@ class EMCP_Tools_Widget_Abilities {
 		return array(
 			'type'       => 'object',
 			'properties' => array(
-				'post_id'     => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'emcp-tools' ) ),
-				'parent_id'   => array( 'type' => 'string', 'description' => __( 'Parent container element ID.', 'emcp-tools' ) ),
-				'position'    => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'emcp-tools' ) ),
-				'widget_type' => array( 'type' => 'string', 'description' => __( 'Widget type from list-widgets. Use get-widget-schema for its curated params.', 'emcp-tools' ) ),
-				'settings'    => array( 'type' => 'object', 'description' => __( 'Widget settings (see get-widget-schema). Any valid Elementor control passes through.', 'emcp-tools' ) ),
+				'post_id'     => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'aria' ) ),
+				'parent_id'   => array( 'type' => 'string', 'description' => __( 'Parent container element ID.', 'aria' ) ),
+				'position'    => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'aria' ) ),
+				'widget_type' => array( 'type' => 'string', 'description' => __( 'Widget type from list-widgets. Use get-widget-schema for its curated params.', 'aria' ) ),
+				'settings'    => array( 'type' => 'object', 'description' => __( 'Widget settings (see get-widget-schema). Any valid Elementor control passes through.', 'aria' ) ),
 			),
 			'required'   => array( 'post_id', 'parent_id', 'widget_type' ),
 		);
@@ -149,13 +149,13 @@ class EMCP_Tools_Widget_Abilities {
 	 * @since 3.0.0
 	 */
 	private function register_add_free_widget(): void {
-		$this->ability_names[] = 'emcp-tools/add-free-widget';
-		emcp_tools_register_ability(
-			'emcp-tools/add-free-widget',
+		$this->ability_names[] = 'aria/add-free-widget';
+		aria_register_ability(
+			'aria/add-free-widget',
 			array(
-				'label'               => __( 'Add Widget', 'emcp-tools' ),
-				'description'         => __( 'Adds any free/core Elementor widget to a container. Discover types with list-widgets and their settings with get-widget-schema. Catalog defaults are merged automatically.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Add Widget', 'aria' ),
+				'description'         => __( 'Adds any free/core Elementor widget to a container. Discover types with list-widgets and their settings with get-widget-schema. Catalog defaults are merged automatically.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_add_free_widget' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => $this->catalog_insert_input_schema(),
@@ -180,13 +180,13 @@ class EMCP_Tools_Widget_Abilities {
 	 * @since 3.0.0
 	 */
 	private function register_add_pro_widget(): void {
-		$this->ability_names[] = 'emcp-tools/add-pro-widget';
-		emcp_tools_register_ability(
-			'emcp-tools/add-pro-widget',
+		$this->ability_names[] = 'aria/add-pro-widget';
+		aria_register_ability(
+			'aria/add-pro-widget',
 			array(
-				'label'               => __( 'Add Pro Widget', 'emcp-tools' ),
-				'description'         => __( 'Adds an Elementor Pro (or WooCommerce) widget to a container. Discover types with list-widgets (tier:pro) and settings with get-widget-schema. Only available when Elementor Pro is active.', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Add Pro Widget', 'aria' ),
+				'description'         => __( 'Adds an Elementor Pro (or WooCommerce) widget to a container. Discover types with list-widgets (tier:pro) and settings with get-widget-schema. Only available when Elementor Pro is active.', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_add_pro_widget' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => $this->catalog_insert_input_schema(),
@@ -240,18 +240,18 @@ class EMCP_Tools_Widget_Abilities {
 	private function insert_catalog_widget( $input, string $expected_tier ) {
 		$widget_type = sanitize_text_field( $input['widget_type'] ?? '' );
 		if ( '' === $widget_type ) {
-			return new \WP_Error( 'missing_params', __( 'widget_type is required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'widget_type is required.', 'aria' ) );
 		}
 
-		$entry  = EMCP_Tools_Widget_Catalog::get_widget( $widget_type );
-		$is_pro = EMCP_Tools_Widget_Catalog::is_pro( $widget_type );
+		$entry  = Aria_Widget_Catalog::get_widget( $widget_type );
+		$is_pro = Aria_Widget_Catalog::is_pro( $widget_type );
 
 		// Tier gate. 'free' tool: reject Pro/Woo types. 'pro' tool: reject free types.
 		if ( 'free' === $expected_tier && $is_pro ) {
-			return new \WP_Error( 'wrong_tier', __( 'That is a Pro widget, use add-pro-widget.', 'emcp-tools' ) );
+			return new \WP_Error( 'wrong_tier', __( 'That is a Pro widget, use add-pro-widget.', 'aria' ) );
 		}
 		if ( 'pro' === $expected_tier && null !== $entry && ! $is_pro ) {
-			return new \WP_Error( 'wrong_tier', __( 'That is a free widget, use add-free-widget.', 'emcp-tools' ) );
+			return new \WP_Error( 'wrong_tier', __( 'That is a free widget, use add-free-widget.', 'aria' ) );
 		}
 
 		// Merge catalog defaults under the caller's settings (caller wins).
@@ -287,7 +287,7 @@ class EMCP_Tools_Widget_Abilities {
 		$settings    = $input['settings'] ?? array();
 
 		if ( ! $post_id || empty( $parent_id ) || empty( $widget_type ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, parent_id, and widget_type are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, parent_id, and widget_type are required.', 'aria' ) );
 		}
 
 		// Validate widget type exists.
@@ -296,7 +296,7 @@ class EMCP_Tools_Widget_Abilities {
 			return new \WP_Error(
 				'invalid_widget_type',
 				/* translators: %s: widget type name */
-				sprintf( __( 'Widget type "%s" not found.', 'emcp-tools' ), $widget_type )
+				sprintf( __( 'Widget type "%s" not found.', 'aria' ), $widget_type )
 			);
 		}
 
@@ -319,7 +319,7 @@ class EMCP_Tools_Widget_Abilities {
 		$inserted = $this->data->insert_element( $page_data, $parent_id, $widget, $position );
 
 		if ( ! $inserted ) {
-			return new \WP_Error( 'parent_not_found', __( 'Parent container not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'parent_not_found', __( 'Parent container not found.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -339,14 +339,14 @@ class EMCP_Tools_Widget_Abilities {
 	// =========================================================================
 
 	private function register_update_widget(): void {
-		$this->ability_names[] = 'emcp-tools/update-widget';
+		$this->ability_names[] = 'aria/update-widget';
 
-		emcp_tools_register_ability(
-			'emcp-tools/update-widget',
+		aria_register_ability(
+			'aria/update-widget',
 			array(
-				'label'               => __( 'Update Widget', 'emcp-tools' ),
-				'description'         => __( 'Updates settings on an existing widget. Settings are merged (partial update).', 'emcp-tools' ),
-				'category'            => 'emcp-tools',
+				'label'               => __( 'Update Widget', 'aria' ),
+				'description'         => __( 'Updates settings on an existing widget. Settings are merged (partial update).', 'aria' ),
+				'category'            => 'aria',
 				'execute_callback'    => array( $this, 'execute_update_widget' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -354,15 +354,15 @@ class EMCP_Tools_Widget_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'emcp-tools' ),
+							'description' => __( 'The post/page ID.', 'aria' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The widget element ID.', 'emcp-tools' ),
+							'description' => __( 'The widget element ID.', 'aria' ),
 						),
 						'settings'   => array(
 							'type'        => 'object',
-							'description' => __( 'Partial settings to merge.', 'emcp-tools' ),
+							'description' => __( 'Partial settings to merge.', 'aria' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id', 'settings' ),
@@ -400,7 +400,7 @@ class EMCP_Tools_Widget_Abilities {
 		$settings   = $input['settings'] ?? array();
 
 		if ( ! $post_id || empty( $element_id ) || empty( $settings ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and settings are required.', 'emcp-tools' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and settings are required.', 'aria' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -413,17 +413,17 @@ class EMCP_Tools_Widget_Abilities {
 		$element = $this->data->find_element_by_id( $page_data, $element_id );
 
 		if ( null === $element ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'emcp-tools' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
 		}
 
 		if ( ( $element['elType'] ?? '' ) !== 'widget' ) {
-			return new \WP_Error( 'not_a_widget', __( 'Target element is not a widget.', 'emcp-tools' ) );
+			return new \WP_Error( 'not_a_widget', __( 'Target element is not a widget.', 'aria' ) );
 		}
 
 		$updated = $this->data->update_element_settings( $page_data, $element_id, $settings );
 
 		if ( ! $updated ) {
-			return new \WP_Error( 'update_failed', __( 'Failed to update widget settings.', 'emcp-tools' ) );
+			return new \WP_Error( 'update_failed', __( 'Failed to update widget settings.', 'aria' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );

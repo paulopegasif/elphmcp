@@ -5,10 +5,10 @@
  * On supported themes we suppress the theme's own header/footer and print ours at
  * the theme's hook, preserving the theme's content area. adapter_for() maps a
  * template (parent) slug to an adapter key; the render controller wires the hooks.
- * Unsupported themes fall back to the documented emcp_themer_location() tag or the
+ * Unsupported themes fall back to the documented aria_themer_location() tag or the
  * optional full-page-takeover toggle (handled by the render controller).
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   3.1.0
  */
 
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class EMCP_Tools_Themer_Theme_Adapters {
+class Aria_Themer_Theme_Adapters {
 
 	/**
 	 * Supported theme (template) slug => { header, footer } hook names.
@@ -33,7 +33,7 @@ class EMCP_Tools_Themer_Theme_Adapters {
 		 * @param array $map Theme slug => hook config.
 		 */
 		return apply_filters(
-			'emcp_themer_theme_adapters',
+			'aria_themer_theme_adapters',
 			array(
 				'astra'           => array( 'header' => 'astra_header', 'footer' => 'astra_footer' ),
 				'generatepress'   => array( 'header' => 'generate_header', 'footer' => 'generate_footer' ),

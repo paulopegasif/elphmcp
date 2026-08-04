@@ -1,12 +1,12 @@
 /**
  * Sandbox cloud/marketplace button state machine.
  *
- * Each artifact row renders a `.emcp-sb-cloud` cluster carrying its initial
+ * Each artifact row renders a `.aria-sb-cloud` cluster carrying its initial
  * state as JSON in data-state. This script renders the right buttons from that
  * state, refreshes pushed artifacts against the cloud on load, and wires the
  * Save-to-Cloud / Push-update actions.
  *
- * State shape (from EMCP_Tools_Admin::cloud_action_payload):
+ * State shape (from Aria_Admin::cloud_action_payload):
  *   { kind, id, pushed, changed, slug, status, published, has_pending_update,
  *     publish_url, view_url }
  */
@@ -33,17 +33,17 @@
 	// Update a button's label without wiping its dashicon.
 	function setText( el, text ) {
 		if ( ! el ) { return; }
-		var t = el.querySelector( '.emcp-sb-txt' );
+		var t = el.querySelector( '.aria-sb-txt' );
 		if ( t ) { t.textContent = text; } else { el.textContent = text; }
 	}
 
 	function render( cluster, s ) {
 		cluster.__state = s;
-		var save = cluster.querySelector( '.emcp-sb-save' );
-		var pub = cluster.querySelector( '.emcp-sb-publish' );
-		var view = cluster.querySelector( '.emcp-sb-view' );
-		var upd = cluster.querySelector( '.emcp-sb-update' );
-		var tag = cluster.querySelector( '.emcp-sb-tag' );
+		var save = cluster.querySelector( '.aria-sb-save' );
+		var pub = cluster.querySelector( '.aria-sb-publish' );
+		var view = cluster.querySelector( '.aria-sb-view' );
+		var upd = cluster.querySelector( '.aria-sb-update' );
+		var tag = cluster.querySelector( '.aria-sb-tag' );
 
 		// Save to Cloud: primary until published. Once published, updates go
 		// through "Push update" instead.
@@ -93,7 +93,7 @@
 	}
 
 	function msg( cluster, text, isErr ) {
-		var m = cluster.querySelector( '.emcp-sb-msg' );
+		var m = cluster.querySelector( '.aria-sb-msg' );
 		if ( ! m ) { return; }
 		m.textContent = text || '';
 		m.style.color = isErr ? '#b32d2e' : '#2271b1';
@@ -109,22 +109,22 @@
 	}
 
 	document.addEventListener( 'click', function ( e ) {
-		var btn = e.target.closest( '.emcp-sb-save, .emcp-sb-update' );
+		var btn = e.target.closest( '.aria-sb-save, .aria-sb-update' );
 		if ( ! btn ) { return; }
-		var cluster = btn.closest( '.emcp-sb-cloud' );
+		var cluster = btn.closest( '.aria-sb-cloud' );
 		if ( ! cluster ) { return; }
 		e.preventDefault();
 		btn.disabled = true;
 		msg( cluster, '…', false );
 
-		if ( btn.classList.contains( 'emcp-sb-update' ) ) {
+		if ( btn.classList.contains( 'aria-sb-update' ) ) {
 			var note = window.prompt( 'What changed in this update? (optional)' );
 			if ( note === null ) { btn.disabled = false; msg( cluster, '', false ); return; }
-			post( 'emcp_tools_push_update', cluster, { changelog: note } ).then( function ( res ) {
+			post( 'aria_push_update', cluster, { changelog: note } ).then( function ( res ) {
 				btn.disabled = false; handle( res, cluster );
 			} ).catch( function () { btn.disabled = false; msg( cluster, 'Network error.', true ); } );
 		} else {
-			post( 'emcp_tools_backup_artifact', cluster, null ).then( function ( res ) {
+			post( 'aria_backup_artifact', cluster, null ).then( function ( res ) {
 				btn.disabled = false; handle( res, cluster );
 			} ).catch( function () { btn.disabled = false; msg( cluster, 'Network error.', true ); } );
 		}
@@ -133,7 +133,7 @@
 	// Full resync of one cluster: verifies the cloud backup still exists (heals a
 	// stale "Saved" after a cloud-side delete) and refreshes marketplace state.
 	function resync( cluster ) {
-		return post( 'emcp_tools_resync_cloud', cluster, null ).then( function ( res ) {
+		return post( 'aria_resync_cloud', cluster, null ).then( function ( res ) {
 			if ( res && res.success && res.data ) { render( cluster, res.data ); }
 			return res;
 		} );
@@ -148,12 +148,12 @@
 		if ( ! anchor || ! anchor.parentNode ) { return; }
 
 		var bar = document.createElement( 'p' );
-		bar.className = 'emcp-sb-refresh-bar';
+		bar.className = 'aria-sb-refresh-bar';
 		bar.style.margin = '12px 0';
 
 		var btn = document.createElement( 'button' );
 		btn.type = 'button';
-		btn.className = 'button emcp-sb-refresh-all';
+		btn.className = 'button aria-sb-refresh-all';
 		var ico = document.createElement( 'span' );
 		ico.className = 'dashicons dashicons-update';
 		ico.setAttribute( 'aria-hidden', 'true' );
@@ -162,7 +162,7 @@
 		btn.appendChild( document.createTextNode( ' Refresh cloud status' ) );
 
 		var note = document.createElement( 'span' );
-		note.className = 'emcp-sb-refresh-msg';
+		note.className = 'aria-sb-refresh-msg';
 		note.style.marginLeft = '10px';
 		note.style.color = '#2271b1';
 
@@ -185,7 +185,7 @@
 	}
 
 	function init() {
-		var clusters = document.querySelectorAll( '.emcp-sb-cloud' );
+		var clusters = document.querySelectorAll( '.aria-sb-cloud' );
 		Array.prototype.forEach.call( clusters, function ( cluster ) {
 			var s;
 			try { s = JSON.parse( cluster.getAttribute( 'data-state' ) || '{}' ); } catch ( err ) { s = {}; }
@@ -193,7 +193,7 @@
 			// Pushed artifacts may have gained a listing (published on the website)
 			// since last time — refresh their state in the background.
 			if ( s.pushed ) {
-				post( 'emcp_tools_marketplace_state', cluster, null ).then( function ( res ) {
+				post( 'aria_marketplace_state', cluster, null ).then( function ( res ) {
 					if ( res && res.success && res.data ) { render( cluster, res.data ); }
 				} ).catch( function () {} );
 			}

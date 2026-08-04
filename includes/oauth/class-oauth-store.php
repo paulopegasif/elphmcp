@@ -4,7 +4,7 @@
  * tables; short-lived authorization codes live in transients. Tokens and codes
  * are stored SHA-256-hashed (never in the clear).
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   3.4.1
  */
 
@@ -17,17 +17,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.1
  */
-class EMCP_Tools_OAuth_Store {
+class Aria_OAuth_Store {
 
 	const DB_VERSION        = 1;
-	const DB_VERSION_OPTION = 'emcp_tools_oauth_db_version';
+	const DB_VERSION_OPTION = 'aria_oauth_db_version';
 	// Authorization-code lifetime. Kept short per the OAuth spec (RFC 6749
 	// §4.1.2 recommends a maximum of ~10 min), but generous enough for CLI MCP
 	// clients that print the URL and require a manual copy-paste of the code
 	// (e.g. OpenClaw), where 60s was easy to miss. The code stays single-use and
 	// PKCE-bound; only the window widened.
 	const CODE_TTL          = 300;              // seconds (5 minutes)
-	const CODE_PREFIX       = 'emcp_oauth_code_';
+	const CODE_PREFIX       = 'aria_oauth_code_';
 
 	/**
 	 * Registered-clients table name.
@@ -36,7 +36,7 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function clients_table(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'emcp_oauth_clients';
+		return $wpdb->prefix . 'aria_oauth_clients';
 	}
 
 	/**
@@ -46,7 +46,7 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function tokens_table(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'emcp_oauth_tokens';
+		return $wpdb->prefix . 'aria_oauth_tokens';
 	}
 
 	/**
@@ -115,7 +115,7 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function create_client( string $name, array $redirect_uris, int $user_id = 0 ): array {
 		global $wpdb;
-		$client_id = EMCP_Tools_OAuth_Util::generate_client_id();
+		$client_id = Aria_OAuth_Util::generate_client_id();
 		$uris      = array_values( array_unique( array_filter( array_map( 'strval', $redirect_uris ) ) ) );
 
 		$wpdb->insert(
@@ -171,8 +171,8 @@ class EMCP_Tools_OAuth_Store {
 	 * @return string The raw authorization code to hand to the client.
 	 */
 	public static function issue_code( array $payload ): string {
-		$code = EMCP_Tools_OAuth_Util::generate_token();
-		set_transient( self::CODE_PREFIX . EMCP_Tools_OAuth_Util::hash_token( $code ), $payload, self::CODE_TTL );
+		$code = Aria_OAuth_Util::generate_token();
+		set_transient( self::CODE_PREFIX . Aria_OAuth_Util::hash_token( $code ), $payload, self::CODE_TTL );
 		return $code;
 	}
 
@@ -184,7 +184,7 @@ class EMCP_Tools_OAuth_Store {
 	 * @return array|null
 	 */
 	public static function consume_code( string $code ) {
-		$key     = self::CODE_PREFIX . EMCP_Tools_OAuth_Util::hash_token( $code );
+		$key     = self::CODE_PREFIX . Aria_OAuth_Util::hash_token( $code );
 		$payload = get_transient( $key );
 		if ( false === $payload || ! is_array( $payload ) ) {
 			return null;
@@ -210,11 +210,11 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function issue_token( string $type, string $client_id, int $user_id, string $scopes, int $ttl, ?int $refresh_of = null ): array {
 		global $wpdb;
-		$token = EMCP_Tools_OAuth_Util::generate_token();
+		$token = Aria_OAuth_Util::generate_token();
 		$wpdb->insert(
 			self::tokens_table(),
 			array(
-				'token_hash' => EMCP_Tools_OAuth_Util::hash_token( $token ),
+				'token_hash' => Aria_OAuth_Util::hash_token( $token ),
 				'token_type' => $type,
 				'client_id'  => $client_id,
 				'user_id'    => $user_id,
@@ -240,7 +240,7 @@ class EMCP_Tools_OAuth_Store {
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT * FROM ' . self::tokens_table() . ' WHERE token_hash = %s AND token_type = %s AND expires_at > %d',
-				EMCP_Tools_OAuth_Util::hash_token( $token ),
+				Aria_OAuth_Util::hash_token( $token ),
 				$type,
 				time()
 			),

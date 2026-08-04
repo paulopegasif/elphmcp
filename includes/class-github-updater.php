@@ -9,10 +9,10 @@
  * so free users update straight from Dashboard → Updates / the Plugins screen,
  * exactly like a wordpress.org plugin.
  *
- * Premium builds ship the `.emcp-pro` marker and let Freemius handle updates —
+ * Premium builds ship the `.aria-pro` marker and let Freemius handle updates —
  * this updater self-disables there (see init()).
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   3.1.0
  */
 
@@ -25,13 +25,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class EMCP_Tools_GitHub_Updater {
+class Aria_GitHub_Updater {
 
 	/** GitHub `owner/repo` the free releases live on. */
 	const REPO = 'msrbuilds/elementor-mcp';
 
 	/** Transient caching the parsed latest-release payload (limits API hits). */
-	const TRANSIENT = 'emcp_tools_github_release';
+	const TRANSIENT = 'aria_github_release';
 
 	/** How long to cache a successful release lookup. */
 	const CACHE_TTL = 6 * HOUR_IN_SECONDS;
@@ -40,10 +40,10 @@ class EMCP_Tools_GitHub_Updater {
 	const CACHE_TTL_FAIL = 2 * HOUR_IN_SECONDS;
 
 	/** Matches the free release ZIP asset (never the Pro zip, which isn't on GitHub). */
-	const ASSET_PATTERN = '/^emcp-tools-[0-9].*\.zip$/i';
+	const ASSET_PATTERN = '/^aria-[0-9].*\.zip$/i';
 
 	/**
-	 * The installed plugin folder slug (e.g. `emcp-tools` or `elementor-mcp`),
+	 * The installed plugin folder slug (e.g. `aria` or `elementor-mcp`),
 	 * used as the `plugins_api` slug and the target extraction directory.
 	 *
 	 * @var string
@@ -51,12 +51,12 @@ class EMCP_Tools_GitHub_Updater {
 	private $slug;
 
 	public function __construct() {
-		$this->slug = dirname( EMCP_TOOLS_BASENAME );
+		$this->slug = dirname( ARIA_BASENAME );
 	}
 
 	/**
 	 * Register the update hooks — but only for the FREE build. On premium builds
-	 * (the `.emcp-pro` marker is present and Freemius reports is_premium) Freemius
+	 * (the `.aria-pro` marker is present and Freemius reports is_premium) Freemius
 	 * owns updates, so we stay out of the way to avoid a double-updater conflict.
 	 *
 	 * @return void
@@ -82,13 +82,13 @@ class EMCP_Tools_GitHub_Updater {
 	 * @return array{current:string,latest:string,update_available:bool,update_url:string}
 	 */
 	public static function current_update_status(): array {
-		$current = EMCP_TOOLS_VERSION;
+		$current = ARIA_VERSION;
 		$latest  = $current;
 		$update  = false;
 
 		$transient = get_site_transient( 'update_plugins' );
-		if ( is_object( $transient ) && ! empty( $transient->response[ EMCP_TOOLS_BASENAME ]->new_version ) ) {
-			$candidate = (string) $transient->response[ EMCP_TOOLS_BASENAME ]->new_version;
+		if ( is_object( $transient ) && ! empty( $transient->response[ ARIA_BASENAME ]->new_version ) ) {
+			$candidate = (string) $transient->response[ ARIA_BASENAME ]->new_version;
 			if ( version_compare( $candidate, $current, '>' ) ) {
 				$latest = $candidate;
 				$update = true;
@@ -109,10 +109,10 @@ class EMCP_Tools_GitHub_Updater {
 	 * @return bool
 	 */
 	private function is_premium_build(): bool {
-		if ( file_exists( EMCP_TOOLS_DIR . '.emcp-pro' ) ) {
+		if ( file_exists( ARIA_DIR . '.aria-pro' ) ) {
 			return true;
 		}
-		return function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->is_premium();
+		return true;
 	}
 
 	/**
@@ -134,21 +134,21 @@ class EMCP_Tools_GitHub_Updater {
 		}
 
 		// Compare against the version WordPress freshly parsed from the plugin
-		// header ($transient->checked), NOT the EMCP_TOOLS_VERSION constant. Right
+		// header ($transient->checked), NOT the ARIA_VERSION constant. Right
 		// after a self-update the old plugin file is still loaded in this request
 		// (and may be OPcache-cached), so the constant still reads the OLD version
 		// and we'd wrongly keep offering the update the user just installed. The
 		// `checked` map is rebuilt from the on-disk headers after the update, so
 		// it reflects the true installed version. Fall back to the constant when
 		// WordPress hasn't populated `checked` (e.g. a bare transient).
-		$installed = ( isset( $transient->checked ) && is_array( $transient->checked ) && ! empty( $transient->checked[ EMCP_TOOLS_BASENAME ] ) )
-			? (string) $transient->checked[ EMCP_TOOLS_BASENAME ]
-			: EMCP_TOOLS_VERSION;
+		$installed = ( isset( $transient->checked ) && is_array( $transient->checked ) && ! empty( $transient->checked[ ARIA_BASENAME ] ) )
+			? (string) $transient->checked[ ARIA_BASENAME ]
+			: ARIA_VERSION;
 
 		$item = (object) array(
 			'id'            => 'github.com/' . self::REPO,
 			'slug'          => $this->slug,
-			'plugin'        => EMCP_TOOLS_BASENAME,
+			'plugin'        => ARIA_BASENAME,
 			'new_version'   => $release['version'],
 			'url'           => 'https://github.com/' . self::REPO,
 			'package'       => $release['package'],
@@ -167,14 +167,14 @@ class EMCP_Tools_GitHub_Updater {
 			if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
 				$transient->response = array();
 			}
-			$transient->response[ EMCP_TOOLS_BASENAME ] = $item;
-			unset( $transient->no_update[ EMCP_TOOLS_BASENAME ] );
+			$transient->response[ ARIA_BASENAME ] = $item;
+			unset( $transient->no_update[ ARIA_BASENAME ] );
 		} else {
 			// Up to date — populate no_update so the Plugins screen reflects it.
 			if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
 				$transient->no_update = array();
 			}
-			$transient->no_update[ EMCP_TOOLS_BASENAME ] = $item;
+			$transient->no_update[ ARIA_BASENAME ] = $item;
 		}
 
 		return $transient;
@@ -202,7 +202,7 @@ class EMCP_Tools_GitHub_Updater {
 		}
 
 		$info                = new stdClass();
-		$info->name          = 'EMCP Tools';
+		$info->name          = 'Aria';
 		$info->slug          = $this->slug;
 		$info->version       = $release['version'];
 		$info->author        = '<a href="https://msrbuilds.com">Mian Shahzad Raza</a>';
@@ -224,7 +224,7 @@ class EMCP_Tools_GitHub_Updater {
 	/**
 	 * Ensure the extracted release folder is renamed to the installed plugin
 	 * folder before WordPress moves it into place. The free ZIP unpacks to
-	 * `emcp-tools/`; a site whose folder differs (e.g. a `git clone` named
+	 * `aria/`; a site whose folder differs (e.g. a `git clone` named
 	 * `elementor-mcp`) would otherwise get a second, orphaned plugin copy.
 	 *
 	 * @param string      $source        Extracted source directory.
@@ -237,7 +237,7 @@ class EMCP_Tools_GitHub_Updater {
 		global $wp_filesystem;
 
 		// Only touch OUR update.
-		if ( empty( $args['plugin'] ) || EMCP_TOOLS_BASENAME !== $args['plugin'] ) {
+		if ( empty( $args['plugin'] ) || ARIA_BASENAME !== $args['plugin'] ) {
 			return $source;
 		}
 		if ( ! $wp_filesystem ) {
@@ -254,8 +254,8 @@ class EMCP_Tools_GitHub_Updater {
 		}
 
 		return new WP_Error(
-			'emcp_tools_rename_failed',
-			__( 'Could not rename the downloaded EMCP Tools folder during the update.', 'emcp-tools' )
+			'aria_rename_failed',
+			__( 'Could not rename the downloaded Aria folder during the update.', 'aria' )
 		);
 	}
 
@@ -272,7 +272,7 @@ class EMCP_Tools_GitHub_Updater {
 			return;
 		}
 		$plugins = (array) ( $data['plugins'] ?? array() );
-		if ( ! in_array( EMCP_TOOLS_BASENAME, $plugins, true ) ) {
+		if ( ! in_array( ARIA_BASENAME, $plugins, true ) ) {
 			return;
 		}
 
@@ -284,7 +284,7 @@ class EMCP_Tools_GitHub_Updater {
 		// next scheduled check. (WP rebuilds the rest on the next request.)
 		$updates = get_site_transient( 'update_plugins' );
 		if ( is_object( $updates ) ) {
-			unset( $updates->response[ EMCP_TOOLS_BASENAME ] );
+			unset( $updates->response[ ARIA_BASENAME ] );
 			set_site_transient( 'update_plugins', $updates );
 		}
 	}
@@ -308,7 +308,7 @@ class EMCP_Tools_GitHub_Updater {
 				'timeout' => 15,
 				'headers' => array(
 					'Accept'     => 'application/vnd.github+json',
-					'User-Agent' => 'EMCP-Tools-Updater/' . EMCP_TOOLS_VERSION,
+					'User-Agent' => 'Aria-Tools-Updater/' . ARIA_VERSION,
 				),
 			)
 		);
@@ -370,7 +370,7 @@ class EMCP_Tools_GitHub_Updater {
 		if ( ! function_exists( 'get_plugin_data' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
-		$data = get_plugin_data( EMCP_TOOLS_DIR . basename( EMCP_TOOLS_BASENAME ), false, false );
+		$data = get_plugin_data( ARIA_DIR . basename( ARIA_BASENAME ), false, false );
 		$map  = array(
 			'Tested up to'     => 'Tested up to',
 			'Requires at least' => 'RequiresWP',
@@ -388,8 +388,8 @@ class EMCP_Tools_GitHub_Updater {
 	 */
 	private function plugin_icons(): array {
 		return array(
-			'1x'      => EMCP_TOOLS_URL . 'assets/img/icon-sm.png',
-			'default' => EMCP_TOOLS_URL . 'assets/img/icon-sm.png',
+			'1x'      => ARIA_URL . 'assets/img/logo.svg',
+			'default' => ARIA_URL . 'assets/img/logo.svg',
 		);
 	}
 
@@ -404,7 +404,7 @@ class EMCP_Tools_GitHub_Updater {
 	private function render_changelog( string $markdown, string $html_url ): string {
 		$markdown = trim( $markdown );
 		if ( '' === $markdown ) {
-			$body = '<p>' . esc_html__( 'See the full release notes on GitHub.', 'emcp-tools' ) . '</p>';
+			$body = '<p>' . esc_html__( 'See the full release notes on GitHub.', 'aria' ) . '</p>';
 		} else {
 			// Light markdown → HTML: headings, list bullets, paragraphs. Escaped first.
 			$lines = preg_split( '/\r\n|\r|\n/', $markdown );
@@ -444,7 +444,7 @@ class EMCP_Tools_GitHub_Updater {
 		}
 
 		$body .= '<p><a href="' . esc_url( $html_url ) . '" target="_blank" rel="noopener noreferrer">'
-			. esc_html__( 'View full release notes on GitHub →', 'emcp-tools' ) . '</a></p>';
+			. esc_html__( 'View full release notes on GitHub →', 'aria' ) . '</a></p>';
 
 		return $body;
 	}

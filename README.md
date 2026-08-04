@@ -1,92 +1,102 @@
 <h1 align="center">
-  <img src="assets/img/icon-sm.png" width="72" alt="EMCP Tools logo"><br>
-  MCP Tools for WordPress &amp; Page Builders
+  <img src="assets/img/logo.svg" width="72" alt="Aria logo"><br>
+  Aria
 </h1>
 
 <div align="center">
 
-[![Version](https://img.shields.io/github/v/release/msrbuilds/elementor-mcp?label=version&color=blue)](https://github.com/msrbuilds/elementor-mcp/releases)
+**WordPress as an MCP server — fully open source, no paid tier.**
+
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-8892BF.svg)](https://php.net)
 [![WordPress](https://img.shields.io/badge/WordPress-%3E%3D6.9-21759B.svg)](https://wordpress.org)
-[![MCP Tools](https://img.shields.io/badge/MCP_Tools-200%2B-orange.svg)](https://emcptools.com/docs/tools/overview/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![GitHub Issues](https://img.shields.io/github/issues/msrbuilds/elementor-mcp)](https://github.com/msrbuilds/elementor-mcp/issues)
-[![GitHub Stars](https://img.shields.io/github/stars/msrbuilds/elementor-mcp?style=social)](https://github.com/msrbuilds/elementor-mcp)
-
-**[Docs](https://emcptools.com/docs/) · [Integrations](https://emcptools.com/integrations/) · [Changelog](https://emcptools.com/changelog) · [Pro](https://emcptools.com/pricing)**
 
 </div>
 
-Turn your WordPress site into something an AI agent can actually operate.
+Aria turns your WordPress site into something an AI agent can actually operate —
+and, uniquely, **verify**. Claude, Cursor, or any MCP client can build Elementor
+and Gutenberg pages, write content, manage plugins and users, audit performance
+and security, then *render the result and look at it*.
 
-EMCP Tools is a WordPress plugin that exposes your site as **[MCP](https://modelcontextprotocol.io/) tools**, so Claude, Cursor, and any other MCP client can build Elementor pages, write content, manage plugins and users, audit performance and security, and drive the plugins you already run. It builds on the [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter), which ships bundled.
+Built on the [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter)
+and the WordPress Abilities API, both bundled.
 
-<img width="1995" height="1141" alt="EMCP Tools admin" src="https://github.com/user-attachments/assets/06ab916a-0146-4a5f-828c-d5aa409cb072" />
+> **Aria is a fork of [EMCP Tools](https://github.com/msrbuilds/elementor-mcp)**
+> by Mian Shahzad Raza (GPL-2.0-or-later), which deserves the credit for the
+> foundation. See [NOTICE](NOTICE) for full attribution and how Aria diverges.
+> If you want a commercially supported product, buy their Pro tier.
 
-> **EMCP Pro, 25% off for the GitHub community**: use code **`MSRGIT`** at [emcptools.com/pricing](https://emcptools.com/pricing).
+## What makes Aria different
+
+| | EMCP Tools | Aria |
+|---|---|---|
+| License model | Open-core (free + proprietary Pro) | **Fully GPL, no paid tier** |
+| SEO / a11y / form / builder tools | Pro only | **Included** |
+| AI Chat in WP, Project Memory | Pro only | **Included** |
+| Agent sees what it built | ✗ | **✓ render → screenshot → diff** |
+
+## Status
+
+**Early development.** The forked foundation works; the reimplemented feature
+set and the visual loop are in progress. Not yet recommended for production.
+
+- [x] Fork, rebrand, license cleanup — no Freemius, no gates
+- [ ] Reimplement the previously-Pro feature set under GPL
+- [ ] Visual verification loop (render / screenshot / diff)
 
 ## What it does
 
-**Build pages.** The full Elementor workflow, containers, widgets, templates, global styles, and atomic elements for Elementor 4.0+. Also Gutenberg blocks, and a builder-agnostic theme builder for headers, footers, and archives.
+**Build pages.** The full Elementor workflow — containers, widgets, templates,
+global styles, and atomic elements for Elementor 4.0+. Also Gutenberg blocks and
+a builder-agnostic theme builder for headers, footers, and archives.
 
-**Run the site.** Content and taxonomies, media, users, settings, plugins and themes, nav menus, the filesystem, and the database, all over MCP.
+**Run the site.** Content and taxonomies, media, users, settings, plugins and
+themes, nav menus, the filesystem, and the database — all over MCP.
 
-**Understand and undo.** One-call page snapshots, content search across your own pages and templates, a change ledger with rollback, and read-only performance and security scans that return a scored report.
+**Understand and undo.** One-call page snapshots, content search across pages and
+templates, a change ledger with rollback, and read-only performance and security
+scans that return a scored report.
 
-**Speak your plugins.** Integrations that register only when the plugin is active: ACF, Meta Box, WooCommerce, 8 form builders, 7 SEO plugins, and the Elementor addon packs. See the [integrations directory](https://emcptools.com/integrations/).
+**Speak your plugins.** Integrations that register only when the plugin is
+active: ACF, Meta Box, WooCommerce, form builders, SEO plugins, and Elementor
+addon packs.
 
-Elementor is **optional**. Every WordPress domain works without it; installing Elementor unlocks the page-building family.
-
-→ **[Full tool reference](https://emcptools.com/docs/tools/overview/)**
+Elementor is **optional** — every WordPress domain works without it.
 
 ## Install
 
-1. Download the latest `emcp-tools-*.zip` from [Releases](https://github.com/msrbuilds/elementor-mcp/releases/).
-2. In WordPress: **Plugins → Add New → Upload Plugin**, then activate.
-3. Open the **EMCP Tools** menu in the admin sidebar.
+Requires WordPress 6.9+ and PHP 8.1+. Elementor 3.20+ is optional (4.0+ for
+atomic elements). The MCP Adapter and Abilities API need no separate install.
 
-Free installs update in place from **Dashboard → Updates**.
+```bash
+git clone https://github.com/paulosilva/aria.git wp-content/plugins/aria
+cd wp-content/plugins/aria && composer install --no-dev
+```
 
-**Requires** WordPress 6.9+ and PHP 8.1+. Elementor 3.20+ is optional (4.0+ for atomic elements). The MCP Adapter and Abilities API need no separate install.
-
-→ [Installation guide](https://emcptools.com/docs/getting-started/installation/) · [Requirements](https://emcptools.com/docs/getting-started/requirements/)
-
-## Connect your AI client
-
-The **Connection** tab in the admin generates a ready-to-paste config for your client, including a one-click `.mcpb` bundle for Claude Desktop. That is the fastest route, and it fills in your site URL and credentials for you.
-
-Step-by-step guides per client:
-
-[Claude Code](https://emcptools.com/docs/connecting/claude-code/) · [Claude Desktop](https://emcptools.com/docs/connecting/claude-desktop/) · [Cursor](https://emcptools.com/docs/connecting/cursor/) · [VS Code](https://emcptools.com/docs/connecting/vscode/) · [Antigravity](https://emcptools.com/docs/connecting/antigravity/) · [ChatGPT](https://emcptools.com/docs/connecting/chatgpt-app/) · [WP-CLI](https://emcptools.com/docs/connecting/wp-cli/) · [OAuth](https://emcptools.com/docs/connecting/oauth/) · [Multiple sites](https://emcptools.com/docs/connecting/multiple-sites/)
-
-Tools not showing up? Start with [no tools appearing](https://emcptools.com/docs/troubleshooting/no-tools-appearing/) or [tool cap exceeded](https://emcptools.com/docs/troubleshooting/tool-cap-exceeded/).
+Then activate from **Plugins**, and open the **Aria** menu.
 
 ## Safe by default
 
-Every tool runs a real WordPress capability check before it does anything, so an agent can only do what the authenticating user could do by hand.
+Every tool runs a real WordPress capability check before it does anything, so an
+agent can only do what the authenticating user could do by hand.
 
-Anything that writes, deletes, or renders site-wide **ships disabled** and is opt-in from **EMCP Tools → Tools**. Destructive operations additionally require an explicit `confirm: true`. Administrators cannot be edited over MCP, there is no delete-user tool, and filesystem access is confined to the WordPress root with automatic backups and an audit log.
+Anything that writes, deletes, or renders site-wide **ships disabled** and is
+opt-in. Destructive operations additionally require an explicit `confirm: true`.
+Administrators cannot be edited over MCP, there is no delete-user tool, and
+filesystem access is confined to the WordPress root with automatic backups and
+an audit log.
 
-→ [Permission model](https://emcptools.com/docs/tools/overview/#permission-model)
+## Multi-site proxy
 
-## Sample prompts
-
-The [`prompts/`](prompts/) directory has five complete landing-page blueprints, design system, structure, images, and animations, that build an entire page from a single paste: [Local Business](prompts/LOCAL_BUSINESS.md), [Dental Clinic](prompts/DENTAL_CLINIC.md), [Developer Portfolio](prompts/WEB_DEVELOPER_PORTFOLIO.md), [Hair Salon](prompts/HAIR_SALON.md), [Car Wash](prompts/CAR_WASH.md).
-
-A library of 50+ industry-specific prompts is included with [Pro](https://emcptools.com/pricing).
+`bin/mcp-proxy.mjs` is a stdio MCP proxy that can front several WordPress sites
+and switch between them with the `aria_use_site` tool. See [bin/README.md](bin/README.md).
 
 ## Contributing
 
-Bug reports, feature requests, and pull requests are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-1. Fork the repo
-2. Create a branch (`git checkout -b feature/amazing-tool`)
-3. Make your changes and test locally
-4. Open a Pull Request
-
-**Contributors**: [@msrbuilds](https://github.com/msrbuilds) (author and maintainer)
+Bug reports, feature requests, and pull requests are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[GNU General Public License v2.0 or later](LICENSE).
+[GNU General Public License v2.0 or later](LICENSE) — same as upstream, as the
+GPL requires.

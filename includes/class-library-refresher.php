@@ -7,7 +7,7 @@
  * clicking "Sync Library". The fetcher classes live under admin/ and aren't
  * loaded in cron, so each callback requires its fetcher on demand.
  *
- * @package EMCP_Tools
+ * @package Aria
  * @since   2.1.0 (extracted from the bootstrap file)
  */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 2.1.0
  */
-class EMCP_Tools_Library_Refresher {
+class Aria_Library_Refresher {
 
 	/**
 	 * Hooks the scheduled refresh events. Registered unconditionally (cron runs
@@ -29,8 +29,8 @@ class EMCP_Tools_Library_Refresher {
 	 * @since 2.1.0
 	 */
 	public static function register(): void {
-		add_action( 'emcp_tools_refresh_pro_prompts', array( __CLASS__, 'refresh_prompts' ) );
-		add_action( 'emcp_tools_refresh_pro_brand_kits', array( __CLASS__, 'refresh_brand_kits' ) );
+		add_action( 'aria_refresh_pro_prompts', array( __CLASS__, 'refresh_prompts' ) );
+		add_action( 'aria_refresh_pro_brand_kits', array( __CLASS__, 'refresh_brand_kits' ) );
 	}
 
 	/**
@@ -39,12 +39,9 @@ class EMCP_Tools_Library_Refresher {
 	 * @since 2.1.0
 	 */
 	public static function refresh_prompts(): void {
-		if ( ! function_exists( 'emcp_tools_fs' ) ) {
-			return;
-		}
-		require_once EMCP_TOOLS_DIR . 'includes/admin/class-pro-prompts.php';
-		if ( class_exists( 'EMCP_Tools_Pro_Prompts' ) && EMCP_Tools_Pro_Prompts::user_has_access() ) {
-			EMCP_Tools_Pro_Prompts::get_bundle( true );
+		require_once ARIA_DIR . 'includes/admin/class-pro-prompts.php';
+		if ( class_exists( 'Aria_Pro_Prompts' ) && Aria_Pro_Prompts::user_has_access() ) {
+			Aria_Pro_Prompts::get_bundle( true );
 		}
 	}
 
@@ -54,12 +51,9 @@ class EMCP_Tools_Library_Refresher {
 	 * @since 2.1.0
 	 */
 	public static function refresh_brand_kits(): void {
-		if ( ! function_exists( 'emcp_tools_fs' ) ) {
-			return;
-		}
-		require_once EMCP_TOOLS_DIR . 'includes/admin/class-pro-brand-kits.php';
-		if ( class_exists( 'EMCP_Tools_Pro_Brand_Kits' ) && EMCP_Tools_Pro_Brand_Kits::user_has_access() ) {
-			EMCP_Tools_Pro_Brand_Kits::get_bundle( true );
+		require_once ARIA_DIR . 'includes/admin/class-pro-brand-kits.php';
+		if ( class_exists( 'Aria_Pro_Brand_Kits' ) && Aria_Pro_Brand_Kits::user_has_access() ) {
+			Aria_Pro_Brand_Kits::get_bundle( true );
 		}
 	}
 }

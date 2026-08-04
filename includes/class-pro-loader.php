@@ -5,19 +5,19 @@
  * The free plugin ships without any Pro file. Every Pro require + every Pro
  * instantiation/hook-wire goes through here, each guarded by file_exists /
  * class_exists, so the free plugin runs with zero Pro references and no fatals.
- * The runtime can_use_premium_code() license gate remains inside each Pro unit.
+ * There is no license gate: every unit loads whenever its file is present.
  *
  * Dual-root path resolution lets the same code serve two layouts:
- *   1. EMCP_TOOLS_DIR . $rel          — premium BUILD (pro/* overlaid onto plugin paths)
- *   2. EMCP_TOOLS_DIR . 'pro/' . $rel — DEV checkout (private submodule at pro/)
+ *   1. ARIA_DIR . $rel          — premium BUILD (pro/* overlaid onto plugin paths)
+ *   2. ARIA_DIR . 'pro/' . $rel — DEV checkout (private submodule at pro/)
  * so developers edit files in pro/ directly with no in-place copies or sync.
  *
- * @package EMCP_Tools
+ * @package Aria
  */
 
 defined( 'ABSPATH' ) || exit;
 
-final class EMCP_Tools_Pro_Loader {
+final class Aria_Pro_Loader {
 
 	/** Pro class files, in load order. Relative to the Pro root. */
 	private const FILES = array(
@@ -103,7 +103,7 @@ final class EMCP_Tools_Pro_Loader {
 	 * @return string Absolute path, or '' when the file exists in neither root.
 	 */
 	public static function path( string $rel ): string {
-		foreach ( array( EMCP_TOOLS_DIR . $rel, EMCP_TOOLS_DIR . 'pro/' . $rel ) as $candidate ) {
+		foreach ( array( ARIA_DIR . $rel, ARIA_DIR . 'pro/' . $rel ) as $candidate ) {
 			if ( is_readable( $candidate ) ) {
 				return $candidate;
 			}
@@ -113,17 +113,17 @@ final class EMCP_Tools_Pro_Loader {
 
 	/**
 	 * URL twin of path() — for enqueuing Pro assets (ai-chat.js/css).
-	 * Uses EMCP_TOOLS_URL (emcp-tools.php); there is no EMCP_TOOLS_FILE constant.
+	 * Uses ARIA_URL (aria.php); there is no ARIA_FILE constant.
 	 *
 	 * @param string $rel Path relative to the Pro root.
 	 * @return string Asset URL, or '' when the asset exists in neither root.
 	 */
 	public static function url( string $rel ): string {
-		if ( is_readable( EMCP_TOOLS_DIR . $rel ) ) {
-			return EMCP_TOOLS_URL . $rel;
+		if ( is_readable( ARIA_DIR . $rel ) ) {
+			return ARIA_URL . $rel;
 		}
-		if ( is_readable( EMCP_TOOLS_DIR . 'pro/' . $rel ) ) {
-			return EMCP_TOOLS_URL . 'pro/' . $rel;
+		if ( is_readable( ARIA_DIR . 'pro/' . $rel ) ) {
+			return ARIA_URL . 'pro/' . $rel;
 		}
 		return '';
 	}
@@ -131,7 +131,7 @@ final class EMCP_Tools_Pro_Loader {
 	/**
 	 * Cache-busting version for a Pro asset: its modification time.
 	 *
-	 * Keyed on the file, not on EMCP_TOOLS_VERSION, so an edited asset is picked
+	 * Keyed on the file, not on ARIA_VERSION, so an edited asset is picked
 	 * up without a version bump. Previously this fell back to the plugin version
 	 * unless WP_DEBUG was on, which meant an unreleased JS/CSS change was served
 	 * from the browser cache on any non-debug install — including a dev site.
@@ -151,7 +151,7 @@ final class EMCP_Tools_Pro_Loader {
 				return (string) $mtime;
 			}
 		}
-		return EMCP_TOOLS_VERSION;
+		return ARIA_VERSION;
 	}
 
 	/** True when the private Pro overlay is present (either root). */
@@ -181,40 +181,37 @@ final class EMCP_Tools_Pro_Loader {
 
 	/** Wire Pro runtime hooks, each guarded by class_exists. */
 	public static function wire_runtime_hooks(): void {
-		// AI Chat runtime wiring now lives in EMCP_Tools_AI_Chat_Module::register(),
+		// AI Chat runtime wiring now lives in Aria_AI_Chat_Module::register(),
 		// booted by the modules registry only when the module is active.
 
-		// EMCP Themer Pro power-ups: attach granular matchers, priority ranking,
+		// Aria Themer Pro power-ups: attach granular matchers, priority ranking,
 		// unlimited quota, and granular selectors to the free seams (license-gated).
-		if ( class_exists( 'EMCP_Tools_Themer_Pro' ) ) {
-			EMCP_Tools_Themer_Pro::init();
+		if ( class_exists( 'Aria_Themer_Pro' ) ) {
+			Aria_Themer_Pro::init();
 		}
 
 		// Agent-facing skills (read-side): hook the discovery-context catalog.
-		if ( class_exists( 'EMCP_Tools_Skill_Catalog' ) ) {
-			EMCP_Tools_Skill_Catalog::init();
+		if ( class_exists( 'Aria_Skill_Catalog' ) ) {
+			Aria_Skill_Catalog::init();
 		}
 
 		// Page-snapshot Pro sections (a11y + deep seo) attach to the free seam.
-		if ( class_exists( 'EMCP_Tools_Page_Snapshot_Pro' ) ) {
-			EMCP_Tools_Page_Snapshot_Pro::init();
+		if ( class_exists( 'Aria_Page_Snapshot_Pro' ) ) {
+			Aria_Page_Snapshot_Pro::init();
 		}
 	}
 
 	/** Wire Pro admin hooks, each guarded by class_exists. */
 	public static function wire_admin_hooks(): void {
 		// AI Chat admin page + Elementor editor are wired by the AI Chat module.
-		if ( ! function_exists( 'emcp_tools_fs' ) ) {
-			return;
+		if ( class_exists( 'Aria_Pro_Ajax' ) ) {
+			Aria_Pro_Ajax::register();
 		}
-		if ( class_exists( 'EMCP_Tools_Pro_Ajax' ) ) {
-			EMCP_Tools_Pro_Ajax::register();
+		if ( class_exists( 'Aria_Pro_Prompts' ) && method_exists( 'Aria_Pro_Prompts', 'register_download' ) ) {
+			Aria_Pro_Prompts::register_download();
 		}
-		if ( class_exists( 'EMCP_Tools_Pro_Prompts' ) && method_exists( 'EMCP_Tools_Pro_Prompts', 'register_download' ) ) {
-			EMCP_Tools_Pro_Prompts::register_download();
-		}
-		if ( class_exists( 'EMCP_Tools_Pro_Skills' ) ) {
-			( new EMCP_Tools_Pro_Skills() )->init();
+		if ( class_exists( 'Aria_Pro_Skills' ) ) {
+			( new Aria_Pro_Skills() )->init();
 		}
 	}
 
@@ -223,22 +220,22 @@ final class EMCP_Tools_Pro_Loader {
 	 * modules yet); the private overlay will instantiate + register them here,
 	 * each guarded by class_exists, when the first Pro module lands.
 	 *
-	 * @param EMCP_Tools_Modules_Registry $registry The shared registry.
+	 * @param Aria_Modules_Registry $registry The shared registry.
 	 */
-	public static function register_modules( EMCP_Tools_Modules_Registry $registry ): void {
+	public static function register_modules( Aria_Modules_Registry $registry ): void {
 		$path = self::path( 'includes/modules/class-ai-chat-module.php' );
 		if ( '' !== $path ) {
 			require_once $path;
-			if ( class_exists( 'EMCP_Tools_AI_Chat_Module' ) ) {
-				$registry->register( new EMCP_Tools_AI_Chat_Module() );
+			if ( class_exists( 'Aria_AI_Chat_Module' ) ) {
+				$registry->register( new Aria_AI_Chat_Module() );
 			}
 		}
 
 		$memory_path = self::path( 'includes/modules/class-memory-module.php' );
 		if ( '' !== $memory_path ) {
 			require_once $memory_path;
-			if ( class_exists( 'EMCP_Tools_Memory_Module' ) ) {
-				$registry->register( new EMCP_Tools_Memory_Module() );
+			if ( class_exists( 'Aria_Memory_Module' ) ) {
+				$registry->register( new Aria_Memory_Module() );
 			}
 		}
 	}

@@ -1,6 +1,6 @@
 {
-    "name": "developer/elementor-mcp",
-    "description": "MCP Tools for Elementor Plugin",
+    "name": "aria/aria",
+    "description": "Aria — WordPress as an MCP server for AI agents, with visual verification.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {

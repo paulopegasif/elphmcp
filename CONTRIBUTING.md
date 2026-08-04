@@ -1,4 +1,4 @@
-# Contributing to EMCP Tools
+# Contributing to Aria
 
 Thanks for being here. Bug reports, docs fixes, prompts, and new tools are all genuinely useful, and you don't need to write PHP to help.
 
@@ -7,7 +7,7 @@ Thanks for being here. Bug reports, docs fixes, prompts, and new tools are all g
 - **Want a plugin supported?** [Request an integration](https://github.com/msrbuilds/elementor-mcp/issues/new?template=integration_request.yml)
 - **Just an idea or a question?** [Start a discussion](https://github.com/msrbuilds/elementor-mcp/issues/new?template=idea.yml)
 
-User documentation lives at **[emcptools.com/docs](https://emcptools.com/docs/)**. This file is about working on the plugin itself.
+User documentation lives at **[aria-mcp.dev/docs](https://aria-mcp.dev/docs/)**. This file is about working on the plugin itself.
 
 ## Ways to contribute
 
@@ -25,8 +25,8 @@ User documentation lives at **[emcptools.com/docs](https://emcptools.com/docs/)*
 
 ```bash
 cd /path/to/wordpress/wp-content/plugins
-git clone https://github.com/msrbuilds/elementor-mcp.git emcp-tools
-cd emcp-tools
+git clone https://github.com/msrbuilds/elementor-mcp.git aria
+cd aria
 composer install
 ```
 
@@ -40,7 +40,7 @@ To poke at tools interactively:
 
 ```bash
 npx @modelcontextprotocol/inspector wp mcp-adapter serve \
-  --server=emcp-tools-server --user=admin --path=/path/to/wordpress
+  --server=aria-server --user=admin --path=/path/to/wordpress
 ```
 
 > **Note on the `pro/` directory.** The Pro tier lives in a separate private repository, mounted as a git submodule at `pro/`. A normal clone simply won't have it, and the plugin runs fine without it, every Pro unit is guarded. If you see references to `pro/` in the code, that's why.
@@ -48,8 +48,8 @@ npx @modelcontextprotocol/inspector wp mcp-adapter serve \
 ## Repository layout
 
 ```
-emcp-tools/
-├── emcp-tools.php                  # Bootstrap: header, constants, requires, init
+aria/
+├── aria.php                  # Bootstrap: header, constants, requires, init
 ├── includes/
 │   ├── class-bootstrap.php         # Loads every class, wires hooks
 │   ├── class-plugin.php            # Singleton orchestrator
@@ -63,7 +63,7 @@ emcp-tools/
 │   │   ├── seo/                          # SEO-plugin integrations
 │   │   └── addons/                       # Elementor addon packs (Pro)
 │   ├── modules/                    # Toggleable features (Modules tab)
-│   ├── themer/                     # EMCP Themer (theme builder)
+│   ├── themer/                     # Aria Themer (theme builder)
 │   ├── security/ · performance/    # Scanners
 │   ├── schemas/ · validators/      # Control-to-JSON-Schema, input validation
 │   └── admin/                      # Admin screens
@@ -81,21 +81,21 @@ emcp-tools/
 
 Add it to the ability class for its domain, or create a new class if it genuinely doesn't fit.
 
-**1. Register it.** Use the `emcp_tools_register_ability()` wrapper, not `wp_register_ability()` directly:
+**1. Register it.** Use the `aria_register_ability()` wrapper, not `wp_register_ability()` directly:
 
 ```php
-emcp_tools_register_ability(
-    'emcp-tools/my-new-tool',
+aria_register_ability(
+    'aria/my-new-tool',
     array(
-        'label'               => __( 'My New Tool', 'emcp-tools' ),
-        'description'         => __( 'What it does, written for an AI agent deciding whether to call it.', 'emcp-tools' ),
-        'category'            => 'emcp-tools',
+        'label'               => __( 'My New Tool', 'aria' ),
+        'description'         => __( 'What it does, written for an AI agent deciding whether to call it.', 'aria' ),
+        'category'            => 'aria',
         'input_schema'        => array(
             'type'       => 'object',
             'properties' => array(
                 'post_id' => array(
                     'type'        => 'integer',
-                    'description' => __( 'The page/post ID.', 'emcp-tools' ),
+                    'description' => __( 'The page/post ID.', 'aria' ),
                 ),
             ),
             'required'   => array( 'post_id' ),
@@ -142,8 +142,8 @@ Test it end to end against a real site before submitting: paste it into your AI 
 WordPress coding standards, strictly.
 
 - **Naming:** `snake_case` functions and variables, `Upper_Snake_Case` classes, `UPPER_SNAKE` constants.
-- **Prefixes:** `EMCP_Tools_` for classes, `emcp_tools_` for functions, hooks, and options.
-- **Text domain:** `emcp-tools`. Every user-facing string goes through `__()` / `esc_html__()`.
+- **Prefixes:** `Aria_` for classes, `aria_` for functions, hooks, and options.
+- **Text domain:** `aria`. Every user-facing string goes through `__()` / `esc_html__()`.
 - **Security is not optional.** Sanitize input, escape output, `$wpdb->prepare()` for SQL, verify nonces, check capabilities before anything privileged.
 - **PHP 8.1+.** Typed properties, union types, and named arguments are all fine.
 
