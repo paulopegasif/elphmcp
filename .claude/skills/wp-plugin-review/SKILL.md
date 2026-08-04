@@ -124,7 +124,7 @@ Consult `references/repo-guidelines-checklist.md` for full details. Key areas:
 5. **CI/CD Ready** — Is there a phpunit.xml or phpunit.xml.dist?
 
 #### E. Accessibility
-1. **ARIA Attributes** — Admin UI elements have proper ARIA labels
+1. **ELPHMCP Attributes** — Admin UI elements have proper ELPHMCP labels
 2. **Keyboard Navigation** — Interactive elements are keyboard accessible
 3. **Color Contrast** — UI meets WCAG 2.1 AA standards
 4. **Screen Reader Support** — Dynamic content announces changes

@@ -9,7 +9,7 @@
  * static methods so the dynamic logic lives in exactly one place. Every method
  * returns an escaped HTML string.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Dynamic {
+class ELPHMCP_Themer_Dynamic {
 
 	/** Tags an element may render as. */
 	const TITLE_TAGS = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' );
@@ -67,7 +67,7 @@ class Aria_Themer_Dynamic {
 		if ( ! empty( $args['link'] ) && $id ) {
 			$inner = '<a href="' . esc_url( (string) get_permalink( $id ) ) . '">' . $inner . '</a>';
 		}
-		return '<' . $tag . ' class="aria-dyn aria-dyn-post-title">' . $inner . '</' . $tag . '>';
+		return '<' . $tag . ' class="elphmcp-dyn elphmcp-dyn-post-title">' . $inner . '</' . $tag . '>';
 	}
 
 	/**
@@ -91,7 +91,7 @@ class Aria_Themer_Dynamic {
 		if ( '' === trim( wp_strip_all_tags( $title ) ) ) {
 			return '';
 		}
-		return '<' . $tag . ' class="aria-dyn aria-dyn-archive-title">' . $title . '</' . $tag . '>';
+		return '<' . $tag . ' class="elphmcp-dyn elphmcp-dyn-archive-title">' . $title . '</' . $tag . '>';
 	}
 
 	/**
@@ -104,7 +104,7 @@ class Aria_Themer_Dynamic {
 	public static function breadcrumbs( array $args = array() ): string {
 		// Prefer a well-tested SEO-plugin breadcrumb if the site has one.
 		if ( function_exists( 'yoast_breadcrumb' ) ) {
-			$out = yoast_breadcrumb( '<nav class="aria-dyn aria-dyn-breadcrumbs" aria-label="Breadcrumb">', '</nav>', false );
+			$out = yoast_breadcrumb( '<nav class="elphmcp-dyn elphmcp-dyn-breadcrumbs" aria-label="Breadcrumb">', '</nav>', false );
 			if ( is_string( $out ) && '' !== trim( $out ) ) {
 				return $out;
 			}
@@ -112,7 +112,7 @@ class Aria_Themer_Dynamic {
 		if ( function_exists( 'rank_math_the_breadcrumbs' ) ) {
 			$out = do_shortcode( '[rank_math_breadcrumb]' );
 			if ( '' !== trim( (string) $out ) ) {
-				return '<nav class="aria-dyn aria-dyn-breadcrumbs" aria-label="Breadcrumb">' . $out . '</nav>';
+				return '<nav class="elphmcp-dyn elphmcp-dyn-breadcrumbs" aria-label="Breadcrumb">' . $out . '</nav>';
 			}
 		}
 		if ( function_exists( 'seopress_display_breadcrumbs' ) ) {
@@ -134,7 +134,7 @@ class Aria_Themer_Dynamic {
 	 */
 	private static function fallback_breadcrumbs( array $args ): string {
 		$sep   = isset( $args['separator'] ) && '' !== $args['separator'] ? (string) $args['separator'] : '/';
-		$home  = isset( $args['home_label'] ) && '' !== $args['home_label'] ? (string) $args['home_label'] : __( 'Home', 'aria' );
+		$home  = isset( $args['home_label'] ) && '' !== $args['home_label'] ? (string) $args['home_label'] : __( 'Home', 'elphmcp' );
 		$crumb = array( '<a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( $home ) . '</a>' );
 
 		if ( is_singular() ) {
@@ -156,16 +156,16 @@ class Aria_Themer_Dynamic {
 			$crumb[] = '<span aria-current="page">' . wp_kses_post( self::archive_title_text() ) . '</span>';
 		} elseif ( is_search() ) {
 			/* translators: %s: search query */
-			$crumb[] = '<span aria-current="page">' . esc_html( sprintf( __( 'Search: %s', 'aria' ), get_search_query() ) ) . '</span>';
+			$crumb[] = '<span aria-current="page">' . esc_html( sprintf( __( 'Search: %s', 'elphmcp' ), get_search_query() ) ) . '</span>';
 		} elseif ( is_404() ) {
-			$crumb[] = '<span aria-current="page">' . esc_html__( '404 Not Found', 'aria' ) . '</span>';
+			$crumb[] = '<span aria-current="page">' . esc_html__( '404 Not Found', 'elphmcp' ) . '</span>';
 		}
 
 		$html = implode(
-			' <span class="aria-dyn-sep" aria-hidden="true">' . esc_html( $sep ) . '</span> ',
+			' <span class="elphmcp-dyn-sep" aria-hidden="true">' . esc_html( $sep ) . '</span> ',
 			$crumb
 		);
-		return '<nav class="aria-dyn aria-dyn-breadcrumbs" aria-label="Breadcrumb">' . $html . '</nav>';
+		return '<nav class="elphmcp-dyn elphmcp-dyn-breadcrumbs" aria-label="Breadcrumb">' . $html . '</nav>';
 	}
 
 	/**
@@ -197,27 +197,27 @@ class Aria_Themer_Dynamic {
 		foreach ( $items as $item ) {
 			switch ( (string) $item ) {
 				case 'date':
-					$out[] = '<li class="aria-dyn-meta-date">' . esc_html( (string) get_the_date( '', $id ) ) . '</li>';
+					$out[] = '<li class="elphmcp-dyn-meta-date">' . esc_html( (string) get_the_date( '', $id ) ) . '</li>';
 					break;
 				case 'author':
 					$author = (int) get_post_field( 'post_author', $id );
-					$out[]  = '<li class="aria-dyn-meta-author"><a href="' . esc_url( (string) get_author_posts_url( $author ) ) . '">' . esc_html( (string) get_the_author_meta( 'display_name', $author ) ) . '</a></li>';
+					$out[]  = '<li class="elphmcp-dyn-meta-author"><a href="' . esc_url( (string) get_author_posts_url( $author ) ) . '">' . esc_html( (string) get_the_author_meta( 'display_name', $author ) ) . '</a></li>';
 					break;
 				case 'categories':
 					$cats = get_the_category_list( ', ', '', $id );
 					if ( '' !== $cats ) {
-						$out[] = '<li class="aria-dyn-meta-cats">' . wp_kses_post( $cats ) . '</li>';
+						$out[] = '<li class="elphmcp-dyn-meta-cats">' . wp_kses_post( $cats ) . '</li>';
 					}
 					break;
 				case 'tags':
 					$tags = get_the_tag_list( '', ', ', '', $id );
 					if ( ! is_wp_error( $tags ) && '' !== (string) $tags ) {
-						$out[] = '<li class="aria-dyn-meta-tags">' . wp_kses_post( (string) $tags ) . '</li>';
+						$out[] = '<li class="elphmcp-dyn-meta-tags">' . wp_kses_post( (string) $tags ) . '</li>';
 					}
 					break;
 				case 'comments':
 					$count = (int) get_comments_number( $id );
-					$out[] = '<li class="aria-dyn-meta-comments"><a href="' . esc_url( (string) get_comments_link( $id ) ) . '">' . esc_html( sprintf( _n( '%s comment', '%s comments', $count, 'aria' ), number_format_i18n( $count ) ) ) . '</a></li>';
+					$out[] = '<li class="elphmcp-dyn-meta-comments"><a href="' . esc_url( (string) get_comments_link( $id ) ) . '">' . esc_html( sprintf( _n( '%s comment', '%s comments', $count, 'elphmcp' ), number_format_i18n( $count ) ) ) . '</a></li>';
 					break;
 			}
 		}
@@ -225,7 +225,7 @@ class Aria_Themer_Dynamic {
 		if ( empty( $out ) ) {
 			return '';
 		}
-		return '<ul class="aria-dyn aria-dyn-post-meta">' . implode( '', $out ) . '</ul>';
+		return '<ul class="elphmcp-dyn elphmcp-dyn-post-meta">' . implode( '', $out ) . '</ul>';
 	}
 
 	/**
@@ -242,13 +242,13 @@ class Aria_Themer_Dynamic {
 		}
 		$logo_id = (int) get_theme_mod( 'custom_logo' );
 		if ( $logo_id ) {
-			$img = wp_get_attachment_image( $logo_id, 'full', false, array( 'class' => 'aria-dyn-logo-img' ) );
+			$img = wp_get_attachment_image( $logo_id, 'full', false, array( 'class' => 'elphmcp-dyn-logo-img' ) );
 			if ( $img ) {
-				return '<a class="aria-dyn aria-dyn-site-logo" href="' . esc_url( home_url( '/' ) ) . '"' . $style . '>' . $img . '</a>';
+				return '<a class="elphmcp-dyn elphmcp-dyn-site-logo" href="' . esc_url( home_url( '/' ) ) . '"' . $style . '>' . $img . '</a>';
 			}
 		}
 		// Fallback: linked site title.
-		return '<a class="aria-dyn aria-dyn-site-logo aria-dyn-site-logo--text" href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( (string) get_bloginfo( 'name' ) ) . '</a>';
+		return '<a class="elphmcp-dyn elphmcp-dyn-site-logo elphmcp-dyn-site-logo--text" href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( (string) get_bloginfo( 'name' ) ) . '</a>';
 	}
 
 	/**
@@ -259,11 +259,11 @@ class Aria_Themer_Dynamic {
 	 */
 	public static function site_title( array $args = array() ): string {
 		$tag  = self::tag( (string) ( $args['tag'] ?? 'span' ), 'span' );
-		$html = '<' . $tag . ' class="aria-dyn aria-dyn-site-title"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( (string) get_bloginfo( 'name' ) ) . '</a></' . $tag . '>';
+		$html = '<' . $tag . ' class="elphmcp-dyn elphmcp-dyn-site-title"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( (string) get_bloginfo( 'name' ) ) . '</a></' . $tag . '>';
 		if ( ! empty( $args['show_tagline'] ) ) {
 			$desc = (string) get_bloginfo( 'description' );
 			if ( '' !== $desc ) {
-				$html .= '<span class="aria-dyn aria-dyn-site-tagline">' . esc_html( $desc ) . '</span>';
+				$html .= '<span class="elphmcp-dyn elphmcp-dyn-site-tagline">' . esc_html( $desc ) . '</span>';
 			}
 		}
 		return $html;
@@ -278,8 +278,8 @@ class Aria_Themer_Dynamic {
 	public static function nav_menu( array $args = array() ): string {
 		$menu_args = array(
 			'container'      => 'nav',
-			'container_class' => 'aria-dyn aria-dyn-nav-menu',
-			'menu_class'     => 'aria-dyn-menu',
+			'container_class' => 'elphmcp-dyn elphmcp-dyn-nav-menu',
+			'menu_class'     => 'elphmcp-dyn-menu',
 			'echo'           => false,
 			'fallback_cb'    => false,
 			'depth'          => 0,
@@ -310,7 +310,7 @@ class Aria_Themer_Dynamic {
 		if ( is_archive() || is_home() ) {
 			$desc = get_the_archive_description();
 			$desc = is_string( $desc ) ? trim( $desc ) : '';
-			return '' !== $desc ? '<div class="aria-dyn aria-dyn-description">' . wp_kses_post( $desc ) . '</div>' : '';
+			return '' !== $desc ? '<div class="elphmcp-dyn elphmcp-dyn-description">' . wp_kses_post( $desc ) . '</div>' : '';
 		}
 		$id = self::queried_id();
 		if ( ! $id ) {
@@ -325,7 +325,7 @@ class Aria_Themer_Dynamic {
 		if ( $len > 0 ) {
 			$excerpt = wp_trim_words( $excerpt, $len, '&hellip;' );
 		}
-		return '<div class="aria-dyn aria-dyn-description">' . esc_html( $excerpt ) . '</div>';
+		return '<div class="elphmcp-dyn elphmcp-dyn-description">' . esc_html( $excerpt ) . '</div>';
 	}
 
 	/**
@@ -341,7 +341,7 @@ class Aria_Themer_Dynamic {
 		$content = get_post_field( 'post_content', $id );
 		$content = apply_filters( 'the_content', (string) $content );
 		$content = str_replace( ']]>', ']]&gt;', $content );
-		return '<div class="aria-dyn aria-dyn-post-content entry-content">' . $content . '</div>';
+		return '<div class="elphmcp-dyn elphmcp-dyn-post-content entry-content">' . $content . '</div>';
 	}
 
 	/**
@@ -369,7 +369,7 @@ class Aria_Themer_Dynamic {
 			'show_more'    => true,
 		);
 		$args      = array_merge( $defaults, $args );
-		$more_text = isset( $args['more_text'] ) && '' !== $args['more_text'] ? (string) $args['more_text'] : __( 'Read more', 'aria' );
+		$more_text = isset( $args['more_text'] ) && '' !== $args['more_text'] ? (string) $args['more_text'] : __( 'Read more', 'elphmcp' );
 
 		// Real archive front-end → the main query. Editor/preview or anything that
 		// isn't an archive → a sample recent-posts query so the preview isn't empty.
@@ -395,7 +395,7 @@ class Aria_Themer_Dynamic {
 			if ( $own ) {
 				wp_reset_postdata();
 			}
-			return '<div class="aria-dyn aria-dyn-archive-loop"><p class="aria-dyn-empty">' . esc_html__( 'No posts found.', 'aria' ) . '</p></div>';
+			return '<div class="elphmcp-dyn elphmcp-dyn-archive-loop"><p class="elphmcp-dyn-empty">' . esc_html__( 'No posts found.', 'elphmcp' ) . '</p></div>';
 		}
 
 		$cards = array();
@@ -404,8 +404,8 @@ class Aria_Themer_Dynamic {
 			$cards[] = self::loop_card( $args, $more_text );
 		}
 
-		$grid_style = 'grid' === $layout ? ' style="--aria-cols:' . $columns . ';"' : '';
-		$html       = '<div class="aria-dyn aria-dyn-archive-loop aria-dyn-archive-loop--' . $layout . '"' . $grid_style . '>' . implode( '', $cards ) . '</div>';
+		$grid_style = 'grid' === $layout ? ' style="--elphmcp-cols:' . $columns . ';"' : '';
+		$html       = '<div class="elphmcp-dyn elphmcp-dyn-archive-loop elphmcp-dyn-archive-loop--' . $layout . '"' . $grid_style . '>' . implode( '', $cards ) . '</div>';
 
 		if ( $paginate ) {
 			$links = paginate_links(
@@ -416,7 +416,7 @@ class Aria_Themer_Dynamic {
 				)
 			);
 			if ( $links ) {
-				$html .= '<div class="aria-dyn aria-dyn-pagination">' . wp_kses_post( (string) $links ) . '</div>';
+				$html .= '<div class="elphmcp-dyn elphmcp-dyn-pagination">' . wp_kses_post( (string) $links ) . '</div>';
 			}
 		}
 
@@ -432,22 +432,22 @@ class Aria_Themer_Dynamic {
 	 * @return string
 	 */
 	private static function loop_card( array $args, string $more_text ): string {
-		$card = '<article class="aria-dyn-card">';
+		$card = '<article class="elphmcp-dyn-card">';
 		if ( ! empty( $args['show_image'] ) && has_post_thumbnail() ) {
-			$card .= '<a class="aria-dyn-card-media" href="' . esc_url( (string) get_permalink() ) . '">' . get_the_post_thumbnail( null, 'medium_large' ) . '</a>';
+			$card .= '<a class="elphmcp-dyn-card-media" href="' . esc_url( (string) get_permalink() ) . '">' . get_the_post_thumbnail( null, 'medium_large' ) . '</a>';
 		}
-		$card .= '<div class="aria-dyn-card-body">';
+		$card .= '<div class="elphmcp-dyn-card-body">';
 		if ( ! empty( $args['show_meta'] ) ) {
-			$card .= '<div class="aria-dyn-card-meta">' . esc_html( (string) get_the_date() ) . '</div>';
+			$card .= '<div class="elphmcp-dyn-card-meta">' . esc_html( (string) get_the_date() ) . '</div>';
 		}
 		if ( ! empty( $args['show_title'] ) ) {
-			$card .= '<h3 class="aria-dyn-card-title"><a href="' . esc_url( (string) get_permalink() ) . '">' . esc_html( (string) get_the_title() ) . '</a></h3>';
+			$card .= '<h3 class="elphmcp-dyn-card-title"><a href="' . esc_url( (string) get_permalink() ) . '">' . esc_html( (string) get_the_title() ) . '</a></h3>';
 		}
 		if ( ! empty( $args['show_excerpt'] ) ) {
-			$card .= '<div class="aria-dyn-card-excerpt">' . esc_html( wp_trim_words( (string) get_the_excerpt(), 24, '&hellip;' ) ) . '</div>';
+			$card .= '<div class="elphmcp-dyn-card-excerpt">' . esc_html( wp_trim_words( (string) get_the_excerpt(), 24, '&hellip;' ) ) . '</div>';
 		}
 		if ( ! empty( $args['show_more'] ) ) {
-			$card .= '<a class="aria-dyn-card-more" href="' . esc_url( (string) get_permalink() ) . '">' . esc_html( $more_text ) . '</a>';
+			$card .= '<a class="elphmcp-dyn-card-more" href="' . esc_url( (string) get_permalink() ) . '">' . esc_html( $more_text ) . '</a>';
 		}
 		return $card . '</div></article>';
 	}
@@ -487,16 +487,16 @@ class Aria_Themer_Dynamic {
 	 */
 	public static function catalog(): array {
 		return array(
-			'post-title'    => array( 'label' => __( 'Post/Page Title', 'aria' ), 'icon' => 'heading' ),
-			'archive-title' => array( 'label' => __( 'Archive Title', 'aria' ), 'icon' => 'archive' ),
-			'breadcrumbs'   => array( 'label' => __( 'Breadcrumbs', 'aria' ), 'icon' => 'admin-links' ),
-			'post-meta'     => array( 'label' => __( 'Post Meta', 'aria' ), 'icon' => 'list-view' ),
-			'site-logo'     => array( 'label' => __( 'Site Logo', 'aria' ), 'icon' => 'format-image' ),
-			'site-title'    => array( 'label' => __( 'Site Title', 'aria' ), 'icon' => 'admin-home' ),
-			'nav-menu'      => array( 'label' => __( 'Menu', 'aria' ), 'icon' => 'menu' ),
-			'description'   => array( 'label' => __( 'Description', 'aria' ), 'icon' => 'text' ),
-			'post-content'  => array( 'label' => __( 'Post Content', 'aria' ), 'icon' => 'media-document' ),
-			'archive-loop'  => array( 'label' => __( 'Archive Posts', 'aria' ), 'icon' => 'grid-view' ),
+			'post-title'    => array( 'label' => __( 'Post/Page Title', 'elphmcp' ), 'icon' => 'heading' ),
+			'archive-title' => array( 'label' => __( 'Archive Title', 'elphmcp' ), 'icon' => 'archive' ),
+			'breadcrumbs'   => array( 'label' => __( 'Breadcrumbs', 'elphmcp' ), 'icon' => 'admin-links' ),
+			'post-meta'     => array( 'label' => __( 'Post Meta', 'elphmcp' ), 'icon' => 'list-view' ),
+			'site-logo'     => array( 'label' => __( 'Site Logo', 'elphmcp' ), 'icon' => 'format-image' ),
+			'site-title'    => array( 'label' => __( 'Site Title', 'elphmcp' ), 'icon' => 'admin-home' ),
+			'nav-menu'      => array( 'label' => __( 'Menu', 'elphmcp' ), 'icon' => 'menu' ),
+			'description'   => array( 'label' => __( 'Description', 'elphmcp' ), 'icon' => 'text' ),
+			'post-content'  => array( 'label' => __( 'Post Content', 'elphmcp' ), 'icon' => 'media-document' ),
+			'archive-loop'  => array( 'label' => __( 'Archive Posts', 'elphmcp' ), 'icon' => 'grid-view' ),
 		);
 	}
 

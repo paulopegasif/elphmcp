@@ -1,15 +1,15 @@
 <?php
 /**
- * Aria Cloud HTTP transport (JSON + form POST), with a test-injectable seam.
+ * ELPHMCP Cloud HTTP transport (JSON + form POST), with a test-injectable seam.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Cloud_Http {
+class ELPHMCP_Cloud_Http {
 	const TIMEOUT = 20;
 
 	/** @var callable|null Test seam: fn($url,$args) => ['code'=>int,'json'=>array]|WP_Error. */

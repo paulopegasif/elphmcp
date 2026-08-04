@@ -15,7 +15,7 @@
  * Accessibility toolkit (audit-page-seo / generate-meta-tags), which analyses
  * and generates rather than reading/writing a plugin's stored data.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.5.0
  */
 
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.5.0
  */
-abstract class Aria_SEO_Integration {
+abstract class ELPHMCP_SEO_Integration {
 
 	/**
 	 * Short integration id, used to build the tool names (`<id>-read`/`-write`).
@@ -77,14 +77,14 @@ abstract class Aria_SEO_Integration {
 	 * @return string The read tool ability name.
 	 */
 	final public function read_tool(): string {
-		return 'aria/' . $this->id() . '-read';
+		return 'elphmcp/' . $this->id() . '-read';
 	}
 
 	/**
 	 * @return string The write tool ability name.
 	 */
 	final public function write_tool(): string {
-		return 'aria/' . $this->id() . '-write';
+		return 'elphmcp/' . $this->id() . '-write';
 	}
 
 	/**
@@ -98,12 +98,12 @@ abstract class Aria_SEO_Integration {
 	 * Register the read + write dispatcher tools.
 	 */
 	public function register(): void {
-		aria_register_ability(
+		elphmcp_register_ability(
 			$this->read_tool(),
 			array(
 				'label'               => $this->label() . ' Read',
 				'description'         => $this->read_description(),
-				'category'            => 'aria',
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'run_read' ),
 				'permission_callback' => array( $this, 'can_read' ),
 				'input_schema'        => $this->dispatch_schema(),
@@ -113,12 +113,12 @@ abstract class Aria_SEO_Integration {
 				),
 			)
 		);
-		aria_register_ability(
+		elphmcp_register_ability(
 			$this->write_tool(),
 			array(
 				'label'               => $this->label() . ' Write',
 				'description'         => $this->write_description(),
-				'category'            => 'aria',
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'run_write' ),
 				'permission_callback' => array( $this, 'can_write' ),
 				'input_schema'        => $this->dispatch_schema(),
@@ -191,7 +191,7 @@ abstract class Aria_SEO_Integration {
 				'plugin_inactive',
 				sprintf(
 					/* translators: %s: plugin label */
-					__( 'Install and activate %s to use this tool.', 'aria' ),
+					__( 'Install and activate %s to use this tool.', 'elphmcp' ),
 					$this->label()
 				),
 				array( 'status' => 409 )
@@ -203,7 +203,7 @@ abstract class Aria_SEO_Integration {
 				'unknown_operation',
 				sprintf(
 					/* translators: 1: mode (read/write), 2: operation name */
-					__( 'Unknown %1$s operation: %2$s. Call the tool with no operation to list them.', 'aria' ),
+					__( 'Unknown %1$s operation: %2$s. Call the tool with no operation to list them.', 'elphmcp' ),
 					$mode,
 					$operation
 				),
@@ -217,7 +217,7 @@ abstract class Aria_SEO_Integration {
 		if ( ! call_user_func( $op['perm'] ) ) {
 			return new WP_Error(
 				'forbidden',
-				__( 'You do not have permission for this operation.', 'aria' ),
+				__( 'You do not have permission for this operation.', 'elphmcp' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -225,7 +225,7 @@ abstract class Aria_SEO_Integration {
 		if ( ! empty( $op['confirm'] ) && ( ! isset( $args['confirm'] ) || true !== $args['confirm'] ) ) {
 			return new WP_Error(
 				'confirmation_required',
-				__( 'This operation is irreversible. Pass confirm:true in arguments to proceed.', 'aria' ),
+				__( 'This operation is irreversible. Pass confirm:true in arguments to proceed.', 'elphmcp' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -254,15 +254,15 @@ abstract class Aria_SEO_Integration {
 
 		$before = $this->snapshot_meta( $object, $obj_id, $meta_keys );
 		$result = call_user_func( $op['run'], $args );
-		if ( ! is_wp_error( $result ) && class_exists( 'Aria_Change_Log' ) ) {
-			Aria_Change_Log::record(
+		if ( ! is_wp_error( $result ) && class_exists( 'ELPHMCP_Change_Log' ) ) {
+			ELPHMCP_Change_Log::record(
 				array(
 					'domain'   => 'seo',
 					'action'   => 'update',
 					'target'   => $this->id() . ':' . $object . ':' . $obj_id,
 					'summary'  => sprintf(
 						/* translators: 1: plugin label, 2: object type, 3: id */
-						__( 'Updated %1$s SEO for %2$s #%3$d', 'aria' ),
+						__( 'Updated %1$s SEO for %2$s #%3$d', 'elphmcp' ),
 						$this->label(),
 						$object,
 						$obj_id
@@ -338,11 +338,11 @@ abstract class Aria_SEO_Integration {
 			'properties' => array(
 				'operation' => array(
 					'type'        => 'string',
-					'description' => __( 'Operation name. Omit to list the available operations.', 'aria' ),
+					'description' => __( 'Operation name. Omit to list the available operations.', 'elphmcp' ),
 				),
 				'arguments' => array(
 					'type'        => 'object',
-					'description' => __( 'Arguments for the operation.', 'aria' ),
+					'description' => __( 'Arguments for the operation.', 'elphmcp' ),
 				),
 			),
 		);

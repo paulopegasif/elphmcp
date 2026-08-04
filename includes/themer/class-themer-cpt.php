@@ -2,11 +2,11 @@
 /**
  * Themer template CPT + quota gate.
  *
- * Registers `aria_theme_template` (editable by any builder), enables Elementor on
+ * Registers `elphmcp_theme_template` (editable by any builder), enables Elementor on
  * it, and enforces the free 1-per-type quota. The cap is a seam: the Pro overlay
- * raises `aria_themer_quota` to PHP_INT_MAX. register() runs on `init`.
+ * raises `elphmcp_themer_quota` to PHP_INT_MAX. register() runs on `init`.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_CPT {
+class ELPHMCP_Themer_CPT {
 
-	const POST_TYPE = 'aria_theme_template';
+	const POST_TYPE = 'elphmcp_theme_template';
 
 	/** Valid template types. */
 	const TYPES = array( 'header', 'footer', 'single', 'archive', 'search', '404' );
@@ -40,7 +40,7 @@ class Aria_Themer_CPT {
 				// search, and archives via the flags below.
 				'publicly_queryable'  => true,
 				'show_ui'             => true,
-				// Its own top-level dashboard menu (not buried in the Aria page).
+				// Its own top-level dashboard menu (not buried in the ELPHMCP page).
 				'show_in_menu'        => true,
 				'menu_icon'           => 'dashicons-layout',
 				'menu_position'       => 21, // just below Pages, in the content cluster.
@@ -54,18 +54,18 @@ class Aria_Themer_CPT {
 				'map_meta_cap'        => true,
 				'supports'            => array( 'title', 'editor', 'author', 'custom-fields' ),
 				'labels'              => array(
-					'name'               => __( 'Aria Themer', 'aria' ),
-					'singular_name'      => __( 'Theme Template', 'aria' ),
-					'menu_name'          => __( 'Aria Themer', 'aria' ),
-					'all_items'          => __( 'All Templates', 'aria' ),
-					'add_new'            => __( 'Add New', 'aria' ),
-					'add_new_item'       => __( 'Add Theme Template', 'aria' ),
-					'new_item'           => __( 'New Theme Template', 'aria' ),
-					'edit_item'          => __( 'Edit Theme Template', 'aria' ),
-					'view_item'          => __( 'View Theme Template', 'aria' ),
-					'search_items'       => __( 'Search Theme Templates', 'aria' ),
-					'not_found'          => __( 'No theme templates yet.', 'aria' ),
-					'not_found_in_trash' => __( 'No theme templates in Trash.', 'aria' ),
+					'name'               => __( 'ELPHMCP Themer', 'elphmcp' ),
+					'singular_name'      => __( 'Theme Template', 'elphmcp' ),
+					'menu_name'          => __( 'ELPHMCP Themer', 'elphmcp' ),
+					'all_items'          => __( 'All Templates', 'elphmcp' ),
+					'add_new'            => __( 'Add New', 'elphmcp' ),
+					'add_new_item'       => __( 'Add Theme Template', 'elphmcp' ),
+					'new_item'           => __( 'New Theme Template', 'elphmcp' ),
+					'edit_item'          => __( 'Edit Theme Template', 'elphmcp' ),
+					'view_item'          => __( 'View Theme Template', 'elphmcp' ),
+					'search_items'       => __( 'Search Theme Templates', 'elphmcp' ),
+					'not_found'          => __( 'No theme templates yet.', 'elphmcp' ),
+					'not_found_in_trash' => __( 'No theme templates in Trash.', 'elphmcp' ),
 				),
 			)
 		);
@@ -95,7 +95,7 @@ class Aria_Themer_CPT {
 			'elementor/utils/get_public_post_types',
 			static function ( $types ) {
 				if ( is_array( $types ) && ! isset( $types[ self::POST_TYPE ] ) ) {
-					$types[ self::POST_TYPE ] = __( 'Theme Template', 'aria' );
+					$types[ self::POST_TYPE ] = __( 'Theme Template', 'elphmcp' );
 				}
 				return $types;
 			}
@@ -113,7 +113,7 @@ class Aria_Themer_CPT {
 		foreach ( $columns as $key => $label ) {
 			$out[ $key ] = $label;
 			if ( 'title' === $key ) {
-				$out['aria_themer_type'] = __( 'Type', 'aria' );
+				$out['elphmcp_themer_type'] = __( 'Type', 'elphmcp' );
 			}
 		}
 		return $out;
@@ -126,10 +126,10 @@ class Aria_Themer_CPT {
 	 * @param int    $post_id Post id.
 	 */
 	public function render_admin_column( $column, $post_id ): void {
-		if ( 'aria_themer_type' !== $column ) {
+		if ( 'elphmcp_themer_type' !== $column ) {
 			return;
 		}
-		$type = (string) get_post_meta( (int) $post_id, Aria_Themer_Index::META_TYPE, true );
+		$type = (string) get_post_meta( (int) $post_id, ELPHMCP_Themer_Index::META_TYPE, true );
 		echo $type ? '<strong>' . esc_html( ucfirst( $type ) ) . '</strong>' : '&mdash;';
 	}
 
@@ -160,12 +160,12 @@ class Aria_Themer_CPT {
 
 		// Human labels for each slot type, in display order.
 		$labels = array(
-			'header'  => __( 'Header', 'aria' ),
-			'footer'  => __( 'Footer', 'aria' ),
-			'single'  => __( 'Single', 'aria' ),
-			'archive' => __( 'Archive', 'aria' ),
-			'search'  => __( 'Search', 'aria' ),
-			'404'     => __( '404', 'aria' ),
+			'header'  => __( 'Header', 'elphmcp' ),
+			'footer'  => __( 'Footer', 'elphmcp' ),
+			'single'  => __( 'Single', 'elphmcp' ),
+			'archive' => __( 'Archive', 'elphmcp' ),
+			'search'  => __( 'Search', 'elphmcp' ),
+			'404'     => __( '404', 'elphmcp' ),
 		);
 
 		$purple = '#8b5cf6';
@@ -202,12 +202,12 @@ class Aria_Themer_CPT {
 				. '</div>'
 			. '</div>',
 			$purple,
-			esc_html__( 'You\'re on Aria Themer Free', 'aria' ),
-			esc_html__( 'Free includes 1 template per type with site-wide / post-type / archive conditions. Upgrade to Pro for unlimited templates per type, granular display conditions (specific pages, terms, authors, dates), Exclude rules, and priority ordering.', 'aria' ),
+			esc_html__( 'You\'re on ELPHMCP Themer Free', 'elphmcp' ),
+			esc_html__( 'Free includes 1 template per type with site-wide / post-type / archive conditions. Upgrade to Pro for unlimited templates per type, granular display conditions (specific pages, terms, authors, dates), Exclude rules, and priority ordering.', 'elphmcp' ),
 			$chips, // Already escaped above.
-			esc_url( function_exists( 'aria_upgrade_url' ) ? aria_upgrade_url() : 'https://aria-mcp.dev/pricing' ),
-			esc_html__( 'Upgrade to Pro', 'aria' ),
-			esc_html__( 'Unlimited templates + conditions', 'aria' )
+			esc_url( function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://elphmcp.dev/pricing' ),
+			esc_html__( 'Upgrade to Pro', 'elphmcp' ),
+			esc_html__( 'Unlimited templates + conditions', 'elphmcp' )
 		);
 	}
 
@@ -219,16 +219,16 @@ class Aria_Themer_CPT {
 		if ( ! $screen || 'edit-' . self::POST_TYPE !== $screen->id ) {
 			return;
 		}
-		$supported = class_exists( 'Aria_Themer_Theme_Adapters' ) && null !== Aria_Themer_Theme_Adapters::current();
+		$supported = class_exists( 'ELPHMCP_Themer_Theme_Adapters' ) && null !== ELPHMCP_Themer_Theme_Adapters::current();
 		if ( $supported ) {
 			$theme = function_exists( 'wp_get_theme' ) ? wp_get_theme()->get( 'Name' ) : '';
 			echo '<div class="notice notice-success"><p>' . sprintf(
 				/* translators: %s: theme name */
-				esc_html__( 'Aria Themer: your theme (%s) is directly supported, standalone headers & footers inject cleanly. Body templates (single/archive/search/404) work on every theme.', 'aria' ),
+				esc_html__( 'ELPHMCP Themer: your theme (%s) is directly supported, standalone headers & footers inject cleanly. Body templates (single/archive/search/404) work on every theme.', 'elphmcp' ),
 				esc_html( (string) $theme )
 			) . '</p></div>';
 		} else {
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Aria Themer: body templates (single/archive/search/404) work on every theme. For standalone header/footer replacement your theme is not directly supported, add aria_themer_location( \'header\' ) / aria_themer_location( \'footer\' ) to your theme, or enable the full-page-takeover fallback (set the aria_module_themer_force_render option to 1).', 'aria' ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'ELPHMCP Themer: body templates (single/archive/search/404) work on every theme. For standalone header/footer replacement your theme is not directly supported, add elphmcp_themer_location( \'header\' ) / elphmcp_themer_location( \'footer\' ) to your theme, or enable the full-page-takeover fallback (set the elphmcp_module_themer_force_render option to 1).', 'elphmcp' ) . '</p></div>';
 		}
 	}
 
@@ -258,7 +258,7 @@ class Aria_Themer_CPT {
 		$flagged = array();
 		foreach ( $query->posts as $id ) {
 			$id     = (int) $id;
-			$type   = (string) get_post_meta( $id, Aria_Themer_Index::META_TYPE, true );
+			$type   = (string) get_post_meta( $id, ELPHMCP_Themer_Index::META_TYPE, true );
 			$reason = self::type_mismatch_reason( $id, $type );
 			if ( null !== $reason ) {
 				$title             = get_the_title( $id );
@@ -272,7 +272,7 @@ class Aria_Themer_CPT {
 			return;
 		}
 
-		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Aria Themer: some templates may have the wrong type', 'aria' ) . '</strong></p><ul style="list-style:disc;margin-left:22px;">';
+		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'ELPHMCP Themer: some templates may have the wrong type', 'elphmcp' ) . '</strong></p><ul style="list-style:disc;margin-left:22px;">';
 		foreach ( $flagged as $id => $f ) {
 			printf(
 				'<li><a href="%1$s"><strong>%2$s</strong></a>, %3$s</li>',
@@ -281,7 +281,7 @@ class Aria_Themer_CPT {
 				esc_html( $f['reason'] )
 			);
 		}
-		echo '</ul><p class="description">' . esc_html__( 'A template\'s "Template type" controls where it renders: a Single/Archive template fills the content area (keeping your theme header/footer), while a Header/Footer template replaces the theme\'s header/footer. Open the template to fix its type.', 'aria' ) . '</p></div>';
+		echo '</ul><p class="description">' . esc_html__( 'A template\'s "Template type" controls where it renders: a Single/Archive template fills the content area (keeping your theme header/footer), while a Header/Footer template replaces the theme\'s header/footer. Open the template to fix its type.', 'elphmcp' ) . '</p></div>';
 	}
 
 	/**
@@ -293,18 +293,18 @@ class Aria_Themer_CPT {
 	 */
 	private static function type_mismatch_reason( int $id, string $type ): ?string {
 		if ( '' === $type ) {
-			return __( 'no template type is set, so it will not render, open it and choose a type', 'aria' );
+			return __( 'no template type is set, so it will not render, open it and choose a type', 'elphmcp' );
 		}
 		// Content signal: a header/footer holding body-only dynamic elements.
 		if ( in_array( $type, array( 'header', 'footer' ), true ) && self::has_body_elements( $id ) ) {
 			/* translators: %s: template type label (Header / Footer) */
-			return sprintf( __( 'this %s template contains post/archive content elements (title, content, or a posts loop), those belong in a Single or Archive template', 'aria' ), ucfirst( $type ) );
+			return sprintf( __( 'this %s template contains post/archive content elements (title, content, or a posts loop), those belong in a Single or Archive template', 'elphmcp' ), ucfirst( $type ) );
 		}
 		// Title signal: the name names a different type than the one assigned.
 		$expected = self::type_hint_from_title( (string) get_the_title( $id ) );
 		if ( null !== $expected && $expected !== $type ) {
 			/* translators: 1: type suggested by the name, 2: assigned type */
-			return sprintf( __( 'its name suggests a "%1$s" template, but the type is set to "%2$s"', 'aria' ), $expected, $type );
+			return sprintf( __( 'its name suggests a "%1$s" template, but the type is set to "%2$s"', 'elphmcp' ), $expected, $type );
 		}
 		return null;
 	}
@@ -320,7 +320,7 @@ class Aria_Themer_CPT {
 		$post = get_post( $id );
 		$hay  = ( $post ? (string) $post->post_content : '' ) . ' ' . (string) get_post_meta( $id, '_elementor_data', true );
 		foreach ( array( 'post-title', 'post-content', 'archive-title', 'archive-loop', 'post-meta', 'description' ) as $el ) {
-			if ( false !== strpos( $hay, 'aria/' . $el ) || false !== strpos( $hay, 'aria-' . $el ) ) {
+			if ( false !== strpos( $hay, 'elphmcp/' . $el ) || false !== strpos( $hay, 'elphmcp-' . $el ) ) {
 				return true;
 			}
 		}
@@ -370,7 +370,7 @@ class Aria_Themer_CPT {
 		 * @param int    $cap  Default 1 (free).
 		 * @param string $type Template type.
 		 */
-		return (int) apply_filters( 'aria_themer_quota', 1, $type );
+		return (int) apply_filters( 'elphmcp_themer_quota', 1, $type );
 	}
 
 	/**
@@ -397,7 +397,7 @@ class Aria_Themer_CPT {
 				'post_status'    => array( 'publish', 'draft' ),
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
-				'meta_key'       => Aria_Themer_Index::META_TYPE,
+				'meta_key'       => ELPHMCP_Themer_Index::META_TYPE,
 				'meta_value'     => $type,
 			)
 		);

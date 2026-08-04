@@ -5,7 +5,7 @@
  * No storage, no WordPress dependency — tokenize + rank a passed set of docs.
  * The embedding-backed rerank is a future upgrade layered on top of this.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Search_Ranker {
+class ELPHMCP_Search_Ranker {
 
 	const TITLE_BOOST = 3.0;
 

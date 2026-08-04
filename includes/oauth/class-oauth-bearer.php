@@ -9,7 +9,7 @@
  * Also emits the `WWW-Authenticate` challenge on unauthorized MCP responses so
  * clients can discover the OAuth flow (RFC 9728 §5.1).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.1
  */
 
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.1
  */
-class Aria_OAuth_Bearer {
+class ELPHMCP_OAuth_Bearer {
 
 	/**
 	 * Transport permission callback. Returns bool (fail-closed).
@@ -34,7 +34,7 @@ class Aria_OAuth_Bearer {
 		$token = self::bearer_token( $request );
 
 		if ( '' !== $token ) {
-			$row = Aria_OAuth_Store::find_token( $token, 'access' );
+			$row = ELPHMCP_OAuth_Store::find_token( $token, 'access' );
 			if ( null !== $row ) {
 				wp_set_current_user( (int) $row['user_id'] );
 				return true;
@@ -103,10 +103,10 @@ class Aria_OAuth_Bearer {
 		if ( 401 !== $status && 403 !== $status ) {
 			return $response;
 		}
-		if ( false === strpos( (string) $request->get_route(), 'mcp/aria-server' ) ) {
+		if ( false === strpos( (string) $request->get_route(), 'mcp/elphmcp-server' ) ) {
 			return $response;
 		}
-		$metadata = rtrim( (string) home_url(), '/' ) . Aria_OAuth_Metadata::PATH_PROTECTED_RESOURCE;
+		$metadata = rtrim( (string) home_url(), '/' ) . ELPHMCP_OAuth_Metadata::PATH_PROTECTED_RESOURCE;
 		$response->header( 'WWW-Authenticate', sprintf( 'Bearer resource_metadata="%s"', $metadata ) );
 		return $response;
 	}

@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-class Aria_Sandbox_Bundle {
+class ELPHMCP_Sandbox_Bundle {
 	const SCHEMA_VERSION = 1;
 	const KINDS = array( 'block', 'widget', 'snippet' );
 
@@ -27,22 +27,22 @@ class Aria_Sandbox_Bundle {
 	public static function validate( array $bundle ) {
 		$sv = isset( $bundle['schema_version'] ) ? (int) $bundle['schema_version'] : 0;
 		if ( $sv < 1 || $sv > self::SCHEMA_VERSION ) {
-			return new WP_Error( 'bundle_schema', __( 'Unsupported bundle schema version.', 'aria' ) );
+			return new WP_Error( 'bundle_schema', __( 'Unsupported bundle schema version.', 'elphmcp' ) );
 		}
 		if ( empty( $bundle['kind'] ) || ! in_array( $bundle['kind'], self::KINDS, true ) ) {
-			return new WP_Error( 'bundle_kind', __( 'Unknown or missing bundle kind.', 'aria' ) );
+			return new WP_Error( 'bundle_kind', __( 'Unknown or missing bundle kind.', 'elphmcp' ) );
 		}
 		foreach ( array( 'uuid', 'meta', 'spec', 'assets', 'checksum' ) as $k ) {
 			if ( ! array_key_exists( $k, $bundle ) ) {
 				/* translators: %s: bundle key */
-				return new WP_Error( 'bundle_incomplete', sprintf( __( 'Bundle is missing "%s".', 'aria' ), $k ) );
+				return new WP_Error( 'bundle_incomplete', sprintf( __( 'Bundle is missing "%s".', 'elphmcp' ), $k ) );
 			}
 		}
 		if ( ! is_array( $bundle['assets'] ) ) {
-			return new WP_Error( 'bundle_assets', __( 'Bundle assets must be an object.', 'aria' ) );
+			return new WP_Error( 'bundle_assets', __( 'Bundle assets must be an object.', 'elphmcp' ) );
 		}
 		if ( self::checksum( $bundle['assets'] ) !== (string) $bundle['checksum'] ) {
-			return new WP_Error( 'bundle_checksum', __( 'Bundle checksum does not match its assets (tampered or corrupt).', 'aria' ) );
+			return new WP_Error( 'bundle_checksum', __( 'Bundle checksum does not match its assets (tampered or corrupt).', 'elphmcp' ) );
 		}
 		return true;
 	}

@@ -6,7 +6,7 @@
  * internals, and a target page (default frontpage) and returns a scored report.
  * manage_options; enabled by default.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.0.0
  */
-class Aria_Performance_Abilities {
+class ELPHMCP_Performance_Abilities {
 
 	/** @var string[] */
 	private $ability_names = array();
@@ -35,22 +35,22 @@ class Aria_Performance_Abilities {
 	}
 
 	private function register_analyze_performance(): void {
-		$this->ability_names[] = 'aria/analyze-performance';
-		aria_register_ability(
-			'aria/analyze-performance',
+		$this->ability_names[] = 'elphmcp/analyze-performance';
+		elphmcp_register_ability(
+			'elphmcp/analyze-performance',
 			array(
-				'label'               => __( 'Analyze Performance', 'aria' ),
-				'description'         => __( 'Scans server configuration, WordPress internals (database size, autoloaded options, cron backlog, object cache, OPcache, plugin count), and a target page (defaults to the frontpage; pass "url" or "post_id" for a specific page) for performance issues and bottlenecks. Returns a scored report with severities and ranked, actionable recommendations. Read-only; analyzes this site only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Analyze Performance', 'elphmcp' ),
+				'description'         => __( 'Scans server configuration, WordPress internals (database size, autoloaded options, cron backlog, object cache, OPcache, plugin count), and a target page (defaults to the frontpage; pass "url" or "post_id" for a specific page) for performance issues and bottlenecks. Returns a scored report with severities and ranked, actionable recommendations. Read-only; analyzes this site only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_analyze_performance' ),
 				'permission_callback' => array( $this, 'check_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'url'                => array( 'type' => 'string', 'format' => 'uri', 'description' => __( 'A page on THIS site to analyze. External hosts are rejected. Defaults to the frontpage.', 'aria' ) ),
-						'post_id'            => array( 'type' => 'integer', 'description' => __( 'Analyze the permalink of this post/page. Ignored when url is set.', 'aria' ) ),
-						'include_page_fetch' => array( 'type' => 'boolean', 'description' => __( 'Set false to skip the loopback page fetch and run the server/database audit only. Default true.', 'aria' ) ),
-						'deep_assets'        => array( 'type' => 'boolean', 'description' => __( 'Reserved: when true, sample same-host asset sizes for an estimated page weight. Default false.', 'aria' ) ),
+						'url'                => array( 'type' => 'string', 'format' => 'uri', 'description' => __( 'A page on THIS site to analyze. External hosts are rejected. Defaults to the frontpage.', 'elphmcp' ) ),
+						'post_id'            => array( 'type' => 'integer', 'description' => __( 'Analyze the permalink of this post/page. Ignored when url is set.', 'elphmcp' ) ),
+						'include_page_fetch' => array( 'type' => 'boolean', 'description' => __( 'Set false to skip the loopback page fetch and run the server/database audit only. Default true.', 'elphmcp' ) ),
+						'deep_assets'        => array( 'type' => 'boolean', 'description' => __( 'Reserved: when true, sample same-host asset sizes for an estimated page weight. Default false.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -79,7 +79,7 @@ class Aria_Performance_Abilities {
 		if ( ! is_array( $input ) ) {
 			$input = array();
 		}
-		$analyzer = new Aria_Performance_Analyzer();
+		$analyzer = new ELPHMCP_Performance_Analyzer();
 		return $analyzer->analyze( $input );
 	}
 }

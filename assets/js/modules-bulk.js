@@ -1,15 +1,15 @@
-/* global ariaToolsModules */
+/* global elphmcpToolsModules */
 ( function () {
 	'use strict';
 
 	// Live value bubble + colored fill for the Image Optimization quality slider.
-	document.querySelectorAll( '.aria-io-range' ).forEach( function ( range ) {
-		var out = document.querySelector( '.aria-io-range-out[for="' + range.id + '"]' );
+	document.querySelectorAll( '.elphmcp-io-range' ).forEach( function ( range ) {
+		var out = document.querySelector( '.elphmcp-io-range-out[for="' + range.id + '"]' );
 		function sync() {
 			var min = parseFloat( range.min ) || 0;
 			var max = parseFloat( range.max ) || 100;
 			var pct = max > min ? ( ( parseFloat( range.value ) - min ) / ( max - min ) ) * 100 : 0;
-			range.style.setProperty( '--aria-fill', pct + '%' );
+			range.style.setProperty( '--elphmcp-fill', pct + '%' );
 			if ( out ) { out.textContent = range.value; }
 		}
 		range.addEventListener( 'input', sync );
@@ -19,18 +19,18 @@
 	// Module settings overlays: open on "Show Settings", close on backdrop /
 	// close button / Escape.
 	function closeModals() {
-		document.querySelectorAll( '.aria-modal' ).forEach( function ( m ) { m.hidden = true; } );
-		document.body.classList.remove( 'aria-modal-open' );
+		document.querySelectorAll( '.elphmcp-modal' ).forEach( function ( m ) { m.hidden = true; } );
+		document.body.classList.remove( 'elphmcp-modal-open' );
 	}
 	document.querySelectorAll( '[data-modal]' ).forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
 			var modal = document.getElementById( btn.getAttribute( 'data-modal' ) );
 			if ( ! modal ) { return; }
 			modal.hidden = false;
-			document.body.classList.add( 'aria-modal-open' );
+			document.body.classList.add( 'elphmcp-modal-open' );
 		} );
 	} );
-	document.querySelectorAll( '.aria-modal [data-close]' ).forEach( function ( el ) {
+	document.querySelectorAll( '.elphmcp-modal [data-close]' ).forEach( function ( el ) {
 		el.addEventListener( 'click', closeModals );
 	} );
 	document.addEventListener( 'keydown', function ( e ) {
@@ -40,17 +40,17 @@
 	// Module toggles don't save on flip — surface an "unsaved changes" hint next
 	// to the Save Modules button the moment a toggle changes.
 	( function () {
-		var form = document.querySelector( '.aria-modules-tab form' );
+		var form = document.querySelector( '.elphmcp-modules-tab form' );
 		if ( ! form ) { return; }
-		var toggles = form.querySelectorAll( '.aria-module-card input[type="checkbox"]' );
+		var toggles = form.querySelectorAll( '.elphmcp-module-card input[type="checkbox"]' );
 		if ( ! toggles.length ) { return; }
 		var submit = form.querySelector( 'p.submit' ) || form.querySelector( '[type="submit"]' );
 		var hint = null;
 		function showHint() {
 			if ( hint || ! submit ) { return; }
 			hint = document.createElement( 'span' );
-			hint.className = 'aria-modules-unsaved';
-			var m = window.ariaToolsModules;
+			hint.className = 'elphmcp-modules-unsaved';
+			var m = window.elphmcpToolsModules;
 			hint.textContent = ( m && m.unsaved ) || 'Unsaved changes — click Save Modules to apply.';
 			submit.appendChild( hint );
 		}
@@ -59,14 +59,14 @@
 		} );
 	} )();
 
-	var cfg = window.ariaToolsModules;
+	var cfg = window.elphmcpToolsModules;
 	if ( ! cfg ) { return; }
 
-	var optimizeBtn = document.getElementById( 'aria-bulk-optimize' );
-	var restoreBtn  = document.getElementById( 'aria-bulk-restore' );
-	var progress    = document.querySelector( '.aria-bulk-progress' );
-	var bar         = document.querySelector( '.aria-bulk-bar span' );
-	var status      = document.querySelector( '.aria-bulk-status' );
+	var optimizeBtn = document.getElementById( 'elphmcp-bulk-optimize' );
+	var restoreBtn  = document.getElementById( 'elphmcp-bulk-restore' );
+	var progress    = document.querySelector( '.elphmcp-bulk-progress' );
+	var bar         = document.querySelector( '.elphmcp-bulk-bar span' );
+	var status      = document.querySelector( '.elphmcp-bulk-status' );
 
 	function post( action, extra ) {
 		var body = new URLSearchParams();

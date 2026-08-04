@@ -1,12 +1,12 @@
 <?php
 /**
- * Base class for Aria modules.
+ * Base class for ELPHMCP modules.
  *
  * A module is a substantial, self-contained feature an admin turns on/off from
- * the Modules tab. Active module IDs live in the single `aria_active_modules`
- * option; each module owns its own `aria_module_<id>_*` option keys.
+ * the Modules tab. Active module IDs live in the single `elphmcp_active_modules`
+ * option; each module owns its own `elphmcp_module_<id>_*` option keys.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -19,10 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-abstract class Aria_Module {
+abstract class ELPHMCP_Module {
 
 	/** Option holding the array of active module IDs. */
-	const OPTION_ACTIVE = 'aria_active_modules';
+	const OPTION_ACTIVE = 'elphmcp_active_modules';
 
 	/** Stable module id (a-z0-9-). Used as the option-key infix and toggle value. */
 	abstract public function id(): string;
@@ -79,7 +79,7 @@ abstract class Aria_Module {
 	 * @return string
 	 */
 	public function settings_group(): string {
-		return 'aria_module_' . str_replace( '-', '_', $this->id() ) . '_settings';
+		return 'elphmcp_module_' . str_replace( '-', '_', $this->id() ) . '_settings';
 	}
 
 	/** Whether this module exposes any settings (drives the "Show Settings" UI). */

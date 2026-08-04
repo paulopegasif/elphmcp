@@ -4,12 +4,12 @@
  *
  * One of the three stock-photo providers behind the stock-image tools (with
  * Unsplash + Pixabay). Requires a free API key from https://www.pexels.com/api/,
- * read from the `ARIA_PEXELS_API_KEY` constant else the
- * `aria_pexels_api_key` option (Aria → Connection).
+ * read from the `ELPHMCP_PEXELS_API_KEY` constant else the
+ * `elphmcp_pexels_api_key` option (ELPHMCP → Connection).
  *
  * Results are normalized to the shared stock-image field shape.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -22,21 +22,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Pexels_Client {
+class ELPHMCP_Pexels_Client {
 
 	const API_BASE = 'https://api.pexels.com/v1';
 	const TIMEOUT  = 15;
-	const OPTION   = 'aria_pexels_api_key';
+	const OPTION   = 'elphmcp_pexels_api_key';
 
 	/**
 	 * @since 3.1.0
 	 * @return string
 	 */
 	public static function access_key(): string {
-		if ( defined( 'ARIA_PEXELS_API_KEY' ) && '' !== (string) ARIA_PEXELS_API_KEY ) {
-			return (string) ARIA_PEXELS_API_KEY;
+		if ( defined( 'ELPHMCP_PEXELS_API_KEY' ) && '' !== (string) ELPHMCP_PEXELS_API_KEY ) {
+			return (string) ELPHMCP_PEXELS_API_KEY;
 		}
-		return Aria_Secret::decrypt_if_needed( (string) get_option( self::OPTION, '' ) );
+		return ELPHMCP_Secret::decrypt_if_needed( (string) get_option( self::OPTION, '' ) );
 	}
 
 	/**
@@ -51,15 +51,15 @@ class Aria_Pexels_Client {
 	 * Search Pexels photos.
 	 *
 	 * @since 3.1.0
-	 * @param array $params See Aria_Unsplash_Client::search_images().
+	 * @param array $params See ELPHMCP_Unsplash_Client::search_images().
 	 * @return array|\WP_Error Normalized `{ total, total_pages, results[] }` or error.
 	 */
 	public function search_images( array $params ) {
 		if ( empty( $params['q'] ) ) {
-			return new \WP_Error( 'missing_query', __( 'The search query parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_query', __( 'The search query parameter is required.', 'elphmcp' ) );
 		}
 		if ( ! self::has_key() ) {
-			return new \WP_Error( 'no_api_key', __( 'No Pexels API key is configured. Add one on Aria → Connection.', 'aria' ) );
+			return new \WP_Error( 'no_api_key', __( 'No Pexels API key is configured. Add one on ELPHMCP → Connection.', 'elphmcp' ) );
 		}
 
 		$per_page   = min( max( absint( $params['page_size'] ?? 5 ), 1 ), 80 );
@@ -159,7 +159,7 @@ class Aria_Pexels_Client {
 			$url,
 			array(
 				'timeout'    => self::TIMEOUT,
-				'user-agent' => 'Elementor-MCP/' . ARIA_VERSION . ' (WordPress/' . get_bloginfo( 'version' ) . ')',
+				'user-agent' => 'Elementor-MCP/' . ELPHMCP_VERSION . ' (WordPress/' . get_bloginfo( 'version' ) . ')',
 				'headers'    => array(
 					'Accept'        => 'application/json',
 					'Authorization' => self::access_key(),
@@ -172,7 +172,7 @@ class Aria_Pexels_Client {
 				'api_request_failed',
 				sprintf(
 					/* translators: %s: error message */
-					__( 'Pexels API request failed: %s', 'aria' ),
+					__( 'Pexels API request failed: %s', 'elphmcp' ),
 					$response->get_error_message()
 				)
 			);
@@ -180,17 +180,17 @@ class Aria_Pexels_Client {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( 401 === $code || 403 === $code ) {
-			return new \WP_Error( 'invalid_key', __( 'Pexels rejected the API key. Check it on Aria → Connection.', 'aria' ) );
+			return new \WP_Error( 'invalid_key', __( 'Pexels rejected the API key. Check it on ELPHMCP → Connection.', 'elphmcp' ) );
 		}
 		if ( 429 === $code ) {
-			return new \WP_Error( 'rate_limited', __( 'Pexels rate limit reached (200 requests/hour on the free tier). Try again later.', 'aria' ) );
+			return new \WP_Error( 'rate_limited', __( 'Pexels rate limit reached (200 requests/hour on the free tier). Try again later.', 'elphmcp' ) );
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			return new \WP_Error(
 				'api_error',
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Pexels API returned HTTP %d.', 'aria' ),
+					__( 'Pexels API returned HTTP %d.', 'elphmcp' ),
 					$code
 				)
 			);
@@ -198,7 +198,7 @@ class Aria_Pexels_Client {
 
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $data ) ) {
-			return new \WP_Error( 'json_parse_error', __( 'Failed to parse the Pexels API response.', 'aria' ) );
+			return new \WP_Error( 'json_parse_error', __( 'Failed to parse the Pexels API response.', 'elphmcp' ) );
 		}
 		return $data;
 	}

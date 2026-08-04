@@ -6,7 +6,7 @@
  * Public clients only: there is no client secret; the authorization code is
  * bound to a PKCE challenge at `/authorize` and verified here.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.1
  */
 
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.1
  */
-class Aria_OAuth_Token {
+class ELPHMCP_OAuth_Token {
 
 	const ACCESS_TTL  = 3600;    // 1 hour (default; see access_ttl()).
 	const REFRESH_TTL = 2592000; // 30 days
@@ -27,16 +27,16 @@ class Aria_OAuth_Token {
 	/**
 	 * Effective access-token lifetime, in seconds.
 	 *
-	 * Overridable via the `ARIA_OAUTH_ACCESS_TTL` constant or the
-	 * `aria_oauth_access_ttl` filter, so a short TTL can be used to
+	 * Overridable via the `ELPHMCP_OAUTH_ACCESS_TTL` constant or the
+	 * `elphmcp_oauth_access_ttl` filter, so a short TTL can be used to
 	 * exercise the token-refresh path in minutes instead of an hour (e.g. to
 	 * verify a client survives a mid-chat refresh). Floored at 60s.
 	 *
 	 * @return int
 	 */
 	public static function access_ttl(): int {
-		$ttl = defined( 'ARIA_OAUTH_ACCESS_TTL' ) ? (int) ARIA_OAUTH_ACCESS_TTL : self::ACCESS_TTL;
-		$ttl = (int) apply_filters( 'aria_oauth_access_ttl', $ttl );
+		$ttl = defined( 'ELPHMCP_OAUTH_ACCESS_TTL' ) ? (int) ELPHMCP_OAUTH_ACCESS_TTL : self::ACCESS_TTL;
+		$ttl = (int) apply_filters( 'elphmcp_oauth_access_ttl', $ttl );
 		return max( 60, $ttl );
 	}
 
@@ -45,7 +45,7 @@ class Aria_OAuth_Token {
 	 */
 	public static function register_routes(): void {
 		register_rest_route(
-			Aria_OAuth_Server::REST_NAMESPACE,
+			ELPHMCP_OAuth_Server::REST_NAMESPACE,
 			'/token',
 			array(
 				'methods'             => 'POST',
@@ -54,7 +54,7 @@ class Aria_OAuth_Token {
 			)
 		);
 		register_rest_route(
-			Aria_OAuth_Server::REST_NAMESPACE,
+			ELPHMCP_OAuth_Server::REST_NAMESPACE,
 			'/revoke',
 			array(
 				'methods'             => 'POST',
@@ -95,7 +95,7 @@ class Aria_OAuth_Token {
 		$redirect_uri = (string) ( $p['redirect_uri'] ?? '' );
 		$verifier     = (string) ( $p['code_verifier'] ?? '' );
 
-		$payload = ( '' === $code ) ? null : Aria_OAuth_Store::consume_code( $code );
+		$payload = ( '' === $code ) ? null : ELPHMCP_OAuth_Store::consume_code( $code );
 		$check   = self::validate_code_exchange( $payload, $client_id, $redirect_uri, $verifier );
 		if ( is_wp_error( $check ) ) {
 			return self::error( $check->get_error_code(), $check->get_error_message() );
@@ -119,14 +119,14 @@ class Aria_OAuth_Token {
 		$refresh_token = (string) ( $p['refresh_token'] ?? '' );
 		$client_id     = (string) ( $p['client_id'] ?? '' );
 
-		$row = ( '' === $refresh_token ) ? null : Aria_OAuth_Store::find_token( $refresh_token, 'refresh' );
+		$row = ( '' === $refresh_token ) ? null : ELPHMCP_OAuth_Store::find_token( $refresh_token, 'refresh' );
 		if ( null === $row || ! hash_equals( (string) $row['client_id'], $client_id ) ) {
 			return self::error( 'invalid_grant', 'Refresh token is invalid or expired.' );
 		}
 
 		// Rotate: retire the old refresh token, but leave its bound access token
 		// to expire on its own TTL so in-flight requests aren't 401'd mid-chat.
-		Aria_OAuth_Store::rotate_out_refresh( (int) $row['id'] );
+		ELPHMCP_OAuth_Store::rotate_out_refresh( (int) $row['id'] );
 		$pair = self::issue_pair( $client_id, (int) $row['user_id'], (string) $row['scopes'] );
 
 		return new WP_REST_Response(
@@ -145,9 +145,9 @@ class Aria_OAuth_Token {
 		$token = (string) ( $request->get_body_params()['token'] ?? '' );
 		if ( '' !== $token ) {
 			foreach ( array( 'access', 'refresh' ) as $type ) {
-				$row = Aria_OAuth_Store::find_token( $token, $type );
+				$row = ELPHMCP_OAuth_Store::find_token( $token, $type );
 				if ( null !== $row ) {
-					Aria_OAuth_Store::revoke_token( (int) $row['id'] );
+					ELPHMCP_OAuth_Store::revoke_token( (int) $row['id'] );
 					break;
 				}
 			}
@@ -178,7 +178,7 @@ class Aria_OAuth_Token {
 		if ( ! hash_equals( (string) ( $payload['redirect_uri'] ?? '' ), $redirect_uri ) ) {
 			return new WP_Error( 'invalid_grant', 'redirect_uri does not match the authorization request.' );
 		}
-		if ( ! Aria_OAuth_Util::verify_pkce( $verifier, (string) ( $payload['code_challenge'] ?? '' ), 'S256' ) ) {
+		if ( ! ELPHMCP_OAuth_Util::verify_pkce( $verifier, (string) ( $payload['code_challenge'] ?? '' ), 'S256' ) ) {
 			return new WP_Error( 'invalid_grant', 'PKCE verification failed.' );
 		}
 		return true;
@@ -216,8 +216,8 @@ class Aria_OAuth_Token {
 	 * @return array{access:string,refresh:string}
 	 */
 	private static function issue_pair( string $client_id, int $user_id, string $scope ): array {
-		$refresh = Aria_OAuth_Store::issue_token( 'refresh', $client_id, $user_id, $scope, self::REFRESH_TTL );
-		$access  = Aria_OAuth_Store::issue_token( 'access', $client_id, $user_id, $scope, self::access_ttl(), (int) $refresh['id'] );
+		$refresh = ELPHMCP_OAuth_Store::issue_token( 'refresh', $client_id, $user_id, $scope, self::REFRESH_TTL );
+		$access  = ELPHMCP_OAuth_Store::issue_token( 'access', $client_id, $user_id, $scope, self::access_ttl(), (int) $refresh['id'] );
 		return array( 'access' => $access['token'], 'refresh' => $refresh['token'] );
 	}
 

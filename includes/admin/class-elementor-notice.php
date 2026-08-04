@@ -8,7 +8,7 @@
  * Elementor, but it is purely informational, so it is dismissible per-user via
  * user_meta — once dismissed, it stays dismissed.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.1
  */
 
@@ -16,22 +16,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Elementor_Notice {
+class ELPHMCP_Elementor_Notice {
 
 	/**
 	 * User-meta key recording when this user dismissed the notice.
 	 * Value: Unix timestamp, or empty/false if never dismissed.
 	 */
-	const META_KEY = 'aria_elementor_notice_dismissed';
+	const META_KEY = 'elphmcp_elementor_notice_dismissed';
 
 	/**
 	 * AJAX nonce action name.
 	 */
-	const NONCE_ACTION = 'aria_dismiss_elementor_notice';
+	const NONCE_ACTION = 'elphmcp_dismiss_elementor_notice';
 
 	public function init(): void {
 		add_action( 'admin_notices', array( $this, 'maybe_render' ) );
-		add_action( 'wp_ajax_aria_dismiss_elementor_notice', array( $this, 'ajax_dismiss' ) );
+		add_action( 'wp_ajax_elphmcp_dismiss_elementor_notice', array( $this, 'ajax_dismiss' ) );
 	}
 
 	/**
@@ -44,7 +44,7 @@ class Aria_Elementor_Notice {
 		}
 
 		// Only when Elementor is absent.
-		if ( class_exists( 'Aria_Bootstrap' ) && Aria_Bootstrap::elementor_active() ) {
+		if ( class_exists( 'ELPHMCP_Bootstrap' ) && ELPHMCP_Bootstrap::elementor_active() ) {
 			return false;
 		}
 
@@ -65,24 +65,24 @@ class Aria_Elementor_Notice {
 		$nonce   = wp_create_nonce( self::NONCE_ACTION );
 
 		printf(
-			'<div class="notice notice-warning is-dismissible" data-aria-elementor-notice="1" data-aria-nonce="%s"><p>%s</p><p><a class="button button-secondary" href="%s">%s</a></p></div>',
+			'<div class="notice notice-warning is-dismissible" data-elphmcp-elementor-notice="1" data-elphmcp-nonce="%s"><p>%s</p><p><a class="button button-secondary" href="%s">%s</a></p></div>',
 			esc_attr( $nonce ),
-			esc_html__( 'Aria is active. Install and activate Elementor to enable the Elementor page-building tools (widgets, layout, templates, brand kits). All other tools, WordPress content, plugins & themes, users, media, performance, security, filesystem, and database, work without it.', 'aria' ),
+			esc_html__( 'ELPHMCP is active. Install and activate Elementor to enable the Elementor page-building tools (widgets, layout, templates, brand kits). All other tools, WordPress content, plugins & themes, users, media, performance, security, filesystem, and database, work without it.', 'elphmcp' ),
 			esc_url( $install ),
-			esc_html__( 'Install Elementor', 'aria' )
+			esc_html__( 'Install Elementor', 'elphmcp' )
 		);
 		?>
 		<script>
 		( function () {
-			var notice = document.querySelector( '[data-aria-elementor-notice]' );
+			var notice = document.querySelector( '[data-elphmcp-elementor-notice]' );
 			if ( ! notice ) return;
 			// WordPress renders the dismiss button asynchronously; delegate on the
 			// notice so we catch the click whenever the button is added.
 			notice.addEventListener( 'click', function ( e ) {
 				if ( ! e.target.closest( '.notice-dismiss' ) ) return;
 				var body = new URLSearchParams();
-				body.append( 'action', 'aria_dismiss_elementor_notice' );
-				body.append( 'nonce', notice.getAttribute( 'data-aria-nonce' ) || '' );
+				body.append( 'action', 'elphmcp_dismiss_elementor_notice' );
+				body.append( 'nonce', notice.getAttribute( 'data-elphmcp-nonce' ) || '' );
 				fetch( ajaxurl, {
 					method: 'POST',
 					credentials: 'same-origin',

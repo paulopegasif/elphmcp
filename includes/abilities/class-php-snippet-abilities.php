@@ -13,7 +13,7 @@
  * unfiltered_html (the caps that already permit editing plugin code); read tools
  * require manage_options.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   2.1.0
  */
 
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 2.1.0
  */
-class Aria_PHP_Snippet_Abilities {
+class ELPHMCP_PHP_Snippet_Abilities {
 
 	/**
 	 * Returns the ability names registered by this class.
@@ -37,12 +37,12 @@ class Aria_PHP_Snippet_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/validate-php-snippet',
-			'aria/create-php-snippet',
-			'aria/update-php-snippet',
-			'aria/get-php-snippet',
-			'aria/list-php-snippets',
-			'aria/delete-php-snippet',
+			'elphmcp/validate-php-snippet',
+			'elphmcp/create-php-snippet',
+			'elphmcp/update-php-snippet',
+			'elphmcp/get-php-snippet',
+			'elphmcp/list-php-snippets',
+			'elphmcp/delete-php-snippet',
 		);
 	}
 
@@ -65,11 +65,11 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	public function check_read_permission(): bool {
-		return Aria_PHP_Snippet_Store::can_read();
+		return ELPHMCP_PHP_Snippet_Store::can_read();
 	}
 
 	public function check_edit_permission(): bool {
-		return Aria_PHP_Snippet_Store::can_edit();
+		return ELPHMCP_PHP_Snippet_Store::can_edit();
 	}
 
 	/**
@@ -109,24 +109,24 @@ class Aria_PHP_Snippet_Abilities {
 		return array(
 			'title'    => array(
 				'type'        => 'string',
-				'description' => __( 'A label for the snippet.', 'aria' ),
+				'description' => __( 'A label for the snippet.', 'elphmcp' ),
 			),
 			'code'     => array(
 				'type'        => 'string',
-				'description' => __( 'The PHP code (no <?php tags needed). Runs inside an isolated function. Use return or echo for shortcode output.', 'aria' ),
+				'description' => __( 'The PHP code (no <?php tags needed). Runs inside an isolated function. Use return or echo for shortcode output.', 'elphmcp' ),
 			),
 			'context'  => array(
 				'type'        => 'string',
 				'enum'        => array( 'shortcode', 'hook', 'both' ),
-				'description' => __( 'How the snippet runs: "shortcode" via [aria_snippet id="N"], "hook" on a WordPress action, or "both". Default: shortcode.', 'aria' ),
+				'description' => __( 'How the snippet runs: "shortcode" via [elphmcp_snippet id="N"], "hook" on a WordPress action, or "both". Default: shortcode.', 'elphmcp' ),
 			),
 			'hook'     => array(
 				'type'        => 'string',
-				'description' => __( 'WordPress action to attach to when context is hook/both (e.g. wp_footer, init).', 'aria' ),
+				'description' => __( 'WordPress action to attach to when context is hook/both (e.g. wp_footer, init).', 'elphmcp' ),
 			),
 			'priority' => array(
 				'type'        => 'integer',
-				'description' => __( 'Hook priority (default 10).', 'aria' ),
+				'description' => __( 'Hook priority (default 10).', 'elphmcp' ),
 			),
 		);
 	}
@@ -159,12 +159,12 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_validate(): void {
-		aria_register_ability(
-			'aria/validate-php-snippet',
+		elphmcp_register_ability(
+			'elphmcp/validate-php-snippet',
 			array(
-				'label'               => __( 'Validate PHP Snippet', 'aria' ),
-				'description'         => __( 'Statically checks PHP snippet code WITHOUT storing or running it: confirms it parses, then scans for dangerous constructs (code execution, shell, file writes, network, obfuscation, destructive SQL). Returns a report of critical (blocking) and warning findings. Use this to iterate before create-php-snippet.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Validate PHP Snippet', 'elphmcp' ),
+				'description'         => __( 'Statically checks PHP snippet code WITHOUT storing or running it: confirms it parses, then scans for dangerous constructs (code execution, shell, file writes, network, obfuscation, destructive SQL). Returns a report of critical (blocking) and warning findings. Use this to iterate before create-php-snippet.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_validate' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -172,7 +172,7 @@ class Aria_PHP_Snippet_Abilities {
 					'properties' => array(
 						'code' => array(
 							'type'        => 'string',
-							'description' => __( 'The PHP code to validate.', 'aria' ),
+							'description' => __( 'The PHP code to validate.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'code' ),
@@ -192,7 +192,7 @@ class Aria_PHP_Snippet_Abilities {
 	 */
 	public function execute_validate( $input ) {
 		$code = isset( $input['code'] ) ? (string) $input['code'] : '';
-		return Aria_PHP_Snippet_Validator::validate( $code );
+		return ELPHMCP_PHP_Snippet_Validator::validate( $code );
 	}
 
 	// -------------------------------------------------------------------------
@@ -200,12 +200,12 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_create(): void {
-		aria_register_ability(
-			'aria/create-php-snippet',
+		elphmcp_register_ability(
+			'elphmcp/create-php-snippet',
 			array(
-				'label'               => __( 'Create PHP Snippet (draft)', 'aria' ),
-				'description'         => __( 'Creates a PHP snippet as an INACTIVE DRAFT. It does NOT run: a site administrator must review and activate it in Aria → Sandbox before it executes. The code is validated first and rejected if it trips a critical security finding (the findings are returned so you can fix it).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create PHP Snippet (draft)', 'elphmcp' ),
+				'description'         => __( 'Creates a PHP snippet as an INACTIVE DRAFT. It does NOT run: a site administrator must review and activate it in ELPHMCP → Sandbox before it executes. The code is validated first and rejected if it trips a critical security finding (the findings are returned so you can fix it).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -227,7 +227,7 @@ class Aria_PHP_Snippet_Abilities {
 	 * @return array|\WP_Error
 	 */
 	public function execute_create( $input ) {
-		$result = Aria_PHP_Snippet_Store::create_draft( is_array( $input ) ? $input : array() );
+		$result = ELPHMCP_PHP_Snippet_Store::create_draft( is_array( $input ) ? $input : array() );
 		return $this->normalize_write_result( $result, 'created' );
 	}
 
@@ -236,18 +236,18 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update(): void {
-		aria_register_ability(
-			'aria/update-php-snippet',
+		elphmcp_register_ability(
+			'elphmcp/update-php-snippet',
 			array(
-				'label'               => __( 'Update PHP Snippet', 'aria' ),
-				'description'         => __( 'Updates a snippet\'s code or settings. Re-validates and rejects critical findings. If the snippet is currently active it is re-compiled (or demoted to draft if it no longer passes). Activation still requires an admin.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update PHP Snippet', 'elphmcp' ),
+				'description'         => __( 'Updates a snippet\'s code or settings. Re-validates and rejects critical findings. If the snippet is currently active it is re-compiled (or demoted to draft if it no longer passes). Activation still requires an admin.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array_merge(
-						array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'aria' ) ) ),
+						array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'elphmcp' ) ) ),
 						$this->snippet_input_props()
 					),
 					'required'   => array( 'snippet_id' ),
@@ -268,9 +268,9 @@ class Aria_PHP_Snippet_Abilities {
 	public function execute_update( $input ) {
 		$id = isset( $input['snippet_id'] ) ? absint( $input['snippet_id'] ) : 0;
 		if ( ! $id ) {
-			return new \WP_Error( 'missing_id', __( 'snippet_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_id', __( 'snippet_id is required.', 'elphmcp' ) );
 		}
-		$result = Aria_PHP_Snippet_Store::update( $id, is_array( $input ) ? $input : array() );
+		$result = ELPHMCP_PHP_Snippet_Store::update( $id, is_array( $input ) ? $input : array() );
 		return $this->normalize_write_result( $result, 'updated' );
 	}
 
@@ -279,17 +279,17 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_get(): void {
-		aria_register_ability(
-			'aria/get-php-snippet',
+		elphmcp_register_ability(
+			'elphmcp/get-php-snippet',
 			array(
-				'label'               => __( 'Get PHP Snippet', 'aria' ),
-				'description'         => __( 'Returns a snippet: its code, status (draft/active), run context, shortcode, and the latest validation report.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get PHP Snippet', 'elphmcp' ),
+				'description'         => __( 'Returns a snippet: its code, status (draft/active), run context, shortcode, and the latest validation report.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'aria' ) ) ),
+					'properties' => array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'elphmcp' ) ) ),
 					'required'   => array( 'snippet_id' ),
 				),
 				'output_schema'       => $this->snippet_output_schema(),
@@ -308,9 +308,9 @@ class Aria_PHP_Snippet_Abilities {
 	public function execute_get( $input ) {
 		$id = isset( $input['snippet_id'] ) ? absint( $input['snippet_id'] ) : 0;
 		if ( ! $id ) {
-			return new \WP_Error( 'missing_id', __( 'snippet_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_id', __( 'snippet_id is required.', 'elphmcp' ) );
 		}
-		return Aria_PHP_Snippet_Store::get( $id );
+		return ELPHMCP_PHP_Snippet_Store::get( $id );
 	}
 
 	// -------------------------------------------------------------------------
@@ -318,12 +318,12 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_list(): void {
-		aria_register_ability(
-			'aria/list-php-snippets',
+		elphmcp_register_ability(
+			'elphmcp/list-php-snippets',
 			array(
-				'label'               => __( 'List PHP Snippets', 'aria' ),
-				'description'         => __( 'Lists PHP snippets with their status (draft/active), run context, and shortcode.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List PHP Snippets', 'elphmcp' ),
+				'description'         => __( 'Lists PHP snippets with their status (draft/active), run context, and shortcode.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -332,7 +332,7 @@ class Aria_PHP_Snippet_Abilities {
 						'status' => array(
 							'type'        => 'string',
 							'enum'        => array( 'active', 'draft', 'any' ),
-							'description' => __( 'Filter by status. Default: any.', 'aria' ),
+							'description' => __( 'Filter by status. Default: any.', 'elphmcp' ),
 						),
 					),
 				),
@@ -357,7 +357,7 @@ class Aria_PHP_Snippet_Abilities {
 	 */
 	public function execute_list( $input ) {
 		$status   = isset( $input['status'] ) && in_array( $input['status'], array( 'active', 'draft', 'any' ), true ) ? (string) $input['status'] : 'any';
-		$snippets = Aria_PHP_Snippet_Store::list_snippets( $status );
+		$snippets = ELPHMCP_PHP_Snippet_Store::list_snippets( $status );
 		return array(
 			'count'    => count( $snippets ),
 			'snippets' => $snippets,
@@ -369,17 +369,17 @@ class Aria_PHP_Snippet_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_delete(): void {
-		aria_register_ability(
-			'aria/delete-php-snippet',
+		elphmcp_register_ability(
+			'elphmcp/delete-php-snippet',
 			array(
-				'label'               => __( 'Delete PHP Snippet', 'aria' ),
-				'description'         => __( 'Permanently deletes a PHP snippet and removes its sandbox file.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete PHP Snippet', 'elphmcp' ),
+				'description'         => __( 'Permanently deletes a PHP snippet and removes its sandbox file.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'aria' ) ) ),
+					'properties' => array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'elphmcp' ) ) ),
 					'required'   => array( 'snippet_id' ),
 				),
 				'output_schema'       => array(
@@ -404,9 +404,9 @@ class Aria_PHP_Snippet_Abilities {
 	public function execute_delete( $input ) {
 		$id = isset( $input['snippet_id'] ) ? absint( $input['snippet_id'] ) : 0;
 		if ( ! $id ) {
-			return new \WP_Error( 'missing_id', __( 'snippet_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_id', __( 'snippet_id is required.', 'elphmcp' ) );
 		}
-		return Aria_PHP_Snippet_Store::delete( $id );
+		return ELPHMCP_PHP_Snippet_Store::delete( $id );
 	}
 
 	// -------------------------------------------------------------------------
@@ -437,7 +437,7 @@ class Aria_PHP_Snippet_Abilities {
 		}
 
 		$result['success'] = true;
-		$result['note']    = __( 'Saved as an INACTIVE draft. A site administrator must activate it in Aria → Sandbox before it runs.', 'aria' );
+		$result['note']    = __( 'Saved as an INACTIVE draft. A site administrator must activate it in ELPHMCP → Sandbox before it runs.', 'elphmcp' );
 		unset( $verb );
 		return $result;
 	}

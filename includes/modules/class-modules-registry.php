@@ -1,11 +1,11 @@
 <?php
 /**
- * Registry + lifecycle for Aria modules.
+ * Registry + lifecycle for ELPHMCP modules.
  *
  * Holds every registered module, seeds the default active-set once (marker
  * option), and boots active+available modules on `init`.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -18,15 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Modules_Registry {
+class ELPHMCP_Modules_Registry {
 
 	/** Option holding the list of module ids already considered for seeding. */
-	const OPTION_SEEDED = 'aria_modules_seeded';
+	const OPTION_SEEDED = 'elphmcp_modules_seeded';
 
 	/** @var self|null */
 	private static $instance = null;
 
-	/** @var array<string,Aria_Module> id => module */
+	/** @var array<string,ELPHMCP_Module> id => module */
 	private $modules = array();
 
 	private function __construct() {}
@@ -47,31 +47,31 @@ class Aria_Modules_Registry {
 	/**
 	 * Register a module (idempotent by id).
 	 *
-	 * @param Aria_Module $module Module instance.
+	 * @param ELPHMCP_Module $module Module instance.
 	 */
-	public function register( Aria_Module $module ): void {
+	public function register( ELPHMCP_Module $module ): void {
 		$this->modules[ $module->id() ] = $module;
 	}
 
-	/** @return Aria_Module[] All registered modules. */
+	/** @return ELPHMCP_Module[] All registered modules. */
 	public function all(): array {
 		return array_values( $this->modules );
 	}
 
 	/**
 	 * @param string $id Module id.
-	 * @return Aria_Module|null
+	 * @return ELPHMCP_Module|null
 	 */
-	public function get( string $id ): ?Aria_Module {
+	public function get( string $id ): ?ELPHMCP_Module {
 		return $this->modules[ $id ] ?? null;
 	}
 
-	/** @return Aria_Module[] Registered modules whose id is in the active option. */
+	/** @return ELPHMCP_Module[] Registered modules whose id is in the active option. */
 	public function active(): array {
 		return array_values(
 			array_filter(
 				$this->modules,
-				static function ( Aria_Module $m ) {
+				static function ( ELPHMCP_Module $m ) {
 					return $m->is_active();
 				}
 			)
@@ -86,7 +86,7 @@ class Aria_Modules_Registry {
 	 */
 	public function apply_defaults(): void {
 		$seeded  = (array) get_option( self::OPTION_SEEDED, array() );
-		$active  = (array) get_option( Aria_Module::OPTION_ACTIVE, array() );
+		$active  = (array) get_option( ELPHMCP_Module::OPTION_ACTIVE, array() );
 		$changed = false;
 
 		foreach ( $this->modules as $module ) {
@@ -101,7 +101,7 @@ class Aria_Modules_Registry {
 		}
 
 		if ( $changed ) {
-			update_option( Aria_Module::OPTION_ACTIVE, array_values( $active ) );
+			update_option( ELPHMCP_Module::OPTION_ACTIVE, array_values( $active ) );
 			update_option( self::OPTION_SEEDED, array_values( $seeded ) );
 		}
 	}

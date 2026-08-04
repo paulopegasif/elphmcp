@@ -7,7 +7,7 @@
  * OAuth sign-in is a free, core connectivity feature. It is available only over
  * HTTPS (localhost exempt) and, by default, enabled wherever it is available.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.1
  */
 
@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Coordinates the Aria OAuth 2.1 authorization server.
+ * Coordinates the ELPHMCP OAuth 2.1 authorization server.
  *
  * @since 3.4.1
  */
-class Aria_OAuth_Server {
+class ELPHMCP_OAuth_Server {
 
-	const OPTION_ENABLED = 'aria_oauth_enabled';
-	const REST_NAMESPACE = 'aria/oauth/v1';
+	const OPTION_ENABLED = 'elphmcp_oauth_enabled';
+	const REST_NAMESPACE = 'elphmcp/oauth/v1';
 	const SCOPE          = 'mcp';
 
 	/**
@@ -41,21 +41,21 @@ class Aria_OAuth_Server {
 		if ( ! self::is_available() ) {
 			return;
 		}
-		Aria_OAuth_Store::maybe_install();
+		ELPHMCP_OAuth_Store::maybe_install();
 
 		if ( ! self::is_enabled() ) {
 			return;
 		}
 		// Discovery documents at the site root.
-		Aria_OAuth_Metadata::init();
+		ELPHMCP_OAuth_Metadata::init();
 		// REST routes for the OAuth namespace (register / authorize / token …).
-		add_action( 'rest_api_init', array( 'Aria_OAuth_Clients', 'register_routes' ) );
-		add_action( 'rest_api_init', array( 'Aria_OAuth_Token', 'register_routes' ) );
+		add_action( 'rest_api_init', array( 'ELPHMCP_OAuth_Clients', 'register_routes' ) );
+		add_action( 'rest_api_init', array( 'ELPHMCP_OAuth_Token', 'register_routes' ) );
 		// The authorize + consent endpoint is served as a normal front-end
 		// request (not REST) so WordPress cookie auth works in the browser.
-		Aria_OAuth_Authorize::init();
+		ELPHMCP_OAuth_Authorize::init();
 		// Emit the WWW-Authenticate discovery challenge on unauthorized MCP responses.
-		add_filter( 'rest_post_dispatch', array( 'Aria_OAuth_Bearer', 'maybe_challenge' ), 10, 3 );
+		add_filter( 'rest_post_dispatch', array( 'ELPHMCP_OAuth_Bearer', 'maybe_challenge' ), 10, 3 );
 	}
 
 	/**
@@ -70,12 +70,12 @@ class Aria_OAuth_Server {
 
 	/**
 	 * Whether OAuth sign-in can run at all on this site (HTTPS, or local dev).
-	 * Filterable via `aria_oauth_available` for edge hosting.
+	 * Filterable via `elphmcp_oauth_available` for edge hosting.
 	 *
 	 * @return bool
 	 */
 	public static function is_available(): bool {
-		return (bool) apply_filters( 'aria_oauth_available', self::https_ok() );
+		return (bool) apply_filters( 'elphmcp_oauth_available', self::https_ok() );
 	}
 
 	/**

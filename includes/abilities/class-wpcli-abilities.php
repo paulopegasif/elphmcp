@@ -14,7 +14,7 @@
  * > eval-file, shell, raw db query, config writes, package install, or arbitrary
  * > PHP flags), ships disabled-by-default, is admin-gated, and audit-logs runs.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.0
  */
 
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.0
  */
-class Aria_WPCLI_Abilities {
+class ELPHMCP_WPCLI_Abilities {
 
 	/** @var string[] */
 	private $ability_names = array();
@@ -40,18 +40,18 @@ class Aria_WPCLI_Abilities {
 	/** The four WP-CLI tool slugs (for the disabled-by-default defaults step). */
 	public static function slugs(): array {
 		return array(
-			'aria/run-wp-cli',
-			'aria/dispatch-wp-cli',
-			'aria/get-wp-cli-job',
-			'aria/list-wp-cli-jobs',
+			'elphmcp/run-wp-cli',
+			'elphmcp/dispatch-wp-cli',
+			'elphmcp/get-wp-cli-job',
+			'elphmcp/list-wp-cli-jobs',
 		);
 	}
 
 	public function register(): void {
 		$this->ability(
-			'aria/run-wp-cli',
-			__( 'Run WP-CLI Command', 'aria' ),
-			__( 'Run a wp-cli command and return stdout, stderr, and the exit code. Runs in-process over the WP-CLI stdio transport, or via a configured wp binary over HTTP. Dangerous commands (eval, shell, raw db query, config writes, package install) are refused. Disabled by default; manage_options.', 'aria' ),
+			'elphmcp/run-wp-cli',
+			__( 'Run WP-CLI Command', 'elphmcp' ),
+			__( 'Run a wp-cli command and return stdout, stderr, and the exit code. Runs in-process over the WP-CLI stdio transport, or via a configured wp binary over HTTP. Dangerous commands (eval, shell, raw db query, config writes, package install) are refused. Disabled by default; manage_options.', 'elphmcp' ),
 			'execute_run',
 			array(
 				'command' => array( 'type' => 'string', 'description' => 'The wp-cli command, without the leading "wp" (e.g. "plugin list --format=json").' ),
@@ -61,9 +61,9 @@ class Aria_WPCLI_Abilities {
 			false
 		);
 		$this->ability(
-			'aria/dispatch-wp-cli',
-			__( 'Dispatch WP-CLI Job', 'aria' ),
-			__( 'Run a wp-cli command as a detached background job (for long migrations / bulk tasks) and return a job id. Requires a configured wp base command. Poll it with get-wp-cli-job. Disabled by default; manage_options.', 'aria' ),
+			'elphmcp/dispatch-wp-cli',
+			__( 'Dispatch WP-CLI Job', 'elphmcp' ),
+			__( 'Run a wp-cli command as a detached background job (for long migrations / bulk tasks) and return a job id. Requires a configured wp base command. Poll it with get-wp-cli-job. Disabled by default; manage_options.', 'elphmcp' ),
 			'execute_dispatch',
 			array(
 				'command' => array( 'type' => 'string', 'description' => 'The wp-cli command, without the leading "wp".' ),
@@ -73,18 +73,18 @@ class Aria_WPCLI_Abilities {
 			false
 		);
 		$this->ability(
-			'aria/get-wp-cli-job',
-			__( 'Get WP-CLI Job', 'aria' ),
-			__( 'Return a background job\'s status (running/completed/failed), exit code, and captured stdout/stderr. Read-only; manage_options.', 'aria' ),
+			'elphmcp/get-wp-cli-job',
+			__( 'Get WP-CLI Job', 'elphmcp' ),
+			__( 'Return a background job\'s status (running/completed/failed), exit code, and captured stdout/stderr. Read-only; manage_options.', 'elphmcp' ),
 			'execute_get_job',
 			array( 'job_id' => array( 'type' => 'string' ) ),
 			array( 'job_id' ),
 			true
 		);
 		$this->ability(
-			'aria/list-wp-cli-jobs',
-			__( 'List WP-CLI Jobs', 'aria' ),
-			__( 'List recent WP-CLI background jobs with their status and timestamps. Read-only; manage_options.', 'aria' ),
+			'elphmcp/list-wp-cli-jobs',
+			__( 'List WP-CLI Jobs', 'elphmcp' ),
+			__( 'List recent WP-CLI background jobs with their status and timestamps. Read-only; manage_options.', 'elphmcp' ),
 			'execute_list_jobs',
 			array(),
 			array(),
@@ -99,12 +99,12 @@ class Aria_WPCLI_Abilities {
 
 	private function ability( string $name, string $label, string $description, string $exec, array $props, array $required, bool $readonly ): void {
 		$this->ability_names[] = $name;
-		aria_register_ability(
+		elphmcp_register_ability(
 			$name,
 			array(
 				'label'               => $label,
 				'description'         => $description,
-				'category'            => 'aria',
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, $exec ),
 				'permission_callback' => array( $this, 'check_permission' ),
 				'input_schema'        => array( 'type' => 'object', 'properties' => $props, 'required' => $required ),
@@ -117,7 +117,7 @@ class Aria_WPCLI_Abilities {
 	public function execute_run( $input ) {
 		$command = trim( (string) ( $input['command'] ?? '' ) );
 		$timeout = min( 300, max( 1, (int) ( $input['timeout'] ?? 60 ) ) );
-		$result  = ( new Aria_WPCLI_Runner() )->run( $command, $timeout );
+		$result  = ( new ELPHMCP_WPCLI_Runner() )->run( $command, $timeout );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -129,7 +129,7 @@ class Aria_WPCLI_Abilities {
 	public function execute_dispatch( $input ) {
 		$command = trim( (string) ( $input['command'] ?? '' ) );
 		$timeout = min( 86400, max( 1, (int) ( $input['timeout'] ?? 900 ) ) );
-		$result  = ( new Aria_WPCLI_Jobs() )->dispatch( $command, $timeout );
+		$result  = ( new ELPHMCP_WPCLI_Jobs() )->dispatch( $command, $timeout );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -138,19 +138,19 @@ class Aria_WPCLI_Abilities {
 	}
 
 	public function execute_get_job( $input ) {
-		return ( new Aria_WPCLI_Jobs() )->get( (string) ( $input['job_id'] ?? '' ) );
+		return ( new ELPHMCP_WPCLI_Jobs() )->get( (string) ( $input['job_id'] ?? '' ) );
 	}
 
 	public function execute_list_jobs( $input ) {
-		return array( 'jobs' => ( new Aria_WPCLI_Jobs() )->all() );
+		return array( 'jobs' => ( new ELPHMCP_WPCLI_Jobs() )->all() );
 	}
 
 	/** Record a run to the change ledger (not reversible — commands have no before-image). */
 	private function log( string $action, string $command, $exit_code ): void {
-		if ( ! class_exists( 'Aria_Change_Log' ) ) {
+		if ( ! class_exists( 'ELPHMCP_Change_Log' ) ) {
 			return;
 		}
-		Aria_Change_Log::record(
+		ELPHMCP_Change_Log::record(
 			array(
 				'domain'  => 'wpcli',
 				'action'  => $action,

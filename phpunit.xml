@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Aria test suite.
+	ELPHMCP test suite.
 
 	NOTE: upstream kept the bulk of its tests in the private `pro/` submodule,
 	so this fork inherited only the handful of public ones. Growing this suite

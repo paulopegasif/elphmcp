@@ -2,7 +2,7 @@
 /**
  * Page Snapshot MCP ability — one normalized page digest.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -15,21 +15,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Snapshot_Abilities {
+class ELPHMCP_Snapshot_Abilities {
 
 	/**
 	 * The data access layer.
 	 *
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Aria_Data $data The data access layer.
+	 * @param ELPHMCP_Data $data The data access layer.
 	 */
-	public function __construct( Aria_Data $data ) {
+	public function __construct( ELPHMCP_Data $data ) {
 		$this->data = $data;
 	}
 
@@ -39,7 +39,7 @@ class Aria_Snapshot_Abilities {
 	 * @return string[]
 	 */
 	public function get_ability_names(): array {
-		return array( 'aria/get-page-snapshot' );
+		return array( 'elphmcp/get-page-snapshot' );
 	}
 
 	/**
@@ -55,12 +55,12 @@ class Aria_Snapshot_Abilities {
 	 * Registers the ability with the WordPress Abilities API.
 	 */
 	public function register(): void {
-		aria_register_ability(
-			'aria/get-page-snapshot',
+		elphmcp_register_ability(
+			'elphmcp/get-page-snapshot',
 			array(
-				'label'               => __( 'Get Page Snapshot', 'aria' ),
-				'description'         => __( 'Returns ONE normalized digest of a page: structure tree + counts, global colors/typography/classes actually in use, per-device responsive overrides, content outline, and an SEO-lite summary, so you can reason about a page from a single call instead of chaining get-page-structure/get-global-settings/list-global-classes. Pass include:[performance,a11y,seo] for heavy audit summaries (a11y/seo are Pro). Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Page Snapshot', 'elphmcp' ),
+				'description'         => __( 'Returns ONE normalized digest of a page: structure tree + counts, global colors/typography/classes actually in use, per-device responsive overrides, content outline, and an SEO-lite summary, so you can reason about a page from a single call instead of chaining get-page-structure/get-global-settings/list-global-classes. Pass include:[performance,a11y,seo] for heavy audit summaries (a11y/seo are Pro). Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -68,7 +68,7 @@ class Aria_Snapshot_Abilities {
 					'properties' => array(
 						'post_id'  => array(
 							'type'        => 'integer',
-							'description' => __( 'Target post/page ID.', 'aria' ),
+							'description' => __( 'Target post/page ID.', 'elphmcp' ),
 						),
 						'include'  => array(
 							'type'        => 'array',
@@ -76,7 +76,7 @@ class Aria_Snapshot_Abilities {
 								'type' => 'string',
 								'enum' => array( 'performance', 'a11y', 'seo' ),
 							),
-							'description' => __( 'Heavy opt-in sections. performance is free (needs manage_options); a11y and seo are Pro.', 'aria' ),
+							'description' => __( 'Heavy opt-in sections. performance is free (needs manage_options); a11y and seo are Pro.', 'elphmcp' ),
 						),
 						'sections' => array(
 							'type'        => 'array',
@@ -84,11 +84,11 @@ class Aria_Snapshot_Abilities {
 								'type' => 'string',
 								'enum' => array( 'post', 'structure', 'tokens', 'responsive', 'content', 'seo_lite', 'warnings' ),
 							),
-							'description' => __( 'Subset which core sections to return. Default: all.', 'aria' ),
+							'description' => __( 'Subset which core sections to return. Default: all.', 'elphmcp' ),
 						),
 						'fresh'    => array(
 							'type'        => 'boolean',
-							'description' => __( 'Bypass the heavy-section cache.', 'aria' ),
+							'description' => __( 'Bypass the heavy-section cache.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -106,11 +106,11 @@ class Aria_Snapshot_Abilities {
 	public function execute( array $input ) {
 		$post_id = isset( $input['post_id'] ) ? absint( $input['post_id'] ) : 0;
 		if ( $post_id <= 0 ) {
-			return new WP_Error( 'invalid_post', __( 'A valid post_id is required.', 'aria' ) );
+			return new WP_Error( 'invalid_post', __( 'A valid post_id is required.', 'elphmcp' ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new WP_Error( 'not_found', __( 'Post not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 
 		$is_elementor = ( 'builder' === get_post_meta( $post_id, '_elementor_edit_mode', true ) );
@@ -134,7 +134,7 @@ class Aria_Snapshot_Abilities {
 			'fresh'    => ! empty( $input['fresh'] ),
 		);
 
-		$builder_obj = new Aria_Page_Snapshot( $this->data );
+		$builder_obj = new ELPHMCP_Page_Snapshot( $this->data );
 		return $builder_obj->build( $post_id, array_filter( $args, static fn( $v ) => null !== $v ) );
 	}
 

@@ -4,9 +4,9 @@
  *
  * Harvested from the WooCommerce convenience-tool registrations in
  * class-widget-abilities.php (require Elementor Pro + WooCommerce).
- * Plain data — see Aria_Widget_Catalog for the read API.
+ * Plain data — see ELPHMCP_Widget_Catalog for the read API.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 

@@ -5,7 +5,7 @@
  * Registers 3 tools for searching, sideloading, and adding stock images
  * from the configured stock provider (Unsplash, Pexels, or Pixabay).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.1.0
  */
 
@@ -18,15 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.1.0
  */
-class Aria_Stock_Image_Abilities {
+class ELPHMCP_Stock_Image_Abilities {
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
@@ -35,10 +35,10 @@ class Aria_Stock_Image_Abilities {
 	 *
 	 * @since 1.1.0
 	 *
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -52,9 +52,9 @@ class Aria_Stock_Image_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/search-images',
-			'aria/sideload-image',
-			'aria/add-stock-image',
+			'elphmcp/search-images',
+			'elphmcp/sideload-image',
+			'elphmcp/add-stock-image',
 		);
 	}
 
@@ -99,7 +99,7 @@ class Aria_Stock_Image_Abilities {
 	 * @return string[]
 	 */
 	public function provider_tool_names(): array {
-		return array( 'aria/search-images', 'aria/sideload-image' );
+		return array( 'elphmcp/search-images', 'elphmcp/sideload-image' );
 	}
 
 	// -------------------------------------------------------------------------
@@ -154,12 +154,12 @@ class Aria_Stock_Image_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_search_images(): void {
-		aria_register_ability(
-			'aria/search-images',
+		elphmcp_register_ability(
+			'elphmcp/search-images',
 			array(
-				'label'               => __( 'Search Images', 'aria' ),
-				'description'         => __( 'Searches a stock-photo provider (Unsplash, Pexels, or Pixabay) for high-quality images. Returns image URLs, thumbnails, dimensions, and attribution. Use the returned URLs with sideload-image or add-stock-image. Requires a free API key for at least one provider (set on Aria → Connection).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Search Images', 'elphmcp' ),
+				'description'         => __( 'Searches a stock-photo provider (Unsplash, Pexels, or Pixabay) for high-quality images. Returns image URLs, thumbnails, dimensions, and attribution. Use the returned URLs with sideload-image or add-stock-image. Requires a free API key for at least one provider (set on ELPHMCP → Connection).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_search_images' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -167,25 +167,25 @@ class Aria_Stock_Image_Abilities {
 					'properties' => array(
 						'query'        => array(
 							'type'        => 'string',
-							'description' => __( 'Search keywords (e.g. "mountain landscape", "modern office").', 'aria' ),
+							'description' => __( 'Search keywords (e.g. "mountain landscape", "modern office").', 'elphmcp' ),
 						),
 						'provider'     => array(
 							'type'        => 'string',
 							'enum'        => array( 'unsplash', 'pexels', 'pixabay' ),
-							'description' => __( 'Which stock provider to search. Omit to use the first one you have connected.', 'aria' ),
+							'description' => __( 'Which stock provider to search. Omit to use the first one you have connected.', 'elphmcp' ),
 						),
 						'page'         => array(
 							'type'        => 'integer',
-							'description' => __( 'Page number. Default: 1.', 'aria' ),
+							'description' => __( 'Page number. Default: 1.', 'elphmcp' ),
 						),
 						'page_size'    => array(
 							'type'        => 'integer',
-							'description' => __( 'Results per page. Default: 5.', 'aria' ),
+							'description' => __( 'Results per page. Default: 5.', 'elphmcp' ),
 						),
 						'aspect_ratio' => array(
 							'type'        => 'string',
 							'enum'        => array( 'tall', 'wide', 'square' ),
-							'description' => __( 'Filter by orientation. Use "wide" (landscape) for hero banners, cards, and most page layouts. Use "tall" (portrait) for sidebar images. Use "square" for avatars and thumbnails.', 'aria' ),
+							'description' => __( 'Filter by orientation. Use "wide" (landscape) for hero banners, cards, and most page layouts. Use "tall" (portrait) for sidebar images. Use "square" for avatars and thumbnails.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'query' ),
@@ -243,10 +243,10 @@ class Aria_Stock_Image_Abilities {
 	public function execute_search_images( $input ) {
 		$query = sanitize_text_field( $input['query'] ?? '' );
 		if ( empty( $query ) ) {
-			return new \WP_Error( 'missing_query', __( 'The query parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_query', __( 'The query parameter is required.', 'elphmcp' ) );
 		}
 
-		$resolved = Aria_Stock_Image_Providers::resolve( sanitize_key( $input['provider'] ?? '' ) );
+		$resolved = ELPHMCP_Stock_Image_Providers::resolve( sanitize_key( $input['provider'] ?? '' ) );
 		if ( is_wp_error( $resolved ) ) {
 			return $resolved;
 		}
@@ -320,12 +320,12 @@ class Aria_Stock_Image_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_sideload_image(): void {
-		aria_register_ability(
-			'aria/sideload-image',
+		elphmcp_register_ability(
+			'elphmcp/sideload-image',
 			array(
-				'label'               => __( 'Sideload Image', 'aria' ),
-				'description'         => __( 'Downloads an external image URL into the WordPress Media Library and returns the local attachment ID and URL. Use this after search-images: pass the EXACT `url` from a search result, never construct, guess, or edit an image URL (a made-up URL 404s, and the Unsplash api.unsplash.com/…/download endpoint needs a key). For stock photos, prefer add-stock-image, which searches, sideloads, and places the image in one call.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Sideload Image', 'elphmcp' ),
+				'description'         => __( 'Downloads an external image URL into the WordPress Media Library and returns the local attachment ID and URL. Use this after search-images: pass the EXACT `url` from a search result, never construct, guess, or edit an image URL (a made-up URL 404s, and the Unsplash api.unsplash.com/…/download endpoint needs a key). For stock photos, prefer add-stock-image, which searches, sideloads, and places the image in one call.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_sideload_image' ),
 				'permission_callback' => array( $this, 'check_upload_permission' ),
 				'input_schema'        => array(
@@ -333,27 +333,27 @@ class Aria_Stock_Image_Abilities {
 					'properties' => array(
 						'url'         => array(
 							'type'        => 'string',
-							'description' => __( 'The external image URL to download.', 'aria' ),
+							'description' => __( 'The external image URL to download.', 'elphmcp' ),
 						),
 						'title'       => array(
 							'type'        => 'string',
-							'description' => __( 'Attachment title. Falls back to the filename.', 'aria' ),
+							'description' => __( 'Attachment title. Falls back to the filename.', 'elphmcp' ),
 						),
 						'alt_text'    => array(
 							'type'        => 'string',
-							'description' => __( 'Alt text for the image.', 'aria' ),
+							'description' => __( 'Alt text for the image.', 'elphmcp' ),
 						),
 						'caption'     => array(
 							'type'        => 'string',
-							'description' => __( 'Image caption.', 'aria' ),
+							'description' => __( 'Image caption.', 'elphmcp' ),
 						),
 						'attribution' => array(
 							'type'        => 'string',
-							'description' => __( 'Attribution text for Creative Commons images. Stored as the attachment caption/excerpt.', 'aria' ),
+							'description' => __( 'Attribution text for Creative Commons images. Stored as the attachment caption/excerpt.', 'elphmcp' ),
 						),
 						'convert_webp' => array(
 							'type'        => 'boolean',
-							'description' => __( 'Convert the uploaded image to WebP (default true). Set false to skip conversion when it is timing out on shared hosting.', 'aria' ),
+							'description' => __( 'Convert the uploaded image to WebP (default true). Set false to skip conversion when it is timing out on shared hosting.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'url' ),
@@ -392,7 +392,7 @@ class Aria_Stock_Image_Abilities {
 		$url = esc_url_raw( $input['url'] ?? '' );
 
 		if ( empty( $url ) ) {
-			return new \WP_Error( 'missing_url', __( 'The url parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_url', __( 'The url parameter is required.', 'elphmcp' ) );
 		}
 
 		// Load required WordPress media functions.
@@ -407,11 +407,11 @@ class Aria_Stock_Image_Abilities {
 		// instead of the direct image URL; that 401s without the API key.
 		// Resolve it to the real image URL when we have a key.
 		if (
-			class_exists( 'Aria_Unsplash_Client' )
+			class_exists( 'ELPHMCP_Unsplash_Client' )
 			&& false !== strpos( $url, 'api.unsplash.com' )
 			&& false !== strpos( $url, '/download' )
 		) {
-			$resolved = Aria_Unsplash_Client::resolve_download( $url );
+			$resolved = ELPHMCP_Unsplash_Client::resolve_download( $url );
 			if ( ! is_wp_error( $resolved ) && '' !== $resolved ) {
 				$url = esc_url_raw( $resolved );
 			}
@@ -419,7 +419,7 @@ class Aria_Stock_Image_Abilities {
 
 		// Download the file to a temp location (SSRF-guarded: blocks private/
 		// reserved/loopback hosts and re-validates each redirect hop).
-		$tmp_file = Aria_Url_Guard::safe_download( $url, 30 );
+		$tmp_file = ELPHMCP_Url_Guard::safe_download( $url, 30 );
 
 		if ( is_wp_error( $tmp_file ) ) {
 			// Make the failure actionable so an agent corrects the URL rather than
@@ -427,17 +427,17 @@ class Aria_Stock_Image_Abilities {
 			$msg  = $tmp_file->get_error_message();
 			$hint = '';
 			if ( false !== strpos( $url, 'api.unsplash.com' ) ) {
-				$hint = ' ' . __( 'That is the Unsplash API URL, pass the direct image `url` from search-images instead, or use add-stock-image.', 'aria' );
+				$hint = ' ' . __( 'That is the Unsplash API URL, pass the direct image `url` from search-images instead, or use add-stock-image.', 'elphmcp' );
 			} elseif ( preg_match( '/not found|404/i', $msg ) ) {
-				$hint = ' ' . __( 'Use the exact `url` returned by search-images (do not construct or edit image URLs), or use add-stock-image (search + sideload + place in one call).', 'aria' );
+				$hint = ' ' . __( 'Use the exact `url` returned by search-images (do not construct or edit image URLs), or use add-stock-image (search + sideload + place in one call).', 'elphmcp' );
 			} elseif ( preg_match( '/unauthorized|forbidden|401|403/i', $msg ) ) {
-				$hint = ' ' . __( 'The URL requires authorization, use the direct `url` from search-images, or use add-stock-image.', 'aria' );
+				$hint = ' ' . __( 'The URL requires authorization, use the direct `url` from search-images, or use add-stock-image.', 'elphmcp' );
 			}
 			return new \WP_Error(
 				'download_failed',
 				sprintf(
 					/* translators: %s: error message */
-					__( 'Failed to download image: %s', 'aria' ),
+					__( 'Failed to download image: %s', 'elphmcp' ),
 					$msg
 				) . $hint
 			);
@@ -464,11 +464,11 @@ class Aria_Stock_Image_Abilities {
 		// suppress that work for just this upload.
 		$skip_webp = array_key_exists( 'convert_webp', (array) $input ) && false === $input['convert_webp'];
 		if ( $skip_webp ) {
-			add_filter( 'aria_optimize_attachment', '__return_false', 99 );
+			add_filter( 'elphmcp_optimize_attachment', '__return_false', 99 );
 		}
 		$attachment_id = media_handle_sideload( $file_array, 0 );
 		if ( $skip_webp ) {
-			remove_filter( 'aria_optimize_attachment', '__return_false', 99 );
+			remove_filter( 'elphmcp_optimize_attachment', '__return_false', 99 );
 		}
 
 		if ( is_wp_error( $attachment_id ) ) {
@@ -481,7 +481,7 @@ class Aria_Stock_Image_Abilities {
 				'sideload_failed',
 				sprintf(
 					/* translators: 1: source URL, 2: error message */
-					__( 'Image download/processing failed or timed out for %1$s: %2$s. Retry, or pass convert_webp:false to skip WebP conversion.', 'aria' ),
+					__( 'Image download/processing failed or timed out for %1$s: %2$s. Retry, or pass convert_webp:false to skip WebP conversion.', 'elphmcp' ),
 					esc_url_raw( (string) ( $input['url'] ?? '' ) ),
 					$attachment_id->get_error_message()
 				)
@@ -531,12 +531,12 @@ class Aria_Stock_Image_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_add_stock_image(): void {
-		aria_register_ability(
-			'aria/add-stock-image',
+		elphmcp_register_ability(
+			'elphmcp/add-stock-image',
 			array(
-				'label'               => __( 'Add Stock Image', 'aria' ),
-				'description'         => __( 'Searches a stock provider (Unsplash, Pexels, or Pixabay) for a photo, downloads it to the Media Library, and adds it as an image widget to the page, all in one step. Defaults to landscape (wide) images for consistent layouts. Combines search-images + sideload-image + add-free-widget. Requires a free API key for at least one provider (Aria → Connection).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Stock Image', 'elphmcp' ),
+				'description'         => __( 'Searches a stock provider (Unsplash, Pexels, or Pixabay) for a photo, downloads it to the Media Library, and adds it as an image widget to the page, all in one step. Defaults to landscape (wide) images for consistent layouts. Combines search-images + sideload-image + add-free-widget. Requires a free API key for at least one provider (ELPHMCP → Connection).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_stock_image' ),
 				'permission_callback' => array( $this, 'check_combined_permission' ),
 				'input_schema'        => array(
@@ -544,60 +544,60 @@ class Aria_Stock_Image_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 						'parent_id'  => array(
 							'type'        => 'string',
-							'description' => __( 'Parent container element ID.', 'aria' ),
+							'description' => __( 'Parent container element ID.', 'elphmcp' ),
 						),
 						'query'      => array(
 							'type'        => 'string',
-							'description' => __( 'Image search keywords (e.g. "hero banner technology", "team photo office").', 'aria' ),
+							'description' => __( 'Image search keywords (e.g. "hero banner technology", "team photo office").', 'elphmcp' ),
 						),
 						'provider'   => array(
 							'type'        => 'string',
 							'enum'        => array( 'unsplash', 'pexels', 'pixabay' ),
-							'description' => __( 'Which stock provider to use. Omit to use the first one you have connected.', 'aria' ),
+							'description' => __( 'Which stock provider to use. Omit to use the first one you have connected.', 'elphmcp' ),
 						),
 						'index'      => array(
 							'type'        => 'integer',
-							'description' => __( 'Which search result to use (0 = best match). Default: 0.', 'aria' ),
+							'description' => __( 'Which search result to use (0 = best match). Default: 0.', 'elphmcp' ),
 						),
 						'position'   => array(
 							'type'        => 'integer',
-							'description' => __( 'Insert position within parent. -1 = append (default).', 'aria' ),
+							'description' => __( 'Insert position within parent. -1 = append (default).', 'elphmcp' ),
 						),
 						'image_size' => array(
 							'type'        => 'string',
 							'enum'        => array( 'thumbnail', 'medium', 'medium_large', 'large', 'full' ),
-							'description' => __( 'Image size preset. Default: full.', 'aria' ),
+							'description' => __( 'Image size preset. Default: full.', 'elphmcp' ),
 						),
 						'align'      => array(
 							'type'        => 'string',
 							'enum'        => array( 'left', 'center', 'right' ),
-							'description' => __( 'Image alignment.', 'aria' ),
+							'description' => __( 'Image alignment.', 'elphmcp' ),
 						),
 						'caption'    => array(
 							'type'        => 'string',
-							'description' => __( 'Caption override. Defaults to the Unsplash photographer attribution.', 'aria' ),
+							'description' => __( 'Caption override. Defaults to the Unsplash photographer attribution.', 'elphmcp' ),
 						),
 						'aspect_ratio' => array(
 							'type'        => 'string',
 							'enum'        => array( 'wide', 'tall', 'square', 'any' ),
-							'description' => __( 'Image aspect ratio filter. Default: wide (landscape). Use "wide" for hero banners and card images, "tall" for sidebar/portrait, "square" for thumbnails, "any" for no filter.', 'aria' ),
+							'description' => __( 'Image aspect ratio filter. Default: wide (landscape). Use "wide" for hero banners and card images, "tall" for sidebar/portrait, "square" for thumbnails, "any" for no filter.', 'elphmcp' ),
 						),
 						'alt_text'   => array(
 							'type'        => 'string',
-							'description' => __( 'Alt text override. Defaults to the image title.', 'aria' ),
+							'description' => __( 'Alt text override. Defaults to the image title.', 'elphmcp' ),
 						),
 						'link_to'    => array(
 							'type'        => 'string',
 							'enum'        => array( 'none', 'file', 'custom' ),
-							'description' => __( 'Link behavior. Default: none.', 'aria' ),
+							'description' => __( 'Link behavior. Default: none.', 'elphmcp' ),
 						),
 						'convert_webp' => array(
 							'type'        => 'boolean',
-							'description' => __( 'Convert the uploaded image to WebP (default true). Set false to skip conversion when it is timing out on shared hosting.', 'aria' ),
+							'description' => __( 'Convert the uploaded image to WebP (default true). Set false to skip conversion when it is timing out on shared hosting.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'parent_id', 'query' ),
@@ -643,11 +643,11 @@ class Aria_Stock_Image_Abilities {
 		$position  = intval( $input['position'] ?? -1 );
 
 		if ( ! $post_id || empty( $parent_id ) || empty( $query ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, parent_id, and query are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, parent_id, and query are required.', 'elphmcp' ) );
 		}
 
 		// Resolve the stock provider (requested one, else first connected).
-		$resolved = Aria_Stock_Image_Providers::resolve( sanitize_key( $input['provider'] ?? '' ) );
+		$resolved = ELPHMCP_Stock_Image_Providers::resolve( sanitize_key( $input['provider'] ?? '' ) );
 		if ( is_wp_error( $resolved ) ) {
 			return $resolved;
 		}
@@ -678,7 +678,7 @@ class Aria_Stock_Image_Abilities {
 				'no_results',
 				sprintf(
 					/* translators: %s: search query */
-					__( 'No images found for "%s". Try different keywords.', 'aria' ),
+					__( 'No images found for "%s". Try different keywords.', 'elphmcp' ),
 					$query
 				)
 			);
@@ -689,7 +689,7 @@ class Aria_Stock_Image_Abilities {
 				'invalid_index',
 				sprintf(
 					/* translators: %1$d: requested index, %2$d: available count */
-					__( 'Requested image index %1$d but only %2$d results were returned.', 'aria' ),
+					__( 'Requested image index %1$d but only %2$d results were returned.', 'elphmcp' ),
 					$index,
 					count( $search_result['results'] )
 				)
@@ -767,7 +767,7 @@ class Aria_Stock_Image_Abilities {
 		$inserted = $this->data->insert_element( $page_data, $parent_id, $widget, $position );
 
 		if ( ! $inserted ) {
-			return new \WP_Error( 'parent_not_found', __( 'Parent container not found.', 'aria' ) );
+			return new \WP_Error( 'parent_not_found', __( 'Parent container not found.', 'elphmcp' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );

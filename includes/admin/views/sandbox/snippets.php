@@ -10,7 +10,7 @@
  * Sandbox parent page can show a 3-card overview instead. Markup/logic below
  * is unchanged from the original combined page.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.7.0
  */
 
@@ -19,211 +19,211 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 
-<p class="aria-sandbox-back">
-	<a href="<?php echo esc_url( menu_page_url( 'aria-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
+<p class="elphmcp-sandbox-back">
+	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
 		<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
-		<?php esc_html_e( 'Back to Sandbox', 'aria' ); ?>
+		<?php esc_html_e( 'Back to Sandbox', 'elphmcp' ); ?>
 	</a>
 </p>
 
 <?php
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice render after a redirect, no state change.
-$aria_sn_imported = isset( $_GET['imported'] ) ? sanitize_text_field( wp_unslash( $_GET['imported'] ) ) : '';
+$elphmcp_sn_imported = isset( $_GET['imported'] ) ? sanitize_text_field( wp_unslash( $_GET['imported'] ) ) : '';
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice render after a redirect, no state change.
-$aria_sn_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp_unslash( $_GET['import_error'] ) ) : '';
+$elphmcp_sn_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp_unslash( $_GET['import_error'] ) ) : '';
 ?>
-<?php if ( '1' === $aria_sn_imported ) : ?>
-	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft snippet.', 'aria' ); ?></p></div>
-<?php elseif ( '' !== $aria_sn_import_error ) : ?>
-	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $aria_sn_import_error ); ?></p></div>
+<?php if ( '1' === $elphmcp_sn_imported ) : ?>
+	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft snippet.', 'elphmcp' ); ?></p></div>
+<?php elseif ( '' !== $elphmcp_sn_import_error ) : ?>
+	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $elphmcp_sn_import_error ); ?></p></div>
 <?php endif; ?>
 
 <?php
 // ===== PHP Snippets (free, capability-gated) =====
-$aria_sn_can   = class_exists( 'Aria_PHP_Snippet_Store' ) && Aria_PHP_Snippet_Store::can_edit();
-$aria_sn_list  = class_exists( 'Aria_PHP_Snippet_Store' ) ? Aria_PHP_Snippet_Store::list_snippets( 'any' ) : array();
-$aria_sn_nonce = wp_create_nonce( 'aria_php_snippets' );
+$elphmcp_sn_can   = class_exists( 'ELPHMCP_PHP_Snippet_Store' ) && ELPHMCP_PHP_Snippet_Store::can_edit();
+$elphmcp_sn_list  = class_exists( 'ELPHMCP_PHP_Snippet_Store' ) ? ELPHMCP_PHP_Snippet_Store::list_snippets( 'any' ) : array();
+$elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 ?>
-<div class="elementor-mcp-pro-prompts elementor-mcp-php-snippets" data-nonce="<?php echo esc_attr( $aria_sn_nonce ); ?>" style="margin-top: 28px;">
+<div class="elementor-mcp-pro-prompts elementor-mcp-php-snippets" data-nonce="<?php echo esc_attr( $elphmcp_sn_nonce ); ?>" style="margin-top: 28px;">
 	<div class="elementor-mcp-pro-prompts-header">
 		<div class="elementor-mcp-pro-prompts-heading">
 			<h2>
-				<?php esc_html_e( 'PHP Snippets', 'aria' ); ?>
-				<span class="elementor-mcp-badge elementor-mcp-badge--free"><?php esc_html_e( 'FREE', 'aria' ); ?></span>
+				<?php esc_html_e( 'PHP Snippets', 'elphmcp' ); ?>
+				<span class="elementor-mcp-badge elementor-mcp-badge--free"><?php esc_html_e( 'FREE', 'elphmcp' ); ?></span>
 			</h2>
 			<p class="description">
-				<?php esc_html_e( 'Run small pieces of PHP on your site, as a [aria_snippet] shortcode or on a WordPress hook. An AI agent can draft snippets through the MCP tools, but they stay INACTIVE until you review and activate them here.', 'aria' ); ?>
+				<?php esc_html_e( 'Run small pieces of PHP on your site, as a [elphmcp_snippet] shortcode or on a WordPress hook. An AI agent can draft snippets through the MCP tools, but they stay INACTIVE until you review and activate them here.', 'elphmcp' ); ?>
 			</p>
 		</div>
 	</div>
 
 	<div class="notice notice-error inline" style="margin: 12px 0;">
 		<p>
-			<strong><?php esc_html_e( 'This runs real PHP on your site.', 'aria' ); ?></strong>
-			<?php esc_html_e( 'The validator blocks obviously dangerous code (shell/eval/file writes/network/obfuscation), but static analysis is a guardrail, not a guarantee, only activate code you have read and trust. Activation is the approval step; AI can only create inactive drafts.', 'aria' ); ?>
+			<strong><?php esc_html_e( 'This runs real PHP on your site.', 'elphmcp' ); ?></strong>
+			<?php esc_html_e( 'The validator blocks obviously dangerous code (shell/eval/file writes/network/obfuscation), but static analysis is a guardrail, not a guarantee, only activate code you have read and trust. Activation is the approval step; AI can only create inactive drafts.', 'elphmcp' ); ?>
 		</p>
 	</div>
 
-	<?php if ( ! $aria_sn_can ) : ?>
+	<?php if ( ! $elphmcp_sn_can ) : ?>
 
 		<div class="notice notice-warning inline">
-			<p><?php esc_html_e( 'Managing PHP snippets requires the manage_options and unfiltered_html capabilities.', 'aria' ); ?></p>
+			<p><?php esc_html_e( 'Managing PHP snippets requires the manage_options and unfiltered_html capabilities.', 'elphmcp' ); ?></p>
 		</div>
 
 	<?php else : ?>
 
 		<details style="margin: 14px 0;">
-			<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'aria' ); ?></summary>
+			<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'elphmcp' ); ?></summary>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 12px;">
-				<?php wp_nonce_field( Aria_Admin::NONCE_SANDBOX_BUNDLE ); ?>
-				<input type="hidden" name="action" value="<?php echo esc_attr( Aria_Admin::ACTION_IMPORT_ARTIFACT ); ?>" />
+				<?php wp_nonce_field( ELPHMCP_Admin::NONCE_SANDBOX_BUNDLE ); ?>
+				<input type="hidden" name="action" value="<?php echo esc_attr( ELPHMCP_Admin::ACTION_IMPORT_ARTIFACT ); ?>" />
 				<p>
 					<input type="file" name="bundle" accept="application/json,.json" required />
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Import bundle', 'aria' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Import bundle', 'elphmcp' ); ?></button>
 				</p>
-				<p class="description"><?php esc_html_e( 'Import a .json bundle exported from another site (or from Export below). Imports always land as a new inactive draft.', 'aria' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Import a .json bundle exported from another site (or from Export below). Imports always land as a new inactive draft.', 'elphmcp' ); ?></p>
 			</form>
 		</details>
 
 		<details class="elementor-mcp-sn-add" style="margin: 14px 0;">
-			<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Add a snippet', 'aria' ); ?></summary>
+			<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Add a snippet', 'elphmcp' ); ?></summary>
 			<form class="elementor-mcp-sn-form" style="margin-top: 12px; max-width: 760px;">
 				<input type="hidden" name="snippet_id" value="0" />
 				<p>
-					<label><strong><?php esc_html_e( 'Title', 'aria' ); ?></strong><br />
-						<input type="text" name="title" class="regular-text" placeholder="<?php esc_attr_e( 'My snippet', 'aria' ); ?>" />
+					<label><strong><?php esc_html_e( 'Title', 'elphmcp' ); ?></strong><br />
+						<input type="text" name="title" class="regular-text" placeholder="<?php esc_attr_e( 'My snippet', 'elphmcp' ); ?>" />
 					</label>
 				</p>
 				<p>
-					<label><strong><?php esc_html_e( 'PHP code', 'aria' ); ?></strong> <span class="description"><?php esc_html_e( '(no <?php tag needed; use return or echo for shortcode output)', 'aria' ); ?></span><br />
+					<label><strong><?php esc_html_e( 'PHP code', 'elphmcp' ); ?></strong> <span class="description"><?php esc_html_e( '(no <?php tag needed; use return or echo for shortcode output)', 'elphmcp' ); ?></span><br />
 						<textarea name="code" rows="8" spellcheck="false" style="width:100%;font-family:Menlo,Consolas,monospace;font-size:13px;" placeholder="return 'Hello, ' . get_bloginfo('name');"></textarea>
 					</label>
 				</p>
 				<p style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
-					<label><strong><?php esc_html_e( 'Runs as', 'aria' ); ?></strong><br />
+					<label><strong><?php esc_html_e( 'Runs as', 'elphmcp' ); ?></strong><br />
 						<select name="context">
-							<option value="shortcode"><?php esc_html_e( 'Shortcode', 'aria' ); ?></option>
-							<option value="hook"><?php esc_html_e( 'Hook', 'aria' ); ?></option>
-							<option value="both"><?php esc_html_e( 'Both', 'aria' ); ?></option>
+							<option value="shortcode"><?php esc_html_e( 'Shortcode', 'elphmcp' ); ?></option>
+							<option value="hook"><?php esc_html_e( 'Hook', 'elphmcp' ); ?></option>
+							<option value="both"><?php esc_html_e( 'Both', 'elphmcp' ); ?></option>
 						</select>
 					</label>
-					<label class="elementor-mcp-sn-hookfield" style="display:none;"><strong><?php esc_html_e( 'Hook', 'aria' ); ?></strong><br />
+					<label class="elementor-mcp-sn-hookfield" style="display:none;"><strong><?php esc_html_e( 'Hook', 'elphmcp' ); ?></strong><br />
 						<input type="text" name="hook" class="regular-text" placeholder="wp_footer" />
 					</label>
-					<label class="elementor-mcp-sn-hookfield" style="display:none;"><strong><?php esc_html_e( 'Priority', 'aria' ); ?></strong><br />
+					<label class="elementor-mcp-sn-hookfield" style="display:none;"><strong><?php esc_html_e( 'Priority', 'elphmcp' ); ?></strong><br />
 						<input type="number" name="priority" value="10" style="width:80px;" />
 					</label>
 				</p>
 				<p>
-					<button type="submit" class="button button-primary elementor-mcp-sn-save"><?php esc_html_e( 'Save draft', 'aria' ); ?></button>
+					<button type="submit" class="button button-primary elementor-mcp-sn-save"><?php esc_html_e( 'Save draft', 'elphmcp' ); ?></button>
 					<span class="elementor-mcp-sn-formmsg" style="margin-left:10px;"></span>
 				</p>
 				<div class="elementor-mcp-sn-findings"></div>
 			</form>
 		</details>
 
-		<?php if ( empty( $aria_sn_list ) ) : ?>
-			<p class="description"><?php esc_html_e( 'No snippets yet. Add one above, or ask your AI agent to draft one with the create-php-snippet tool.', 'aria' ); ?></p>
+		<?php if ( empty( $elphmcp_sn_list ) ) : ?>
+			<p class="description"><?php esc_html_e( 'No snippets yet. Add one above, or ask your AI agent to draft one with the create-php-snippet tool.', 'elphmcp' ); ?></p>
 		<?php else : ?>
 			<table class="widefat striped elementor-mcp-snippets-table" style="margin-top: 8px;">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Snippet', 'aria' ); ?></th>
-						<th><?php esc_html_e( 'Runs', 'aria' ); ?></th>
-						<th><?php esc_html_e( 'Status', 'aria' ); ?></th>
-						<th><?php esc_html_e( 'Actions', 'aria' ); ?></th>
+						<th><?php esc_html_e( 'Snippet', 'elphmcp' ); ?></th>
+						<th><?php esc_html_e( 'Runs', 'elphmcp' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'elphmcp' ); ?></th>
+						<th><?php esc_html_e( 'Actions', 'elphmcp' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php
-					foreach ( $aria_sn_list as $aria_s ) :
-						$aria_sid    = (int) $aria_s['snippet_id'];
-						$aria_sact   = ( 'active' === $aria_s['status'] );
-						$aria_srec   = Aria_PHP_Snippet_Store::get( $aria_sid );
-						$aria_scode  = is_array( $aria_srec ) ? (string) $aria_srec['code'] : '';
-						$aria_sval   = is_array( $aria_srec ) && isset( $aria_srec['validation'] ) ? $aria_srec['validation'] : array( 'findings' => array() );
-						$aria_swarn  = 0;
-						foreach ( ( $aria_sval['findings'] ?? array() ) as $aria_f ) {
-							if ( 'warning' === ( $aria_f['severity'] ?? '' ) ) {
-								$aria_swarn++;
+					foreach ( $elphmcp_sn_list as $elphmcp_s ) :
+						$elphmcp_sid    = (int) $elphmcp_s['snippet_id'];
+						$elphmcp_sact   = ( 'active' === $elphmcp_s['status'] );
+						$elphmcp_srec   = ELPHMCP_PHP_Snippet_Store::get( $elphmcp_sid );
+						$elphmcp_scode  = is_array( $elphmcp_srec ) ? (string) $elphmcp_srec['code'] : '';
+						$elphmcp_sval   = is_array( $elphmcp_srec ) && isset( $elphmcp_srec['validation'] ) ? $elphmcp_srec['validation'] : array( 'findings' => array() );
+						$elphmcp_swarn  = 0;
+						foreach ( ( $elphmcp_sval['findings'] ?? array() ) as $elphmcp_f ) {
+							if ( 'warning' === ( $elphmcp_f['severity'] ?? '' ) ) {
+								$elphmcp_swarn++;
 							}
 						}
 						?>
 						<tr
-							data-snippet-id="<?php echo esc_attr( (string) $aria_sid ); ?>"
-							data-title="<?php echo esc_attr( $aria_s['title'] ); ?>"
-							data-context="<?php echo esc_attr( $aria_s['context'] ); ?>"
-							data-hook="<?php echo esc_attr( $aria_s['hook'] ); ?>"
-							data-priority="<?php echo esc_attr( (string) $aria_s['priority'] ); ?>"
+							data-snippet-id="<?php echo esc_attr( (string) $elphmcp_sid ); ?>"
+							data-title="<?php echo esc_attr( $elphmcp_s['title'] ); ?>"
+							data-context="<?php echo esc_attr( $elphmcp_s['context'] ); ?>"
+							data-hook="<?php echo esc_attr( $elphmcp_s['hook'] ); ?>"
+							data-priority="<?php echo esc_attr( (string) $elphmcp_s['priority'] ); ?>"
 						>
 							<td>
-								<strong><?php echo esc_html( $aria_s['title'] ); ?></strong>
+								<strong><?php echo esc_html( $elphmcp_s['title'] ); ?></strong>
 								<br /><code
-									class="aria-copy-text"
-									data-aria-copy-text="<?php echo esc_attr( $aria_s['shortcode'] ); ?>"
-									data-aria-copied="<?php esc_attr_e( 'Copied!', 'aria' ); ?>"
-									title="<?php esc_attr_e( 'Click to copy', 'aria' ); ?>"
+									class="elphmcp-copy-text"
+									data-elphmcp-copy-text="<?php echo esc_attr( $elphmcp_s['shortcode'] ); ?>"
+									data-elphmcp-copied="<?php esc_attr_e( 'Copied!', 'elphmcp' ); ?>"
+									title="<?php esc_attr_e( 'Click to copy', 'elphmcp' ); ?>"
 									role="button"
 									tabindex="0"
 									style="font-size:11px;"
-								><?php echo esc_html( $aria_s['shortcode'] ); ?></code>
-								<?php if ( $aria_swarn > 0 ) : ?>
+								><?php echo esc_html( $elphmcp_s['shortcode'] ); ?></code>
+								<?php if ( $elphmcp_swarn > 0 ) : ?>
 									<br /><span style="color:#996800;font-size:12px;">
 										<?php
 										printf(
 											/* translators: %d: number of warnings */
-											esc_html( _n( '%d validator warning, review the code', '%d validator warnings, review the code', $aria_swarn, 'aria' ) ),
-											(int) $aria_swarn
+											esc_html( _n( '%d validator warning, review the code', '%d validator warnings, review the code', $elphmcp_swarn, 'elphmcp' ) ),
+											(int) $elphmcp_swarn
 										);
 										?>
 									</span>
 								<?php endif; ?>
-								<?php if ( ! empty( $aria_s['last_error'] ) ) : ?>
+								<?php if ( ! empty( $elphmcp_s['last_error'] ) ) : ?>
 									<br /><span style="color:#b32d2e;font-size:12px;">
 										<?php
 										printf(
 											/* translators: %s: error message */
-											esc_html__( 'Auto-deactivated after an error: %s', 'aria' ),
-											esc_html( $aria_s['last_error'] )
+											esc_html__( 'Auto-deactivated after an error: %s', 'elphmcp' ),
+											esc_html( $elphmcp_s['last_error'] )
 										);
 										?>
 									</span>
 								<?php endif; ?>
 							</td>
 							<td>
-								<?php echo esc_html( $aria_s['context'] ); ?>
-								<?php if ( 'shortcode' !== $aria_s['context'] && '' !== $aria_s['hook'] ) : ?>
-									<br /><code style="font-size:11px;"><?php echo esc_html( $aria_s['hook'] ); ?></code>
+								<?php echo esc_html( $elphmcp_s['context'] ); ?>
+								<?php if ( 'shortcode' !== $elphmcp_s['context'] && '' !== $elphmcp_s['hook'] ) : ?>
+									<br /><code style="font-size:11px;"><?php echo esc_html( $elphmcp_s['hook'] ); ?></code>
 								<?php endif; ?>
 							</td>
 							<td>
-								<span class="elementor-mcp-badge <?php echo esc_attr( $aria_sact ? 'elementor-mcp-badge--free' : '' ); ?>">
-									<?php echo $aria_sact ? esc_html__( 'Active', 'aria' ) : esc_html__( 'Inactive', 'aria' ); ?>
+								<span class="elementor-mcp-badge <?php echo esc_attr( $elphmcp_sact ? 'elementor-mcp-badge--free' : '' ); ?>">
+									<?php echo $elphmcp_sact ? esc_html__( 'Active', 'elphmcp' ) : esc_html__( 'Inactive', 'elphmcp' ); ?>
 								</span>
 							</td>
-							<td class="aria-sb-actions">
-								<button type="button" class="button elementor-mcp-sn-toggle" data-status="<?php echo esc_attr( $aria_sact ? 'draft' : 'active' ); ?>">
-									<span class="dashicons dashicons-<?php echo $aria_sact ? 'controls-pause' : 'controls-play'; ?>" aria-hidden="true"></span>
-									<?php echo $aria_sact ? esc_html__( 'Deactivate', 'aria' ) : esc_html__( 'Activate', 'aria' ); ?>
+							<td class="elphmcp-sb-actions">
+								<button type="button" class="button elementor-mcp-sn-toggle" data-status="<?php echo esc_attr( $elphmcp_sact ? 'draft' : 'active' ); ?>">
+									<span class="dashicons dashicons-<?php echo $elphmcp_sact ? 'controls-pause' : 'controls-play'; ?>" aria-hidden="true"></span>
+									<?php echo $elphmcp_sact ? esc_html__( 'Deactivate', 'elphmcp' ) : esc_html__( 'Activate', 'elphmcp' ); ?>
 								</button>
-								<button type="button" class="button elementor-mcp-sn-edit"><span class="dashicons dashicons-edit" aria-hidden="true"></span><?php esc_html_e( 'Edit', 'aria' ); ?></button>
-								<button type="button" class="button aria-sb-danger elementor-mcp-sn-delete"><span class="dashicons dashicons-trash" aria-hidden="true"></span><?php esc_html_e( 'Delete', 'aria' ); ?></button>
-								<a class="button" href="<?php echo esc_url( Aria_Admin::sandbox_export_url( 'snippet', $aria_sid ) ); ?>">
-									<span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Export', 'aria' ); ?>
+								<button type="button" class="button elementor-mcp-sn-edit"><span class="dashicons dashicons-edit" aria-hidden="true"></span><?php esc_html_e( 'Edit', 'elphmcp' ); ?></button>
+								<button type="button" class="button elphmcp-sb-danger elementor-mcp-sn-delete"><span class="dashicons dashicons-trash" aria-hidden="true"></span><?php esc_html_e( 'Delete', 'elphmcp' ); ?></button>
+								<a class="button" href="<?php echo esc_url( ELPHMCP_Admin::sandbox_export_url( 'snippet', $elphmcp_sid ) ); ?>">
+									<span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Export', 'elphmcp' ); ?>
 								</a>
 								<?php
 								// Cloud/marketplace button state machine. Pre-escaped markup.
 								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-								echo Aria_Admin::render_sandbox_cloud_actions( 'snippet', $aria_sid );
+								echo ELPHMCP_Admin::render_sandbox_cloud_actions( 'snippet', $elphmcp_sid );
 								?>
 								<button
 									type="button"
 									class="button"
-									data-aria-code-view
-									data-aria-code-title="<?php echo esc_attr( $aria_s['title'] ); ?>"
-									data-aria-code-filename="snippet-<?php echo (int) $aria_sid; ?>.php"
-								><span class="dashicons dashicons-editor-code" aria-hidden="true"></span><?php esc_html_e( 'View code', 'aria' ); ?></button>
-								<pre class="aria-code-src elementor-mcp-sn-code" hidden><?php echo esc_html( $aria_scode ); ?></pre>
+									data-elphmcp-code-view
+									data-elphmcp-code-title="<?php echo esc_attr( $elphmcp_s['title'] ); ?>"
+									data-elphmcp-code-filename="snippet-<?php echo (int) $elphmcp_sid; ?>.php"
+								><span class="dashicons dashicons-editor-code" aria-hidden="true"></span><?php esc_html_e( 'View code', 'elphmcp' ); ?></button>
+								<pre class="elphmcp-code-src elementor-mcp-sn-code" hidden><?php echo esc_html( $elphmcp_scode ); ?></pre>
 							</td>
 						</tr>
 					<?php endforeach; ?>
@@ -281,7 +281,7 @@ $aria_sn_nonce = wp_create_nonce( 'aria_php_snippets' );
 					msg.textContent = '';
 					btn.disabled = true;
 					var b = new FormData( form );
-					post( 'aria_save_php_snippet', b ).then( function ( res ) {
+					post( 'elphmcp_save_php_snippet', b ).then( function ( res ) {
 						btn.disabled = false;
 						if ( res && res.success ) { window.location.reload(); return; }
 						msg.style.color = '#b32d2e';
@@ -300,23 +300,23 @@ $aria_sn_nonce = wp_create_nonce( 'aria_php_snippets' );
 
 					if ( e.target.classList.contains( 'elementor-mcp-sn-toggle' ) ) {
 						var status = e.target.getAttribute( 'data-status' );
-						if ( status === 'active' && ! confirm( '<?php echo esc_js( __( 'Activate this snippet? It will run real PHP on your site. Make sure you have read and trust the code.', 'aria' ) ); ?>' ) ) { return; }
+						if ( status === 'active' && ! confirm( '<?php echo esc_js( __( 'Activate this snippet? It will run real PHP on your site. Make sure you have read and trust the code.', 'elphmcp' ) ); ?>' ) ) { return; }
 						e.target.disabled = true;
 						var tb = new FormData();
 						tb.append( 'snippet_id', id );
 						tb.append( 'status', status );
-						post( 'aria_toggle_php_snippet', tb ).then( function ( res ) {
+						post( 'elphmcp_toggle_php_snippet', tb ).then( function ( res ) {
 							if ( res && res.success ) { window.location.reload(); }
 							else { e.target.disabled = false; alert( ( res && res.data && res.data.message ) || 'Failed.' ); }
 						} ).catch( function () { e.target.disabled = false; } );
 					}
 
 					if ( e.target.classList.contains( 'elementor-mcp-sn-delete' ) ) {
-						if ( ! confirm( '<?php echo esc_js( __( 'Delete this snippet permanently?', 'aria' ) ); ?>' ) ) { return; }
+						if ( ! confirm( '<?php echo esc_js( __( 'Delete this snippet permanently?', 'elphmcp' ) ); ?>' ) ) { return; }
 						e.target.disabled = true;
 						var db = new FormData();
 						db.append( 'snippet_id', id );
-						post( 'aria_delete_php_snippet', db ).then( function ( res ) {
+						post( 'elphmcp_delete_php_snippet', db ).then( function ( res ) {
 							if ( res && res.success ) { row.parentNode.removeChild( row ); }
 							else { e.target.disabled = false; alert( ( res && res.data && res.data.message ) || 'Failed.' ); }
 						} ).catch( function () { e.target.disabled = false; } );

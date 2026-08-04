@@ -1,10 +1,10 @@
 <?php
 /**
- * Central storage location for every Aria sandbox artifact — PHP snippets,
+ * Central storage location for every ELPHMCP sandbox artifact — PHP snippets,
  * generated widgets, custom blocks, and PHP theme templates.
  *
- * Historically these were scattered inside `wp-content/uploads/aria-widgets/`.
- * They now live in a single dedicated `wp-content/aria-sandbox/` directory
+ * Historically these were scattered inside `wp-content/uploads/elphmcp-widgets/`.
+ * They now live in a single dedicated `wp-content/elphmcp-sandbox/` directory
  * (subdirs: snippets/ widgets/ blocks/ theme-php/). Every store resolves its
  * paths through this one class so the location is defined in a single place.
  *
@@ -12,20 +12,20 @@
  * each file against the current base — so the directory can be relocated
  * without rebuilding a single manifest (every hash still matches).
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Sandbox_Paths {
+class ELPHMCP_Sandbox_Paths {
 	/** Default folder name, directly under wp-content. */
-	const DEFAULT_FOLDER = 'aria-sandbox';
+	const DEFAULT_FOLDER = 'elphmcp-sandbox';
 	/** Previous location: this folder under the uploads basedir. */
-	const LEGACY_FOLDER = 'aria-widgets';
+	const LEGACY_FOLDER = 'elphmcp-widgets';
 	/** Option flag recording that the one-time relocation has run. */
-	const MIGRATED_OPTION = 'aria_sandbox_location';
+	const MIGRATED_OPTION = 'elphmcp_sandbox_location';
 
 	/**
 	 * Folder name under wp-content. Filterable, sanitized to a single safe path
@@ -34,13 +34,13 @@ class Aria_Sandbox_Paths {
 	 * @return string
 	 */
 	public static function folder(): string {
-		$f = (string) apply_filters( 'aria_sandbox_folder', self::DEFAULT_FOLDER );
+		$f = (string) apply_filters( 'elphmcp_sandbox_folder', self::DEFAULT_FOLDER );
 		$f = (string) preg_replace( '/[^A-Za-z0-9\-_]/', '', $f );
 		return '' !== $f ? $f : self::DEFAULT_FOLDER;
 	}
 
 	/**
-	 * Absolute base directory, e.g. `/…/wp-content/aria-sandbox` (no trailing slash).
+	 * Absolute base directory, e.g. `/…/wp-content/elphmcp-sandbox` (no trailing slash).
 	 *
 	 * @return string
 	 */
@@ -48,32 +48,32 @@ class Aria_Sandbox_Paths {
 		$dir = rtrim( WP_CONTENT_DIR, '/\\' ) . '/' . self::folder();
 		/**
 		 * Filter the absolute sandbox base directory. Pair with
-		 * `aria_sandbox_url` to keep the served URL consistent when
+		 * `elphmcp_sandbox_url` to keep the served URL consistent when
 		 * relocating outside wp-content.
 		 *
 		 * @param string $dir Absolute directory path (no trailing slash).
 		 */
-		return rtrim( (string) apply_filters( 'aria_sandbox_dir', $dir ), '/\\' );
+		return rtrim( (string) apply_filters( 'elphmcp_sandbox_dir', $dir ), '/\\' );
 	}
 
 	/**
-	 * Public base URL, e.g. `https://site/wp-content/aria-sandbox` (no trailing slash).
+	 * Public base URL, e.g. `https://site/wp-content/elphmcp-sandbox` (no trailing slash).
 	 *
 	 * @return string
 	 */
 	public static function base_url(): string {
 		$url = rtrim( content_url( self::folder() ), '/' );
 		/**
-		 * Filter the public sandbox base URL. Pair with `aria_sandbox_dir`
+		 * Filter the public sandbox base URL. Pair with `elphmcp_sandbox_dir`
 		 * so a relocated directory is still served from the right URL.
 		 *
 		 * @param string $url Base URL (no trailing slash).
 		 */
-		return rtrim( (string) apply_filters( 'aria_sandbox_url', $url ), '/' );
+		return rtrim( (string) apply_filters( 'elphmcp_sandbox_url', $url ), '/' );
 	}
 
 	/**
-	 * ABSPATH-relative base path, e.g. `wp-content/aria-sandbox` — used by the
+	 * ABSPATH-relative base path, e.g. `wp-content/elphmcp-sandbox` — used by the
 	 * malware scanner to exclude the plugin's own sandboxed PHP.
 	 *
 	 * @return string
@@ -88,7 +88,7 @@ class Aria_Sandbox_Paths {
 	}
 
 	/**
-	 * The old scattered location (uploads/aria-widgets), for migration.
+	 * The old scattered location (uploads/elphmcp-widgets), for migration.
 	 *
 	 * @return string
 	 */
@@ -126,8 +126,8 @@ class Aria_Sandbox_Paths {
 	}
 
 	/**
-	 * One-time relocation of the legacy uploads/aria-widgets tree to the new
-	 * wp-content/aria-sandbox base. Runs during bootstrap (plugins_loaded),
+	 * One-time relocation of the legacy uploads/elphmcp-widgets tree to the new
+	 * wp-content/elphmcp-sandbox base. Runs during bootstrap (plugins_loaded),
 	 * before the artifact loaders fire on `init`. Manifests carry relative
 	 * paths + content hashes, so no rebuild is required — the loaders resolve
 	 * against the new base and every hash still verifies. Short-circuits after

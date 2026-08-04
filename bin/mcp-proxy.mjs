@@ -5,7 +5,7 @@
  * Bridges the MCP stdio transport (Claude Desktop, Claude Code, etc.) to the
  * WordPress MCP Adapter HTTP endpoint. Supports a SITE REGISTRY so one session
  * can drive several WordPress installs, switching between them with the injected
- * `aria_use_site` tool.
+ * `elphmcp_use_site` tool.
  *
  * Single-site (unchanged, backward-compatible):
  *   WP_URL               (required) WordPress site URL, e.g. http://mysite.test
@@ -13,10 +13,10 @@
  *   WP_APP_PASSWORD      (required) WordPress Application Password
  *
  * Multi-site (any ONE of):
- *   ARIA_SITES           JSON: { "alias": { "url", "username", "appPassword" }, ... }
- *   ARIA_SITES_FILE      Path to a JSON file with the same shape.
- *   ARIA_DEFAULT_SITE    Alias to start on (defaults to the first key).
- *   When >1 site is configured, two extra tools appear: aria_list_sites, aria_use_site.
+ *   ELPHMCP_SITES           JSON: { "alias": { "url", "username", "appPassword" }, ... }
+ *   ELPHMCP_SITES_FILE      Path to a JSON file with the same shape.
+ *   ELPHMCP_DEFAULT_SITE    Alias to start on (defaults to the first key).
+ *   When >1 site is configured, two extra tools appear: elphmcp_list_sites, elphmcp_use_site.
  *
  * Common (all modes):
  *   MCP_LOG_FILE         (optional) Path to a log file for debugging.
@@ -31,11 +31,11 @@ import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { appendFileSync, readFileSync } from 'node:fs';
 
-const MCP_REST_PATH = '/mcp/aria-server';
+const MCP_REST_PATH = '/mcp/elphmcp-server';
 // A named User-Agent so WAFs/CDNs (Cloudflare, etc.) that block requests with
 // a missing/empty UA don't reject the proxy as a bot. Aggressive bot-protection
 // modes may still block it — those need a host-side allow rule for the MCP path.
-const PROXY_UA = 'aria-proxy/1.9.2 (+https://aria-mcp.dev; MCP client)';
+const PROXY_UA = 'elphmcp-proxy/1.9.2 (+https://elphmcp.dev; MCP client)';
 const MCP_LOG_FILE = process.env.MCP_LOG_FILE || '';
 const MCP_PROTOCOL_VERSION = process.env.MCP_PROTOCOL_VERSION || '';
 
@@ -45,17 +45,17 @@ const MCP_PROTOCOL_VERSION = process.env.MCP_PROTOCOL_VERSION || '';
 
 /**
  * Resolve the site registry from the environment.
- * Priority: ARIA_SITES (JSON) / ARIA_SITES_FILE (path) → single WP_URL env → none.
+ * Priority: ELPHMCP_SITES (JSON) / ELPHMCP_SITES_FILE (path) → single WP_URL env → none.
  *
  * @param {Object} env process.env-like object.
  * @returns {{sites: Object, defaultSite: string}}
  */
 export function loadSites(env) {
   let raw = null;
-  if (env.ARIA_SITES) {
-    try { raw = JSON.parse(env.ARIA_SITES); } catch { raw = null; }
-  } else if (env.ARIA_SITES_FILE) {
-    try { raw = JSON.parse(readFileSync(env.ARIA_SITES_FILE, 'utf8')); } catch { raw = null; }
+  if (env.ELPHMCP_SITES) {
+    try { raw = JSON.parse(env.ELPHMCP_SITES); } catch { raw = null; }
+  } else if (env.ELPHMCP_SITES_FILE) {
+    try { raw = JSON.parse(readFileSync(env.ELPHMCP_SITES_FILE, 'utf8')); } catch { raw = null; }
   }
 
   const sites = {};
@@ -76,7 +76,7 @@ export function loadSites(env) {
   }
 
   const keys = Object.keys(sites);
-  let defaultSite = env.ARIA_DEFAULT_SITE && sites[env.ARIA_DEFAULT_SITE] ? env.ARIA_DEFAULT_SITE : (keys[0] || '');
+  let defaultSite = env.ELPHMCP_DEFAULT_SITE && sites[env.ELPHMCP_DEFAULT_SITE] ? env.ELPHMCP_DEFAULT_SITE : (keys[0] || '');
   return { sites, defaultSite };
 }
 
@@ -108,13 +108,13 @@ export function sitePath(site) {
 /** The two injected site-switching tools. */
 export const META_TOOLS = [
   {
-    name: 'aria_list_sites',
-    description: 'List the WordPress sites this proxy can connect to, and which one is active. Use aria_use_site to switch.',
+    name: 'elphmcp_list_sites',
+    description: 'List the WordPress sites this proxy can connect to, and which one is active. Use elphmcp_use_site to switch.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
-    name: 'aria_use_site',
-    description: 'Switch the active WordPress site for subsequent tool calls. Pass the site alias from aria_list_sites.',
+    name: 'elphmcp_use_site',
+    description: 'Switch the active WordPress site for subsequent tool calls. Pass the site alias from elphmcp_list_sites.',
     inputSchema: { type: 'object', properties: { site: { type: 'string', description: 'Site alias to switch to.' } }, required: ['site'] },
   },
 ];
@@ -150,11 +150,11 @@ export function injectMetaTools(response, siteCount) {
  * @returns {Object}
  */
 export function handleMetaCall(name, args, state, id = null) {
-  if (name === 'aria_list_sites') {
+  if (name === 'elphmcp_list_sites') {
     const sites = Object.keys(state.sites).map((alias) => ({ alias, url: state.sites[alias].url, active: alias === state.active }));
     return jsonRpcText(id, { sites, active: state.active });
   }
-  if (name === 'aria_use_site') {
+  if (name === 'elphmcp_use_site') {
     const site = String(args?.site || '');
     if (!state.sites[site]) {
       return jsonRpcError(id, `Unknown site "${site}". Available: ${Object.keys(state.sites).join(', ')}`);
@@ -176,7 +176,7 @@ function jsonRpcError(id, message) {
 // Everything below is the running proxy — skipped when imported for tests.
 // ---------------------------------------------------------------------------
 
-if (!process.env.ARIA_PROXY_NO_MAIN) {
+if (!process.env.ELPHMCP_PROXY_NO_MAIN) {
   runProxy();
 }
 
@@ -184,7 +184,7 @@ function runProxy() {
   const { sites, defaultSite } = loadSites(process.env);
 
   if (Object.keys(sites).length === 0) {
-    logStderr('ERROR: No site configured. Set WP_URL/WP_USERNAME/WP_APP_PASSWORD, or ARIA_SITES / ARIA_SITES_FILE.');
+    logStderr('ERROR: No site configured. Set WP_URL/WP_USERNAME/WP_APP_PASSWORD, or ELPHMCP_SITES / ELPHMCP_SITES_FILE.');
     process.exit(1);
   }
 
@@ -322,7 +322,7 @@ function runProxy() {
 
   logStderr('MCP Tools for Elementor proxy starting');
   logStderr(`Sites: ${Object.keys(sites).join(', ')} (active: ${state.active})`);
-  if (siteCount > 1) logStderr('Multi-site mode: aria_list_sites / aria_use_site available.');
+  if (siteCount > 1) logStderr('Multi-site mode: elphmcp_list_sites / elphmcp_use_site available.');
 
   const rl = createInterface({ input: process.stdin, terminal: false });
   let pending = 0;

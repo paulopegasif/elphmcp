@@ -5,7 +5,7 @@
  * Registers tools for uploading SVG icons and using them with Elementor
  * icon and icon-box widgets.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.2.0
  */
 
@@ -18,15 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.2.0
  */
-class Aria_Svg_Icon_Abilities {
+class ELPHMCP_Svg_Icon_Abilities {
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
@@ -35,10 +35,10 @@ class Aria_Svg_Icon_Abilities {
 	 *
 	 * @since 1.2.0
 	 *
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -52,7 +52,7 @@ class Aria_Svg_Icon_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/upload-svg-icon',
+			'elphmcp/upload-svg-icon',
 		);
 	}
 
@@ -90,12 +90,12 @@ class Aria_Svg_Icon_Abilities {
 	 * @since 1.2.0
 	 */
 	private function register_upload_svg_icon(): void {
-		aria_register_ability(
-			'aria/upload-svg-icon',
+		elphmcp_register_ability(
+			'elphmcp/upload-svg-icon',
 			array(
-				'label'               => __( 'Upload SVG Icon', 'aria' ),
-				'description'         => __( 'Uploads an SVG icon to the WordPress Media Library and returns an Elementor icon object ready to use with any widget that accepts icons (icon, icon-box, button, etc.). Accepts either an external SVG URL or raw SVG markup. The returned icon object has the format: { "value": { "id": 123, "url": "..." }, "library": "svg" }. Use this value for the selected_icon setting in icon/icon-box widgets, or the selected_icon setting in button widgets.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Upload SVG Icon', 'elphmcp' ),
+				'description'         => __( 'Uploads an SVG icon to the WordPress Media Library and returns an Elementor icon object ready to use with any widget that accepts icons (icon, icon-box, button, etc.). Accepts either an external SVG URL or raw SVG markup. The returned icon object has the format: { "value": { "id": 123, "url": "..." }, "library": "svg" }. Use this value for the selected_icon setting in icon/icon-box widgets, or the selected_icon setting in button widgets.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_upload_svg_icon' ),
 				'permission_callback' => array( $this, 'check_upload_permission' ),
 				'input_schema'        => array(
@@ -103,15 +103,15 @@ class Aria_Svg_Icon_Abilities {
 					'properties' => array(
 						'svg_url'     => array(
 							'type'        => 'string',
-							'description' => __( 'External URL to an SVG file to download and import. Use this OR svg_content, not both.', 'aria' ),
+							'description' => __( 'External URL to an SVG file to download and import. Use this OR svg_content, not both.', 'elphmcp' ),
 						),
 						'svg_content' => array(
 							'type'        => 'string',
-							'description' => __( 'Raw SVG markup string (e.g. "<svg viewBox=\'0 0 24 24\'><path d=\'M12 ...\'/></svg>"). Use this OR svg_url, not both.', 'aria' ),
+							'description' => __( 'Raw SVG markup string (e.g. "<svg viewBox=\'0 0 24 24\'><path d=\'M12 ...\'/></svg>"). Use this OR svg_url, not both.', 'elphmcp' ),
 						),
 						'title'       => array(
 							'type'        => 'string',
-							'description' => __( 'Title for the SVG in the Media Library. Falls back to filename or "Custom SVG Icon".', 'aria' ),
+							'description' => __( 'Title for the SVG in the Media Library. Falls back to filename or "Custom SVG Icon".', 'elphmcp' ),
 						),
 					),
 				),
@@ -122,7 +122,7 @@ class Aria_Svg_Icon_Abilities {
 						'url'           => array( 'type' => 'string' ),
 						'icon_object'   => array(
 							'type'        => 'object',
-							'description' => __( 'Ready-to-use Elementor icon object. Pass this directly as the selected_icon setting.', 'aria' ),
+							'description' => __( 'Ready-to-use Elementor icon object. Pass this directly as the selected_icon setting.', 'elphmcp' ),
 							'properties'  => array(
 								'value'   => array(
 									'type'       => 'object',
@@ -168,14 +168,14 @@ class Aria_Svg_Icon_Abilities {
 		if ( empty( $svg_url ) && empty( $svg_content ) ) {
 			return new \WP_Error(
 				'missing_input',
-				__( 'Either svg_url or svg_content is required.', 'aria' )
+				__( 'Either svg_url or svg_content is required.', 'elphmcp' )
 			);
 		}
 
 		if ( ! empty( $svg_url ) && ! empty( $svg_content ) ) {
 			return new \WP_Error(
 				'conflicting_input',
-				__( 'Provide either svg_url or svg_content, not both.', 'aria' )
+				__( 'Provide either svg_url or svg_content, not both.', 'elphmcp' )
 			);
 		}
 
@@ -263,14 +263,14 @@ class Aria_Svg_Icon_Abilities {
 	private function upload_from_url( string $url, string $title ) {
 		// SSRF-guarded download: blocks private/reserved/loopback hosts and
 		// re-validates each redirect hop.
-		$tmp_file = Aria_Url_Guard::safe_download( $url, 30 );
+		$tmp_file = ELPHMCP_Url_Guard::safe_download( $url, 30 );
 
 		if ( is_wp_error( $tmp_file ) ) {
 			return new \WP_Error(
 				'download_failed',
 				sprintf(
 					/* translators: %s: error message */
-					__( 'Failed to download SVG: %s', 'aria' ),
+					__( 'Failed to download SVG: %s', 'elphmcp' ),
 					$tmp_file->get_error_message()
 				)
 			);
@@ -308,7 +308,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( stripos( $content, '<svg' ) === false ) {
 			return new \WP_Error(
 				'invalid_svg',
-				__( 'The svg_content does not contain valid SVG markup. Must include an <svg> element.', 'aria' )
+				__( 'The svg_content does not contain valid SVG markup. Must include an <svg> element.', 'elphmcp' )
 			);
 		}
 
@@ -323,7 +323,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( ! $tmp_file ) {
 			return new \WP_Error(
 				'temp_file_failed',
-				__( 'Could not create temporary file for SVG upload.', 'aria' )
+				__( 'Could not create temporary file for SVG upload.', 'elphmcp' )
 			);
 		}
 
@@ -361,7 +361,7 @@ class Aria_Svg_Icon_Abilities {
 				'sideload_failed',
 				sprintf(
 					/* translators: %s: error message */
-					__( 'Failed to sideload SVG: %s', 'aria' ),
+					__( 'Failed to sideload SVG: %s', 'elphmcp' ),
 					$attachment_id->get_error_message()
 				)
 			);
@@ -390,14 +390,14 @@ class Aria_Svg_Icon_Abilities {
 		if ( empty( $content ) ) {
 			return new \WP_Error(
 				'empty_svg',
-				__( 'The downloaded file is empty.', 'aria' )
+				__( 'The downloaded file is empty.', 'elphmcp' )
 			);
 		}
 
 		if ( stripos( $content, '<svg' ) === false ) {
 			return new \WP_Error(
 				'not_svg',
-				__( 'The downloaded file does not contain SVG markup.', 'aria' )
+				__( 'The downloaded file does not contain SVG markup.', 'elphmcp' )
 			);
 		}
 
@@ -405,7 +405,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( preg_match( '/<script/i', $content ) ) {
 			return new \WP_Error(
 				'svg_has_script',
-				__( 'SVG contains script elements and was rejected for security.', 'aria' )
+				__( 'SVG contains script elements and was rejected for security.', 'elphmcp' )
 			);
 		}
 
@@ -415,7 +415,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( ! class_exists( '\Elementor\Core\Utils\Svg\Svg_Sanitizer' ) ) {
 			return new \WP_Error(
 				'no_svg_sanitizer',
-				__( 'No SVG sanitizer is available; the SVG upload was rejected for security.', 'aria' )
+				__( 'No SVG sanitizer is available; the SVG upload was rejected for security.', 'elphmcp' )
 			);
 		}
 
@@ -423,7 +423,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( ! $sanitizer->sanitize_file( $file_path ) ) {
 			return new \WP_Error(
 				'svg_sanitization_failed',
-				__( 'SVG failed security sanitization and was rejected.', 'aria' )
+				__( 'SVG failed security sanitization and was rejected.', 'elphmcp' )
 			);
 		}
 
@@ -449,7 +449,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( preg_match( '/<script/i', $content ) ) {
 			return new \WP_Error(
 				'svg_has_script',
-				__( 'SVG contains script elements and was rejected for security.', 'aria' )
+				__( 'SVG contains script elements and was rejected for security.', 'elphmcp' )
 			);
 		}
 
@@ -467,7 +467,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( ! class_exists( '\Elementor\Core\Utils\Svg\Svg_Sanitizer' ) ) {
 			return new \WP_Error(
 				'no_svg_sanitizer',
-				__( 'No SVG sanitizer is available; the SVG was rejected for security.', 'aria' )
+				__( 'No SVG sanitizer is available; the SVG was rejected for security.', 'elphmcp' )
 			);
 		}
 
@@ -476,7 +476,7 @@ class Aria_Svg_Icon_Abilities {
 		if ( false === $sanitized || '' === $sanitized ) {
 			return new \WP_Error(
 				'svg_sanitization_failed',
-				__( 'SVG failed security sanitization. Ensure it contains valid SVG markup.', 'aria' )
+				__( 'SVG failed security sanitization. Ensure it contains valid SVG markup.', 'elphmcp' )
 			);
 		}
 

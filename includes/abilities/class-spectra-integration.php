@@ -10,7 +10,7 @@
  * active. Building reuses the Gutenberg block tree; this pack is the Spectra-aware
  * discover -> inspect -> act layer, mirroring the Elementor widget catalog.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.0
  */
 
@@ -21,18 +21,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Spectra block catalog + insertion integration.
  */
-class Aria_Spectra_Integration extends Aria_Theme_Integration {
+class ELPHMCP_Spectra_Integration extends ELPHMCP_Theme_Integration {
 
 	public function id(): string {
 		return 'spectra';
 	}
 
 	public function label(): string {
-		return __( 'Spectra Blocks', 'aria' );
+		return __( 'Spectra Blocks', 'elphmcp' );
 	}
 
 	public function is_available(): bool {
-		return Aria_Spectra_Catalog::is_active();
+		return ELPHMCP_Spectra_Catalog::is_active();
 	}
 
 	// Building content, not theme options.
@@ -49,19 +49,19 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 				'mode' => 'read',
 				'run'  => array( $this, 'execute_list_blocks' ),
 				'perm' => array( $this, 'can_read' ),
-				'desc' => __( 'Compact catalog of the Spectra blocks available on this site (name, title, description, category, doc). Optional { category, search }. Step 1 of discover -> inspect -> act.', 'aria' ),
+				'desc' => __( 'Compact catalog of the Spectra blocks available on this site (name, title, description, category, doc). Optional { category, search }. Step 1 of discover -> inspect -> act.', 'elphmcp' ),
 			),
 			'get-block-schema' => array(
 				'mode' => 'read',
 				'run'  => array( $this, 'execute_get_block_schema' ),
 				'perm' => array( $this, 'can_read' ),
-				'desc' => __( 'A Spectra block\'s key attributes (real names + defaults from Spectra) + a ready-to-use example ({ name } or { names: [...] }). { full: true } returns the block\'s full attribute set.', 'aria' ),
+				'desc' => __( 'A Spectra block\'s key attributes (real names + defaults from Spectra) + a ready-to-use example ({ name } or { names: [...] }). { full: true } returns the block\'s full attribute set.', 'elphmcp' ),
 			),
 			'add-block'        => array(
 				'mode' => 'write',
 				'run'  => array( $this, 'execute_add_block' ),
 				'perm' => array( $this, 'can_write' ),
-				'desc' => __( 'Insert a Spectra block into a post ({ post_id, block, attributes?, position? }); Spectra applies its own defaults, a block_id is generated. position: { mode: append|prepend|before|after|inside, path?: [..] }.', 'aria' ),
+				'desc' => __( 'Insert a Spectra block into a post ({ post_id, block, attributes?, position? }); Spectra applies its own defaults, a block_id is generated. position: { mode: append|prepend|before|after|inside, path?: [..] }.', 'elphmcp' ),
 			),
 		);
 	}
@@ -73,7 +73,7 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 	public function execute_list_blocks( $input ): array {
 		$category = isset( $input['category'] ) ? (string) $input['category'] : '';
 		$search   = isset( $input['search'] ) ? (string) $input['search'] : '';
-		$blocks   = Aria_Spectra_Catalog::blocks_index( $category, $search );
+		$blocks   = ELPHMCP_Spectra_Catalog::blocks_index( $category, $search );
 		return array(
 			'count'  => count( $blocks ),
 			'blocks' => $blocks,
@@ -92,7 +92,7 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 			$names = array( (string) $input['name'] );
 		}
 		if ( empty( $names ) ) {
-			return new WP_Error( 'missing_name', __( 'Provide a block "name" or "names" array.', 'aria' ), array( 'status' => 400 ) );
+			return new WP_Error( 'missing_name', __( 'Provide a block "name" or "names" array.', 'elphmcp' ), array( 'status' => 400 ) );
 		}
 		$full = ! empty( $input['full'] );
 
@@ -113,18 +113,18 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 
 		$post = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
-			return new WP_Error( 'not_found', __( 'Post not found.', 'aria' ), array( 'status' => 404 ) );
+			return new WP_Error( 'not_found', __( 'Post not found.', 'elphmcp' ), array( 'status' => 404 ) );
 		}
-		if ( null === Aria_Spectra_Catalog::block_meta( $name ) ) {
-			return new WP_Error( 'unknown_block', sprintf( __( 'Unknown Spectra block: %s', 'aria' ), $name ), array( 'status' => 404 ) );
+		if ( null === ELPHMCP_Spectra_Catalog::block_meta( $name ) ) {
+			return new WP_Error( 'unknown_block', sprintf( __( 'Unknown Spectra block: %s', 'elphmcp' ), $name ), array( 'status' => 404 ) );
 		}
 		$attrs    = ( isset( $input['attributes'] ) && is_array( $input['attributes'] ) ) ? $input['attributes'] : array();
 		$position = ( isset( $input['position'] ) && is_array( $input['position'] ) ) ? $input['position'] : array( 'mode' => 'append' );
 
 		$block = $this->build_block( $name, $attrs );
-		$tree  = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		$tree  = Aria_Block_Tree::insert( $tree, array( $block ), $position );
-		$markup = Aria_Block_Tree::to_markup( $tree );
+		$tree  = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		$tree  = ELPHMCP_Block_Tree::insert( $tree, array( $block ), $position );
+		$markup = ELPHMCP_Block_Tree::to_markup( $tree );
 
 		$result = wp_update_post( array( 'ID' => $post_id, 'post_content' => wp_slash( $markup ) ), true );
 		if ( is_wp_error( $result ) ) {
@@ -151,7 +151,7 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 	 * @return array
 	 */
 	private function schema_for( string $name, bool $full ): array {
-		$meta = Aria_Spectra_Catalog::block_meta( $name );
+		$meta = ELPHMCP_Spectra_Catalog::block_meta( $name );
 		if ( null === $meta ) {
 			return array( 'name' => $name, 'error' => 'unknown_block' );
 		}
@@ -161,16 +161,16 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 			'title'       => (string) ( $meta['title'] ?? $name ),
 			'description' => (string) ( $meta['description'] ?? '' ),
 			'category'    => $cats[0] ?? '',
-			'doc'         => Aria_Spectra_Catalog::doc_url( $name ),
+			'doc'         => ELPHMCP_Spectra_Catalog::doc_url( $name ),
 		);
 
-		$real = Aria_Spectra_Catalog::real_attributes( $name );
+		$real = ELPHMCP_Spectra_Catalog::real_attributes( $name );
 		if ( ! empty( $real ) ) {
 			// Real attributes from Spectra's own attributes.php (names + defaults).
-			$highlight = Aria_Spectra_Catalog::highlight( $name );
+			$highlight = ELPHMCP_Spectra_Catalog::highlight( $name );
 			$keys      = ! empty( $highlight )
 				? array_values( array_intersect( $highlight, array_keys( $real ) ) )
-				: array_slice( array_keys( $real ), 0, Aria_Spectra_Catalog::DEFAULT_CAP );
+				: array_slice( array_keys( $real ), 0, ELPHMCP_Spectra_Catalog::DEFAULT_CAP );
 			$params = array();
 			foreach ( $keys as $k ) {
 				$params[] = array( 'name' => $k, 'default' => $real[ $k ] );
@@ -180,30 +180,30 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 			if ( empty( $highlight ) && count( $real ) > count( $keys ) ) {
 				$entry['note'] = sprintf(
 					/* translators: 1: shown count, 2: total count. */
-					__( 'Showing the first %1$d of %2$d attributes; pass full:true for all. The heading/body text of static blocks is RichText content, not an attribute.', 'aria' ),
+					__( 'Showing the first %1$d of %2$d attributes; pass full:true for all. The heading/body text of static blocks is RichText content, not an attribute.', 'elphmcp' ),
 					count( $keys ),
 					count( $real )
 				);
 			}
 			$entry['example'] = $this->example_markup( $name );
-			$entry['dynamic'] = ! empty( Aria_Spectra_Catalog::structure( $name )['dynamic'] ) || ! empty( $meta['dynamic_assets'] );
+			$entry['dynamic'] = ! empty( ELPHMCP_Spectra_Catalog::structure( $name )['dynamic'] ) || ! empty( $meta['dynamic_assets'] );
 		} else {
 			$reg = $this->registered_block( $name );
 			if ( $reg && ! empty( $reg->attributes ) ) {
 				$entry['registered_attributes'] = array_keys( (array) $reg->attributes );
-				$entry['note']                  = __( 'Attributes read from the block registry. Use full:true for the raw schema, or see the doc link.', 'aria' );
+				$entry['note']                  = __( 'Attributes read from the block registry. Use full:true for the raw schema, or see the doc link.', 'elphmcp' );
 			} else {
-				$entry['note'] = __( 'Attributes are not available server-side for this block. See the doc link for its settings.', 'aria' );
+				$entry['note'] = __( 'Attributes are not available server-side for this block. See the doc link for its settings.', 'elphmcp' );
 			}
 		}
 
 		// Native attributes registered via a shared helper (background image/video,
 		// border radius, box shadow) are NOT in attributes.php, so surface them here
 		// so agents use them instead of a core/html workaround.
-		$shared = Aria_Spectra_Catalog::shared_attributes( $name );
+		$shared = ELPHMCP_Spectra_Catalog::shared_attributes( $name );
 		if ( ! empty( $shared ) ) {
 			$entry['shared_attributes'] = $shared;
-			$entry['schema_note']       = __( 'Some native attributes (background image/video, border radius, box shadow) are registered via a shared helper and are NOT in the attribute list above, see shared_attributes. Prefer these native container attributes over a core/html workaround; they are editable in Spectra and survive editor saves.', 'aria' );
+			$entry['schema_note']       = __( 'Some native attributes (background image/video, border radius, box shadow) are registered via a shared helper and are NOT in the attribute list above, see shared_attributes. Prefer these native container attributes over a core/html workaround; they are editable in Spectra and survive editor saves.', 'elphmcp' );
 		}
 
 		if ( $full ) {
@@ -235,10 +235,10 @@ class Aria_Spectra_Integration extends Aria_Theme_Integration {
 		// Caller attributes + a generated block_id. Spectra applies its own
 		// defaults from the block's attributes.php, so the stored block stays
 		// minimal (only the caller's overrides + block_id).
-		$merged = array_merge( $attrs, array( 'block_id' => Aria_Id_Generator::generate() ) );
+		$merged = array_merge( $attrs, array( 'block_id' => ELPHMCP_Id_Generator::generate() ) );
 
 		$inner_blocks = array();
-		$structure    = Aria_Spectra_Catalog::structure( $name );
+		$structure    = ELPHMCP_Spectra_Catalog::structure( $name );
 		if ( ! empty( $structure['inner'] ) ) {
 			foreach ( $structure['inner'] as $child ) {
 				$inner_blocks[] = $this->build_block( (string) $child['name'], isset( $child['attrs'] ) ? (array) $child['attrs'] : array() );

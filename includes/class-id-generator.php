@@ -4,7 +4,7 @@
  *
  * Generates 7-character hex IDs matching Elementor's internal format.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Id_Generator {
+class ELPHMCP_Id_Generator {
 
 	/**
 	 * Generates a 7-character random hex string.

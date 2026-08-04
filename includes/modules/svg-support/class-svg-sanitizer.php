@@ -8,7 +8,7 @@
  * library Safe SVG uses) and is **fail-closed**: if the library is unavailable
  * or the markup can't be cleaned, sanitization fails and the upload is rejected.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.0
  */
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.0
  */
-class Aria_SVG_Sanitizer {
+class ELPHMCP_SVG_Sanitizer {
 
 	/**
 	 * Ensure the enshrined/svg-sanitize library is autoloadable.
@@ -38,10 +38,10 @@ class Aria_SVG_Sanitizer {
 			return true;
 		}
 		// Preferred: the Jetpack autoloader (same mechanism as the bundled MCP adapter).
-		if ( class_exists( 'Aria_Adapter_Bootstrap' ) && method_exists( 'Aria_Adapter_Bootstrap', 'ensure' ) ) {
-			Aria_Adapter_Bootstrap::ensure();
-		} elseif ( defined( 'ARIA_DIR' ) && is_readable( ARIA_DIR . 'vendor/autoload_packages.php' ) ) {
-			require_once ARIA_DIR . 'vendor/autoload_packages.php';
+		if ( class_exists( 'ELPHMCP_Adapter_Bootstrap' ) && method_exists( 'ELPHMCP_Adapter_Bootstrap', 'ensure' ) ) {
+			ELPHMCP_Adapter_Bootstrap::ensure();
+		} elseif ( defined( 'ELPHMCP_DIR' ) && is_readable( ELPHMCP_DIR . 'vendor/autoload_packages.php' ) ) {
+			require_once ELPHMCP_DIR . 'vendor/autoload_packages.php';
 		}
 		if ( class_exists( '\\enshrined\\svgSanitize\\Sanitizer' ) ) {
 			return true;
@@ -59,10 +59,10 @@ class Aria_SVG_Sanitizer {
 			return;
 		}
 		$registered = true;
-		if ( ! defined( 'ARIA_DIR' ) ) {
+		if ( ! defined( 'ELPHMCP_DIR' ) ) {
 			return;
 		}
-		$base = ARIA_DIR . 'vendor/enshrined/svg-sanitize/src/';
+		$base = ELPHMCP_DIR . 'vendor/enshrined/svg-sanitize/src/';
 		if ( ! is_dir( $base ) ) {
 			return;
 		}

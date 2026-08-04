@@ -4,7 +4,7 @@
  *
  * Registers 2 tools for saving and applying Elementor templates.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -17,15 +17,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Template_Abilities {
+class ELPHMCP_Template_Abilities {
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
@@ -34,10 +34,10 @@ class Aria_Template_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -51,17 +51,17 @@ class Aria_Template_Abilities {
 	 */
 	public function get_ability_names(): array {
 		$names = array(
-			'aria/save-as-template',
-			'aria/apply-template',
+			'elphmcp/save-as-template',
+			'elphmcp/apply-template',
 		);
 
 		if ( defined( 'ELEMENTOR_PRO_VERSION' ) ) {
-			$names[] = 'aria/create-elementor-theme-template';
-			$names[] = 'aria/set-elementor-template-conditions';
-			$names[] = 'aria/list-dynamic-tags';
-			$names[] = 'aria/set-dynamic-tag';
-			$names[] = 'aria/create-popup';
-			$names[] = 'aria/set-popup-settings';
+			$names[] = 'elphmcp/create-elementor-theme-template';
+			$names[] = 'elphmcp/set-elementor-template-conditions';
+			$names[] = 'elphmcp/list-dynamic-tags';
+			$names[] = 'elphmcp/set-dynamic-tag';
+			$names[] = 'elphmcp/create-popup';
+			$names[] = 'elphmcp/set-popup-settings';
 		}
 
 		return $names;
@@ -112,12 +112,12 @@ class Aria_Template_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_save_as_template(): void {
-		aria_register_ability(
-			'aria/save-as-template',
+		elphmcp_register_ability(
+			'elphmcp/save-as-template',
 			array(
-				'label'               => __( 'Save As Template', 'aria' ),
-				'description'         => __( 'Saves a page or a specific element as a reusable Elementor template.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Save As Template', 'elphmcp' ),
+				'description'         => __( 'Saves a page or a specific element as a reusable Elementor template.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_save_as_template' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -125,20 +125,20 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'post_id'       => array(
 							'type'        => 'integer',
-							'description' => __( 'The source post/page ID.', 'aria' ),
+							'description' => __( 'The source post/page ID.', 'elphmcp' ),
 						),
 						'element_id'    => array(
 							'type'        => 'string',
-							'description' => __( 'Specific element ID to save. Omit to save the entire page.', 'aria' ),
+							'description' => __( 'Specific element ID to save. Omit to save the entire page.', 'elphmcp' ),
 						),
 						'title'         => array(
 							'type'        => 'string',
-							'description' => __( 'Template title.', 'aria' ),
+							'description' => __( 'Template title.', 'elphmcp' ),
 						),
 						'template_type' => array(
 							'type'        => 'string',
 							'enum'        => array( 'page', 'section', 'container' ),
-							'description' => __( 'Template type. Default: page.', 'aria' ),
+							'description' => __( 'Template type. Default: page.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'title' ),
@@ -177,7 +177,7 @@ class Aria_Template_Abilities {
 		$template_type = sanitize_key( $input['template_type'] ?? 'page' );
 
 		if ( ! $post_id || empty( $title ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and title are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and title are required.', 'elphmcp' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -190,7 +190,7 @@ class Aria_Template_Abilities {
 		if ( ! empty( $element_id ) ) {
 			$element = $this->data->find_element_by_id( $page_data, $element_id );
 			if ( null === $element ) {
-				return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
+				return new \WP_Error( 'element_not_found', __( 'Element not found.', 'elphmcp' ) );
 			}
 			$elements_data = array( $element );
 		} else {
@@ -236,12 +236,12 @@ class Aria_Template_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_apply_template(): void {
-		aria_register_ability(
-			'aria/apply-template',
+		elphmcp_register_ability(
+			'elphmcp/apply-template',
 			array(
-				'label'               => __( 'Apply Template', 'aria' ),
-				'description'         => __( 'Applies a saved Elementor template to a page at a given position, inserting its elements with fresh IDs.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Apply Template', 'elphmcp' ),
+				'description'         => __( 'Applies a saved Elementor template to a page at a given position, inserting its elements with fresh IDs.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_apply_template' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -249,19 +249,19 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'post_id'     => array(
 							'type'        => 'integer',
-							'description' => __( 'The target post/page ID.', 'aria' ),
+							'description' => __( 'The target post/page ID.', 'elphmcp' ),
 						),
 						'template_id' => array(
 							'type'        => 'integer',
-							'description' => __( 'The template post ID to apply.', 'aria' ),
+							'description' => __( 'The template post ID to apply.', 'elphmcp' ),
 						),
 						'parent_id'   => array(
 							'type'        => 'string',
-							'description' => __( 'Parent container ID. Empty for top-level.', 'aria' ),
+							'description' => __( 'Parent container ID. Empty for top-level.', 'elphmcp' ),
 						),
 						'position'    => array(
 							'type'        => 'integer',
-							'description' => __( 'Insert position. -1 = append.', 'aria' ),
+							'description' => __( 'Insert position. -1 = append.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'template_id' ),
@@ -300,7 +300,7 @@ class Aria_Template_Abilities {
 		$position    = intval( $input['position'] ?? -1 );
 
 		if ( ! $post_id || ! $template_id ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and template_id are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and template_id are required.', 'elphmcp' ) );
 		}
 
 		// Get the template elements.
@@ -311,7 +311,7 @@ class Aria_Template_Abilities {
 		}
 
 		if ( empty( $template_data ) ) {
-			return new \WP_Error( 'empty_template', __( 'Template has no elements.', 'aria' ) );
+			return new \WP_Error( 'empty_template', __( 'Template has no elements.', 'elphmcp' ) );
 		}
 
 		// Get the target page data.
@@ -337,7 +337,7 @@ class Aria_Template_Abilities {
 						'parent_not_found',
 						sprintf(
 							/* translators: %s: parent element ID */
-							__( 'Parent element "%s" not found.', 'aria' ),
+							__( 'Parent element "%s" not found.', 'elphmcp' ),
 							$parent_id
 						)
 					);
@@ -367,12 +367,12 @@ class Aria_Template_Abilities {
 	// ── Phase 6: Theme Builder Template Tools ─────────────────────────
 
 	private function register_create_theme_template(): void {
-		aria_register_ability(
-			'aria/create-elementor-theme-template',
+		elphmcp_register_ability(
+			'elphmcp/create-elementor-theme-template',
 			array(
-				'label'               => __( 'Create Theme Template', 'aria' ),
-				'description'         => __( 'Creates a new Elementor Pro theme builder template (header, footer, single, archive, 404, etc.).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create Theme Template', 'elphmcp' ),
+				'description'         => __( 'Creates a new Elementor Pro theme builder template (header, footer, single, archive, 404, etc.).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create_theme_template' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -380,12 +380,12 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'title'         => array(
 							'type'        => 'string',
-							'description' => __( 'Template title.', 'aria' ),
+							'description' => __( 'Template title.', 'elphmcp' ),
 						),
 						'template_type' => array(
 							'type'        => 'string',
 							'enum'        => array( 'header', 'footer', 'single', 'single-post', 'single-page', 'archive', 'search-results', 'error-404', 'loop-item' ),
-							'description' => __( 'Theme template type.', 'aria' ),
+							'description' => __( 'Theme template type.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'title', 'template_type' ),
@@ -411,7 +411,7 @@ class Aria_Template_Abilities {
 		$template_type = sanitize_key( $input['template_type'] ?? '' );
 
 		if ( empty( $title ) || empty( $template_type ) ) {
-			return new \WP_Error( 'missing_params', __( 'title and template_type are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'title and template_type are required.', 'elphmcp' ) );
 		}
 
 		// Create the template post.
@@ -445,12 +445,12 @@ class Aria_Template_Abilities {
 	}
 
 	private function register_set_template_conditions(): void {
-		aria_register_ability(
-			'aria/set-elementor-template-conditions',
+		elphmcp_register_ability(
+			'elphmcp/set-elementor-template-conditions',
 			array(
-				'label'               => __( 'Set Template Conditions', 'aria' ),
-				'description'         => __( 'Sets display conditions for a theme builder template (e.g., Entire Site, specific pages, post types).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Set Template Conditions', 'elphmcp' ),
+				'description'         => __( 'Sets display conditions for a theme builder template (e.g., Entire Site, specific pages, post types).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_set_template_conditions' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -458,11 +458,11 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The template post ID.', 'aria' ),
+							'description' => __( 'The template post ID.', 'elphmcp' ),
 						),
 						'conditions' => array(
 							'type'        => 'array',
-							'description' => __( 'Array of condition rules. Each is an array like ["include", "general"] for Entire Site, or ["include", "singular", "post"] for all posts.', 'aria' ),
+							'description' => __( 'Array of condition rules. Each is an array like ["include", "general"] for Entire Site, or ["include", "singular", "post"] for all posts.', 'elphmcp' ),
 							'items'       => array(
 								'type'  => 'array',
 								'items' => array( 'type' => 'string' ),
@@ -490,7 +490,7 @@ class Aria_Template_Abilities {
 		$conditions = $input['conditions'] ?? array();
 
 		if ( ! $post_id || empty( $conditions ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and conditions are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and conditions are required.', 'elphmcp' ) );
 		}
 
 		$result = $this->save_elementor_conditions( $post_id, $conditions );
@@ -541,7 +541,7 @@ class Aria_Template_Abilities {
 				if ( $manager && method_exists( $manager, 'save_conditions' ) ) {
 					$saved = $manager->save_conditions( $post_id, $normalized );
 					if ( ! $saved ) {
-						return new \WP_Error( 'conditions_save', __( 'Elementor could not save those conditions. Make sure post_id is an Elementor template.', 'aria' ) );
+						return new \WP_Error( 'conditions_save', __( 'Elementor could not save those conditions. Make sure post_id is an Elementor template.', 'elphmcp' ) );
 					}
 					return $normalized;
 				}
@@ -561,12 +561,12 @@ class Aria_Template_Abilities {
 	// ── Phase 6: Dynamic Tags ─────────────────────────────────────────
 
 	private function register_list_dynamic_tags(): void {
-		aria_register_ability(
-			'aria/list-dynamic-tags',
+		elphmcp_register_ability(
+			'elphmcp/list-dynamic-tags',
 			array(
-				'label'               => __( 'List Dynamic Tags', 'aria' ),
-				'description'         => __( 'Lists all available Elementor Pro dynamic tags with their names, groups, and categories.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Dynamic Tags', 'elphmcp' ),
+				'description'         => __( 'Lists all available Elementor Pro dynamic tags with their names, groups, and categories.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_dynamic_tags' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -574,7 +574,7 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'group' => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by tag group (e.g., "post", "site", "author", "media", "action", "woocommerce"). Omit for all.', 'aria' ),
+							'description' => __( 'Filter by tag group (e.g., "post", "site", "author", "media", "action", "woocommerce"). Omit for all.', 'elphmcp' ),
 						),
 					),
 				),
@@ -598,7 +598,7 @@ class Aria_Template_Abilities {
 
 		$dynamic_tags_manager = \Elementor\Plugin::instance()->dynamic_tags;
 		if ( ! $dynamic_tags_manager ) {
-			return new \WP_Error( 'no_dynamic_tags', __( 'Dynamic tags manager not available.', 'aria' ) );
+			return new \WP_Error( 'no_dynamic_tags', __( 'Dynamic tags manager not available.', 'elphmcp' ) );
 		}
 
 		$tags_info = $dynamic_tags_manager->get_tags();
@@ -631,12 +631,12 @@ class Aria_Template_Abilities {
 	}
 
 	private function register_set_dynamic_tag(): void {
-		aria_register_ability(
-			'aria/set-dynamic-tag',
+		elphmcp_register_ability(
+			'elphmcp/set-dynamic-tag',
 			array(
-				'label'               => __( 'Set Dynamic Tag', 'aria' ),
-				'description'         => __( 'Sets a dynamic tag on a specific setting of an element. This makes the setting value dynamic (e.g., title becomes post title).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Set Dynamic Tag', 'elphmcp' ),
+				'description'         => __( 'Sets a dynamic tag on a specific setting of an element. This makes the setting value dynamic (e.g., title becomes post title).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_set_dynamic_tag' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -644,23 +644,23 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'post_id'     => array(
 							'type'        => 'integer',
-							'description' => __( 'The page/post ID.', 'aria' ),
+							'description' => __( 'The page/post ID.', 'elphmcp' ),
 						),
 						'element_id'  => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID to modify.', 'aria' ),
+							'description' => __( 'The element ID to modify.', 'elphmcp' ),
 						),
 						'setting_key' => array(
 							'type'        => 'string',
-							'description' => __( 'The setting key to make dynamic (e.g., "title", "url", "image").', 'aria' ),
+							'description' => __( 'The setting key to make dynamic (e.g., "title", "url", "image").', 'elphmcp' ),
 						),
 						'tag_name'    => array(
 							'type'        => 'string',
-							'description' => __( 'The dynamic tag name (e.g., "post-title", "site-title", "post-featured-image").', 'aria' ),
+							'description' => __( 'The dynamic tag name (e.g., "post-title", "site-title", "post-featured-image").', 'elphmcp' ),
 						),
 						'tag_settings' => array(
 							'type'        => 'object',
-							'description' => __( 'Optional settings for the dynamic tag.', 'aria' ),
+							'description' => __( 'Optional settings for the dynamic tag.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id', 'setting_key', 'tag_name' ),
@@ -687,7 +687,7 @@ class Aria_Template_Abilities {
 		$tag_settings = $input['tag_settings'] ?? array();
 
 		if ( ! $post_id || empty( $element_id ) || empty( $setting_key ) || empty( $tag_name ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, element_id, setting_key, and tag_name are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, element_id, setting_key, and tag_name are required.', 'elphmcp' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -698,7 +698,7 @@ class Aria_Template_Abilities {
 		// Find the element to read its current __dynamic__ settings.
 		$element = $this->data->find_element_by_id( $page_data, $element_id );
 		if ( null === $element ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
+			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'elphmcp' ) );
 		}
 
 		// Build the dynamic tag value in Elementor's format.
@@ -712,7 +712,7 @@ class Aria_Template_Abilities {
 		// Use update_element_settings to write back (operates by reference on $page_data).
 		$updated = $this->data->update_element_settings( $page_data, $element_id, array( '__dynamic__' => $dynamic ) );
 		if ( ! $updated ) {
-			return new \WP_Error( 'update_failed', __( 'Failed to update element settings.', 'aria' ) );
+			return new \WP_Error( 'update_failed', __( 'Failed to update element settings.', 'elphmcp' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -726,12 +726,12 @@ class Aria_Template_Abilities {
 	// ── Phase 6: Popup Builder ────────────────────────────────────────
 
 	private function register_create_popup(): void {
-		aria_register_ability(
-			'aria/create-popup',
+		elphmcp_register_ability(
+			'elphmcp/create-popup',
 			array(
-				'label'               => __( 'Create Popup', 'aria' ),
-				'description'         => __( 'Creates a new Elementor Pro popup template.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create Popup', 'elphmcp' ),
+				'description'         => __( 'Creates a new Elementor Pro popup template.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create_popup' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -739,7 +739,7 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'title' => array(
 							'type'        => 'string',
-							'description' => __( 'Popup title.', 'aria' ),
+							'description' => __( 'Popup title.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'title' ),
@@ -764,7 +764,7 @@ class Aria_Template_Abilities {
 		$title = sanitize_text_field( $input['title'] ?? '' );
 
 		if ( empty( $title ) ) {
-			return new \WP_Error( 'missing_params', __( 'title is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'title is required.', 'elphmcp' ) );
 		}
 
 		$post_id = wp_insert_post(
@@ -795,12 +795,12 @@ class Aria_Template_Abilities {
 	}
 
 	private function register_set_popup_settings(): void {
-		aria_register_ability(
-			'aria/set-popup-settings',
+		elphmcp_register_ability(
+			'elphmcp/set-popup-settings',
 			array(
-				'label'               => __( 'Set Popup Settings', 'aria' ),
-				'description'         => __( 'Configures popup triggers, timing, and display conditions for an Elementor Pro popup.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Set Popup Settings', 'elphmcp' ),
+				'description'         => __( 'Configures popup triggers, timing, and display conditions for an Elementor Pro popup.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_set_popup_settings' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -808,20 +808,20 @@ class Aria_Template_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The popup post ID.', 'aria' ),
+							'description' => __( 'The popup post ID.', 'elphmcp' ),
 						),
 						'triggers'   => array(
 							'type'        => 'object',
-							'description' => __( 'Trigger settings: { "on_page_load": {"enabled": true, "delay": 3}, "on_scroll": {"enabled": true, "direction": "down", "offset": 50}, "on_click": {"enabled": true, "times": 1}, "on_exit_intent": {"enabled": true}, "on_inactivity": {"enabled": true, "time": 30} }.', 'aria' ),
+							'description' => __( 'Trigger settings: { "on_page_load": {"enabled": true, "delay": 3}, "on_scroll": {"enabled": true, "direction": "down", "offset": 50}, "on_click": {"enabled": true, "times": 1}, "on_exit_intent": {"enabled": true}, "on_inactivity": {"enabled": true, "time": 30} }.', 'elphmcp' ),
 						),
 						'conditions' => array(
 							'type'        => 'array',
-							'description' => __( 'Display conditions, same format as set-elementor-template-conditions.', 'aria' ),
+							'description' => __( 'Display conditions, same format as set-elementor-template-conditions.', 'elphmcp' ),
 							'items'       => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
 						),
 						'timing'     => array(
 							'type'        => 'object',
-							'description' => __( 'Timing rules: { "devices": ["desktop","tablet","mobile"], "show_after_x_page_views": 0, "show_after_x_sessions": 0, "show_up_to_x_times": 0, "url_contains": "", "url_not_contains": "" }.', 'aria' ),
+							'description' => __( 'Timing rules: { "devices": ["desktop","tablet","mobile"], "show_after_x_page_views": 0, "show_after_x_sessions": 0, "show_up_to_x_times": 0, "url_contains": "", "url_not_contains": "" }.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -847,7 +847,7 @@ class Aria_Template_Abilities {
 		$timing     = $input['timing'] ?? null;
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_params', __( 'post_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id is required.', 'elphmcp' ) );
 		}
 
 		// Elementor Pro stores popup settings in post meta.

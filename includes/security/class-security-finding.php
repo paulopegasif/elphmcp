@@ -2,7 +2,7 @@
 /**
  * Uniform finding builder for the Security & Malware Scanner.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.0.0
  */
-class Aria_Security_Finding {
+class ELPHMCP_Security_Finding {
 
 	/**
 	 * @param string $id

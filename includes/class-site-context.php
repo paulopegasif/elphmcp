@@ -5,7 +5,7 @@
  * automatically. Loaded unconditionally — the MCP server is registered on
  * non-admin requests.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -16,13 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.0.0
  */
-class Aria_Site_Context {
+class ELPHMCP_Site_Context {
 
 	/** Option holding the admin's markdown context. */
-	const OPTION_CONTEXT = 'aria_site_context';
+	const OPTION_CONTEXT = 'elphmcp_site_context';
 
 	/** Option holding the on/off toggle ('1' or '0'). Default on. */
-	const OPTION_ENABLED = 'aria_site_context_enabled';
+	const OPTION_ENABLED = 'elphmcp_site_context_enabled';
 
 	/** Delimiter that separates the base description from the site context. */
 	const DELIMITER = "\n\n## Site context\n\n";
@@ -37,7 +37,7 @@ class Aria_Site_Context {
 	 * @return string
 	 */
 	public static function default_base(): string {
-		return __( 'Exposes Elementor data and design tools as MCP tools for AI agents.', 'aria' );
+		return __( 'Exposes Elementor data and design tools as MCP tools for AI agents.', 'elphmcp' );
 	}
 
 	/**
@@ -112,11 +112,11 @@ class Aria_Site_Context {
 			$lines[] = '- Active plugins of note: ' . $inventory;
 		}
 
-		// Read the option directly (not Aria_Plugin::is_dispatcher_mode())
+		// Read the option directly (not ELPHMCP_Plugin::is_dispatcher_mode())
 		// so this method has no dependency on the plugin singleton — keeps it
-		// unit-testable without booting Aria_Plugin. Option name mirrors
-		// Aria_Plugin::OPTION_DISPATCHER_MODE.
-		if ( function_exists( 'get_option' ) && '1' === (string) get_option( 'aria_dispatcher_mode', '0' ) ) {
+		// unit-testable without booting ELPHMCP_Plugin. Option name mirrors
+		// ELPHMCP_Plugin::OPTION_DISPATCHER_MODE.
+		if ( function_exists( 'get_option' ) && '1' === (string) get_option( 'elphmcp_dispatcher_mode', '0' ) ) {
 			$lines[] = '';
 			$lines[] = '## Compact tool mode';
 			$lines[] = 'This server exposes a small set of dispatcher tools. Discover tools with `list-tools`, fetch a tool\'s inputs with `get-tool-schema`, then run it with `call-tool` (name + arguments).';
@@ -124,18 +124,18 @@ class Aria_Site_Context {
 
 		// Discovery-context skills catalog (Pro hooks this to inject a "## Skills"
 		// block; free ships only the empty seam).
-		$aria_skills = (string) apply_filters( 'aria_discovery_skills', '' );
-		if ( '' !== $aria_skills ) {
+		$elphmcp_skills = (string) apply_filters( 'elphmcp_discovery_skills', '' );
+		if ( '' !== $elphmcp_skills ) {
 			$lines[] = '';
-			$lines[] = $aria_skills;
+			$lines[] = $elphmcp_skills;
 		}
 
 		// Discovery-context project memory (Pro hooks this to inject a
 		// "## Project memory" block of approved guidance; free ships the empty seam).
-		$aria_memory = (string) apply_filters( 'aria_discovery_memory', '' );
-		if ( '' !== $aria_memory ) {
+		$elphmcp_memory = (string) apply_filters( 'elphmcp_discovery_memory', '' );
+		if ( '' !== $elphmcp_memory ) {
 			$lines[] = '';
-			$lines[] = $aria_memory;
+			$lines[] = $elphmcp_memory;
 		}
 
 		return implode( "\n", $lines );

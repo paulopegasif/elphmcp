@@ -6,7 +6,7 @@
  * and outdated-software issues and returns a scored report. manage_options;
  * enabled by default.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -17,16 +17,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.0.0
  */
-class Aria_Security_Abilities {
+class ELPHMCP_Security_Abilities {
 
 	/** @var string[] */
 	private $ability_names = array();
 
-	/** @var Aria_Security_Scanner */
+	/** @var ELPHMCP_Security_Scanner */
 	private $scanner;
 
-	public function __construct( ?Aria_Security_Scanner $scanner = null ) {
-		$this->scanner = $scanner ?: new Aria_Security_Scanner();
+	public function __construct( ?ELPHMCP_Security_Scanner $scanner = null ) {
+		$this->scanner = $scanner ?: new ELPHMCP_Security_Scanner();
 	}
 
 	public function get_ability_names(): array {
@@ -42,13 +42,13 @@ class Aria_Security_Abilities {
 	}
 
 	private function register_scan_security(): void {
-		$this->ability_names[] = 'aria/scan-security';
-		aria_register_ability(
-			'aria/scan-security',
+		$this->ability_names[] = 'elphmcp/scan-security';
+		elphmcp_register_ability(
+			'elphmcp/scan-security',
 			array(
-				'label'               => __( 'Scan Security', 'aria' ),
-				'description'         => __( 'Scans this WordPress site for security and malware problems across four areas: PHP malware heuristics (uploads + active plugins/themes; pass deep=true for the whole tree), WordPress core file integrity (vs official wordpress.org checksums), configuration hardening (file editor, debug output, admin username, XML-RPC, version disclosure, HTTPS, security headers), and outdated/abandoned software. Returns a scored report (0-100 + A-F grade) with severities and ranked, actionable recommendations. Read-only; self-contained; scans this site only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Scan Security', 'elphmcp' ),
+				'description'         => __( 'Scans this WordPress site for security and malware problems across four areas: PHP malware heuristics (uploads + active plugins/themes; pass deep=true for the whole tree), WordPress core file integrity (vs official wordpress.org checksums), configuration hardening (file editor, debug output, admin username, XML-RPC, version disclosure, HTTPS, security headers), and outdated/abandoned software. Returns a scored report (0-100 + A-F grade) with severities and ranked, actionable recommendations. Read-only; self-contained; scans this site only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_scan_security' ),
 				'permission_callback' => array( $this, 'check_permission' ),
 				'input_schema'        => array(
@@ -57,11 +57,11 @@ class Aria_Security_Abilities {
 						'checks'      => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string', 'enum' => array( 'malware', 'integrity', 'hardening', 'software' ) ),
-							'description' => __( 'Subset of audits to run. Omit to run all four.', 'aria' ),
+							'description' => __( 'Subset of audits to run. Omit to run all four.', 'elphmcp' ),
 						),
-						'deep'        => array( 'type' => 'boolean', 'description' => __( 'When true, the malware scan covers ALL plugins/themes and the wider tree (slower). Default false: uploads + active plugins/themes only.', 'aria' ) ),
-						'max_files'   => array( 'type' => 'integer', 'description' => __( 'Override the malware file-count cap (default 2000, ceiling 20000).', 'aria' ) ),
-						'max_seconds' => array( 'type' => 'integer', 'description' => __( 'Override the malware scan time budget in seconds (default 20, ceiling 120).', 'aria' ) ),
+						'deep'        => array( 'type' => 'boolean', 'description' => __( 'When true, the malware scan covers ALL plugins/themes and the wider tree (slower). Default false: uploads + active plugins/themes only.', 'elphmcp' ) ),
+						'max_files'   => array( 'type' => 'integer', 'description' => __( 'Override the malware file-count cap (default 2000, ceiling 20000).', 'elphmcp' ) ),
+						'max_seconds' => array( 'type' => 'integer', 'description' => __( 'Override the malware scan time budget in seconds (default 20, ceiling 120).', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array(

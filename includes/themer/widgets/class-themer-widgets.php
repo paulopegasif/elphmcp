@@ -2,13 +2,13 @@
 /**
  * Themer dynamic Elementor widgets — loader.
  *
- * Registers a "Aria Themer" widget category and the dynamic widgets (Post Title,
+ * Registers a "ELPHMCP Themer" widget category and the dynamic widgets (Post Title,
  * Archive Title, Breadcrumbs, …) that mirror the Gutenberg blocks. The widget
  * classes extend \Elementor\Widget_Base, so they're defined in a separate file
  * required only inside the `elementor/widgets/register` callback (when Elementor
  * is guaranteed loaded). Every widget renders through the shared provider.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -19,9 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Widgets {
+class ELPHMCP_Themer_Widgets {
 
-	const CATEGORY = 'aria-themer';
+	const CATEGORY = 'elphmcp-themer';
 
 	/** Hook Elementor's registration points. No-op when Elementor is absent. */
 	public function init(): void {
@@ -32,7 +32,7 @@ class Aria_Themer_Widgets {
 	}
 
 	/**
-	 * Add the Aria Themer widget category.
+	 * Add the ELPHMCP Themer widget category.
 	 *
 	 * @param object $manager Elementor elements categories manager.
 	 */
@@ -41,7 +41,7 @@ class Aria_Themer_Widgets {
 			$manager->add_category(
 				self::CATEGORY,
 				array(
-					'title' => __( 'Aria Themer', 'aria' ),
+					'title' => __( 'ELPHMCP Themer', 'elphmcp' ),
 					'icon'  => 'eicon-theme-builder',
 				)
 			);
@@ -58,7 +58,7 @@ class Aria_Themer_Widgets {
 			return;
 		}
 		require_once __DIR__ . '/class-themer-widget-classes.php';
-		foreach ( Aria_Themer_Widget_Base::widget_classes() as $class ) {
+		foreach ( ELPHMCP_Themer_Widget_Base::widget_classes() as $class ) {
 			if ( class_exists( $class ) ) {
 				$manager->register( new $class() );
 			}
@@ -67,11 +67,11 @@ class Aria_Themer_Widgets {
 
 	/** Reuse the block stylesheet for the widgets' shared layout CSS. */
 	public function enqueue_style(): void {
-		$css = ARIA_DIR . 'assets/css/themer-blocks.css';
+		$css = ELPHMCP_DIR . 'assets/css/themer-blocks.css';
 		if ( ! file_exists( $css ) ) {
 			return;
 		}
-		$ver = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) filemtime( $css ) : ARIA_VERSION;
-		wp_enqueue_style( 'aria-themer-blocks', ARIA_URL . 'assets/css/themer-blocks.css', array(), $ver );
+		$ver = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) filemtime( $css ) : ELPHMCP_VERSION;
+		wp_enqueue_style( 'elphmcp-themer-blocks', ELPHMCP_URL . 'assets/css/themer-blocks.css', array(), $ver );
 	}
 }

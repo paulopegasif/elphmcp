@@ -9,7 +9,7 @@
  * tools; this integration supplies the context the agent reasons over. File
  * edits happen via the Filesystem tools after create-child-theme.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.0
  */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The framework-agnostic active-theme integration.
  */
-class Aria_Active_Theme_Integration extends Aria_Theme_Integration {
+class ELPHMCP_Active_Theme_Integration extends ELPHMCP_Theme_Integration {
 
 	/**
 	 * Known theme-framework template slugs (for the `framework` context hint).
@@ -48,7 +48,7 @@ class Aria_Active_Theme_Integration extends Aria_Theme_Integration {
 	}
 
 	public function label(): string {
-		return __( 'Active Theme', 'aria' );
+		return __( 'Active Theme', 'elphmcp' );
 	}
 
 	public function is_available(): bool {
@@ -61,25 +61,25 @@ class Aria_Active_Theme_Integration extends Aria_Theme_Integration {
 				'mode' => 'read',
 				'run'  => array( $this, 'execute_get_context' ),
 				'perm' => array( $this, 'can_read' ),
-				'desc' => __( 'Active theme identity + capabilities: parent/child, detected framework, is_block_theme, template dir, theme supports, registered menu locations, and whether a child theme exists. Call this first.', 'aria' ),
+				'desc' => __( 'Active theme identity + capabilities: parent/child, detected framework, is_block_theme, template dir, theme supports, registered menu locations, and whether a child theme exists. Call this first.', 'elphmcp' ),
 			),
 			'get-mods'           => array(
 				'mode' => 'read',
 				'run'  => array( $this, 'execute_get_mods' ),
 				'perm' => array( $this, 'can_read' ),
-				'desc' => __( 'All theme_mod values for the active theme (customizer-backed state).', 'aria' ),
+				'desc' => __( 'All theme_mod values for the active theme (customizer-backed state).', 'elphmcp' ),
 			),
 			'set-mods'           => array(
 				'mode' => 'write',
 				'run'  => array( $this, 'execute_set_mods' ),
 				'perm' => array( $this, 'can_write' ),
-				'desc' => __( 'Set theme_mod values ({ values: { key: value } }). Structural mods (menu locations, widgets) are refused.', 'aria' ),
+				'desc' => __( 'Set theme_mod values ({ values: { key: value } }). Structural mods (menu locations, widgets) are refused.', 'elphmcp' ),
 			),
 			'create-child-theme' => array(
 				'mode' => 'write',
 				'run'  => array( $this, 'execute_create_child_theme' ),
 				'perm' => array( $this, 'can_manage_theme' ),
-				'desc' => __( 'Create + activate a child theme of the active parent so the agent can safely edit theme files (requires { confirm: true }).', 'aria' ),
+				'desc' => __( 'Create + activate a child theme of the active parent so the agent can safely edit theme files (requires { confirm: true }).', 'elphmcp' ),
 			),
 		);
 	}
@@ -118,7 +118,7 @@ class Aria_Active_Theme_Integration extends Aria_Theme_Integration {
 			'template_dir'   => (string) get_stylesheet_directory(),
 			'supports'       => $supports,
 			'menu_locations' => function_exists( 'get_registered_nav_menus' ) ? (array) get_registered_nav_menus() : array(),
-			'has_child'      => Aria_Child_Theme_Builder::child_exists(),
+			'has_child'      => ELPHMCP_Child_Theme_Builder::child_exists(),
 		);
 	}
 
@@ -138,7 +138,7 @@ class Aria_Active_Theme_Integration extends Aria_Theme_Integration {
 	public function execute_set_mods( $input ) {
 		$values = ( isset( $input['values'] ) && is_array( $input['values'] ) ) ? $input['values'] : array();
 		if ( empty( $values ) ) {
-			return new WP_Error( 'missing_values', __( 'Provide a "values" object of theme_mod key => value pairs.', 'aria' ), array( 'status' => 400 ) );
+			return new WP_Error( 'missing_values', __( 'Provide a "values" object of theme_mod key => value pairs.', 'elphmcp' ), array( 'status' => 400 ) );
 		}
 
 		$updated = array();
@@ -167,10 +167,10 @@ class Aria_Active_Theme_Integration extends Aria_Theme_Integration {
 		if ( true !== ( $input['confirm'] ?? null ) ) {
 			return new WP_Error(
 				'confirm_required',
-				__( 'Creating and activating a child theme changes the active theme and enables file writes; pass { confirm: true } to proceed.', 'aria' ),
+				__( 'Creating and activating a child theme changes the active theme and enables file writes; pass { confirm: true } to proceed.', 'elphmcp' ),
 				array( 'status' => 400 )
 			);
 		}
-		return Aria_Child_Theme_Builder::create();
+		return ELPHMCP_Child_Theme_Builder::create();
 	}
 }

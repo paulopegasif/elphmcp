@@ -3,14 +3,14 @@
  * MCP status + exposure toggle in the WordPress admin bar.
  *
  * A small, admin-only quick menu (front-end + wp-admin) showing whether the
- * Abilities API is available and whether the Aria MCP server is exposed, with a
+ * Abilities API is available and whether the ELPHMCP MCP server is exposed, with a
  * one-click nonce toggle that flips the SAME option the Connection tab writes
- * (aria_server_enabled). Free; loaded unconditionally because the admin bar
+ * (elphmcp_server_enabled). Free; loaded unconditionally because the admin bar
  * renders on the front end too. All display logic derives from the pure status()
  * snapshot; the two environment seams (api_available/active_tool_count) are
  * protected so status() is unit-testable without WordPress.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -21,9 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Admin_Bar {
+class ELPHMCP_Admin_Bar {
 
-	const TOGGLE_ACTION = 'aria_toggle_server';
+	const TOGGLE_ACTION = 'elphmcp_toggle_server';
 
 	/**
 	 * @since 3.1.0
@@ -68,7 +68,7 @@ class Aria_Admin_Bar {
 	 */
 	public function flip(): string {
 		$new = $this->is_enabled() ? '0' : '1';
-		update_option( 'aria_server_enabled', $new );
+		update_option( 'elphmcp_server_enabled', $new );
 		return $new;
 	}
 
@@ -81,10 +81,10 @@ class Aria_Admin_Bar {
 	 * @return bool
 	 */
 	private function is_enabled(): bool {
-		if ( class_exists( 'Aria_Plugin' ) ) {
-			return Aria_Plugin::is_server_enabled();
+		if ( class_exists( 'ELPHMCP_Plugin' ) ) {
+			return ELPHMCP_Plugin::is_server_enabled();
 		}
-		return '1' === (string) get_option( 'aria_server_enabled', '1' );
+		return '1' === (string) get_option( 'elphmcp_server_enabled', '1' );
 	}
 
 	/**
@@ -105,10 +105,10 @@ class Aria_Admin_Bar {
 	 * @return int
 	 */
 	protected function active_tool_count(): int {
-		if ( ! class_exists( 'Aria_Plugin' ) ) {
+		if ( ! class_exists( 'ELPHMCP_Plugin' ) ) {
 			return 0;
 		}
-		$names = Aria_Plugin::instance()->get_active_ability_names();
+		$names = ELPHMCP_Plugin::instance()->get_active_ability_names();
 		return is_array( $names ) ? count( $names ) : 0;
 	}
 
@@ -142,51 +142,51 @@ class Aria_Admin_Bar {
 		}
 
 		$s        = $this->status();
-		$settings = admin_url( 'admin.php?page=aria-connection' );
+		$settings = admin_url( 'admin.php?page=elphmcp-connection' );
 		$dot      = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:' . esc_attr( $this->dot_hex( $s['color'] ) ) . '"></span>';
 
 		$wp_admin_bar->add_node( array(
-			'id'    => 'aria-mcp',
-			'title' => $dot . esc_html__( 'MCP', 'aria' ),
+			'id'    => 'elphmcp-mcp',
+			'title' => $dot . esc_html__( 'MCP', 'elphmcp' ),
 			'href'  => esc_url( $settings ),
-			'meta'  => array( 'title' => esc_attr__( 'Aria, MCP status', 'aria' ) ),
+			'meta'  => array( 'title' => esc_attr__( 'ELPHMCP, MCP status', 'elphmcp' ) ),
 		) );
 
 		$wp_admin_bar->add_node( array(
-			'parent' => 'aria-mcp',
-			'id'     => 'aria-mcp-api',
-			'title'  => esc_html__( 'Abilities API:', 'aria' ) . ' ' . ( $s['api_available'] ? esc_html__( 'Available', 'aria' ) : esc_html__( 'Unavailable', 'aria' ) ),
+			'parent' => 'elphmcp-mcp',
+			'id'     => 'elphmcp-mcp-api',
+			'title'  => esc_html__( 'Abilities API:', 'elphmcp' ) . ' ' . ( $s['api_available'] ? esc_html__( 'Available', 'elphmcp' ) : esc_html__( 'Unavailable', 'elphmcp' ) ),
 		) );
 
 		$wp_admin_bar->add_node( array(
-			'parent' => 'aria-mcp',
-			'id'     => 'aria-mcp-state',
-			'title'  => esc_html__( 'MCP exposure:', 'aria' ) . ' ' . ( $s['enabled'] ? esc_html__( 'Enabled', 'aria' ) : esc_html__( 'Disabled', 'aria' ) ),
+			'parent' => 'elphmcp-mcp',
+			'id'     => 'elphmcp-mcp-state',
+			'title'  => esc_html__( 'MCP exposure:', 'elphmcp' ) . ' ' . ( $s['enabled'] ? esc_html__( 'Enabled', 'elphmcp' ) : esc_html__( 'Disabled', 'elphmcp' ) ),
 		) );
 
 		if ( $s['api_available'] && $s['enabled'] && $s['tool_count'] > 0 ) {
 			$wp_admin_bar->add_node( array(
-				'parent' => 'aria-mcp',
-				'id'     => 'aria-mcp-count',
+				'parent' => 'elphmcp-mcp',
+				'id'     => 'elphmcp-mcp-count',
 				/* translators: %d: number of active MCP tools */
-				'title'  => sprintf( esc_html__( 'Active tools: %d', 'aria' ), (int) $s['tool_count'] ),
+				'title'  => sprintf( esc_html__( 'Active tools: %d', 'elphmcp' ), (int) $s['tool_count'] ),
 			) );
 		}
 
 		if ( $s['api_available'] ) {
 			$toggle_url = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::TOGGLE_ACTION ), self::TOGGLE_ACTION );
 			$wp_admin_bar->add_node( array(
-				'parent' => 'aria-mcp',
-				'id'     => 'aria-mcp-toggle',
-				'title'  => $s['enabled'] ? esc_html__( 'Turn MCP off', 'aria' ) : esc_html__( 'Turn MCP on', 'aria' ),
+				'parent' => 'elphmcp-mcp',
+				'id'     => 'elphmcp-mcp-toggle',
+				'title'  => $s['enabled'] ? esc_html__( 'Turn MCP off', 'elphmcp' ) : esc_html__( 'Turn MCP on', 'elphmcp' ),
 				'href'   => esc_url( $toggle_url ),
 			) );
 		}
 
 		$wp_admin_bar->add_node( array(
-			'parent' => 'aria-mcp',
-			'id'     => 'aria-mcp-settings',
-			'title'  => esc_html__( 'Connection settings', 'aria' ) . ' →',
+			'parent' => 'elphmcp-mcp',
+			'id'     => 'elphmcp-mcp-settings',
+			'title'  => esc_html__( 'Connection settings', 'elphmcp' ) . ' →',
 			'href'   => esc_url( $settings ),
 		) );
 	}
@@ -198,7 +198,7 @@ class Aria_Admin_Bar {
 	 */
 	public function handle_toggle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'aria' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'elphmcp' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::TOGGLE_ACTION );
 		$this->flip();

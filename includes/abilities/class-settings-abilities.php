@@ -10,10 +10,10 @@
  * users_can_register/default_role (registration escalation) are absent;
  * admin_email is read-only. Both tools require manage_options.
  *
- * Naming: distinct from Aria_Settings_Validator (which validates Elementor
+ * Naming: distinct from ELPHMCP_Settings_Validator (which validates Elementor
  * widget settings) — unrelated class, no collision.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.0.0
  */
-class Aria_Settings_Abilities {
+class ELPHMCP_Settings_Abilities {
 
 	/**
 	 * Names of the abilities actually registered by register().
@@ -142,20 +142,20 @@ class Aria_Settings_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_get_settings(): void {
-		$this->ability_names[] = 'aria/get-settings';
-		aria_register_ability(
-			'aria/get-settings',
+		$this->ability_names[] = 'elphmcp/get-settings';
+		elphmcp_register_ability(
+			'elphmcp/get-settings',
 			array(
-				'label'               => __( 'Get Settings', 'aria' ),
-				'description'         => __( 'Reads curated WordPress site settings (General, Reading, Writing, Discussion, Media, Permalinks). With no args returns every allowlisted setting; pass "group" to filter to one screen or "keys" for specific settings. Each row carries the value plus metadata (type, label, writable, enum options) so this doubles as discovery for update-settings.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Settings', 'elphmcp' ),
+				'description'         => __( 'Reads curated WordPress site settings (General, Reading, Writing, Discussion, Media, Permalinks). With no args returns every allowlisted setting; pass "group" to filter to one screen or "keys" for specific settings. Each row carries the value plus metadata (type, label, writable, enum options) so this doubles as discovery for update-settings.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_settings' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'group' => array( 'type' => 'string', 'enum' => self::groups(), 'description' => __( 'Filter to one Settings screen.', 'aria' ) ),
-						'keys'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Return only these allowlisted keys.', 'aria' ) ),
+						'group' => array( 'type' => 'string', 'enum' => self::groups(), 'description' => __( 'Filter to one Settings screen.', 'elphmcp' ) ),
+						'keys'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Return only these allowlisted keys.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -243,7 +243,7 @@ class Aria_Settings_Abilities {
 	public function execute_update_settings( $input ) {
 		$settings = ( isset( $input['settings'] ) && is_array( $input['settings'] ) ) ? $input['settings'] : array();
 		if ( empty( $settings ) ) {
-			return new \WP_Error( 'missing_params', __( 'A non-empty "settings" map is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'A non-empty "settings" map is required.', 'elphmcp' ) );
 		}
 
 		$map              = self::allowlist();
@@ -345,19 +345,19 @@ class Aria_Settings_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_update_settings(): void {
-		$this->ability_names[] = 'aria/update-settings';
-		aria_register_ability(
-			'aria/update-settings',
+		$this->ability_names[] = 'elphmcp/update-settings';
+		elphmcp_register_ability(
+			'elphmcp/update-settings',
 			array(
-				'label'               => __( 'Update Settings', 'aria' ),
-				'description'         => __( 'Updates curated WordPress site settings from a map of key → value. Only allowlisted, writable keys are changed; non-allowlisted, read-only (admin_email), or invalid values are returned in "skipped" with a reason, one bad key never aborts the batch. Changing a permalink setting (permalink_structure, category_base, tag_base) flushes rewrite rules automatically.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Settings', 'elphmcp' ),
+				'description'         => __( 'Updates curated WordPress site settings from a map of key → value. Only allowlisted, writable keys are changed; non-allowlisted, read-only (admin_email), or invalid values are returned in "skipped" with a reason, one bad key never aborts the batch. Changing a permalink setting (permalink_structure, category_base, tag_base) flushes rewrite rules automatically.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_settings' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'settings' => array( 'type' => 'object', 'description' => __( 'Map of allowlisted setting key → new value.', 'aria' ) ),
+						'settings' => array( 'type' => 'object', 'description' => __( 'Map of allowlisted setting key → new value.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'settings' ),
 				),

@@ -5,7 +5,7 @@
  * resolve_checks(), summarize(), group_by_category() are pure (unit-tested).
  * scan() wires the four audits together (verified live). Read-only.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.0.0
  */
-class Aria_Security_Scanner {
+class ELPHMCP_Security_Scanner {
 
 	const CRITICAL_WEIGHT   = 20;
 	const WARNING_WEIGHT    = 5;
@@ -25,13 +25,13 @@ class Aria_Security_Scanner {
 
 	const ALL_CHECKS = array( 'malware', 'integrity', 'hardening', 'software' );
 
-	/** @var Aria_Security_Malware_Audit|null Built on first use. */
+	/** @var ELPHMCP_Security_Malware_Audit|null Built on first use. */
 	private $malware;
-	/** @var Aria_Security_Integrity_Audit|null Built on first use. */
+	/** @var ELPHMCP_Security_Integrity_Audit|null Built on first use. */
 	private $integrity;
-	/** @var Aria_Security_Hardening_Audit|null Built on first use. */
+	/** @var ELPHMCP_Security_Hardening_Audit|null Built on first use. */
 	private $hardening;
-	/** @var Aria_Security_Software_Audit|null Built on first use. */
+	/** @var ELPHMCP_Security_Software_Audit|null Built on first use. */
 	private $software;
 
 	/**
@@ -47,10 +47,10 @@ class Aria_Security_Scanner {
 	 * Passing instances still works and is what the tests inject.
 	 */
 	public function __construct(
-		?Aria_Security_Malware_Audit $malware = null,
-		?Aria_Security_Integrity_Audit $integrity = null,
-		?Aria_Security_Hardening_Audit $hardening = null,
-		?Aria_Security_Software_Audit $software = null
+		?ELPHMCP_Security_Malware_Audit $malware = null,
+		?ELPHMCP_Security_Integrity_Audit $integrity = null,
+		?ELPHMCP_Security_Hardening_Audit $hardening = null,
+		?ELPHMCP_Security_Software_Audit $software = null
 	) {
 		$this->malware   = $malware;
 		$this->integrity = $integrity;
@@ -58,30 +58,30 @@ class Aria_Security_Scanner {
 		$this->software  = $software;
 	}
 
-	private function malware(): Aria_Security_Malware_Audit {
+	private function malware(): ELPHMCP_Security_Malware_Audit {
 		if ( null === $this->malware ) {
-			$this->malware = new Aria_Security_Malware_Audit();
+			$this->malware = new ELPHMCP_Security_Malware_Audit();
 		}
 		return $this->malware;
 	}
 
-	private function integrity(): Aria_Security_Integrity_Audit {
+	private function integrity(): ELPHMCP_Security_Integrity_Audit {
 		if ( null === $this->integrity ) {
-			$this->integrity = new Aria_Security_Integrity_Audit();
+			$this->integrity = new ELPHMCP_Security_Integrity_Audit();
 		}
 		return $this->integrity;
 	}
 
-	private function hardening(): Aria_Security_Hardening_Audit {
+	private function hardening(): ELPHMCP_Security_Hardening_Audit {
 		if ( null === $this->hardening ) {
-			$this->hardening = new Aria_Security_Hardening_Audit();
+			$this->hardening = new ELPHMCP_Security_Hardening_Audit();
 		}
 		return $this->hardening;
 	}
 
-	private function software(): Aria_Security_Software_Audit {
+	private function software(): ELPHMCP_Security_Software_Audit {
 		if ( null === $this->software ) {
-			$this->software = new Aria_Security_Software_Audit();
+			$this->software = new ELPHMCP_Security_Software_Audit();
 		}
 		return $this->software;
 	}
@@ -115,8 +115,8 @@ class Aria_Security_Scanner {
 		$checks = $this->resolve_checks( isset( $input['checks'] ) && is_array( $input['checks'] ) ? $input['checks'] : null );
 		$deep   = ! empty( $input['deep'] );
 
-		$max_files   = $this->clamp( (int) ( $input['max_files'] ?? Aria_Security_Malware_Audit::MAX_FILES ), 1, Aria_Security_Malware_Audit::MAX_FILES_CEILING );
-		$max_seconds = $this->clamp( (int) ( $input['max_seconds'] ?? Aria_Security_Malware_Audit::TIME_BUDGET ), 1, Aria_Security_Malware_Audit::TIME_BUDGET_CEILING );
+		$max_files   = $this->clamp( (int) ( $input['max_files'] ?? ELPHMCP_Security_Malware_Audit::MAX_FILES ), 1, ELPHMCP_Security_Malware_Audit::MAX_FILES_CEILING );
+		$max_seconds = $this->clamp( (int) ( $input['max_seconds'] ?? ELPHMCP_Security_Malware_Audit::TIME_BUDGET ), 1, ELPHMCP_Security_Malware_Audit::TIME_BUDGET_CEILING );
 
 		$started   = microtime( true );
 		$findings  = array();

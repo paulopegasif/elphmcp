@@ -2,7 +2,7 @@
 /**
  * AI-safe transaction MCP abilities: the change ledger + rollback.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Transaction_Abilities {
+class ELPHMCP_Transaction_Abilities {
 
 	/**
 	 * Ability names.
@@ -24,9 +24,9 @@ class Aria_Transaction_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/list-changes',
-			'aria/get-change',
-			'aria/rollback-change',
+			'elphmcp/list-changes',
+			'elphmcp/get-change',
+			'elphmcp/rollback-change',
 		);
 	}
 
@@ -43,56 +43,56 @@ class Aria_Transaction_Abilities {
 	 * Register the three abilities.
 	 */
 	public function register(): void {
-		aria_register_ability(
-			'aria/list-changes',
+		elphmcp_register_ability(
+			'elphmcp/list-changes',
 			array(
-				'label'               => __( 'List Changes', 'aria' ),
-				'description'         => __( 'Lists recent AI-made changes (Elementor edits, filesystem writes, database writes) recorded in the change ledger, newest first, each with a summary, whether it is reversible, and whether it has already been rolled back. Filter by domain (elementor/filesystem/database), rolled_back, or reversible. Use get-change for full detail and rollback-change to undo one. Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Changes', 'elphmcp' ),
+				'description'         => __( 'Lists recent AI-made changes (Elementor edits, filesystem writes, database writes) recorded in the change ledger, newest first, each with a summary, whether it is reversible, and whether it has already been rolled back. Filter by domain (elementor/filesystem/database), rolled_back, or reversible. Use get-change for full detail and rollback-change to undo one. Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list' ),
 				'permission_callback' => array( $this, 'check_manage' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'domain'      => array( 'type' => 'string', 'enum' => array( 'elementor', 'filesystem', 'database' ), 'description' => __( 'Filter by domain.', 'aria' ) ),
-						'rolled_back' => array( 'type' => 'boolean', 'description' => __( 'Only entries with this rolled-back state.', 'aria' ) ),
-						'reversible'  => array( 'type' => 'boolean', 'description' => __( 'Only entries that are (or are not) reversible.', 'aria' ) ),
-						'limit'       => array( 'type' => 'integer', 'description' => __( 'Max entries (default 50).', 'aria' ) ),
+						'domain'      => array( 'type' => 'string', 'enum' => array( 'elementor', 'filesystem', 'database' ), 'description' => __( 'Filter by domain.', 'elphmcp' ) ),
+						'rolled_back' => array( 'type' => 'boolean', 'description' => __( 'Only entries with this rolled-back state.', 'elphmcp' ) ),
+						'reversible'  => array( 'type' => 'boolean', 'description' => __( 'Only entries that are (or are not) reversible.', 'elphmcp' ) ),
+						'limit'       => array( 'type' => 'integer', 'description' => __( 'Max entries (default 50).', 'elphmcp' ) ),
 					),
 				),
 			)
 		);
 
-		aria_register_ability(
-			'aria/get-change',
+		elphmcp_register_ability(
+			'elphmcp/get-change',
 			array(
-				'label'               => __( 'Get Change', 'aria' ),
-				'description'         => __( 'Returns the full detail of one change-ledger entry by id, including its rollback reference (the before-image / backup pointer). Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Change', 'elphmcp' ),
+				'description'         => __( 'Returns the full detail of one change-ledger entry by id, including its rollback reference (the before-image / backup pointer). Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get' ),
 				'permission_callback' => array( $this, 'check_manage' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id' => array( 'type' => 'string', 'description' => __( 'Change id.', 'aria' ) ),
+						'id' => array( 'type' => 'string', 'description' => __( 'Change id.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'id' ),
 				),
 			)
 		);
 
-		aria_register_ability(
-			'aria/rollback-change',
+		elphmcp_register_ability(
+			'elphmcp/rollback-change',
 			array(
-				'label'               => __( 'Roll Back Change', 'aria' ),
-				'description'         => __( 'Undoes one recorded change by id, restores a page\'s prior Elementor data, restores/removes a file from its backup, or inverses a database write from its before-image. Marks the entry rolled back (no double-rollback) and records a compensating entry. Only reverts changes Aria itself recorded.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Roll Back Change', 'elphmcp' ),
+				'description'         => __( 'Undoes one recorded change by id, restores a page\'s prior Elementor data, restores/removes a file from its backup, or inverses a database write from its before-image. Marks the entry rolled back (no double-rollback) and records a compensating entry. Only reverts changes ELPHMCP itself recorded.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_rollback' ),
 				'permission_callback' => array( $this, 'check_manage' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id' => array( 'type' => 'string', 'description' => __( 'Change id to roll back.', 'aria' ) ),
+						'id' => array( 'type' => 'string', 'description' => __( 'Change id to roll back.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'id' ),
 				),
@@ -107,7 +107,7 @@ class Aria_Transaction_Abilities {
 	 * @return array
 	 */
 	public function execute_list( $input ) {
-		$entries = array_reverse( Aria_Change_Log::all() ); // newest first.
+		$entries = array_reverse( ELPHMCP_Change_Log::all() ); // newest first.
 		$domain  = isset( $input['domain'] ) ? (string) $input['domain'] : '';
 		$limit   = isset( $input['limit'] ) ? max( 1, (int) $input['limit'] ) : 50;
 
@@ -142,7 +142,7 @@ class Aria_Transaction_Abilities {
 
 		return array(
 			'changes' => $out,
-			'total'   => count( Aria_Change_Log::all() ),
+			'total'   => count( ELPHMCP_Change_Log::all() ),
 		);
 	}
 
@@ -154,9 +154,9 @@ class Aria_Transaction_Abilities {
 	 */
 	public function execute_get( $input ) {
 		$id    = isset( $input['id'] ) ? (string) $input['id'] : '';
-		$entry = Aria_Change_Log::get( $id );
+		$entry = ELPHMCP_Change_Log::get( $id );
 		if ( null === $entry ) {
-			return new WP_Error( 'not_found', __( 'Change not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Change not found.', 'elphmcp' ) );
 		}
 		return $entry;
 	}
@@ -169,7 +169,7 @@ class Aria_Transaction_Abilities {
 	 */
 	public function execute_rollback( $input ) {
 		$id = isset( $input['id'] ) ? (string) $input['id'] : '';
-		return Aria_Change_Log::rollback( $id );
+		return ELPHMCP_Change_Log::rollback( $id );
 	}
 
 	/**

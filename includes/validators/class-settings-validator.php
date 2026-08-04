@@ -2,7 +2,7 @@
 /**
  * Validates widget settings against Elementor control schemas.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -15,12 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Settings_Validator {
+class ELPHMCP_Settings_Validator {
 
 	/**
 	 * The schema generator instance.
 	 *
-	 * @var Aria_Schema_Generator
+	 * @var ELPHMCP_Schema_Generator
 	 */
 	private $schema_generator;
 
@@ -29,9 +29,9 @@ class Aria_Settings_Validator {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Schema_Generator $schema_generator The schema generator.
+	 * @param ELPHMCP_Schema_Generator $schema_generator The schema generator.
 	 */
-	public function __construct( Aria_Schema_Generator $schema_generator ) {
+	public function __construct( ELPHMCP_Schema_Generator $schema_generator ) {
 		$this->schema_generator = $schema_generator;
 	}
 
@@ -176,7 +176,7 @@ class Aria_Settings_Validator {
 		if ( ! empty( $unknown ) && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			error_log(
 				sprintf(
-					'[Aria] Passing through %1$d unrecognised setting(s) for widget "%2$s" (absent from the headless control schema): %3$s',
+					'[ELPHMCP] Passing through %1$d unrecognised setting(s) for widget "%2$s" (absent from the headless control schema): %3$s',
 					count( $unknown ),
 					$widget_type,
 					implode( ', ', $unknown )

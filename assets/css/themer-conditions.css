@@ -1,17 +1,17 @@
 /**
- * Aria Themer — cascading condition builder styling.
+ * ELPHMCP Themer — cascading condition builder styling.
  * Flat, WordPress-admin-native. No gradients.
- * @package Aria
+ * @package ELPHMCP
  */
 
 /* ---- Metabox shell ------------------------------------------------------- */
 
-#aria-themer-conditions .inside,
-.aria-themer-conditions {
+#elphmcp-themer-conditions .inside,
+.elphmcp-themer-conditions {
 	margin-top: 4px;
 }
 
-.aria-themer-type-select {
+.elphmcp-themer-type-select {
 	min-width: 180px;
 	height: 34px;
 	border-radius: 4px;
@@ -19,14 +19,14 @@
 
 /* ---- Rows ---------------------------------------------------------------- */
 
-.aria-cond-rows {
+.elphmcp-cond-rows {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
 	margin: 12px 0;
 }
 
-.aria-cond-row {
+.elphmcp-cond-row {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -41,17 +41,17 @@
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.aria-cond-row:hover {
+.elphmcp-cond-row:hover {
 	box-shadow: 0 2px 6px rgba( 0, 0, 0, 0.07 );
 }
 
-.aria-cond-cell {
+.elphmcp-cond-cell {
 	display: inline-flex;
 	align-items: center;
 }
 
 /* Little "→" separators between the cascade steps. */
-.aria-cond-cell + .aria-cond-cell::before {
+.elphmcp-cond-cell + .elphmcp-cond-cell::before {
 	content: "";
 	width: 14px;
 	height: 1px;
@@ -62,7 +62,7 @@
 
 /* ---- Selects ------------------------------------------------------------- */
 
-.aria-cond-row select {
+.elphmcp-cond-row select {
 	height: 34px;
 	max-width: 240px;
 	padding: 0 26px 0 10px;
@@ -74,18 +74,18 @@
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.aria-cond-row select:hover {
+.elphmcp-cond-row select:hover {
 	border-color: #646970;
 }
 
-.aria-cond-row select:focus {
+.elphmcp-cond-row select:focus {
 	border-color: #2271b1;
 	box-shadow: 0 0 0 1px #2271b1;
 	outline: 2px solid transparent;
 }
 
 /* Relation gets the emphasis (its own accented chip). */
-.aria-cond-relation {
+.elphmcp-cond-relation {
 	font-weight: 600;
 	min-width: 104px;
 	color: #0a4b78 !important;
@@ -95,20 +95,20 @@
 
 /* ---- Object (Pro) search ------------------------------------------------- */
 
-.aria-cond-object {
+.elphmcp-cond-object {
 	display: inline-flex;
 	flex-direction: column;
 	gap: 4px;
 	position: relative;
 }
 
-.aria-cond-object-search {
+.elphmcp-cond-object-search {
 	min-width: 210px;
 	height: 32px;
 	border-radius: 4px;
 }
 
-.aria-cond-object-results {
+.elphmcp-cond-object-results {
 	position: absolute;
 	top: 100%;
 	left: 0;
@@ -123,11 +123,11 @@
 	box-shadow: 0 6px 16px rgba( 0, 0, 0, 0.12 );
 }
 
-.aria-cond-object-results:empty {
+.elphmcp-cond-object-results:empty {
 	display: none;
 }
 
-.aria-cond-result {
+.elphmcp-cond-result {
 	display: block;
 	padding: 7px 12px;
 	text-decoration: none;
@@ -135,17 +135,17 @@
 	border-bottom: 1px solid #f0f0f1;
 }
 
-.aria-cond-result:last-child {
+.elphmcp-cond-result:last-child {
 	border-bottom: 0;
 }
 
-.aria-cond-result:hover,
-.aria-cond-result:focus {
+.elphmcp-cond-result:hover,
+.elphmcp-cond-result:focus {
 	background: #2271b1;
 	color: #fff;
 }
 
-.aria-cond-searching {
+.elphmcp-cond-searching {
 	display: block;
 	padding: 7px 12px;
 	color: #646970;
@@ -153,7 +153,7 @@
 
 /* ---- Remove button ------------------------------------------------------- */
 
-.aria-cond-remove {
+.elphmcp-cond-remove {
 	margin-left: auto;
 	display: inline-flex;
 	align-items: center;
@@ -172,8 +172,8 @@
 	transition: background 0.15s ease, color 0.15s ease;
 }
 
-.aria-cond-remove:hover,
-.aria-cond-remove:focus {
+.elphmcp-cond-remove:hover,
+.elphmcp-cond-remove:focus {
 	background: #b32d2e;
 	border-color: #b32d2e;
 	color: #fff;
@@ -183,7 +183,7 @@
 
 /* ---- Add condition ------------------------------------------------------- */
 
-.aria-cond-add.button {
+.elphmcp-cond-add.button {
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
@@ -197,8 +197,8 @@
 	box-shadow: none;
 }
 
-.aria-cond-add.button:hover,
-.aria-cond-add.button:focus {
+.elphmcp-cond-add.button:hover,
+.elphmcp-cond-add.button:focus {
 	color: #fff;
 	background: #2271b1;
 	border-style: solid;
@@ -207,7 +207,7 @@
 
 /* ---- Priority ------------------------------------------------------------ */
 
-.aria-cond-priority {
+.elphmcp-cond-priority {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
@@ -217,12 +217,12 @@
 	border-radius: 5px;
 }
 
-.aria-cond-priority label {
+.elphmcp-cond-priority label {
 	font-weight: 600;
 	color: #1d2327;
 }
 
-.aria-cond-priority-input {
+.elphmcp-cond-priority-input {
 	width: 72px;
 	height: 30px;
 	border-radius: 4px;
@@ -230,7 +230,7 @@
 
 /* ---- Pro hint ------------------------------------------------------------ */
 
-.aria-themer-pro-hint {
+.elphmcp-themer-pro-hint {
 	margin-top: 12px;
 	padding: 10px 14px;
 	background: #fcf9e8;
@@ -242,7 +242,7 @@
 
 /* ---- Empty / note state -------------------------------------------------- */
 
-.aria-themer-conditions > .description {
+.elphmcp-themer-conditions > .description {
 	margin: 14px 0;
 	padding: 12px 14px;
 	background: #f6f7f7;
@@ -253,21 +253,21 @@
 /* ---- Small screens ------------------------------------------------------- */
 
 @media screen and ( max-width: 782px ) {
-	.aria-cond-row select,
-	.aria-cond-object-search {
+	.elphmcp-cond-row select,
+	.elphmcp-cond-object-search {
 		max-width: 100%;
 		width: 100%;
 	}
 
-	.aria-cond-cell {
+	.elphmcp-cond-cell {
 		width: 100%;
 	}
 
-	.aria-cond-cell + .aria-cond-cell::before {
+	.elphmcp-cond-cell + .elphmcp-cond-cell::before {
 		display: none;
 	}
 
-	.aria-cond-remove {
+	.elphmcp-cond-remove {
 		margin-left: 0;
 		position: absolute;
 		top: 8px;

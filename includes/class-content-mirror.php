@@ -7,7 +7,7 @@
  * Complements AI-safe transactions: transactions are an in-DB recent-change
  * ledger + rollback; the mirror is durable, diffable, file-based history.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -20,10 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Content_Mirror {
+class ELPHMCP_Content_Mirror {
 
-	const OPTION_ENABLED = 'aria_content_mirror_enabled';
-	const MIRROR_DIR     = 'aria-content-mirror';
+	const OPTION_ENABLED = 'elphmcp_content_mirror_enabled';
+	const MIRROR_DIR     = 'elphmcp-content-mirror';
 
 	/**
 	 * Whether the on-save auto-export is enabled.
@@ -94,14 +94,14 @@ class Aria_Content_Mirror {
 	public static function export_post( int $post_id ) {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new WP_Error( 'not_found', __( 'Post not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 		$type = ( 'elementor_library' === $post->post_type ) ? 'template' : 'page';
 
 		$elements = array();
-		if ( class_exists( 'Aria_Data' ) ) {
+		if ( class_exists( 'ELPHMCP_Data' ) ) {
 			try {
-				$data = new Aria_Data();
+				$data = new ELPHMCP_Data();
 				$e    = $data->get_page_data( $post_id );
 				if ( is_array( $e ) ) {
 					$elements = $e;
@@ -123,17 +123,17 @@ class Aria_Content_Mirror {
 
 		$dir = self::dir();
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return new WP_Error( 'mkdir_failed', __( 'Could not create the mirror directory.', 'aria' ) );
+			return new WP_Error( 'mkdir_failed', __( 'Could not create the mirror directory.', 'elphmcp' ) );
 		}
 		if ( ! is_file( $dir . '/.gitignore' ) ) {
 			// Do NOT ignore json — this dir is meant to be committed. Keep a README hint.
-			@file_put_contents( $dir . '/README.txt', "Aria content mirror, commit the .json files to version your page designs.\n" ); // phpcs:ignore
+			@file_put_contents( $dir . '/README.txt', "ELPHMCP content mirror, commit the .json files to version your page designs.\n" ); // phpcs:ignore
 		}
 
 		$path  = $dir . '/' . self::file_name( $type, $post_id, (string) $post->post_name );
 		$bytes = file_put_contents( $path, wp_json_encode( $payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 		if ( false === $bytes ) {
-			return new WP_Error( 'write_failed', __( 'Could not write the mirror file.', 'aria' ) );
+			return new WP_Error( 'write_failed', __( 'Could not write the mirror file.', 'elphmcp' ) );
 		}
 		return $path;
 	}
@@ -147,21 +147,21 @@ class Aria_Content_Mirror {
 	public static function restore_post( int $post_id ) {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new WP_Error( 'not_found', __( 'Post not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 		$type = ( 'elementor_library' === $post->post_type ) ? 'template' : 'page';
 		$path = self::dir() . '/' . self::file_name( $type, $post_id, (string) $post->post_name );
 		if ( ! is_file( $path ) ) {
-			return new WP_Error( 'no_export', __( 'No mirror file exists for this post.', 'aria' ) );
+			return new WP_Error( 'no_export', __( 'No mirror file exists for this post.', 'elphmcp' ) );
 		}
 		$decoded = json_decode( (string) file_get_contents( $path ), true );
 		if ( ! is_array( $decoded ) || ! isset( $decoded['elementor_data'] ) || ! is_array( $decoded['elementor_data'] ) ) {
-			return new WP_Error( 'bad_export', __( 'The mirror file is invalid.', 'aria' ) );
+			return new WP_Error( 'bad_export', __( 'The mirror file is invalid.', 'elphmcp' ) );
 		}
-		if ( ! class_exists( 'Aria_Data' ) ) {
-			return new WP_Error( 'no_data_layer', __( 'The Elementor data layer is unavailable.', 'aria' ) );
+		if ( ! class_exists( 'ELPHMCP_Data' ) ) {
+			return new WP_Error( 'no_data_layer', __( 'The Elementor data layer is unavailable.', 'elphmcp' ) );
 		}
-		$data = new Aria_Data();
+		$data = new ELPHMCP_Data();
 		$res  = $data->save_page_data( $post_id, $decoded['elementor_data'] );
 		return is_wp_error( $res ) ? $res : true;
 	}

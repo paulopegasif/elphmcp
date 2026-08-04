@@ -5,7 +5,7 @@
  * Singleton that initializes all components, registers hooks for the
  * Abilities API and MCP Adapter, and coordinates the plugin lifecycle.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Plugin {
+class ELPHMCP_Plugin {
 
 	/**
 	 * Singleton instance.
@@ -30,28 +30,28 @@ class Aria_Plugin {
 	/**
 	 * The data access layer.
 	 *
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
 	 * The element factory.
 	 *
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
 	/**
 	 * The schema generator.
 	 *
-	 * @var Aria_Schema_Generator
+	 * @var ELPHMCP_Schema_Generator
 	 */
 	private $schema_generator;
 
 	/**
 	 * The ability registrar.
 	 *
-	 * @var Aria_Ability_Registrar
+	 * @var ELPHMCP_Ability_Registrar
 	 */
 	private $registrar;
 
@@ -67,7 +67,7 @@ class Aria_Plugin {
 	/**
 	 * The admin settings page handler.
 	 *
-	 * @var Aria_Admin|null
+	 * @var ELPHMCP_Admin|null
 	 */
 	private $admin = null;
 
@@ -108,15 +108,15 @@ class Aria_Plugin {
 	 */
 	private function init(): void {
 		// Instantiate core components.
-		$this->data             = new Aria_Data();
-		$this->factory          = new Aria_Element_Factory();
-		$this->schema_generator = new Aria_Schema_Generator();
-		$validator              = new Aria_Settings_Validator( $this->schema_generator );
-		$this->registrar        = new Aria_Ability_Registrar( $this->data, $this->factory, $this->schema_generator, $validator );
+		$this->data             = new ELPHMCP_Data();
+		$this->factory          = new ELPHMCP_Element_Factory();
+		$this->schema_generator = new ELPHMCP_Schema_Generator();
+		$validator              = new ELPHMCP_Settings_Validator( $this->schema_generator );
+		$this->registrar        = new ELPHMCP_Ability_Registrar( $this->data, $this->factory, $this->schema_generator, $validator );
 
 		// Admin settings page.
-		if ( is_admin() && class_exists( 'Aria_Admin' ) ) {
-			$this->admin = new Aria_Admin();
+		if ( is_admin() && class_exists( 'ELPHMCP_Admin' ) ) {
+			$this->admin = new ELPHMCP_Admin();
 			$this->admin->init();
 		}
 
@@ -134,17 +134,17 @@ class Aria_Plugin {
 		// request. The admin class is only loaded in is_admin() context, so the
 		// MCP REST endpoint would otherwise never see this filter and would
 		// expose every registered tool regardless of what the user disabled.
-		add_filter( 'aria_ability_names', array( $this, 'filter_disabled_tools' ) );
+		add_filter( 'elphmcp_ability_names', array( $this, 'filter_disabled_tools' ) );
 
 		// Refuse MCP requests whose Host header no longer matches this site's
 		// home host (connector left pointed at an old/temporary domain).
-		require_once ARIA_DIR . 'includes/class-mcp-host-guard.php';
-		add_filter( 'rest_pre_dispatch', array( 'Aria_MCP_Host_Guard', 'guard' ), 5, 3 );
+		require_once ELPHMCP_DIR . 'includes/class-mcp-host-guard.php';
+		add_filter( 'rest_pre_dispatch', array( 'ELPHMCP_MCP_Host_Guard', 'guard' ), 5, 3 );
 		// Never cache/buffer MCP responses (LiteSpeed/QUIC drop-suspect, Issue 1).
-		add_filter( 'rest_pre_serve_request', array( 'Aria_MCP_Host_Guard', 'no_store_headers' ), 10, 4 );
+		add_filter( 'rest_pre_serve_request', array( 'ELPHMCP_MCP_Host_Guard', 'no_store_headers' ), 10, 4 );
 
 		// Record every MCP request (tool, status, duration) for the MCP Log tab.
-		require_once ARIA_DIR . 'includes/class-mcp-request-log.php';
+		require_once ELPHMCP_DIR . 'includes/class-mcp-request-log.php';
 		add_filter( 'rest_pre_dispatch', array( $this, 'mcp_log_pre_dispatch' ), 6, 3 );
 		add_filter( 'rest_post_dispatch', array( $this, 'mcp_log_post_dispatch' ), 10, 3 );
 	}
@@ -158,7 +158,7 @@ class Aria_Plugin {
 	 * @return mixed Unmodified $result.
 	 */
 	public function mcp_log_pre_dispatch( $result, $server, $request ) {
-		if ( is_object( $request ) && method_exists( $request, 'get_route' ) && 0 === strpos( (string) $request->get_route(), '/mcp/aria-server' ) ) {
+		if ( is_object( $request ) && method_exists( $request, 'get_route' ) && 0 === strpos( (string) $request->get_route(), '/mcp/elphmcp-server' ) ) {
 			$this->mcp_req_start = microtime( true );
 			$body                = json_decode( (string) $request->get_body(), true );
 			$this->mcp_req_tool  = is_array( $body ) ? (string) ( $body['params']['name'] ?? ( $body['method'] ?? '' ) ) : '';
@@ -176,10 +176,10 @@ class Aria_Plugin {
 	 * @return mixed Unmodified $response.
 	 */
 	public function mcp_log_post_dispatch( $response, $server, $request ) {
-		if ( is_object( $request ) && method_exists( $request, 'get_route' ) && 0 === strpos( (string) $request->get_route(), '/mcp/aria-server' ) && null !== $this->mcp_req_start ) {
+		if ( is_object( $request ) && method_exists( $request, 'get_route' ) && 0 === strpos( (string) $request->get_route(), '/mcp/elphmcp-server' ) && null !== $this->mcp_req_start ) {
 			$status = is_wp_error( $response ) ? 'error' : ( is_object( $response ) && method_exists( $response, 'get_status' ) ? (string) $response->get_status() : 'ok' );
 			$error  = is_wp_error( $response ) ? $response->get_error_message() : '';
-			Aria_MCP_Request_Log::record(
+			ELPHMCP_MCP_Request_Log::record(
 				array(
 					'tool'   => $this->mcp_req_tool,
 					'status' => $status,
@@ -202,7 +202,7 @@ class Aria_Plugin {
 	 * @return string[] Ability names with disabled tools removed.
 	 */
 	public function filter_disabled_tools( array $names ): array {
-		$disabled = get_option( 'aria_disabled_tools', array() );
+		$disabled = get_option( 'elphmcp_disabled_tools', array() );
 		if ( ! is_array( $disabled ) || empty( $disabled ) ) {
 			return $names;
 		}
@@ -211,12 +211,12 @@ class Aria_Plugin {
 	}
 
 	/**
-	 * Option name for the "Activate Abilities API for Aria" server gate.
+	 * Option name for the "Activate Abilities API for ELPHMCP" server gate.
 	 *
 	 * @since 1.7.4
 	 * @var string
 	 */
-	const OPTION_SERVER_ENABLED = 'aria_server_enabled';
+	const OPTION_SERVER_ENABLED = 'elphmcp_server_enabled';
 
 	/**
 	 * Whether the MCP server should be exposed. On by default; the Connection
@@ -235,7 +235,7 @@ class Aria_Plugin {
 	 *
 	 * @var string
 	 */
-	const OPTION_DISPATCHER_MODE = 'aria_dispatcher_mode';
+	const OPTION_DISPATCHER_MODE = 'elphmcp_dispatcher_mode';
 
 	/**
 	 * Whether "compact tool mode" (the meta-tool dispatcher) is on. Default OFF —
@@ -259,10 +259,10 @@ class Aria_Plugin {
 	 */
 	public function register_category(): void {
 		wp_register_ability_category(
-			'aria',
+			'elphmcp',
 			array(
-				'label'       => __( 'MCP Tools for Elementor', 'aria' ),
-				'description' => __( 'Tools for reading and manipulating Elementor page designs via MCP.', 'aria' ),
+				'label'       => __( 'MCP Tools for Elementor', 'elphmcp' ),
+				'description' => __( 'Tools for reading and manipulating Elementor page designs via MCP.', 'elphmcp' ),
 			)
 		);
 	}
@@ -275,7 +275,7 @@ class Aria_Plugin {
 	 * @since 1.0.0
 	 */
 	public function register_abilities(): void {
-		$this->ability_names = $this->registrar->register_all( Aria_Bootstrap::elementor_active() );
+		$this->ability_names = $this->registrar->register_all( ELPHMCP_Bootstrap::elementor_active() );
 	}
 
 	/**
@@ -292,7 +292,7 @@ class Aria_Plugin {
 	public function get_active_ability_names(): array {
 		if ( empty( $this->ability_names ) && function_exists( 'wp_get_ability' ) ) {
 			// Any known ability triggers wp_abilities_api_init → register_abilities().
-			wp_get_ability( 'aria/list-pages' );
+			wp_get_ability( 'elphmcp/list-pages' );
 		}
 		return is_array( $this->ability_names ) ? $this->ability_names : array();
 	}
@@ -307,7 +307,7 @@ class Aria_Plugin {
 	 * @param \WP\MCP\Core\McpAdapter $mcp_adapter The MCP adapter instance.
 	 */
 	public function register_mcp_server( $mcp_adapter ): void {
-		// "Activate Abilities API for Aria" gate (Connection tab). On by default;
+		// "Activate Abilities API for ELPHMCP" gate (Connection tab). On by default;
 		// when switched off, the abilities stay registered in core but no MCP
 		// server endpoint is created — nothing is exposed to AI agents.
 		if ( ! self::is_server_enabled() ) {
@@ -323,26 +323,26 @@ class Aria_Plugin {
 		if ( self::is_dispatcher_mode() ) {
 			// Exactly the 3 meta-tools — the core context abilities are folded in
 			// too (reachable through call-tool), so the surface stays at 3.
-			$tools = Aria_Dispatcher_Abilities::NAMES;
+			$tools = ELPHMCP_Dispatcher_Abilities::NAMES;
 		} else {
 			$tools = $this->ability_names;
 
 			// Also expose WordPress core's read-only context abilities (site/user/
 			// environment info) on our server — registered by core, free to surface.
-			foreach ( array( 'core/get-site-info', 'core/get-user-info', 'core/get-environment-info' ) as $aria_core_ability ) {
-				if ( function_exists( 'wp_get_ability' ) && wp_get_ability( $aria_core_ability ) && ! in_array( $aria_core_ability, $tools, true ) ) {
-					$tools[] = $aria_core_ability;
+			foreach ( array( 'core/get-site-info', 'core/get-user-info', 'core/get-environment-info' ) as $elphmcp_core_ability ) {
+				if ( function_exists( 'wp_get_ability' ) && wp_get_ability( $elphmcp_core_ability ) && ! in_array( $elphmcp_core_ability, $tools, true ) ) {
+					$tools[] = $elphmcp_core_ability;
 				}
 			}
 		}
 
 		$mcp_adapter->create_server(
-			'aria-server',                                   // server_id
+			'elphmcp-server',                                   // server_id
 			'mcp',                                                    // route_namespace
-			'aria-server',                                   // route
-			__( 'MCP Tools for Elementor Server', 'aria' ),            // server_name
-			Aria_Site_Context::compose_instructions( Aria_Site_Context::default_base() . "\n\n" . Aria_Site_Context::environment_summary() ), // description (base + env + site context)
-			'v' . ARIA_VERSION,                              // version
+			'elphmcp-server',                                   // route
+			__( 'MCP Tools for Elementor Server', 'elphmcp' ),            // server_name
+			ELPHMCP_Site_Context::compose_instructions( ELPHMCP_Site_Context::default_base() . "\n\n" . ELPHMCP_Site_Context::environment_summary() ), // description (base + env + site context)
+			'v' . ELPHMCP_VERSION,                              // version
 			array( \WP\MCP\Transport\HttpTransport::class ),          // transports
 			null,                                                     // error_handler (use default)
 			null,                                                     // observability_handler
@@ -350,8 +350,8 @@ class Aria_Plugin {
 			array(),                                                  // resources
 			array(),                                                  // prompts
 			// OAuth bearer auth when enabled (falls through to App Password); else adapter default.
-			( class_exists( 'Aria_OAuth_Server' ) && Aria_OAuth_Server::is_enabled() )
-				? array( 'Aria_OAuth_Bearer', 'permission_callback' )
+			( class_exists( 'ELPHMCP_OAuth_Server' ) && ELPHMCP_OAuth_Server::is_enabled() )
+				? array( 'ELPHMCP_OAuth_Bearer', 'permission_callback' )
 				: null                                                // transport_permission_callback
 		);
 	}
@@ -361,9 +361,9 @@ class Aria_Plugin {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return Aria_Data
+	 * @return ELPHMCP_Data
 	 */
-	public function get_data(): Aria_Data {
+	public function get_data(): ELPHMCP_Data {
 		return $this->data;
 	}
 
@@ -372,9 +372,9 @@ class Aria_Plugin {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return Aria_Element_Factory
+	 * @return ELPHMCP_Element_Factory
 	 */
-	public function get_factory(): Aria_Element_Factory {
+	public function get_factory(): ELPHMCP_Element_Factory {
 		return $this->factory;
 	}
 
@@ -383,9 +383,9 @@ class Aria_Plugin {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return Aria_Schema_Generator
+	 * @return ELPHMCP_Schema_Generator
 	 */
-	public function get_schema_generator(): Aria_Schema_Generator {
+	public function get_schema_generator(): ELPHMCP_Schema_Generator {
 		return $this->schema_generator;
 	}
 

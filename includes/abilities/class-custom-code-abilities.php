@@ -5,7 +5,7 @@
  * Registers tools for adding custom CSS, JavaScript, and site-wide
  * code snippets via the MCP Tools for Elementor server.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.3.0
  */
 
@@ -18,15 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.3.0
  */
-class Aria_Custom_Code_Abilities {
+class ELPHMCP_Custom_Code_Abilities {
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
@@ -42,10 +42,10 @@ class Aria_Custom_Code_Abilities {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -152,14 +152,14 @@ class Aria_Custom_Code_Abilities {
 	 * @since 1.3.0
 	 */
 	private function register_add_custom_css(): void {
-		$this->ability_names[] = 'aria/add-custom-css';
+		$this->ability_names[] = 'elphmcp/add-custom-css';
 
-		aria_register_ability(
-			'aria/add-custom-css',
+		elphmcp_register_ability(
+			'elphmcp/add-custom-css',
 			array(
-				'label'               => __( 'Add Custom CSS', 'aria' ),
-				'description'         => __( 'Adds custom CSS to a specific element or to the entire page. Requires Elementor Pro. For element-level CSS, use the keyword "selector" as a placeholder for the element\'s CSS wrapper (e.g. "selector .heading { color: red; }" or "selector:hover { transform: scale(1.05); }"). For page-level CSS, omit element_id. Appends to existing CSS by default; set replace=true to overwrite.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Custom CSS', 'elphmcp' ),
+				'description'         => __( 'Adds custom CSS to a specific element or to the entire page. Requires Elementor Pro. For element-level CSS, use the keyword "selector" as a placeholder for the element\'s CSS wrapper (e.g. "selector .heading { color: red; }" or "selector:hover { transform: scale(1.05); }"). For page-level CSS, omit element_id. Appends to existing CSS by default; set replace=true to overwrite.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_custom_css' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -167,19 +167,19 @@ class Aria_Custom_Code_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'Optional element ID to apply CSS to. If omitted, CSS is applied at the page level.', 'aria' ),
+							'description' => __( 'Optional element ID to apply CSS to. If omitted, CSS is applied at the page level.', 'elphmcp' ),
 						),
 						'css'        => array(
 							'type'        => 'string',
-							'description' => __( 'CSS rules to add. Use "selector" as the element wrapper placeholder for element-level CSS.', 'aria' ),
+							'description' => __( 'CSS rules to add. Use "selector" as the element wrapper placeholder for element-level CSS.', 'elphmcp' ),
 						),
 						'replace'    => array(
 							'type'        => 'boolean',
-							'description' => __( 'If true, replaces existing custom CSS instead of appending. Default: false.', 'aria' ),
+							'description' => __( 'If true, replaces existing custom CSS instead of appending. Default: false.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'css' ),
@@ -219,7 +219,7 @@ class Aria_Custom_Code_Abilities {
 		$replace    = ! empty( $input['replace'] );
 
 		if ( ! $post_id || empty( $css ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and css are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and css are required.', 'elphmcp' ) );
 		}
 
 		// Basic sanitization: strip PHP tags and script tags.
@@ -251,7 +251,7 @@ class Aria_Custom_Code_Abilities {
 			$element = $this->data->find_element_by_id( $page_data, $element_id );
 
 			if ( null === $element ) {
-				return new \WP_Error( 'element_not_found', __( 'Element not found.', 'aria' ) );
+				return new \WP_Error( 'element_not_found', __( 'Element not found.', 'elphmcp' ) );
 			}
 
 			$existing_css = $element['settings']['custom_css'] ?? '';
@@ -264,7 +264,7 @@ class Aria_Custom_Code_Abilities {
 			);
 
 			if ( ! $updated ) {
-				return new \WP_Error( 'update_failed', __( 'Failed to update element settings.', 'aria' ) );
+				return new \WP_Error( 'update_failed', __( 'Failed to update element settings.', 'elphmcp' ) );
 			}
 
 			$result = $this->data->save_page_data( $post_id, $page_data );
@@ -316,14 +316,14 @@ class Aria_Custom_Code_Abilities {
 	 * @since 1.3.0
 	 */
 	private function register_add_custom_js(): void {
-		$this->ability_names[] = 'aria/add-custom-js';
+		$this->ability_names[] = 'elphmcp/add-custom-js';
 
-		aria_register_ability(
-			'aria/add-custom-js',
+		elphmcp_register_ability(
+			'elphmcp/add-custom-js',
 			array(
-				'label'               => __( 'Add Custom JavaScript', 'aria' ),
-				'description'         => __( 'Adds a custom JavaScript snippet to a page by inserting an HTML widget containing a <script> tag. Works with free Elementor (no Pro required). The JS code is automatically wrapped in <script> tags, do NOT include them yourself. Use wrap_dom_ready=true to wrap in a DOMContentLoaded listener. For site-wide JS, use add-code-snippet instead (requires Pro).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Custom JavaScript', 'elphmcp' ),
+				'description'         => __( 'Adds a custom JavaScript snippet to a page by inserting an HTML widget containing a <script> tag. Works with free Elementor (no Pro required). The JS code is automatically wrapped in <script> tags, do NOT include them yourself. Use wrap_dom_ready=true to wrap in a DOMContentLoaded listener. For site-wide JS, use add-code-snippet instead (requires Pro).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_custom_js' ),
 				'permission_callback' => array( $this, 'check_js_permission' ),
 				'input_schema'        => array(
@@ -331,23 +331,23 @@ class Aria_Custom_Code_Abilities {
 					'properties' => array(
 						'post_id'        => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 						'parent_id'      => array(
 							'type'        => 'string',
-							'description' => __( 'Parent container element ID.', 'aria' ),
+							'description' => __( 'Parent container element ID.', 'elphmcp' ),
 						),
 						'js'             => array(
 							'type'        => 'string',
-							'description' => __( 'JavaScript code to inject. Do NOT include <script> tags, they are added automatically.', 'aria' ),
+							'description' => __( 'JavaScript code to inject. Do NOT include <script> tags, they are added automatically.', 'elphmcp' ),
 						),
 						'position'       => array(
 							'type'        => 'integer',
-							'description' => __( 'Insert position within parent. -1 = append (default).', 'aria' ),
+							'description' => __( 'Insert position within parent. -1 = append (default).', 'elphmcp' ),
 						),
 						'wrap_dom_ready' => array(
 							'type'        => 'boolean',
-							'description' => __( 'Wrap the code in a DOMContentLoaded listener. Default: false.', 'aria' ),
+							'description' => __( 'Wrap the code in a DOMContentLoaded listener. Default: false.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'parent_id', 'js' ),
@@ -387,7 +387,7 @@ class Aria_Custom_Code_Abilities {
 		$wrap_dom_ready = ! empty( $input['wrap_dom_ready'] );
 
 		if ( ! $post_id || empty( $parent_id ) || empty( $js ) ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, parent_id, and js are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id, parent_id, and js are required.', 'elphmcp' ) );
 		}
 
 		// Strip any existing script tags the caller may have included.
@@ -415,7 +415,7 @@ class Aria_Custom_Code_Abilities {
 				'parent_not_found',
 				sprintf(
 					/* translators: %s: parent element ID */
-					__( 'Parent element "%s" not found.', 'aria' ),
+					__( 'Parent element "%s" not found.', 'elphmcp' ),
 					$parent_id
 				)
 			);
@@ -443,14 +443,14 @@ class Aria_Custom_Code_Abilities {
 	 * @since 1.3.0
 	 */
 	private function register_add_code_snippet(): void {
-		$this->ability_names[] = 'aria/add-code-snippet';
+		$this->ability_names[] = 'elphmcp/add-code-snippet';
 
-		aria_register_ability(
-			'aria/add-code-snippet',
+		elphmcp_register_ability(
+			'elphmcp/add-code-snippet',
 			array(
-				'label'               => __( 'Add Code Snippet', 'aria' ),
-				'description'         => __( 'Creates a site-wide Custom Code snippet using Elementor Pro. Injects CSS or JavaScript into the <head>, after <body> open, or before </body> close on ALL pages. Use this for analytics scripts, site-wide CSS overrides, meta tags, or tracking pixels. Requires Elementor Pro and manage_options capability.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Code Snippet', 'elphmcp' ),
+				'description'         => __( 'Creates a site-wide Custom Code snippet using Elementor Pro. Injects CSS or JavaScript into the <head>, after <body> open, or before </body> close on ALL pages. Use this for analytics scripts, site-wide CSS overrides, meta tags, or tracking pixels. Requires Elementor Pro and manage_options capability.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_code_snippet' ),
 				'permission_callback' => array( $this, 'check_snippet_permission' ),
 				'input_schema'        => array(
@@ -458,29 +458,29 @@ class Aria_Custom_Code_Abilities {
 					'properties' => array(
 						'title'         => array(
 							'type'        => 'string',
-							'description' => __( 'Descriptive title for the snippet (e.g. "Google Analytics", "Global CSS overrides").', 'aria' ),
+							'description' => __( 'Descriptive title for the snippet (e.g. "Google Analytics", "Global CSS overrides").', 'elphmcp' ),
 						),
 						'code'          => array(
 							'type'        => 'string',
-							'description' => __( 'The full code to inject. Include <script>, <style>, or <meta> tags as needed.', 'aria' ),
+							'description' => __( 'The full code to inject. Include <script>, <style>, or <meta> tags as needed.', 'elphmcp' ),
 						),
 						'location'      => array(
 							'type'        => 'string',
 							'enum'        => array( 'head', 'body_start', 'body_end' ),
-							'description' => __( 'Where to inject: "head" = <head> tag, "body_start" = after <body>, "body_end" = before </body>. Default: head.', 'aria' ),
+							'description' => __( 'Where to inject: "head" = <head> tag, "body_start" = after <body>, "body_end" = before </body>. Default: head.', 'elphmcp' ),
 						),
 						'priority'      => array(
 							'type'        => 'integer',
-							'description' => __( 'Load order priority (1-10, lower = earlier). Default: 1.', 'aria' ),
+							'description' => __( 'Load order priority (1-10, lower = earlier). Default: 1.', 'elphmcp' ),
 						),
 						'status'        => array(
 							'type'        => 'string',
 							'enum'        => array( 'publish', 'draft' ),
-							'description' => __( 'Post status. "publish" = active immediately. "draft" = saved but not active. Default: publish.', 'aria' ),
+							'description' => __( 'Post status. "publish" = active immediately. "draft" = saved but not active. Default: publish.', 'elphmcp' ),
 						),
 						'ensure_jquery' => array(
 							'type'        => 'boolean',
-							'description' => __( 'If true, ensures jQuery is loaded before this snippet runs. Default: false.', 'aria' ),
+							'description' => __( 'If true, ensures jQuery is loaded before this snippet runs. Default: false.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'title', 'code' ),
@@ -525,7 +525,7 @@ class Aria_Custom_Code_Abilities {
 		$ensure_jquery = ! empty( $input['ensure_jquery'] );
 
 		if ( empty( $title ) || empty( $code ) ) {
-			return new \WP_Error( 'missing_params', __( 'title and code are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'title and code are required.', 'elphmcp' ) );
 		}
 
 		// Map user-friendly location names to Elementor's internal values.
@@ -593,14 +593,14 @@ class Aria_Custom_Code_Abilities {
 	 * @since 1.3.0
 	 */
 	private function register_list_code_snippets(): void {
-		$this->ability_names[] = 'aria/list-code-snippets';
+		$this->ability_names[] = 'elphmcp/list-code-snippets';
 
-		aria_register_ability(
-			'aria/list-code-snippets',
+		elphmcp_register_ability(
+			'elphmcp/list-code-snippets',
 			array(
-				'label'               => __( 'List Code Snippets', 'aria' ),
-				'description'         => __( 'Lists all existing Elementor Pro Custom Code snippets with their titles, locations, priorities, and statuses. Requires Elementor Pro.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Code Snippets', 'elphmcp' ),
+				'description'         => __( 'Lists all existing Elementor Pro Custom Code snippets with their titles, locations, priorities, and statuses. Requires Elementor Pro.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_code_snippets' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
@@ -609,12 +609,12 @@ class Aria_Custom_Code_Abilities {
 						'location' => array(
 							'type'        => 'string',
 							'enum'        => array( 'head', 'body_start', 'body_end' ),
-							'description' => __( 'Optional filter by location.', 'aria' ),
+							'description' => __( 'Optional filter by location.', 'elphmcp' ),
 						),
 						'status'   => array(
 							'type'        => 'string',
 							'enum'        => array( 'publish', 'draft', 'any' ),
-							'description' => __( 'Filter by post status. Default: any.', 'aria' ),
+							'description' => __( 'Filter by post status. Default: any.', 'elphmcp' ),
 						),
 					),
 				),

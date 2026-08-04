@@ -5,9 +5,9 @@
  * Exposes an admin-ajax action that processes a batch of attachment IDs per
  * request (so long libraries never time out) and reports progress. A cursor in
  * an option makes the run resumable across page loads. A companion action
- * restores originals from the `aria-originals` backups.
+ * restores originals from the `elphmcp-originals` backups.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -20,12 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Bulk_Optimizer {
+class ELPHMCP_Bulk_Optimizer {
 
-	const ACTION_BATCH   = 'aria_optimize_batch';
-	const ACTION_RESTORE = 'aria_optimize_restore';
-	const NONCE          = 'aria_modules';
-	const OPTION_CURSOR  = 'aria_module_image_optimization_bulk_cursor';
+	const ACTION_BATCH   = 'elphmcp_optimize_batch';
+	const ACTION_RESTORE = 'elphmcp_optimize_restore';
+	const NONCE          = 'elphmcp_modules';
+	const OPTION_CURSOR  = 'elphmcp_module_image_optimization_bulk_cursor';
 
 	/** @var array Module settings. */
 	private $settings;
@@ -81,7 +81,7 @@ class Aria_Bulk_Optimizer {
 	public function ajax_batch(): void {
 		check_ajax_referer( self::NONCE, 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aria' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'elphmcp' ) ), 403 );
 		}
 
 		$ids = get_posts(
@@ -100,7 +100,7 @@ class Aria_Bulk_Optimizer {
 		$done  = (int) get_option( self::OPTION_CURSOR, 0 );
 
 		$slice     = array_slice( $ids, $done, $batch );
-		$optimizer = new Aria_Image_Optimizer( $this->settings );
+		$optimizer = new ELPHMCP_Image_Optimizer( $this->settings );
 		$upload    = wp_upload_dir();
 		$basedir   = $upload['basedir'] ?? '';
 
@@ -111,7 +111,7 @@ class Aria_Bulk_Optimizer {
 			}
 			$files = $optimizer->sizes_to_process( $meta, $basedir );
 			$res   = $optimizer->process_files( $files, $upload, $meta['file'] ?? '', $basedir );
-			update_post_meta( $id, Aria_Image_Optimizer::META_KEY, $res );
+			update_post_meta( $id, ELPHMCP_Image_Optimizer::META_KEY, $res );
 		}
 
 		$done += count( $slice );
@@ -128,11 +128,11 @@ class Aria_Bulk_Optimizer {
 	public function ajax_restore(): void {
 		check_ajax_referer( self::NONCE, 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aria' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'elphmcp' ) ), 403 );
 		}
 		$upload   = wp_upload_dir();
 		$basedir  = rtrim( $upload['basedir'] ?? '', '/\\' );
-		$origin   = $basedir . '/aria-originals';
+		$origin   = $basedir . '/elphmcp-originals';
 		$restored = 0;
 		if ( is_dir( $origin ) ) {
 			$it = new \RecursiveIteratorIterator(

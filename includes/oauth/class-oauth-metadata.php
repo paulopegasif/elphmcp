@@ -4,7 +4,7 @@
  * the flow: Protected Resource Metadata (RFC 9728) and Authorization Server
  * Metadata (RFC 8414). Both are served at the site root under `/.well-known/`.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.1
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.1
  */
-class Aria_OAuth_Metadata {
+class ELPHMCP_OAuth_Metadata {
 
 	const PATH_PROTECTED_RESOURCE = '/.well-known/oauth-protected-resource';
 	const PATH_AUTH_SERVER        = '/.well-known/oauth-authorization-server';
@@ -44,7 +44,7 @@ class Aria_OAuth_Metadata {
 	 * @return string
 	 */
 	public static function resource(): string {
-		return rest_url( 'mcp/aria-server' );
+		return rest_url( 'mcp/elphmcp-server' );
 	}
 
 	/**
@@ -57,8 +57,8 @@ class Aria_OAuth_Metadata {
 			'resource'                 => self::resource(),
 			'authorization_servers'    => array( self::issuer() ),
 			'bearer_methods_supported' => array( 'header' ),
-			'scopes_supported'         => array( Aria_OAuth_Server::SCOPE ),
-			'resource_documentation'   => 'https://aria-mcp.dev/docs/',
+			'scopes_supported'         => array( ELPHMCP_OAuth_Server::SCOPE ),
+			'resource_documentation'   => 'https://elphmcp.dev/docs/',
 		);
 	}
 
@@ -68,14 +68,14 @@ class Aria_OAuth_Metadata {
 	 * @return array
 	 */
 	public static function authorization_server_document(): array {
-		$base = Aria_OAuth_Server::base_url();
+		$base = ELPHMCP_OAuth_Server::base_url();
 		return array(
 			'issuer'                                => self::issuer(),
-			'authorization_endpoint'                => Aria_OAuth_Authorize::endpoint_url(),
+			'authorization_endpoint'                => ELPHMCP_OAuth_Authorize::endpoint_url(),
 			'token_endpoint'                        => $base . '/token',
 			'registration_endpoint'                 => $base . '/register',
 			'revocation_endpoint'                   => $base . '/revoke',
-			'scopes_supported'                      => array( Aria_OAuth_Server::SCOPE ),
+			'scopes_supported'                      => array( ELPHMCP_OAuth_Server::SCOPE ),
 			'response_types_supported'              => array( 'code' ),
 			'grant_types_supported'                 => array( 'authorization_code', 'refresh_token' ),
 			'code_challenge_methods_supported'      => array( 'S256' ),
@@ -90,14 +90,14 @@ class Aria_OAuth_Metadata {
 	 * @param WP $wp Current WordPress environment (unused).
 	 */
 	public static function maybe_serve( $wp = null ): void {
-		if ( ! Aria_OAuth_Server::is_enabled() ) {
+		if ( ! ELPHMCP_OAuth_Server::is_enabled() ) {
 			return;
 		}
 		$path = self::request_path();
 
 		// Match both the root well-known path and the resource-scoped variant
 		// clients build by appending the resource path, e.g.
-		// /.well-known/oauth-protected-resource/wp-json/mcp/aria-server
+		// /.well-known/oauth-protected-resource/wp-json/mcp/elphmcp-server
 		// (RFC 9728 §3.1). Exact-match-only 404s the request real MCP clients
 		// actually make, which silently breaks OAuth discovery.
 		if ( self::path_matches( $path, self::PATH_PROTECTED_RESOURCE ) ) {

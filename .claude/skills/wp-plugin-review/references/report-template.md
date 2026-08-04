@@ -162,7 +162,7 @@ Use this exact structure when generating the plugin review report.
 
 ## 5. Accessibility (X/15)
 
-### 5.1 ARIA & Semantic HTML
+### 5.1 ELPHMCP & Semantic HTML
 **Status:** [🔴/🟠/🟡/🟢/✅]
 [Findings]
 

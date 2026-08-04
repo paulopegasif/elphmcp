@@ -1,5 +1,5 @@
 /**
- * Aria Themer — dynamic block front-end + editor styles.
+ * ELPHMCP Themer — dynamic block front-end + editor styles.
  *
  * Intentionally light: layout + sensible defaults only, so the active theme and
  * each block's own supports (color/typography/spacing/border) drive the look.
@@ -7,22 +7,22 @@
  */
 
 /* Breadcrumbs */
-.aria-dyn-breadcrumbs {
+.elphmcp-dyn-breadcrumbs {
 	font-size: 0.875em;
 }
-.aria-dyn-breadcrumbs a {
+.elphmcp-dyn-breadcrumbs a {
 	text-decoration: none;
 }
-.aria-dyn-breadcrumbs a:hover {
+.elphmcp-dyn-breadcrumbs a:hover {
 	text-decoration: underline;
 }
-.aria-dyn-breadcrumbs .aria-dyn-sep {
+.elphmcp-dyn-breadcrumbs .elphmcp-dyn-sep {
 	opacity: 0.5;
 	margin: 0 0.25em;
 }
 
 /* Post meta */
-.aria-dyn-post-meta {
+.elphmcp-dyn-post-meta {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25em 1em;
@@ -31,35 +31,35 @@
 	list-style: none;
 	font-size: 0.875em;
 }
-.aria-dyn-post-meta > li {
+.elphmcp-dyn-post-meta > li {
 	margin: 0;
 	padding: 0;
 }
-.aria-dyn-post-meta a {
+.elphmcp-dyn-post-meta a {
 	text-decoration: none;
 }
 
 /* Site title / logo */
-.aria-dyn-site-title a,
-.aria-dyn-site-logo {
+.elphmcp-dyn-site-title a,
+.elphmcp-dyn-site-logo {
 	text-decoration: none;
 }
-.aria-dyn-site-title {
+.elphmcp-dyn-site-title {
 	font-weight: 700;
 }
-.aria-dyn-site-tagline {
+.elphmcp-dyn-site-tagline {
 	display: block;
 	font-size: 0.8125em;
 	opacity: 0.7;
 }
-.aria-dyn-site-logo-img,
-.aria-dyn-site-logo img {
+.elphmcp-dyn-site-logo-img,
+.elphmcp-dyn-site-logo img {
 	display: block;
 	height: auto;
 }
 
 /* Nav menu */
-.aria-dyn-nav-menu .aria-dyn-menu {
+.elphmcp-dyn-nav-menu .elphmcp-dyn-menu {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 1.25em;
@@ -68,18 +68,18 @@
 	list-style: none;
 	align-items: center;
 }
-.aria-dyn-nav-menu .aria-dyn-menu a {
+.elphmcp-dyn-nav-menu .elphmcp-dyn-menu a {
 	text-decoration: none;
 	display: inline-block;
 }
-.aria-dyn-nav-menu .sub-menu {
+.elphmcp-dyn-nav-menu .sub-menu {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
 /* Description */
-.aria-dyn-description {
+.elphmcp-dyn-description {
 	line-height: 1.6;
 }
 
@@ -87,43 +87,43 @@
    Card look is driven by CSS variables so the Elementor/Gutenberg controls can
    override them (background, border, radius, padding, gap). Defaults are clean:
    grid = carded, list = borderless magazine rows. */
-.aria-dyn-archive-loop {
-	--aria-card-gap: 28px;
-	--aria-card-bg: transparent;
-	--aria-card-border-color: rgba(0, 0, 0, 0.1);
-	--aria-card-border-width: 0px;
-	--aria-card-radius: 12px;
-	--aria-card-pad: 0px;
-	--aria-card-media: clamp(180px, 32%, 320px);
+.elphmcp-dyn-archive-loop {
+	--elphmcp-card-gap: 28px;
+	--elphmcp-card-bg: transparent;
+	--elphmcp-card-border-color: rgba(0, 0, 0, 0.1);
+	--elphmcp-card-border-width: 0px;
+	--elphmcp-card-radius: 12px;
+	--elphmcp-card-pad: 0px;
+	--elphmcp-card-media: clamp(180px, 32%, 320px);
 }
-.aria-dyn-archive-loop--grid {
+.elphmcp-dyn-archive-loop--grid {
 	display: grid;
-	grid-template-columns: repeat(var(--aria-cols, 3), minmax(0, 1fr));
-	gap: var(--aria-card-gap);
+	grid-template-columns: repeat(var(--elphmcp-cols, 3), minmax(0, 1fr));
+	gap: var(--elphmcp-card-gap);
 }
-.aria-dyn-archive-loop--list {
+.elphmcp-dyn-archive-loop--list {
 	display: flex;
 	flex-direction: column;
-	gap: var(--aria-card-gap);
+	gap: var(--elphmcp-card-gap);
 }
 
 /* Card */
-.aria-dyn-card {
+.elphmcp-dyn-card {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
-	background: var(--aria-card-bg);
-	border: var(--aria-card-border-width) solid var(--aria-card-border-color);
-	border-radius: var(--aria-card-radius);
+	background: var(--elphmcp-card-bg);
+	border: var(--elphmcp-card-border-width) solid var(--elphmcp-card-border-color);
+	border-radius: var(--elphmcp-card-radius);
 	overflow: hidden;
 	transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 /* Grid cards read as cards by default (subtle border + hover lift). */
-.aria-dyn-archive-loop--grid {
-	--aria-card-border-width: 1px;
-	--aria-card-pad: 18px;
+.elphmcp-dyn-archive-loop--grid {
+	--elphmcp-card-border-width: 1px;
+	--elphmcp-card-pad: 18px;
 }
-.aria-dyn-archive-loop--grid .aria-dyn-card:hover {
+.elphmcp-dyn-archive-loop--grid .elphmcp-dyn-card:hover {
 	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 	transform: translateY(-2px);
 	border-color: rgba(0, 0, 0, 0.16);
@@ -131,76 +131,76 @@
 
 /* List rows: image left, content right; collapses to full-width text with no
    image (flexbox, so the empty column that used to cramp the text is gone). */
-.aria-dyn-archive-loop--list .aria-dyn-card {
+.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card {
 	flex-direction: row;
 	gap: 24px;
 	align-items: stretch;
 }
-.aria-dyn-archive-loop--list .aria-dyn-card-media {
-	flex: 0 0 var(--aria-card-media);
+.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card-media {
+	flex: 0 0 var(--elphmcp-card-media);
 	max-width: 340px;
 }
-.aria-dyn-archive-loop--list .aria-dyn-card-body {
+.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card-body {
 	flex: 1 1 auto;
 	justify-content: center;
 }
 
 /* Media */
-.aria-dyn-card-media {
+.elphmcp-dyn-card-media {
 	display: block;
 	overflow: hidden;
 	background: rgba(0, 0, 0, 0.04);
 }
-.aria-dyn-card-media img {
+.elphmcp-dyn-card-media img {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
-.aria-dyn-archive-loop--grid .aria-dyn-card-media img {
+.elphmcp-dyn-archive-loop--grid .elphmcp-dyn-card-media img {
 	aspect-ratio: 16 / 10;
 }
-.aria-dyn-archive-loop--list .aria-dyn-card-media img {
+.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card-media img {
 	min-height: 100%;
 	border-radius: 8px;
 }
-.aria-dyn-card:hover .aria-dyn-card-media img {
+.elphmcp-dyn-card:hover .elphmcp-dyn-card-media img {
 	transform: scale(1.03);
 }
-.aria-dyn-card-media img {
+.elphmcp-dyn-card-media img {
 	transition: transform 0.3s ease;
 }
 
 /* Body */
-.aria-dyn-card-body {
+.elphmcp-dyn-card-body {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
 	min-width: 0;
-	padding: var(--aria-card-pad);
+	padding: var(--elphmcp-card-pad);
 	flex: 1 1 auto;
 }
-.aria-dyn-card-meta {
+.elphmcp-dyn-card-meta {
 	font-size: 0.8125em;
 	opacity: 0.7;
 }
-.aria-dyn-card-title {
+.elphmcp-dyn-card-title {
 	margin: 0;
 	font-size: 1.15em;
 	line-height: 1.3;
 }
-.aria-dyn-card-title a {
+.elphmcp-dyn-card-title a {
 	text-decoration: none;
 	color: inherit;
 }
-.aria-dyn-card-title a:hover {
+.elphmcp-dyn-card-title a:hover {
 	text-decoration: underline;
 }
-.aria-dyn-card-excerpt {
+.elphmcp-dyn-card-excerpt {
 	line-height: 1.6;
 	opacity: 0.9;
 }
-.aria-dyn-card-more {
+.elphmcp-dyn-card-more {
 	align-self: flex-start;
 	margin-top: 4px;
 	text-decoration: none;
@@ -208,10 +208,10 @@
 }
 
 /* Pagination */
-.aria-dyn-pagination {
+.elphmcp-dyn-pagination {
 	margin-top: 32px;
 }
-.aria-dyn-pagination .page-numbers {
+.elphmcp-dyn-pagination .page-numbers {
 	display: inline-flex;
 	flex-wrap: wrap;
 	gap: 6px;
@@ -219,11 +219,11 @@
 	padding: 0;
 	list-style: none;
 }
-.aria-dyn-pagination .page-numbers li {
+.elphmcp-dyn-pagination .page-numbers li {
 	margin: 0;
 }
-.aria-dyn-pagination .page-numbers a,
-.aria-dyn-pagination .page-numbers span {
+.elphmcp-dyn-pagination .page-numbers a,
+.elphmcp-dyn-pagination .page-numbers span {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -235,14 +235,14 @@
 	text-decoration: none;
 	line-height: 1;
 }
-.aria-dyn-pagination .page-numbers .current {
+.elphmcp-dyn-pagination .page-numbers .current {
 	background: currentColor;
 	color: #fff;
 	border-color: transparent;
 }
 
 /* Editor: placeholder for elements with no data in the current context */
-.aria-dyn-placeholder {
+.elphmcp-dyn-placeholder {
 	display: inline-block;
 	padding: 6px 12px;
 	border: 1px dashed rgba(0, 0, 0, 0.25);
@@ -253,18 +253,18 @@
 
 /* Small screens */
 @media (max-width: 782px) {
-	.aria-dyn-archive-loop--grid {
+	.elphmcp-dyn-archive-loop--grid {
 		grid-template-columns: 1fr;
 	}
 	/* Stack list rows on small screens: image on top, text below. */
-	.aria-dyn-archive-loop--list .aria-dyn-card {
+	.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card {
 		flex-direction: column;
 	}
-	.aria-dyn-archive-loop--list .aria-dyn-card-media {
+	.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card-media {
 		flex-basis: auto;
 		max-width: none;
 	}
-	.aria-dyn-archive-loop--list .aria-dyn-card-media img {
+	.elphmcp-dyn-archive-loop--list .elphmcp-dyn-card-media img {
 		aspect-ratio: 16 / 9;
 	}
 }

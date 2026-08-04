@@ -3,10 +3,10 @@
  * Widget Store — source-of-truth + sandbox for AI-generated Elementor widgets.
  *
  * Generated widgets are NEVER written into the plugin, theme, or core. The
- * canonical record is a private `aria_widget` custom post type whose
- * `_aria_spec` meta holds the structured spec the PHP is compiled from (so the
+ * canonical record is a private `elphmcp_widget` custom post type whose
+ * `_elphmcp_spec` meta holds the structured spec the PHP is compiled from (so the
  * PHP is always regenerable). The compiled `Widget_Base` subclass lives in an
- * isolated sandbox under `wp-content/aria-sandbox/`, guarded from direct
+ * isolated sandbox under `wp-content/elphmcp-sandbox/`, guarded from direct
  * web access by an `index.php` + `.htaccess`. A derived `manifest.json` lists
  * only ACTIVE widgets; the loader reads it (fast, no DB query per request) while
  * the CPT stays authoritative.
@@ -14,7 +14,7 @@
  * Post status is the activation flag: `publish` = active (loaded into Elementor),
  * `draft` = inactive.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.9.0
  */
 
@@ -27,16 +27,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.9.0
  */
-class Aria_Widget_Store {
+class ELPHMCP_Widget_Store {
 
-	const POST_TYPE        = 'aria_widget';
-	const META_SPEC        = '_aria_spec';
-	const META_WIDGET_NAME = '_aria_widget_name';
-	const META_CLASS_NAME  = '_aria_class_name';
-	const META_PHP_HASH    = '_aria_php_hash';
-	const META_CSS_HASH    = '_aria_css_hash';
-	const META_JS_HASH     = '_aria_js_hash';
-	const META_LAST_ERROR  = '_aria_last_error';
+	const POST_TYPE        = 'elphmcp_widget';
+	const META_SPEC        = '_elphmcp_spec';
+	const META_WIDGET_NAME = '_elphmcp_widget_name';
+	const META_CLASS_NAME  = '_elphmcp_class_name';
+	const META_PHP_HASH    = '_elphmcp_php_hash';
+	const META_CSS_HASH    = '_elphmcp_css_hash';
+	const META_JS_HASH     = '_elphmcp_js_hash';
+	const META_LAST_ERROR  = '_elphmcp_last_error';
 
 	/**
 	 * Registers the CPT. Hooked on `init`.
@@ -60,7 +60,7 @@ class Aria_Widget_Store {
 				'map_meta_cap'        => true,
 				'supports'            => array( 'title', 'author' ),
 				'labels'              => array(
-					'name' => __( 'Aria Custom Widgets', 'aria' ),
+					'name' => __( 'ELPHMCP Custom Widgets', 'elphmcp' ),
 				),
 			)
 		);
@@ -89,7 +89,7 @@ class Aria_Widget_Store {
 	 * @return string
 	 */
 	public static function sandbox_dir(): string {
-		return Aria_Sandbox_Paths::base_dir();
+		return ELPHMCP_Sandbox_Paths::base_dir();
 	}
 
 	/**
@@ -127,14 +127,14 @@ class Aria_Widget_Store {
 		if ( ! wp_mkdir_p( $widgets_dir ) ) {
 			return new WP_Error(
 				'sandbox_unwritable',
-				__( 'Could not create the widget sandbox directory under wp-content. Check filesystem permissions.', 'aria' )
+				__( 'Could not create the widget sandbox directory under wp-content. Check filesystem permissions.', 'elphmcp' )
 			);
 		}
 
 		// Block direct web access to the generated PHP, but allow per-widget
 		// style.css / script.js to be served (they're enqueued on the front end).
-		Aria_Sandbox_Paths::harden();
-		Aria_Sandbox_Paths::guard_subdir( $widgets_dir );
+		ELPHMCP_Sandbox_Paths::harden();
+		ELPHMCP_Sandbox_Paths::guard_subdir( $widgets_dir );
 
 		return true;
 	}
@@ -233,7 +233,7 @@ class Aria_Widget_Store {
 	 * @return string
 	 */
 	public static function widget_url( int $post_id ): string {
-		return Aria_Sandbox_Paths::base_url() . '/' . self::relative_widget_dir( $post_id );
+		return ELPHMCP_Sandbox_Paths::base_url() . '/' . self::relative_widget_dir( $post_id );
 	}
 
 	/**
@@ -243,7 +243,7 @@ class Aria_Widget_Store {
 	 * @return string
 	 */
 	public static function asset_handle( int $post_id ): string {
-		return 'aria-widget-' . $post_id;
+		return 'elphmcp-widget-' . $post_id;
 	}
 
 	// -------------------------------------------------------------------------
@@ -261,7 +261,7 @@ class Aria_Widget_Store {
 	 */
 	public static function create( array $spec, bool $active = true ) {
 		if ( ! self::user_has_access() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to create widgets.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to create widgets.', 'elphmcp' ) );
 		}
 
 		$ensured = self::ensure_sandbox();
@@ -269,7 +269,7 @@ class Aria_Widget_Store {
 			return $ensured;
 		}
 
-		$title = isset( $spec['meta']['title'] ) ? sanitize_text_field( (string) $spec['meta']['title'] ) : __( 'Custom Widget', 'aria' );
+		$title = isset( $spec['meta']['title'] ) ? sanitize_text_field( (string) $spec['meta']['title'] ) : __( 'Custom Widget', 'elphmcp' );
 
 		// Insert the post first so the ID can seed the unique class/widget names.
 		$post_id = wp_insert_post(
@@ -313,12 +313,12 @@ class Aria_Widget_Store {
 	 */
 	public static function update( int $post_id, array $spec ) {
 		if ( ! self::user_has_access() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to update widgets.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to update widgets.', 'elphmcp' ) );
 		}
 
 		$post = get_post( $post_id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Widget not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Widget not found.', 'elphmcp' ) );
 		}
 
 		$ensured = self::ensure_sandbox();
@@ -365,11 +365,11 @@ class Aria_Widget_Store {
 	private static function write_widget( int $post_id, array $spec ) {
 		// The generator ships in the private Pro overlay. Guard defensively so a
 		// free build (pro/ absent) returns a clean error instead of fataling.
-		if ( ! class_exists( 'Aria_Widget_Generator' ) ) {
-			return new WP_Error( 'aria_pro_required', __( 'Widget Builder requires Aria Pro.', 'aria' ) );
+		if ( ! class_exists( 'ELPHMCP_Widget_Generator' ) ) {
+			return new WP_Error( 'elphmcp_pro_required', __( 'Widget Builder requires ELPHMCP Pro.', 'elphmcp' ) );
 		}
-		$class_name  = 'ARIA_Widget_' . $post_id;
-		$widget_name = 'aria_custom_' . $post_id;
+		$class_name  = 'ELPHMCP_Widget_' . $post_id;
+		$widget_name = 'elphmcp_custom_' . $post_id;
 
 		// Optional per-widget assets (full CSS/JS files, enqueued on the front end).
 		$css     = ( isset( $spec['styles'] ) && is_string( $spec['styles'] ) ) ? trim( $spec['styles'] ) : '';
@@ -377,7 +377,7 @@ class Aria_Widget_Store {
 		$has_css = '' !== $css;
 		$has_js  = '' !== $js;
 
-		$php = Aria_Widget_Generator::generate(
+		$php = ELPHMCP_Widget_Generator::generate(
 			$spec,
 			$class_name,
 			$widget_name,
@@ -392,7 +392,7 @@ class Aria_Widget_Store {
 
 		$path = self::php_path( $post_id );
 		if ( ! self::write_file( $path, $php ) ) {
-			return new WP_Error( 'write_failed', __( 'Could not write the widget file to the sandbox.', 'aria' ) );
+			return new WP_Error( 'write_failed', __( 'Could not write the widget file to the sandbox.', 'elphmcp' ) );
 		}
 
 		// CSS file (defensively strip any PHP open tag — assets are served static).
@@ -458,7 +458,7 @@ class Aria_Widget_Store {
 			include_once $path;
 		}
 		if ( ! class_exists( $class_name ) ) {
-			return new WP_Error( 'class_missing', __( 'The generated widget class did not load.', 'aria' ) );
+			return new WP_Error( 'class_missing', __( 'The generated widget class did not load.', 'elphmcp' ) );
 		}
 		try {
 			$instance = new $class_name();
@@ -479,7 +479,7 @@ class Aria_Widget_Store {
 	 * @param int $post_id Widget post ID.
 	 */
 	private static function safeguard_active( int $post_id ): void {
-		$rt = self::runtime_validate( $post_id, 'ARIA_Widget_' . $post_id );
+		$rt = self::runtime_validate( $post_id, 'ELPHMCP_Widget_' . $post_id );
 		if ( is_wp_error( $rt ) ) {
 			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
 			update_post_meta( $post_id, self::META_LAST_ERROR, sanitize_text_field( $rt->get_error_message() ) );
@@ -497,12 +497,12 @@ class Aria_Widget_Store {
 	 */
 	public static function set_status( int $post_id, string $status ) {
 		if ( ! self::user_has_access() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to change widget status.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to change widget status.', 'elphmcp' ) );
 		}
 
 		$post = get_post( $post_id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Widget not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Widget not found.', 'elphmcp' ) );
 		}
 
 		$post_status = ( 'active' === $status ) ? 'publish' : 'draft';
@@ -511,7 +511,7 @@ class Aria_Widget_Store {
 		// before going live, so a broken widget can never reach the manifest.
 		if ( 'publish' === $post_status ) {
 			if ( ! file_exists( self::php_path( $post_id ) ) ) {
-				return new WP_Error( 'missing_file', __( 'The generated widget file is missing; update the widget to regenerate it.', 'aria' ) );
+				return new WP_Error( 'missing_file', __( 'The generated widget file is missing; update the widget to regenerate it.', 'elphmcp' ) );
 			}
 			$rt = self::runtime_validate( $post_id, (string) get_post_meta( $post_id, self::META_CLASS_NAME, true ) );
 			if ( is_wp_error( $rt ) ) {
@@ -520,7 +520,7 @@ class Aria_Widget_Store {
 					'activation_blocked',
 					sprintf(
 						/* translators: %s: error message */
-						__( 'Cannot activate, the widget errors when Elementor builds it: %s. Fix the spec and update the widget.', 'aria' ),
+						__( 'Cannot activate, the widget errors when Elementor builds it: %s. Fix the spec and update the widget.', 'elphmcp' ),
 						$rt->get_error_message()
 					)
 				);
@@ -550,12 +550,12 @@ class Aria_Widget_Store {
 	 */
 	public static function delete( int $post_id ) {
 		if ( ! self::user_has_access() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to delete widgets.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to delete widgets.', 'elphmcp' ) );
 		}
 
 		$post = get_post( $post_id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Widget not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Widget not found.', 'elphmcp' ) );
 		}
 
 		// Remove the widget's whole directory (widget.php + any css/js).
@@ -622,7 +622,7 @@ class Aria_Widget_Store {
 	public static function summary( int $post_id ) {
 		$post = get_post( $post_id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Widget not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Widget not found.', 'elphmcp' ) );
 		}
 
 		return array(

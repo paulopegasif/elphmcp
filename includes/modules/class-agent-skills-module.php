@@ -9,11 +9,11 @@
  *
  * Pro tier, on by default. Metadata only — the gating is read statically:
  *   - the ability registrar checks is_enabled() before registering the tools,
- *   - Aria_Skill_Catalog::discovery_catalog() checks it before injecting.
+ *   - ELPHMCP_Skill_Catalog::discovery_catalog() checks it before injecting.
  * So this class carries no Pro logic and lives safely in the free tree, like
- * Aria_Templates_Module.
+ * ELPHMCP_Templates_Module.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.2.0
  */
 
@@ -26,18 +26,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.2.0
  */
-class Aria_Agent_Skills_Module extends Aria_Module {
+class ELPHMCP_Agent_Skills_Module extends ELPHMCP_Module {
 
 	public function id(): string {
 		return 'agent-skills';
 	}
 
 	public function title(): string {
-		return __( 'Agent Skills', 'aria' );
+		return __( 'Agent Skills', 'elphmcp' );
 	}
 
 	public function description(): string {
-		return __( 'Expose the bundled skills to connected AI agents at runtime, the list-skills / get-skill tools plus a Skills catalog in the discovery context. Turn off to remove that injection (the Skills download on the Skills tab is unaffected).', 'aria' );
+		return __( 'Expose the bundled skills to connected AI agents at runtime, the list-skills / get-skill tools plus a Skills catalog in the discovery context. Turn off to remove that injection (the Skills download on the Skills tab is unaffected).', 'elphmcp' );
 	}
 
 	public function tier(): string {
@@ -55,7 +55,7 @@ class Aria_Agent_Skills_Module extends Aria_Module {
 
 	/** The Skills tab is where the skills live (download + guides). */
 	public function settings_url(): string {
-		return admin_url( 'admin.php?page=' . Aria_Admin::PAGE_SLUG . '-skills' );
+		return admin_url( 'admin.php?page=' . ELPHMCP_Admin::PAGE_SLUG . '-skills' );
 	}
 
 	/** No overlay knobs — the on/off toggle is the whole control. */
@@ -72,7 +72,7 @@ class Aria_Agent_Skills_Module extends Aria_Module {
 	 * @return bool
 	 */
 	public static function is_enabled(): bool {
-		$active = (array) get_option( Aria_Module::OPTION_ACTIVE, array() );
+		$active = (array) get_option( ELPHMCP_Module::OPTION_ACTIVE, array() );
 		return in_array( 'agent-skills', $active, true );
 	}
 }

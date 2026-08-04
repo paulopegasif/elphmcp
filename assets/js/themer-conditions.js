@@ -1,19 +1,19 @@
 /**
- * Aria Themer — step-wise cascading condition builder.
+ * ELPHMCP Themer — step-wise cascading condition builder.
  *
  * Renders rows of [Relation] [Group] [Sub-type] [Object (Pro)] [×] into the metabox
  * mount and serialises them to the hidden JSON field. The available groups follow
  * the selected template type (type-aware); Include/broad leaves are free, while the
  * Exclude relation + per-object search come from the Pro-extended schema.
  *
- * Config: window.ariaThemerCond = { schemasByType, isPro, ajax:{url,action,nonce}, i18n }.
+ * Config: window.elphmcpThemerCond = { schemasByType, isPro, ajax:{url,action,nonce}, i18n }.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 ( function ( $ ) {
 	'use strict';
 
-	var cfg = window.ariaThemerCond || {};
+	var cfg = window.elphmcpThemerCond || {};
 	var i18n = cfg.i18n || {};
 	var $app, $json, $type;
 	var state = { type: '', priority: 0, rows: [] };
@@ -121,32 +121,32 @@
 
 	function renderRow( row, idx ) {
 		var sc = schema();
-		var $row = $( '<div class="aria-cond-row" data-idx="' + idx + '"></div>' );
+		var $row = $( '<div class="elphmcp-cond-row" data-idx="' + idx + '"></div>' );
 
 		// Relation (Include / [Pro] Exclude)
-		var $rel = $( '<select class="aria-cond-relation"></select>' );
+		var $rel = $( '<select class="elphmcp-cond-relation"></select>' );
 		( sc.relations || [] ).forEach( function ( r ) { $rel.append( opt( r.value, r.label, r.value === row.relation ) ); } );
-		$row.append( $( '<span class="aria-cond-cell aria-cond-cell--rel"></span>' ).append( $rel ) );
+		$row.append( $( '<span class="elphmcp-cond-cell elphmcp-cond-cell--rel"></span>' ).append( $rel ) );
 
 		// Group
-		var $grp = $( '<select class="aria-cond-group"></select>' );
+		var $grp = $( '<select class="elphmcp-cond-group"></select>' );
 		sc.groups.forEach( function ( g ) { $grp.append( opt( g.value, g.label, g.value === row.group ) ); } );
-		$row.append( $( '<span class="aria-cond-cell"></span>' ).append( $grp ) );
+		$row.append( $( '<span class="elphmcp-cond-cell"></span>' ).append( $grp ) );
 
 		// Sub-type
-		var $sub = $( '<select class="aria-cond-sub"></select>' );
+		var $sub = $( '<select class="elphmcp-cond-sub"></select>' );
 		var group = sc.groups.filter( function ( g ) { return g.value === row.group; } )[ 0 ];
 		( group ? group.subs : [] ).forEach( function ( s ) { $sub.append( opt( s.value, s.label, s.value === row.sub ) ); } );
-		$row.append( $( '<span class="aria-cond-cell"></span>' ).append( $sub ) );
+		$row.append( $( '<span class="elphmcp-cond-cell"></span>' ).append( $sub ) );
 
 		// Object (Pro): only when the chosen node carries an "object" descriptor.
 		var node = subNode( row.group, row.sub );
 		if ( node && node.object ) {
-			$row.append( $( '<span class="aria-cond-cell aria-cond-cell--obj"></span>' ).append( buildObjectControl( node, row ) ) );
+			$row.append( $( '<span class="elphmcp-cond-cell elphmcp-cond-cell--obj"></span>' ).append( buildObjectControl( node, row ) ) );
 		}
 
 		// Remove
-		var $rm = $( '<button type="button" class="button-link aria-cond-remove" title="' + ( i18n.remove || 'Remove' ) + '">&times;</button>' );
+		var $rm = $( '<button type="button" class="button-link elphmcp-cond-remove" title="' + ( i18n.remove || 'Remove' ) + '">&times;</button>' );
 		$row.append( $rm );
 
 		return $row;
@@ -154,8 +154,8 @@
 
 	/** A broad "All …" default + an async search box that appends specific results. */
 	function buildObjectControl( node, row ) {
-		var $wrap = $( '<span class="aria-cond-object"></span>' );
-		var $sel = $( '<select class="aria-cond-object-select"></select>' );
+		var $wrap = $( '<span class="elphmcp-cond-object"></span>' );
+		var $sel = $( '<select class="elphmcp-cond-object-select"></select>' );
 		// Offer a broad "All …" only when the node has a broad selector; nodes that
 		// exist only as specific targets (e.g. Author archive) require a pick.
 		if ( node.selector ) {
@@ -164,8 +164,8 @@
 			$sel.append( opt( '', '— ' + node.label + ' —', ! row.objectValue ).prop( 'disabled', true ) );
 		}
 		if ( row.objectValue ) { $sel.append( opt( row.objectValue, row.objectLabel || row.objectValue, true ) ); }
-		var $search = $( '<input type="text" class="aria-cond-object-search" placeholder="' + ( i18n.searchType || '' ) + '">' );
-		var $results = $( '<div class="aria-cond-object-results"></div>' );
+		var $search = $( '<input type="text" class="elphmcp-cond-object-search" placeholder="' + ( i18n.searchType || '' ) + '">' );
+		var $results = $( '<div class="elphmcp-cond-object-results"></div>' );
 		$wrap.append( $sel ).append( $search ).append( $results );
 
 		var timer = null;
@@ -180,7 +180,7 @@
 
 	function doSearch( node, q, $results, $sel, row ) {
 		if ( ! cfg.ajax ) { return; }
-		$results.html( '<span class="aria-cond-searching">…</span>' );
+		$results.html( '<span class="elphmcp-cond-searching">…</span>' );
 		$.post( cfg.ajax.url, {
 			action: cfg.ajax.action,
 			nonce: cfg.ajax.nonce,
@@ -190,7 +190,7 @@
 			$results.empty();
 			var items = ( resp && resp.data && resp.data.items ) || [];
 			items.forEach( function ( it ) {
-				$( '<a href="#" class="aria-cond-result"></a>' ).text( it.label ).on( 'click', function ( e ) {
+				$( '<a href="#" class="elphmcp-cond-result"></a>' ).text( it.label ).on( 'click', function ( e ) {
 					e.preventDefault();
 					var selector = node.object.specificSelector.replace( '%d', it.id );
 					row.objectValue = selector;
@@ -200,7 +200,7 @@
 					serialize();
 				} ).appendTo( $results );
 			} );
-			if ( ! items.length ) { $results.html( '<span class="aria-cond-searching">—</span>' ); }
+			if ( ! items.length ) { $results.html( '<span class="elphmcp-cond-searching">—</span>' ); }
 		} );
 	}
 
@@ -213,28 +213,28 @@
 			return;
 		}
 
-		var $rows = $( '<div class="aria-cond-rows"></div>' );
+		var $rows = $( '<div class="elphmcp-cond-rows"></div>' );
 		state.rows.forEach( function ( row, idx ) { $rows.append( renderRow( row, idx ) ); } );
 		$app.append( $rows );
 
-		var $add = $( '<button type="button" class="button aria-cond-add"></button>' ).text( '+ ' + ( i18n.addCondition || 'Add condition' ) );
+		var $add = $( '<button type="button" class="button elphmcp-cond-add"></button>' ).text( '+ ' + ( i18n.addCondition || 'Add condition' ) );
 		$app.append( $( '<p></p>' ).append( $add ) );
 
 		// Priority (Pro only).
 		if ( cfg.isPro ) {
-			var $pr = $( '<span class="aria-cond-priority"></span>' );
+			var $pr = $( '<span class="elphmcp-cond-priority"></span>' );
 			$pr.append( '<label>Priority </label>' );
-			$pr.append( $( '<input type="number" class="small-text aria-cond-priority-input">' ).val( state.priority ) );
+			$pr.append( $( '<input type="number" class="small-text elphmcp-cond-priority-input">' ).val( state.priority ) );
 			$app.append( $( '<p class="description"></p>' ).append( $pr ) );
 		}
 	}
 
 	function bind() {
-		$app.on( 'change', '.aria-cond-relation', function () {
+		$app.on( 'change', '.elphmcp-cond-relation', function () {
 			state.rows[ rowIdx( this ) ].relation = $( this ).val();
 			serialize();
 		} );
-		$app.on( 'change', '.aria-cond-group', function () {
+		$app.on( 'change', '.elphmcp-cond-group', function () {
 			var r = state.rows[ rowIdx( this ) ];
 			r.group = $( this ).val();
 			var group = schema().groups.filter( function ( g ) { return g.value === r.group; } )[ 0 ];
@@ -242,41 +242,41 @@
 			r.objectValue = ''; r.objectLabel = '';
 			render(); serialize();
 		} );
-		$app.on( 'change', '.aria-cond-sub', function () {
+		$app.on( 'change', '.elphmcp-cond-sub', function () {
 			var r = state.rows[ rowIdx( this ) ];
 			r.sub = $( this ).val();
 			r.objectValue = ''; r.objectLabel = '';
 			render(); serialize();
 		} );
-		$app.on( 'change', '.aria-cond-object-select', function () {
+		$app.on( 'change', '.elphmcp-cond-object-select', function () {
 			var r = state.rows[ rowIdx( this ) ];
 			r.objectValue = $( this ).val();
 			r.objectLabel = $( this ).find( 'option:selected' ).text();
 			serialize();
 		} );
-		$app.on( 'click', '.aria-cond-remove', function () {
+		$app.on( 'click', '.elphmcp-cond-remove', function () {
 			state.rows.splice( rowIdx( this ), 1 );
 			if ( ! state.rows.length ) { state.rows.push( blankRow() ); }
 			render(); serialize();
 		} );
-		$app.on( 'click', '.aria-cond-add', function () {
+		$app.on( 'click', '.elphmcp-cond-add', function () {
 			state.rows.push( blankRow() );
 			render(); serialize();
 		} );
-		$app.on( 'input', '.aria-cond-priority-input', function () {
+		$app.on( 'input', '.elphmcp-cond-priority-input', function () {
 			state.priority = parseInt( $( this ).val(), 10 ) || 0;
 			serialize();
 		} );
 	}
 
 	function rowIdx( el ) {
-		return parseInt( $( el ).closest( '.aria-cond-row' ).data( 'idx' ), 10 ) || 0;
+		return parseInt( $( el ).closest( '.elphmcp-cond-row' ).data( 'idx' ), 10 ) || 0;
 	}
 
 	function init() {
-		$app = $( '#aria-themer-conditions-app' );
-		$json = $( '#aria-themer-conditions-json' );
-		$type = $( '#aria-themer-type' );
+		$app = $( '#elphmcp-themer-conditions-app' );
+		$json = $( '#elphmcp-themer-conditions-json' );
+		$type = $( '#elphmcp-themer-type' );
 		if ( ! $app.length || ! $json.length ) { return; }
 		state.type = $type.val();
 		loadFromJson();

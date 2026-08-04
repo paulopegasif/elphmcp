@@ -1,7 +1,7 @@
 /**
  * MCP Tools for Elementor — Admin Settings Scripts
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -52,7 +52,7 @@
 		// Per-category enable/disable + collapsible section headers.
 		// (cat scopes to .elementor-mcp-category, which never contains the
 		// low-tools-mode toggle, so the bulk selects below are safe.)
-		var COLLAPSE_KEY = 'ariaToolsCollapsed:';
+		var COLLAPSE_KEY = 'elphmcpToolsCollapsed:';
 		form.querySelectorAll( '.elementor-mcp-category' ).forEach( function ( cat ) {
 			var catEnableAll = cat.querySelector( '.elementor-mcp-cat-enable-all' );
 			var catDisableAll = cat.querySelector( '.elementor-mcp-cat-disable-all' );
@@ -89,11 +89,11 @@
 				} catch ( e ) {}
 				if ( '1' === stored ) {
 					cat.classList.add( 'is-collapsed' );
-					toggle.setAttribute( 'aria-expanded', 'false' );
+					toggle.setAttribute( 'elphmcp-expanded', 'false' );
 				}
 				toggle.addEventListener( 'click', function () {
 					var collapsed = cat.classList.toggle( 'is-collapsed' );
-					toggle.setAttribute( 'aria-expanded', collapsed ? 'false' : 'true' );
+					toggle.setAttribute( 'elphmcp-expanded', collapsed ? 'false' : 'true' );
 					try {
 						window.localStorage.setItem( key, collapsed ? '1' : '0' );
 					} catch ( e ) {}
@@ -182,7 +182,7 @@
 		// don't overwrite each other's remembered tab. Falls back to the legacy
 		// key when the tablist doesn't declare one.
 		var tablist = document.querySelector( '.elementor-mcp-subtabs' );
-		var STORAGE_KEY = ( tablist && tablist.getAttribute( 'data-subtab-key' ) ) || 'ariaToolsActiveTab';
+		var STORAGE_KEY = ( tablist && tablist.getAttribute( 'data-subtab-key' ) ) || 'elphmcpToolsActiveTab';
 
 		function activate( tabId ) {
 			var matched = false;
@@ -197,7 +197,7 @@
 			tabs.forEach( function ( tab ) {
 				var on = tab.getAttribute( 'data-tab' ) === tabId;
 				tab.classList.toggle( 'is-active', on );
-				tab.setAttribute( 'aria-selected', on ? 'true' : 'false' );
+				tab.setAttribute( 'elphmcp-selected', on ? 'true' : 'false' );
 			} );
 			// Per-panel header actions (e.g. a Save button in the sub-tab row that
 			// submits the active panel's form). Only the matching one is shown.
@@ -249,36 +249,36 @@
 		}
 
 		// Endpoint is available without generating credentials (OAuth mode needs it).
-		if ( typeof ariaToolsAdmin !== 'undefined' && ariaToolsAdmin.mcpEndpoint && ! window.ariaConn ) {
-			window.ariaConn = { endpoint: ariaToolsAdmin.mcpEndpoint, siteUrl: ariaToolsAdmin.siteUrl || '' };
+		if ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.mcpEndpoint && ! window.elphmcpConn ) {
+			window.elphmcpConn = { endpoint: elphmcpToolsAdmin.mcpEndpoint, siteUrl: elphmcpToolsAdmin.siteUrl || '' };
 		}
 
 		// Authentication-method chooser: toggle the flow + re-render the selected
 		// client for the chosen method (OAuth = sign-in, app-password = configs).
-		var authRadios = document.querySelectorAll( 'input[name="aria_auth_method"]' );
-		function ariaApplyAuthMethod() {
-			document.body.setAttribute( 'data-aria-auth', ariaAuthMethod() );
+		var authRadios = document.querySelectorAll( 'input[name="elphmcp_auth_method"]' );
+		function elphmcpApplyAuthMethod() {
+			document.body.setAttribute( 'data-elphmcp-auth', elphmcpAuthMethod() );
 			var sel = document.querySelector( '.elementor-mcp-client-card.is-selected' );
-			if ( sel ) { ariaSelectClient( sel.getAttribute( 'data-client' ) ); }
+			if ( sel ) { elphmcpSelectClient( sel.getAttribute( 'data-client' ) ); }
 		}
 		for ( var ai = 0; ai < authRadios.length; ai++ ) {
-			authRadios[ ai ].addEventListener( 'change', ariaApplyAuthMethod );
+			authRadios[ ai ].addEventListener( 'change', elphmcpApplyAuthMethod );
 		}
-		document.body.setAttribute( 'data-aria-auth', ariaAuthMethod() );
+		document.body.setAttribute( 'data-elphmcp-auth', elphmcpAuthMethod() );
 
 		// The client picker is always visible now; auto-select so steps show.
 		var picker = document.getElementById( 'elementor-mcp-client-picker' );
 		if ( picker ) {
 			picker.style.display = '';
-			var savedClient = window.localStorage.getItem( 'ariaConnClient' );
+			var savedClient = window.localStorage.getItem( 'elphmcpConnClient' );
 			var firstCard = document.querySelector( '.elementor-mcp-client-card' );
 			var pick = savedClient || ( firstCard ? firstCard.getAttribute( 'data-client' ) : '' );
-			if ( pick ) { ariaSelectClient( pick ); }
+			if ( pick ) { elphmcpSelectClient( pick ); }
 		}
 
 		// The Basic Authorization header from the last generated credentials,
 		// used by the auth self-test (#41).
-		var ariaAuthHeader = '';
+		var elphmcpAuthHeader = '';
 
 		// Connection auth self-test (#41): proves whether the Authorization
 		// header actually reaches WordPress. Servers like Plesk/Apache/IIS often
@@ -289,7 +289,7 @@
 		var authBtn = document.getElementById( 'elementor-mcp-authtest-btn' );
 		if ( authBtn ) {
 			authBtn.addEventListener( 'click', function () {
-				if ( ! ariaAuthHeader || typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.restMeUrl ) {
+				if ( ! elphmcpAuthHeader || typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.restMeUrl ) {
 					return;
 				}
 				var statusEl = document.getElementById( 'elementor-mcp-authtest-status' );
@@ -297,7 +297,7 @@
 				if ( statusEl ) {
 					statusEl.style.display = '';
 					statusEl.className = 'description';
-					statusEl.textContent = ariaToolsAdmin.authTesting || 'Testing…';
+					statusEl.textContent = elphmcpToolsAdmin.authTesting || 'Testing…';
 				}
 				if ( fixEl ) {
 					fixEl.style.display = 'none';
@@ -305,10 +305,10 @@
 				authBtn.disabled = true;
 
 				/* global fetch */
-				fetch( ariaToolsAdmin.restMeUrl + '?_=' + ( new Date() ).getTime(), {
+				fetch( elphmcpToolsAdmin.restMeUrl + '?_=' + ( new Date() ).getTime(), {
 					method: 'GET',
 					credentials: 'omit',
-					headers: { Authorization: ariaAuthHeader }
+					headers: { Authorization: elphmcpAuthHeader }
 				} ).then( function ( response ) {
 					authBtn.disabled = false;
 					if ( ! statusEl ) {
@@ -316,13 +316,13 @@
 					}
 					if ( response.ok ) {
 						statusEl.className = 'description elementor-mcp-authtest-ok';
-						statusEl.textContent = ariaToolsAdmin.authOk || 'Authentication works.';
+						statusEl.textContent = elphmcpToolsAdmin.authOk || 'Authentication works.';
 						if ( fixEl ) {
 							fixEl.style.display = 'none';
 						}
 					} else {
 						statusEl.className = 'description elementor-mcp-authtest-bad';
-						statusEl.textContent = ( ariaToolsAdmin.authFail || 'Authentication failed (HTTP %d).' ).replace( '%d', response.status );
+						statusEl.textContent = ( elphmcpToolsAdmin.authFail || 'Authentication failed (HTTP %d).' ).replace( '%d', response.status );
 						if ( fixEl ) {
 							fixEl.style.display = '';
 						}
@@ -331,7 +331,7 @@
 					authBtn.disabled = false;
 					if ( statusEl ) {
 						statusEl.className = 'description elementor-mcp-authtest-bad';
-						statusEl.textContent = ariaToolsAdmin.authError || 'Could not reach the REST API.';
+						statusEl.textContent = elphmcpToolsAdmin.authError || 'Could not reach the REST API.';
 					}
 					if ( fixEl ) {
 						fixEl.style.display = '';
@@ -359,23 +359,23 @@
 				return;
 			}
 
-			if ( typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.ajaxUrl || ! ariaToolsAdmin.createPwNonce ) {
+			if ( typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.ajaxUrl || ! elphmcpToolsAdmin.createPwNonce ) {
 				setCredStatus( 'Cannot create an application password automatically. Enter one manually below.', true );
 				return;
 			}
 
 			var origLabel = generateBtn.textContent;
 			generateBtn.disabled = true;
-			generateBtn.textContent = ariaToolsAdmin.generating || 'Generating…';
+			generateBtn.textContent = elphmcpToolsAdmin.generating || 'Generating…';
 			setCredStatus( '', false );
 
 			var payload = new FormData();
-			payload.append( 'action', 'aria_create_app_password' );
-			payload.append( 'nonce', ariaToolsAdmin.createPwNonce );
+			payload.append( 'action', 'elphmcp_create_app_password' );
+			payload.append( 'nonce', elphmcpToolsAdmin.createPwNonce );
 			payload.append( 'user_id', usernameEl.value );
 
 			/* global fetch */
-			fetch( ariaToolsAdmin.ajaxUrl, {
+			fetch( elphmcpToolsAdmin.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				body: payload
@@ -391,7 +391,7 @@
 					return;
 				}
 
-				setCredStatus( ariaToolsAdmin.pwCreated || 'Application password created — save it below, it is shown only once.', false );
+				setCredStatus( elphmcpToolsAdmin.pwCreated || 'Application password created — save it below, it is shown only once.', false );
 				renderGeneratedPassword( result.data.password );
 				renderConfigs( result.data.username, result.data.password );
 			} ).catch( function () {
@@ -454,20 +454,20 @@
 			}
 
 			// Arm the auth self-test (#41) with these credentials.
-			ariaAuthHeader = headerValue;
+			elphmcpAuthHeader = headerValue;
 			var authRow = document.getElementById( 'elementor-mcp-authtest-row' );
 			if ( authRow ) {
 				authRow.style.display = '';
 			}
 
-			if ( typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.mcpEndpoint ) {
+			if ( typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.mcpEndpoint ) {
 				return;
 			}
 
 			// Stash for the client picker (Step 2/3).
-			window.ariaConn = {
-				endpoint: ariaToolsAdmin.mcpEndpoint,
-				siteUrl: ariaToolsAdmin.siteUrl || '',
+			window.elphmcpConn = {
+				endpoint: elphmcpToolsAdmin.mcpEndpoint,
+				siteUrl: elphmcpToolsAdmin.siteUrl || '',
 				username: rawUsername,
 				appPassword: rawAppPassword,
 				userId: ( document.getElementById( 'elementor-mcp-b64-username' ) || {} ).value || '',
@@ -476,8 +476,8 @@
 			var picker = document.getElementById( 'elementor-mcp-client-picker' );
 			if ( picker ) { picker.style.display = ''; }
 			// Re-select a remembered client if any.
-			var saved = window.localStorage.getItem( 'ariaConnClient' );
-			if ( saved ) { ariaSelectClient( saved ); }
+			var saved = window.localStorage.getItem( 'elphmcpConnClient' );
+			if ( saved ) { elphmcpSelectClient( saved ); }
 		}
 	}
 
@@ -524,7 +524,7 @@
 				return;
 			}
 
-			var copiedText = ( typeof ariaToolsAdmin !== 'undefined' && ariaToolsAdmin.copied ) ? ariaToolsAdmin.copied : 'Copied!';
+			var copiedText = ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.copied ) ? elphmcpToolsAdmin.copied : 'Copied!';
 
 			copyToClipboard( source.value ).then( function () {
 				var original = btn.textContent;
@@ -544,7 +544,7 @@
 	 * No-ops for free/bundled prompts (no card / no slug) or missing nonce.
 	 */
 	function trackProPromptCopy( card ) {
-		if ( ! card || typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.trackPromptNonce ) {
+		if ( ! card || typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.trackPromptNonce ) {
 			return;
 		}
 		var slug = card.getAttribute( 'data-prompt-slug' );
@@ -553,11 +553,11 @@
 			return;
 		}
 		var body = new FormData();
-		body.append( 'action', 'aria_track_prompt_copy' );
-		body.append( 'nonce', ariaToolsAdmin.trackPromptNonce );
+		body.append( 'action', 'elphmcp_track_prompt_copy' );
+		body.append( 'nonce', elphmcpToolsAdmin.trackPromptNonce );
 		body.append( 'prompt_slug', slug );
 		body.append( 'category_slug', category );
-		fetch( ariaToolsAdmin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } ).catch( function () {} );
+		fetch( elphmcpToolsAdmin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } ).catch( function () {} );
 	}
 
 	/**
@@ -595,7 +595,7 @@
 		// Pager container lives directly after the grid.
 		var pager = document.createElement( 'nav' );
 		pager.className = 'elementor-mcp-pager';
-		pager.setAttribute( 'aria-label', 'Pagination' );
+		pager.setAttribute( 'elphmcp-label', 'Pagination' );
 		grid.parentNode.insertBefore( pager, grid.nextSibling );
 
 		function matching() {
@@ -614,10 +614,10 @@
 				btn.disabled = true;
 			}
 			if ( opt.current ) {
-				btn.setAttribute( 'aria-current', 'page' );
+				btn.setAttribute( 'elphmcp-current', 'page' );
 			}
-			if ( opt.ariaLabel ) {
-				btn.setAttribute( 'aria-label', opt.ariaLabel );
+			if ( opt.elphmcpLabel ) {
+				btn.setAttribute( 'elphmcp-label', opt.elphmcpLabel );
 			}
 			if ( ! opt.disabled && ! opt.current ) {
 				btn.addEventListener( 'click', function () {
@@ -669,7 +669,7 @@
 
 			pager.appendChild( makeBtn( '‹', currentPage - 1, {
 				disabled: currentPage === 1,
-				ariaLabel: 'Previous page'
+				elphmcpLabel: 'Previous page'
 			} ) );
 
 			pageList( totalPages ).forEach( function ( item ) {
@@ -681,14 +681,14 @@
 				} else {
 					pager.appendChild( makeBtn( String( item ), item, {
 						current: item === currentPage,
-						ariaLabel: 'Page ' + item
+						elphmcpLabel: 'Page ' + item
 					} ) );
 				}
 			} );
 
 			pager.appendChild( makeBtn( '›', currentPage + 1, {
 				disabled: currentPage === totalPages,
-				ariaLabel: 'Next page'
+				elphmcpLabel: 'Next page'
 			} ) );
 
 			var status = document.createElement( 'p' );
@@ -723,22 +723,22 @@
 	function initProSync() {
 		document.querySelectorAll( '.elementor-mcp-pro-sync-btn' ).forEach( function ( btn ) {
 			btn.addEventListener( 'click', function () {
-				if ( typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.ajaxUrl ) {
+				if ( typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.ajaxUrl ) {
 					return;
 				}
 				var original = btn.innerHTML;
 				btn.disabled = true;
-				btn.innerHTML = '<span class="dashicons dashicons-update spin" aria-hidden="true"></span> ' + ( ariaToolsAdmin.syncing || 'Syncing…' );
+				btn.innerHTML = '<span class="dashicons dashicons-update spin" aria-hidden="true"></span> ' + ( elphmcpToolsAdmin.syncing || 'Syncing…' );
 
 				// Action override via data-sync-action lets the same button
 				// pattern work for prompts and templates. Falls back to the
 				// prompts action for backwards compat with the existing UI.
-				var action = btn.getAttribute( 'data-sync-action' ) || 'aria_sync_pro_prompts';
+				var action = btn.getAttribute( 'data-sync-action' ) || 'elphmcp_sync_pro_prompts';
 				var body = new URLSearchParams();
 				body.append( 'action', action );
 				body.append( 'nonce', btn.getAttribute( 'data-nonce' ) || '' );
 
-				fetch( ariaToolsAdmin.ajaxUrl, {
+				fetch( elphmcpToolsAdmin.ajaxUrl, {
 					method: 'POST',
 					credentials: 'same-origin',
 					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -784,12 +784,12 @@
 			if ( ! btn ) {
 				return;
 			}
-			if ( typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.ajaxUrl ) {
+			if ( typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.ajaxUrl ) {
 				return;
 			}
 
 			var isApply = !! applyBtn;
-			var action  = isApply ? 'aria_apply_pro_template' : 'aria_import_pro_template';
+			var action  = isApply ? 'elphmcp_apply_pro_template' : 'elphmcp_import_pro_template';
 			var nonce   = isApply ? applyNonce : importNonce;
 			var pending = isApply ? 'Creating…' : 'Importing…';
 			var failMsg = isApply ? 'Create failed.' : 'Import failed.';
@@ -809,7 +809,7 @@
 				body.append( 'target_post_id', '0' );
 			}
 
-			fetch( ariaToolsAdmin.ajaxUrl, {
+			fetch( elphmcpToolsAdmin.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -858,7 +858,7 @@
 			link.href = viewUrl;
 			link.target = '_blank';
 			link.rel = 'noopener noreferrer';
-			link.textContent = ( typeof ariaToolsAdmin !== 'undefined' && ariaToolsAdmin.viewSite ) ? ariaToolsAdmin.viewSite : 'View site →';
+			link.textContent = ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.viewSite ) ? elphmcpToolsAdmin.viewSite : 'View site →';
 			toast.appendChild( link );
 		}
 		document.body.appendChild( toast );
@@ -878,7 +878,7 @@
 	 */
 	function initBrandKits() {
 		var root = document.querySelector( '.elementor-mcp-brand-kits' );
-		if ( ! root || typeof ariaToolsAdmin === 'undefined' || ! ariaToolsAdmin.ajaxUrl ) {
+		if ( ! root || typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.ajaxUrl ) {
 			return;
 		}
 
@@ -911,7 +911,7 @@
 				};
 				var titleEl = modal.querySelector( '.elementor-mcp-brand-kit-modal__title' );
 				if ( titleEl ) {
-					var tpl = ( ariaToolsAdmin.applyKitTitle || 'Apply "%s" brand kit?' );
+					var tpl = ( elphmcpToolsAdmin.applyKitTitle || 'Apply "%s" brand kit?' );
 					titleEl.textContent = tpl.replace( '%s', pending.title );
 				}
 				var bk = modal.querySelector( '.elementor-mcp-brand-kit-modal__backup-input' );
@@ -936,16 +936,16 @@
 				var title = pending.title;
 				var orig = confirmBtn.textContent;
 				confirmBtn.disabled = true;
-				confirmBtn.textContent = ariaToolsAdmin.applying || 'Applying…';
+				confirmBtn.textContent = elphmcpToolsAdmin.applying || 'Applying…';
 
 				var body = new URLSearchParams();
-				body.append( 'action', 'aria_apply_pro_brand_kit' );
+				body.append( 'action', 'elphmcp_apply_pro_brand_kit' );
 				body.append( 'nonce', grid.getAttribute( 'data-apply-nonce' ) || '' );
 				body.append( 'kit_slug', pending.slug );
 				body.append( 'category_slug', pending.cat );
 				body.append( 'backup', doBackup ? '1' : '0' );
 
-				fetch( ariaToolsAdmin.ajaxUrl, {
+				fetch( elphmcpToolsAdmin.ajaxUrl, {
 					method: 'POST',
 					credentials: 'same-origin',
 					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -957,7 +957,7 @@
 						confirmBtn.textContent = orig;
 						if ( res && res.success ) {
 							closeModal();
-							var applied = ( ariaToolsAdmin.kitApplied || '%s applied.' ).replace( '%s', title );
+							var applied = ( elphmcpToolsAdmin.kitApplied || '%s applied.' ).replace( '%s', title );
 							showBrandKitToast( applied, res.data && res.data.view_url );
 						} else {
 							var msg = ( res && res.data && res.data.message ) ? res.data.message : 'Apply failed.';
@@ -983,20 +983,20 @@
 					if ( ! select || ! select.value ) {
 						return;
 					}
-					if ( ! window.confirm( ariaToolsAdmin.restoreConfirm || 'Restore global colors and typography from this backup?' ) ) {
+					if ( ! window.confirm( elphmcpToolsAdmin.restoreConfirm || 'Restore global colors and typography from this backup?' ) ) {
 						return;
 					}
 					var orig = restoreBtn.textContent;
 					restoreBtn.disabled = true;
-					restoreBtn.textContent = ariaToolsAdmin.restoring || 'Restoring…';
+					restoreBtn.textContent = elphmcpToolsAdmin.restoring || 'Restoring…';
 
 					var body = new URLSearchParams();
-					body.append( 'action', 'aria_restore_pro_brand_kit' );
+					body.append( 'action', 'elphmcp_restore_pro_brand_kit' );
 					body.append( 'nonce', restore.getAttribute( 'data-restore-nonce' ) || '' );
 					body.append( 'backup_id', select.value );
 					body.append( 'full_clobber', ( clobber && clobber.checked ) ? '1' : '0' );
 
-					fetch( ariaToolsAdmin.ajaxUrl, {
+					fetch( elphmcpToolsAdmin.ajaxUrl, {
 						method: 'POST',
 						credentials: 'same-origin',
 						headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -1060,45 +1060,45 @@
 	}
 
 	/**
-	 * Slide-in code viewer overlay. Any element with [data-aria-code-view] opens
-	 * it; the code is read from the nearest .aria-code-src in the same table cell
+	 * Slide-in code viewer overlay. Any element with [data-elphmcp-code-view] opens
+	 * it; the code is read from the nearest .elphmcp-code-src in the same table cell
 	 * (or a selector in the attribute's value). Provides Copy + Download.
 	 */
 	function initCodeOverlay() {
-		if ( document.getElementById( 'aria-code-overlay' ) ) {
+		if ( document.getElementById( 'elphmcp-code-overlay' ) ) {
 			return;
 		}
 		var overlay = document.createElement( 'div' );
-		overlay.id = 'aria-code-overlay';
-		overlay.className = 'aria-code-overlay';
+		overlay.id = 'elphmcp-code-overlay';
+		overlay.className = 'elphmcp-code-overlay';
 		overlay.innerHTML =
-			'<div class="aria-code-overlay__backdrop" data-aria-close></div>' +
-			'<div class="aria-code-overlay__panel" role="dialog" aria-modal="true" aria-label="Code viewer">' +
-				'<div class="aria-code-overlay__header">' +
-					'<span class="aria-code-overlay__title"></span>' +
-					'<button type="button" class="aria-code-overlay__close" data-aria-close aria-label="Close">&times;</button>' +
+			'<div class="elphmcp-code-overlay__backdrop" data-elphmcp-close></div>' +
+			'<div class="elphmcp-code-overlay__panel" role="dialog" aria-modal="true" aria-label="Code viewer">' +
+				'<div class="elphmcp-code-overlay__header">' +
+					'<span class="elphmcp-code-overlay__title"></span>' +
+					'<button type="button" class="elphmcp-code-overlay__close" data-elphmcp-close aria-label="Close">&times;</button>' +
 				'</div>' +
-				'<div class="aria-code-overlay__toolbar">' +
-					'<button type="button" class="aria-code-overlay__btn" data-aria-copy></button>' +
-					'<button type="button" class="aria-code-overlay__btn" data-aria-download></button>' +
+				'<div class="elphmcp-code-overlay__toolbar">' +
+					'<button type="button" class="elphmcp-code-overlay__btn" data-elphmcp-copy></button>' +
+					'<button type="button" class="elphmcp-code-overlay__btn" data-elphmcp-download></button>' +
 				'</div>' +
-				'<pre class="aria-code-overlay__body"><code></code></pre>' +
+				'<pre class="elphmcp-code-overlay__body"><code></code></pre>' +
 			'</div>';
 		document.body.appendChild( overlay );
 
-		var titleEl = overlay.querySelector( '.aria-code-overlay__title' );
-		var codeEl  = overlay.querySelector( '.aria-code-overlay__body code' );
-		var copyBtn = overlay.querySelector( '[data-aria-copy]' );
-		var dlBtn   = overlay.querySelector( '[data-aria-download]' );
-		copyBtn.textContent = window.ariaToolsAdmin && window.ariaToolsAdmin.copy ? window.ariaToolsAdmin.copy : 'Copy';
-		dlBtn.textContent   = window.ariaToolsAdmin && window.ariaToolsAdmin.download ? window.ariaToolsAdmin.download : 'Download';
+		var titleEl = overlay.querySelector( '.elphmcp-code-overlay__title' );
+		var codeEl  = overlay.querySelector( '.elphmcp-code-overlay__body code' );
+		var copyBtn = overlay.querySelector( '[data-elphmcp-copy]' );
+		var dlBtn   = overlay.querySelector( '[data-elphmcp-download]' );
+		copyBtn.textContent = window.elphmcpToolsAdmin && window.elphmcpToolsAdmin.copy ? window.elphmcpToolsAdmin.copy : 'Copy';
+		dlBtn.textContent   = window.elphmcpToolsAdmin && window.elphmcpToolsAdmin.download ? window.elphmcpToolsAdmin.download : 'Download';
 		var filename = 'code.txt';
 
 		function open( title, code, fname ) {
 			titleEl.textContent = title || 'Code';
 			codeEl.textContent = code || '';
 			filename = fname || 'code.txt';
-			copyBtn.textContent = window.ariaToolsAdmin && window.ariaToolsAdmin.copy ? window.ariaToolsAdmin.copy : 'Copy';
+			copyBtn.textContent = window.elphmcpToolsAdmin && window.elphmcpToolsAdmin.copy ? window.elphmcpToolsAdmin.copy : 'Copy';
 			overlay.classList.add( 'is-open' );
 			document.body.style.overflow = 'hidden';
 		}
@@ -1109,25 +1109,25 @@
 
 		// Open from any trigger.
 		document.addEventListener( 'click', function ( e ) {
-			var trigger = e.target.closest( '[data-aria-code-view]' );
+			var trigger = e.target.closest( '[data-elphmcp-code-view]' );
 			if ( ! trigger ) { return; }
 			e.preventDefault();
-			var sel = trigger.getAttribute( 'data-aria-code-view' );
+			var sel = trigger.getAttribute( 'data-elphmcp-code-view' );
 			var src = null;
 			if ( sel ) { src = document.querySelector( sel ); }
 			if ( ! src ) {
 				var scope = trigger.closest( 'td' ) || trigger.parentNode;
-				src = scope ? scope.querySelector( '.aria-code-src' ) : null;
+				src = scope ? scope.querySelector( '.elphmcp-code-src' ) : null;
 			}
 			open(
-				trigger.getAttribute( 'data-aria-code-title' ) || 'Code',
+				trigger.getAttribute( 'data-elphmcp-code-title' ) || 'Code',
 				src ? src.textContent : '',
-				trigger.getAttribute( 'data-aria-code-filename' ) || 'code.txt'
+				trigger.getAttribute( 'data-elphmcp-code-filename' ) || 'code.txt'
 			);
 		} );
 
 		overlay.addEventListener( 'click', function ( e ) {
-			if ( e.target.closest( '[data-aria-close]' ) ) { close(); }
+			if ( e.target.closest( '[data-elphmcp-close]' ) ) { close(); }
 		} );
 		document.addEventListener( 'keydown', function ( e ) {
 			if ( 'Escape' === e.key && overlay.classList.contains( 'is-open' ) ) { close(); }
@@ -1136,8 +1136,8 @@
 		copyBtn.addEventListener( 'click', function () {
 			var text = codeEl.textContent || '';
 			var done = function () {
-				copyBtn.textContent = window.ariaToolsAdmin && window.ariaToolsAdmin.copied ? window.ariaToolsAdmin.copied : 'Copied!';
-				setTimeout( function () { copyBtn.textContent = window.ariaToolsAdmin && window.ariaToolsAdmin.copy ? window.ariaToolsAdmin.copy : 'Copy'; }, 1500 );
+				copyBtn.textContent = window.elphmcpToolsAdmin && window.elphmcpToolsAdmin.copied ? window.elphmcpToolsAdmin.copied : 'Copied!';
+				setTimeout( function () { copyBtn.textContent = window.elphmcpToolsAdmin && window.elphmcpToolsAdmin.copy ? window.elphmcpToolsAdmin.copy : 'Copy'; }, 1500 );
 			};
 			if ( navigator.clipboard && navigator.clipboard.writeText ) {
 				navigator.clipboard.writeText( text ).then( done ).catch( function () { fallbackCopy( text, codeEl ); done(); } );
@@ -1186,21 +1186,21 @@
 	 * @param {string} text Text to copy.
 	 * @return {Promise}
 	 */
-	function ariaCopyText( text ) {
+	function elphmcpCopyText( text ) {
 		return new Promise( function ( resolve ) {
 			if ( navigator.clipboard && navigator.clipboard.writeText ) {
 				navigator.clipboard.writeText( text ).then( resolve ).catch( function () {
-					ariaExecCopy( text );
+					elphmcpExecCopy( text );
 					resolve();
 				} );
 			} else {
-				ariaExecCopy( text );
+				elphmcpExecCopy( text );
 				resolve();
 			}
 		} );
 	}
 
-	function ariaExecCopy( text ) {
+	function elphmcpExecCopy( text ) {
 		try {
 			var ta = document.createElement( 'textarea' );
 			ta.value = text;
@@ -1214,23 +1214,23 @@
 	}
 
 	/**
-	 * Click-to-copy for any [data-aria-copy-text] element (e.g. a shortcode
+	 * Click-to-copy for any [data-elphmcp-copy-text] element (e.g. a shortcode
 	 * chip). Copies the attribute value (or the element text) and flashes a
 	 * "Copied!" tooltip via the .is-copied class.
 	 */
 	function initClickToCopy() {
 		document.addEventListener( 'click', function ( e ) {
-			var el = e.target.closest( '[data-aria-copy-text]' );
+			var el = e.target.closest( '[data-elphmcp-copy-text]' );
 			if ( ! el ) { return; }
-			var text = el.getAttribute( 'data-aria-copy-text' ) || el.textContent || '';
-			ariaCopyText( text ).then( function () {
+			var text = el.getAttribute( 'data-elphmcp-copy-text' ) || el.textContent || '';
+			elphmcpCopyText( text ).then( function () {
 				el.classList.add( 'is-copied' );
-				clearTimeout( el._ariaCopiedTimer );
-				el._ariaCopiedTimer = setTimeout( function () { el.classList.remove( 'is-copied' ); }, 1200 );
+				clearTimeout( el._elphmcpCopiedTimer );
+				el._elphmcpCopiedTimer = setTimeout( function () { el.classList.remove( 'is-copied' ); }, 1200 );
 			} );
 		} );
 		document.addEventListener( 'keydown', function ( e ) {
-			if ( ( 'Enter' === e.key || ' ' === e.key ) && e.target && e.target.matches && e.target.matches( '[data-aria-copy-text]' ) ) {
+			if ( ( 'Enter' === e.key || ' ' === e.key ) && e.target && e.target.matches && e.target.matches( '[data-elphmcp-copy-text]' ) ) {
 				e.preventDefault();
 				e.target.click();
 			}
@@ -1241,32 +1241,32 @@
 	// Connection tab — client picker helpers
 	// -------------------------------------------------------------------------
 
-	function ariaEscapeHtml( s ) {
+	function elphmcpEscapeHtml( s ) {
 		return String( s ).replace( /[&<>"']/g, function ( c ) {
 			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ];
 		} );
 	}
 
-	function ariaClientById( id ) {
-		var list = ( ariaToolsAdmin.connectionClients || [] );
+	function elphmcpClientById( id ) {
+		var list = ( elphmcpToolsAdmin.connectionClients || [] );
 		for ( var i = 0; i < list.length; i++ ) { if ( list[ i ].id === id ) { return list[ i ]; } }
 		return null;
 	}
 
 	// Per-site MCP server name derived from the domain, so multiple connected sites
-	// don't collide in a client's config (e.g. "aria-sociable-sylvain-z29-zipwp-dev").
-	function ariaServerName() {
+	// don't collide in a client's config (e.g. "elphmcp-sociable-sylvain-z29-zipwp-dev").
+	function elphmcpServerName() {
 		var host = '';
-		try { host = new URL( window.ariaConn.siteUrl || window.ariaConn.endpoint ).hostname; } catch ( e ) { host = ''; }
+		try { host = new URL( window.elphmcpConn.siteUrl || window.elphmcpConn.endpoint ).hostname; } catch ( e ) { host = ''; }
 		host = ( host || '' ).replace( /^www\./, '' ).replace( /[^a-zA-Z0-9]+/g, '-' ).replace( /^-+|-+$/g, '' ).toLowerCase();
-		return host ? ( 'aria-' + host ) : 'aria';
+		return host ? ( 'elphmcp-' + host ) : 'elphmcp';
 	}
 
 	// Build the JSON config object for a given client + json-variant key.
-	function ariaJsonConfig( variant ) {
-		var c = window.ariaConn;
-		var key = ariaServerName();
-		var npx = { command: 'npx', args: [ '-y', '@msrbuilds/aria-proxy@latest' ],
+	function elphmcpJsonConfig( variant ) {
+		var c = window.elphmcpConn;
+		var key = elphmcpServerName();
+		var npx = { command: 'npx', args: [ '-y', '@msrbuilds/elphmcp-proxy@latest' ],
 			env: { WP_URL: c.siteUrl, WP_USERNAME: c.username, WP_APP_PASSWORD: c.appPassword, MCP_PROTOCOL_VERSION: '2024-11-05' } };
 		var http = { type: 'http', url: c.endpoint, headers: { Authorization: 'Basic ' + c.b64 } };
 		var servers = {};
@@ -1283,10 +1283,10 @@
 	// the top-level mcpServers other clients use). openclaw.json almost always
 	// already has other top-level keys, so we emit the "mcp" PROPERTY to merge in
 	// rather than a full { … } object that would clobber the file.
-	function ariaOpenclawConfig( variant ) {
-		var c = window.ariaConn, n = ariaServerName(), server;
+	function elphmcpOpenclawConfig( variant ) {
+		var c = window.elphmcpConn, n = elphmcpServerName(), server;
 		if ( variant === 'npx' ) {
-			server = { command: 'npx', args: [ '-y', '@msrbuilds/aria-proxy@latest' ],
+			server = { command: 'npx', args: [ '-y', '@msrbuilds/elphmcp-proxy@latest' ],
 				env: { WP_URL: c.siteUrl, WP_USERNAME: c.username, WP_APP_PASSWORD: c.appPassword, MCP_PROTOCOL_VERSION: '2024-11-05' } };
 		} else {
 			server = { url: c.endpoint, transport: 'streamable-http', headers: { Authorization: 'Basic ' + c.b64 } };
@@ -1298,13 +1298,13 @@
 
 	// Hermes ~/.hermes/config.yaml — mcp_servers (YAML). Hand-rendered so the output
 	// matches Hermes' documented shape exactly.
-	function ariaHermesConfig( variant ) {
-		var c = window.ariaConn, n = ariaServerName();
+	function elphmcpHermesConfig( variant ) {
+		var c = window.elphmcpConn, n = elphmcpServerName();
 		if ( variant === 'npx' ) {
 			return 'mcp_servers:\n' +
 				'  ' + n + ':\n' +
 				'    command: "npx"\n' +
-				'    args: ["-y", "@msrbuilds/aria-proxy@latest"]\n' +
+				'    args: ["-y", "@msrbuilds/elphmcp-proxy@latest"]\n' +
 				'    env:\n' +
 				'      WP_URL: "' + c.siteUrl + '"\n' +
 				'      WP_USERNAME: "' + c.username + '"\n' +
@@ -1319,8 +1319,8 @@
 	}
 
 	// Codex config.toml — streamable HTTP (expects `http_headers`, an inline table).
-	function ariaTomlConfig() {
-		var c = window.ariaConn, n = ariaServerName();
+	function elphmcpTomlConfig() {
+		var c = window.elphmcpConn, n = elphmcpServerName();
 		return '[mcp_servers.' + n + ']\n' +
 			'url = "' + c.endpoint + '"\n' +
 			'http_headers = { "Authorization" = "Basic ' + c.b64 + '" }';
@@ -1328,11 +1328,11 @@
 
 	// Codex config.toml — Node proxy over stdio (free npx alternative; robust with
 	// clients that struggle with the streamable-HTTP session handshake).
-	function ariaTomlStdioConfig() {
-		var c = window.ariaConn, n = ariaServerName();
+	function elphmcpTomlStdioConfig() {
+		var c = window.elphmcpConn, n = elphmcpServerName();
 		return '[mcp_servers.' + n + ']\n' +
 			'command = "npx"\n' +
-			'args = ["-y", "@msrbuilds/aria-proxy@latest"]\n\n' +
+			'args = ["-y", "@msrbuilds/elphmcp-proxy@latest"]\n\n' +
 			'[mcp_servers.' + n + '.env]\n' +
 			'WP_URL = "' + c.siteUrl + '"\n' +
 			'WP_USERNAME = "' + c.username + '"\n' +
@@ -1341,41 +1341,41 @@
 	}
 
 	// Render one copy/download block.
-	function ariaBlock( title, bodyHtml ) {
+	function elphmcpBlock( title, bodyHtml ) {
 		return '<div class="elementor-mcp-config-card"><div class="elementor-mcp-config-card-header">' +
-			'<span class="elementor-mcp-config-card-title">' + ariaEscapeHtml( title ) + '</span></div>' +
+			'<span class="elementor-mcp-config-card-title">' + elphmcpEscapeHtml( title ) + '</span></div>' +
 			'<div class="elementor-mcp-config-card-body">' + bodyHtml + '</div></div>';
 	}
 
-	function ariaCopyBlock( title, text ) {
-		var id = 'aria-opt-' + Math.abs( ( title + text ).length );
+	function elphmcpCopyBlock( title, text ) {
+		var id = 'elphmcp-opt-' + Math.abs( ( title + text ).length );
 		return '<div class="elementor-mcp-config-card"><div class="elementor-mcp-config-card-header">' +
-			'<span class="elementor-mcp-config-card-title">' + ariaEscapeHtml( title ) + '</span>' +
+			'<span class="elementor-mcp-config-card-title">' + elphmcpEscapeHtml( title ) + '</span>' +
 			'<button type="button" class="button elementor-mcp-copy-btn" data-target="' + id + '">Copy</button></div>' +
-			'<pre><code>' + ariaEscapeHtml( text ) + '</code></pre>' +
-			'<textarea id="' + id + '" class="elementor-mcp-copy-source">' + ariaEscapeHtml( text ) + '</textarea></div>';
+			'<pre><code>' + elphmcpEscapeHtml( text ) + '</code></pre>' +
+			'<textarea id="' + id + '" class="elementor-mcp-copy-source">' + elphmcpEscapeHtml( text ) + '</textarea></div>';
 	}
 
 	// The selected authentication method (falls back to whatever is available).
-	function ariaAuthMethod() {
-		var r = document.querySelector( 'input[name="aria_auth_method"]:checked' );
+	function elphmcpAuthMethod() {
+		var r = document.querySelector( 'input[name="elphmcp_auth_method"]:checked' );
 		if ( r ) { return r.value; }
-		return ( typeof ariaToolsAdmin !== 'undefined' && ariaToolsAdmin.oauthEnabled ) ? 'oauth' : 'app-password';
+		return ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.oauthEnabled ) ? 'oauth' : 'app-password';
 	}
 
 	// --- OAuth setup rendering (no credentials — browser sign-in supplies auth) ---
-	function ariaFill( tpl, name, endpoint ) {
+	function elphmcpFill( tpl, name, endpoint ) {
 		return String( tpl ).replace( /%NAME%/g, name ).replace( /%ENDPOINT%/g, endpoint );
 	}
-	function ariaStep( title, descHtml ) {
-		return '<p class="aria-oauth-step"><strong>' + ariaEscapeHtml( title ) + '</strong></p>' +
-			( descHtml ? '<p class="description aria-oauth-desc">' + descHtml + '</p>' : '' );
+	function elphmcpStep( title, descHtml ) {
+		return '<p class="elphmcp-oauth-step"><strong>' + elphmcpEscapeHtml( title ) + '</strong></p>' +
+			( descHtml ? '<p class="description elphmcp-oauth-desc">' + descHtml + '</p>' : '' );
 	}
-	function ariaSigninText() {
-		return ( typeof ariaToolsAdmin !== 'undefined' && ariaToolsAdmin.oauthSignin ) ||
+	function elphmcpSigninText() {
+		return ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.oauthSignin ) ||
 			'The next time your AI client connects, your browser opens so you can authorize it. Approve to finish connecting.';
 	}
-	function ariaOAuthDeeplink( kind, name, endpoint, label ) {
+	function elphmcpOAuthDeeplink( kind, name, endpoint, label ) {
 		var url = '';
 		if ( kind === 'cursor' ) {
 			url = 'cursor://anysphere.cursor-deeplink/mcp/install?name=' + encodeURIComponent( name ) +
@@ -1385,78 +1385,78 @@
 				encodeURIComponent( name ) + '&connectorUrl=' + encodeURIComponent( endpoint );
 		}
 		if ( ! url ) { return ''; }
-		return '<p><a class="button button-primary aria-oauth-deeplink" href="' + ariaEscapeHtml( url ) + '">' +
-			ariaEscapeHtml( label ) + '</a></p>';
+		return '<p><a class="button button-primary elphmcp-oauth-deeplink" href="' + elphmcpEscapeHtml( url ) + '">' +
+			elphmcpEscapeHtml( label ) + '</a></p>';
 	}
 
-	function ariaRenderOAuth( client ) {
-		var endpoint = ( window.ariaConn && window.ariaConn.endpoint ) || ariaToolsAdmin.mcpEndpoint;
-		var name = ariaServerName();
+	function elphmcpRenderOAuth( client ) {
+		var endpoint = ( window.elphmcpConn && window.elphmcpConn.endpoint ) || elphmcpToolsAdmin.mcpEndpoint;
+		var name = elphmcpServerName();
 		var o = client.oauth;
 		var out = '';
 
 		if ( ! o || typeof o !== 'object' ) {
-			out += ariaCopyBlock( 'a. Add this site as an HTTP MCP server (paste the URL)', endpoint );
-			return out + ariaStep( 'b. Sign in', ariaEscapeHtml( ariaSigninText() ) );
+			out += elphmcpCopyBlock( 'a. Add this site as an HTTP MCP server (paste the URL)', endpoint );
+			return out + elphmcpStep( 'b. Sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
 		}
 
 		if ( o.type === 'cmd' ) {
-			out += ariaStep( 'a. Run this in your terminal' );
-			out += ariaCopyBlock( '', ariaFill( o.cmd, name, endpoint ) );
-			return out + ariaStep( 'b. Sign in', ariaEscapeHtml( ariaSigninText() ) );
+			out += elphmcpStep( 'a. Run this in your terminal' );
+			out += elphmcpCopyBlock( '', elphmcpFill( o.cmd, name, endpoint ) );
+			return out + elphmcpStep( 'b. Sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
 		}
 
 		if ( o.type === 'connector' ) {
-			if ( o.deeplink ) { out += ariaOAuthDeeplink( o.deeplink, name, endpoint, 'Add the connector to ' + ( o.app || 'your client' ) ); }
-			if ( o.note ) { out += '<p class="description">' + ariaEscapeHtml( o.note ) + '</p>'; }
-			out += ariaStep( 'a. Open Connectors', ariaEscapeHtml( 'In ' + ( o.app || 'your client' ) + ', open Settings and go to Connectors.' ) );
-			out += ariaStep( 'b. Add a custom connector — give it this name' );
-			out += ariaCopyBlock( '', name );
-			out += ariaStep( 'c. Enter the server URL', ariaEscapeHtml( 'Paste the URL below and save. Leave the OAuth Client ID and Secret (under Advanced settings) empty, then sign in when the browser opens.' ) );
-			out += ariaCopyBlock( '', endpoint );
+			if ( o.deeplink ) { out += elphmcpOAuthDeeplink( o.deeplink, name, endpoint, 'Add the connector to ' + ( o.app || 'your client' ) ); }
+			if ( o.note ) { out += '<p class="description">' + elphmcpEscapeHtml( o.note ) + '</p>'; }
+			out += elphmcpStep( 'a. Open Connectors', elphmcpEscapeHtml( 'In ' + ( o.app || 'your client' ) + ', open Settings and go to Connectors.' ) );
+			out += elphmcpStep( 'b. Add a custom connector — give it this name' );
+			out += elphmcpCopyBlock( '', name );
+			out += elphmcpStep( 'c. Enter the server URL', elphmcpEscapeHtml( 'Paste the URL below and save. Leave the OAuth Client ID and Secret (under Advanced settings) empty, then sign in when the browser opens.' ) );
+			out += elphmcpCopyBlock( '', endpoint );
 			return out;
 		}
 
 		if ( o.type === 'steps' ) {
 			( o.steps || [] ).forEach( function ( s ) {
 				if ( s.copy ) {
-					out += ariaCopyBlock( s.title || '', ariaFill( s.copy, name, endpoint ) );
+					out += elphmcpCopyBlock( s.title || '', elphmcpFill( s.copy, name, endpoint ) );
 				} else {
-					out += ariaStep( s.title || '', s.desc ? ariaEscapeHtml( ariaFill( s.desc, name, endpoint ) ) : '' );
+					out += elphmcpStep( s.title || '', s.desc ? elphmcpEscapeHtml( elphmcpFill( s.desc, name, endpoint ) ) : '' );
 				}
 			} );
 			return out;
 		}
 
 		if ( o.type === 'config' ) {
-			if ( o.deeplink ) { out += ariaOAuthDeeplink( o.deeplink, name, endpoint, 'One-click install' ); }
+			if ( o.deeplink ) { out += elphmcpOAuthDeeplink( o.deeplink, name, endpoint, 'One-click install' ); }
 			var paths = '';
 			( o.paths || [] ).forEach( function ( p ) {
-				paths += '<code>' + ariaEscapeHtml( p.path ) + '</code> <span class="aria-oauth-path-label">' + ariaEscapeHtml( p.label || '' ) + '</span><br />';
+				paths += '<code>' + elphmcpEscapeHtml( p.path ) + '</code> <span class="elphmcp-oauth-path-label">' + elphmcpEscapeHtml( p.label || '' ) + '</span><br />';
 			} );
-			out += ariaStep( 'a. Open your config', paths );
-			out += ariaStep( 'b. Add this server', ariaEscapeHtml( o.merge_msg || 'If your config file already has content, merge this into it instead of replacing it.' ) );
-			out += ariaCopyBlock( '', ariaFill( o.template, name, endpoint ) );
-			if ( o.note ) { out += '<p class="description">' + ariaEscapeHtml( ariaFill( o.note, name, endpoint ) ) + '</p>'; }
-			return out + ariaStep( 'c. Restart and sign in', ariaEscapeHtml( ariaSigninText() ) );
+			out += elphmcpStep( 'a. Open your config', paths );
+			out += elphmcpStep( 'b. Add this server', elphmcpEscapeHtml( o.merge_msg || 'If your config file already has content, merge this into it instead of replacing it.' ) );
+			out += elphmcpCopyBlock( '', elphmcpFill( o.template, name, endpoint ) );
+			if ( o.note ) { out += '<p class="description">' + elphmcpEscapeHtml( elphmcpFill( o.note, name, endpoint ) ) + '</p>'; }
+			return out + elphmcpStep( 'c. Restart and sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
 		}
 
-		out += ariaCopyBlock( 'a. Connector URL', endpoint );
-		return out + ariaStep( 'b. Sign in', ariaEscapeHtml( ariaSigninText() ) );
+		out += elphmcpCopyBlock( 'a. Connector URL', endpoint );
+		return out + elphmcpStep( 'b. Sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
 	}
 
-	function ariaSelectClient( id ) {
-		var client = ariaClientById( id );
+	function elphmcpSelectClient( id ) {
+		var client = elphmcpClientById( id );
 		if ( ! client ) { return; }
-		if ( ! window.ariaConn ) { window.ariaConn = { endpoint: ariaToolsAdmin.mcpEndpoint }; }
-		window.localStorage.setItem( 'ariaConnClient', id );
+		if ( ! window.elphmcpConn ) { window.elphmcpConn = { endpoint: elphmcpToolsAdmin.mcpEndpoint }; }
+		window.localStorage.setItem( 'elphmcpConnClient', id );
 
 		// toggle card selected state
 		var cards = document.querySelectorAll( '.elementor-mcp-client-card' );
 		for ( var i = 0; i < cards.length; i++ ) {
 			var on = cards[ i ].getAttribute( 'data-client' ) === id;
 			cards[ i ].classList.toggle( 'is-selected', on );
-			cards[ i ].setAttribute( 'aria-selected', on ? 'true' : 'false' );
+			cards[ i ].setAttribute( 'elphmcp-selected', on ? 'true' : 'false' );
 		}
 
 		var heading = document.getElementById( 'elementor-mcp-connect-heading' );
@@ -1466,15 +1466,15 @@
 
 		var html = '';
 		var m = client.methods;
-		var method = ariaAuthMethod();
+		var method = elphmcpAuthMethod();
 
 		if ( method === 'oauth' ) {
 			// OAuth mode: no credentials — connect command + browser sign-in.
-			html = ariaRenderOAuth( client );
-		} else if ( ! window.ariaConn.b64 ) {
+			html = elphmcpRenderOAuth( client );
+		} else if ( ! window.elphmcpConn.b64 ) {
 			// App-password mode needs generated credentials first.
 			html = '<p class="description">' +
-				ariaEscapeHtml( ( ariaToolsAdmin.genFirst || 'Generate your credentials above — the config for %s then appears here.' ).replace( '%s', client.label ) ) +
+				elphmcpEscapeHtml( ( elphmcpToolsAdmin.genFirst || 'Generate your credentials above — the config for %s then appears here.' ).replace( '%s', client.label ) ) +
 				'</p>';
 		} else {
 
@@ -1482,15 +1482,15 @@
 		//    %ENDPOINT%/%B64% are filled with the live, escaped values.
 		if ( client.guide ) {
 			var guide = client.guide
-				.replace( /%NAME%/g, ariaEscapeHtml( ariaServerName() ) )
-				.replace( /%ENDPOINT%/g, ariaEscapeHtml( window.ariaConn.endpoint ) )
-				.replace( /%B64%/g, ariaEscapeHtml( window.ariaConn.b64 ) );
-			html += ariaBlock( client.guide_title || 'Setup guide', guide );
+				.replace( /%NAME%/g, elphmcpEscapeHtml( elphmcpServerName() ) )
+				.replace( /%ENDPOINT%/g, elphmcpEscapeHtml( window.elphmcpConn.endpoint ) )
+				.replace( /%B64%/g, elphmcpEscapeHtml( window.elphmcpConn.b64 ) );
+			html += elphmcpBlock( client.guide_title || 'Setup guide', guide );
 		}
 
 		// 1) Bundle (.mcpb)
 		if ( m.bundle ) {
-			html += ariaBlock( 'One-click bundle (.mcpb)',
+			html += elphmcpBlock( 'One-click bundle (.mcpb)',
 				'<p class="description">Download and double-click to install in Claude Desktop — no config files to edit.</p>' +
 				'<p class="elementor-mcp-mcpb-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> ' +
 				'<strong>Treat this file as a secret.</strong> It embeds your WordPress application password in plaintext, so anyone with the file can access this site. ' +
@@ -1499,28 +1499,28 @@
 		}
 		// 2) CLI command
 		if ( m.cli ) {
-			var cli = m.cli.replace( /%NAME%/g, ariaServerName() ).replace( /%ENDPOINT%/g, window.ariaConn.endpoint ).replace( /%B64%/g, window.ariaConn.b64 );
-			html += ariaCopyBlock( 'Terminal command', cli );
+			var cli = m.cli.replace( /%NAME%/g, elphmcpServerName() ).replace( /%ENDPOINT%/g, window.elphmcpConn.endpoint ).replace( /%B64%/g, window.elphmcpConn.b64 );
+			html += elphmcpCopyBlock( 'Terminal command', cli );
 		}
 		// 3) AI setup prompt
 		if ( m.ai_prompt ) {
-			var prompt = 'Add an MCP server named "' + ariaServerName() + '" at ' + window.ariaConn.endpoint +
-				' using the HTTP transport with header  Authorization: Basic ' + window.ariaConn.b64;
-			html += ariaCopyBlock( 'Ask your AI to set it up (paste into chat)', prompt );
+			var prompt = 'Add an MCP server named "' + elphmcpServerName() + '" at ' + window.elphmcpConn.endpoint +
+				' using the HTTP transport with header  Authorization: Basic ' + window.elphmcpConn.b64;
+			html += elphmcpCopyBlock( 'Ask your AI to set it up (paste into chat)', prompt );
 		}
 		// 4) Manual JSON / TOML
 		( m.json || [] ).forEach( function ( variant ) {
-			if ( variant === 'toml' ) { html += ariaCopyBlock( 'Manual config — direct HTTP (config.toml)', ariaTomlConfig() ); }
-			else if ( variant === 'toml-stdio' ) { html += ariaCopyBlock( 'Manual config — Node proxy / npx (config.toml)', ariaTomlStdioConfig() ); }
-			else if ( variant === 'openclaw-http' ) { html += ariaCopyBlock( 'Manual config — direct HTTP (openclaw.json)', ariaOpenclawConfig( 'http' ) ); }
-			else if ( variant === 'openclaw-npx' ) { html += ariaCopyBlock( 'Manual config — Node proxy / npx (openclaw.json)', ariaOpenclawConfig( 'npx' ) ); }
-			else if ( variant === 'hermes-http' ) { html += ariaCopyBlock( 'Manual config — direct HTTP (config.yaml)', ariaHermesConfig( 'http' ) ); }
-			else if ( variant === 'hermes-npx' ) { html += ariaCopyBlock( 'Manual config — Node proxy / npx (config.yaml)', ariaHermesConfig( 'npx' ) ); }
+			if ( variant === 'toml' ) { html += elphmcpCopyBlock( 'Manual config — direct HTTP (config.toml)', elphmcpTomlConfig() ); }
+			else if ( variant === 'toml-stdio' ) { html += elphmcpCopyBlock( 'Manual config — Node proxy / npx (config.toml)', elphmcpTomlStdioConfig() ); }
+			else if ( variant === 'openclaw-http' ) { html += elphmcpCopyBlock( 'Manual config — direct HTTP (openclaw.json)', elphmcpOpenclawConfig( 'http' ) ); }
+			else if ( variant === 'openclaw-npx' ) { html += elphmcpCopyBlock( 'Manual config — Node proxy / npx (openclaw.json)', elphmcpOpenclawConfig( 'npx' ) ); }
+			else if ( variant === 'hermes-http' ) { html += elphmcpCopyBlock( 'Manual config — direct HTTP (config.yaml)', elphmcpHermesConfig( 'http' ) ); }
+			else if ( variant === 'hermes-npx' ) { html += elphmcpCopyBlock( 'Manual config — Node proxy / npx (config.yaml)', elphmcpHermesConfig( 'npx' ) ); }
 			else {
 				var label = variant === 'npx' ? 'Manual config — Node proxy (npx)'
 					: variant === 'http' ? 'Manual config — direct HTTP'
 					: 'Manual config — npx mcp-remote';
-				html += ariaCopyBlock( label, JSON.stringify( ariaJsonConfig( variant ), null, 4 ) );
+				html += elphmcpCopyBlock( label, JSON.stringify( elphmcpJsonConfig( variant ), null, 4 ) );
 			}
 		} );
 		} // /else (app-password mode with generated credentials)
@@ -1532,8 +1532,8 @@
 		var dl = document.getElementById( 'elementor-mcp-mcpb-download' );
 		if ( dl ) {
 			dl.addEventListener( 'click', function () {
-				document.getElementById( 'elementor-mcp-mcpb-user-id' ).value = window.ariaConn.userId;
-				document.getElementById( 'elementor-mcp-mcpb-app-password' ).value = window.ariaConn.appPassword;
+				document.getElementById( 'elementor-mcp-mcpb-user-id' ).value = window.elphmcpConn.userId;
+				document.getElementById( 'elementor-mcp-mcpb-app-password' ).value = window.elphmcpConn.appPassword;
 				document.getElementById( 'elementor-mcp-mcpb-form' ).submit();
 			} );
 		}
@@ -1542,7 +1542,7 @@
 	// Delegate card clicks.
 	document.addEventListener( 'click', function ( e ) {
 		var card = e.target.closest ? e.target.closest( '.elementor-mcp-client-card' ) : null;
-		if ( card ) { ariaSelectClient( card.getAttribute( 'data-client' ) ); }
+		if ( card ) { elphmcpSelectClient( card.getAttribute( 'data-client' ) ); }
 	} );
 
 	// Context page: char/token counter, starter template, live preview.
@@ -1551,11 +1551,11 @@
 		if ( ! ta ) { return; }
 		var counter = document.getElementById( 'elementor-mcp-context-counter' );
 		var preview = document.getElementById( 'elementor-mcp-context-preview' );
-		var toggle  = document.querySelector( 'input[name="aria_site_context_enabled"]' );
+		var toggle  = document.querySelector( 'input[name="elphmcp_site_context_enabled"]' );
 		var tplBtn  = document.getElementById( 'elementor-mcp-context-template' );
 		var max     = parseInt( ta.getAttribute( 'maxlength' ) || '20000', 10 );
-		var base    = ( ariaToolsAdmin && ariaToolsAdmin.siteContextBase ) || '';
-		var delim   = ( ariaToolsAdmin && ariaToolsAdmin.siteContextDelimiter ) || '\n\n## Site context\n\n';
+		var base    = ( elphmcpToolsAdmin && elphmcpToolsAdmin.siteContextBase ) || '';
+		var delim   = ( elphmcpToolsAdmin && elphmcpToolsAdmin.siteContextDelimiter ) || '\n\n## Site context\n\n';
 
 		function refresh() {
 			var len = ta.value.length;
@@ -1576,7 +1576,7 @@
 		if ( tplBtn ) {
 			tplBtn.addEventListener( 'click', function () {
 				if ( ta.value.trim() && ! window.confirm( 'Replace the current context with the starter template?' ) ) { return; }
-				ta.value = ariaContextTemplate();
+				ta.value = elphmcpContextTemplate();
 				refresh();
 				ta.focus();
 			} );
@@ -1584,7 +1584,7 @@
 		refresh();
 	}
 
-	function ariaContextTemplate() {
+	function elphmcpContextTemplate() {
 		return [
 			'# About this site',
 			'',
@@ -1615,11 +1615,11 @@
 	 * nav fits. The active tab is scrolled into view on load.
 	 */
 	function initNavArrows() {
-		var wrap = document.querySelector( '.aria-appnav-wrap' );
+		var wrap = document.querySelector( '.elphmcp-appnav-wrap' );
 		if ( ! wrap ) { return; }
-		var nav  = wrap.querySelector( '.aria-appnav' );
-		var prev = wrap.querySelector( '.aria-appnav-arrow--prev' );
-		var next = wrap.querySelector( '.aria-appnav-arrow--next' );
+		var nav  = wrap.querySelector( '.elphmcp-appnav' );
+		var prev = wrap.querySelector( '.elphmcp-appnav-arrow--prev' );
+		var next = wrap.querySelector( '.elphmcp-appnav-arrow--next' );
 		if ( ! nav || ! prev || ! next ) { return; }
 
 		function update() {
@@ -1639,7 +1639,7 @@
 		window.addEventListener( 'resize', update );
 
 		// Bring the active tab into view (in case it's off-screen on a narrow window).
-		var active = nav.querySelector( '.aria-appnav-item.is-active' );
+		var active = nav.querySelector( '.elphmcp-appnav-item.is-active' );
 		if ( active && active.scrollIntoView ) {
 			active.scrollIntoView( { inline: 'center', block: 'nearest' } );
 		}

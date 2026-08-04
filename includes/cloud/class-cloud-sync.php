@@ -1,24 +1,24 @@
 <?php
 /**
- * Aria Cloud sync: push/pull sandbox artifact bundles + config via the Cloud API.
+ * ELPHMCP Cloud sync: push/pull sandbox artifact bundles + config via the Cloud API.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Cloud_Sync {
+class ELPHMCP_Cloud_Sync {
 	/**
-	 * @return Aria_Sandbox_Cloud_Abilities
+	 * @return ELPHMCP_Sandbox_Cloud_Abilities
 	 */
-	private static function abilities(): Aria_Sandbox_Cloud_Abilities {
-		return new Aria_Sandbox_Cloud_Abilities();
+	private static function abilities(): ELPHMCP_Sandbox_Cloud_Abilities {
+		return new ELPHMCP_Sandbox_Cloud_Abilities();
 	}
 
 	private static function not_connected(): \WP_Error {
-		return new \WP_Error( 'not_connected', __( 'This site is not connected to Aria Cloud.', 'aria' ) );
+		return new \WP_Error( 'not_connected', __( 'This site is not connected to ELPHMCP Cloud.', 'elphmcp' ) );
 	}
 
 	/**
@@ -27,7 +27,7 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function status() {
-		return Aria_Cloud_Client::get( '/api/cloud/v1/me' );
+		return ELPHMCP_Cloud_Client::get( '/api/cloud/v1/me' );
 	}
 
 	/**
@@ -38,7 +38,7 @@ class Aria_Cloud_Sync {
 	 */
 	public static function list_remote( string $kind = '' ) {
 		$path = '/api/cloud/v1/artifacts' . ( '' !== $kind ? '?kind=' . rawurlencode( $kind ) : '' );
-		return Aria_Cloud_Client::get( $path );
+		return ELPHMCP_Cloud_Client::get( $path );
 	}
 
 	/**
@@ -49,24 +49,24 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function backup( string $kind, int $id ) {
-		if ( ! Aria_Cloud::is_connected() ) {
+		if ( ! ELPHMCP_Cloud::is_connected() ) {
 			return self::not_connected();
 		}
 		$art = self::abilities()->resolve_artifact( $kind );
 		if ( ! $art ) {
-			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'aria' ) );
+			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'elphmcp' ) );
 		}
 		$bundle = $art->to_bundle( $id );
 		if ( is_wp_error( $bundle ) ) {
 			return $bundle;
 		}
-		return Aria_Cloud_Client::put(
+		return ELPHMCP_Cloud_Client::put(
 			'/api/cloud/v1/artifacts',
 			array(
 				'artifact_uuid'    => (string) ( $bundle['uuid'] ?? '' ),
 				'kind'             => (string) ( $bundle['kind'] ?? $kind ),
 				'title'            => (string) ( $bundle['meta']['title'] ?? '' ),
-				'origin_site_uuid' => Aria_Cloud::site_uuid(),
+				'origin_site_uuid' => ELPHMCP_Cloud::site_uuid(),
 				'bundle'           => (string) wp_json_encode( $bundle ),
 				'checksum'         => (string) ( $bundle['checksum'] ?? '' ),
 			)
@@ -81,20 +81,20 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function pull( string $artifact_uuid, string $kind = '' ) {
-		if ( ! Aria_Cloud::is_connected() ) {
+		if ( ! ELPHMCP_Cloud::is_connected() ) {
 			return self::not_connected();
 		}
-		$res = Aria_Cloud_Client::get( '/api/cloud/v1/artifacts/' . rawurlencode( $artifact_uuid ) );
+		$res = ELPHMCP_Cloud_Client::get( '/api/cloud/v1/artifacts/' . rawurlencode( $artifact_uuid ) );
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
 		$bundle = json_decode( (string) ( $res['bundle'] ?? '' ), true );
 		if ( ! is_array( $bundle ) ) {
-			return new \WP_Error( 'bad_bundle', __( 'The cloud artifact could not be read.', 'aria' ) );
+			return new \WP_Error( 'bad_bundle', __( 'The cloud artifact could not be read.', 'elphmcp' ) );
 		}
 		$art = self::abilities()->resolve_artifact( '' !== $kind ? $kind : (string) ( $bundle['kind'] ?? '' ) );
 		if ( ! $art ) {
-			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'aria' ) );
+			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'elphmcp' ) );
 		}
 		$new_id = $art->apply_bundle( $bundle );
 		return is_wp_error( $new_id ) ? $new_id : array( 'id' => (int) $new_id );
@@ -108,12 +108,12 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function push_config( string $type, array $data ) {
-		if ( ! Aria_Cloud::is_connected() ) {
+		if ( ! ELPHMCP_Cloud::is_connected() ) {
 			return self::not_connected();
 		}
-		return Aria_Cloud_Client::put(
+		return ELPHMCP_Cloud_Client::put(
 			'/api/cloud/v1/config/' . rawurlencode( $type ),
-			array( 'scope' => 'site', 'site_uuid' => Aria_Cloud::site_uuid(), 'data' => (string) wp_json_encode( $data ) )
+			array( 'scope' => 'site', 'site_uuid' => ELPHMCP_Cloud::site_uuid(), 'data' => (string) wp_json_encode( $data ) )
 		);
 	}
 
@@ -124,8 +124,8 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function pull_config( string $type ) {
-		return Aria_Cloud_Client::get(
-			'/api/cloud/v1/config/' . rawurlencode( $type ) . '?site_uuid=' . rawurlencode( Aria_Cloud::site_uuid() )
+		return ELPHMCP_Cloud_Client::get(
+			'/api/cloud/v1/config/' . rawurlencode( $type ) . '?site_uuid=' . rawurlencode( ELPHMCP_Cloud::site_uuid() )
 		);
 	}
 
@@ -137,7 +137,7 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function marketplace_list( string $category = '' ) {
-		return Aria_Cloud_Client::get(
+		return ELPHMCP_Cloud_Client::get(
 			'/api/cloud/v1/marketplace' . ( '' !== $category ? '?category=' . rawurlencode( $category ) : '' )
 		);
 	}
@@ -160,7 +160,7 @@ class Aria_Cloud_Sync {
 		if ( '' === $uuid ) {
 			return '';
 		}
-		return trailingslashit( Aria_Cloud::base_url() ) . 'account/marketplace/submit?artifact=' . rawurlencode( $uuid );
+		return trailingslashit( ELPHMCP_Cloud::base_url() ) . 'account/marketplace/submit?artifact=' . rawurlencode( $uuid );
 	}
 
 	/**
@@ -174,10 +174,10 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function marketplace_publish( string $artifact_uuid, string $title, string $summary = '', string $category = '' ) {
-		if ( ! Aria_Cloud::is_connected() ) {
+		if ( ! ELPHMCP_Cloud::is_connected() ) {
 			return self::not_connected();
 		}
-		return Aria_Cloud_Client::put(
+		return ELPHMCP_Cloud_Client::put(
 			'/api/cloud/v1/marketplace',
 			array( 'artifact_uuid' => $artifact_uuid, 'title' => $title, 'summary' => $summary, 'category' => $category )
 		);
@@ -190,24 +190,24 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function marketplace_install( string $slug ) {
-		if ( ! Aria_Cloud::is_connected() ) {
+		if ( ! ELPHMCP_Cloud::is_connected() ) {
 			return self::not_connected();
 		}
-		$res = Aria_Cloud_Client::request(
+		$res = ELPHMCP_Cloud_Client::request(
 			'POST',
 			'/api/cloud/v1/marketplace/' . rawurlencode( $slug ) . '/install',
-			array( 'site_uuid' => Aria_Cloud::site_uuid() )
+			array( 'site_uuid' => ELPHMCP_Cloud::site_uuid() )
 		);
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
 		$bundle = json_decode( (string) ( $res['bundle'] ?? '' ), true );
 		if ( ! is_array( $bundle ) ) {
-			return new \WP_Error( 'bad_bundle', __( 'The listing bundle could not be read.', 'aria' ) );
+			return new \WP_Error( 'bad_bundle', __( 'The listing bundle could not be read.', 'elphmcp' ) );
 		}
 		$art = self::abilities()->resolve_artifact( (string) ( $res['kind'] ?? $bundle['kind'] ?? '' ) );
 		if ( ! $art ) {
-			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'aria' ) );
+			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'elphmcp' ) );
 		}
 		$new_id = $art->apply_bundle( $bundle );
 		return is_wp_error( $new_id ) ? $new_id : array( 'id' => (int) $new_id );
@@ -222,18 +222,18 @@ class Aria_Cloud_Sync {
 	 * @return array|\WP_Error
 	 */
 	public static function marketplace_state( string $kind, int $id ) {
-		if ( ! Aria_Cloud::is_connected() ) {
+		if ( ! ELPHMCP_Cloud::is_connected() ) {
 			return self::not_connected();
 		}
 		$art = self::abilities()->resolve_artifact( $kind );
 		if ( ! $art ) {
-			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'aria' ) );
+			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'elphmcp' ) );
 		}
 		$uuid = (string) $art->uuid( $id );
 		if ( '' === $uuid ) {
-			return new \WP_Error( 'no_uuid', __( 'Artifact has no cloud id yet.', 'aria' ) );
+			return new \WP_Error( 'no_uuid', __( 'Artifact has no cloud id yet.', 'elphmcp' ) );
 		}
-		return Aria_Cloud_Client::get( '/api/cloud/v1/marketplace/state?artifact_uuid=' . rawurlencode( $uuid ) );
+		return ELPHMCP_Cloud_Client::get( '/api/cloud/v1/marketplace/state?artifact_uuid=' . rawurlencode( $uuid ) );
 	}
 
 	/**
@@ -253,9 +253,9 @@ class Aria_Cloud_Sync {
 		}
 		$art = self::abilities()->resolve_artifact( $kind );
 		if ( ! $art ) {
-			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'aria' ) );
+			return new \WP_Error( 'unknown_kind', __( 'Unknown artifact kind.', 'elphmcp' ) );
 		}
-		return Aria_Cloud_Client::request(
+		return ELPHMCP_Cloud_Client::request(
 			'POST',
 			'/api/cloud/v1/marketplace/update',
 			array( 'artifact_uuid' => (string) $art->uuid( $id ), 'changelog' => $changelog )
@@ -269,6 +269,6 @@ class Aria_Cloud_Sync {
 	 * @return string
 	 */
 	public static function marketplace_view_url( string $slug ): string {
-		return trailingslashit( Aria_Cloud::base_url() ) . 'marketplace/' . rawurlencode( $slug );
+		return trailingslashit( ELPHMCP_Cloud::base_url() ) . 'marketplace/' . rawurlencode( $slug );
 	}
 }

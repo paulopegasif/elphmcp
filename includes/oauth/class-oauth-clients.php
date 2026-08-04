@@ -4,7 +4,7 @@
  * public `client_id` (no secret; they use PKCE). Open registration, as the spec
  * expects, but the redirect URIs are validated (https, or http loopback only).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.1
  */
 
@@ -17,14 +17,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.1
  */
-class Aria_OAuth_Clients {
+class ELPHMCP_OAuth_Clients {
 
 	/**
 	 * Register the REST route.
 	 */
 	public static function register_routes(): void {
 		register_rest_route(
-			Aria_OAuth_Server::REST_NAMESPACE,
+			ELPHMCP_OAuth_Server::REST_NAMESPACE,
 			'/register',
 			array(
 				'methods'             => 'POST',
@@ -57,7 +57,7 @@ class Aria_OAuth_Clients {
 			);
 		}
 
-		$client = Aria_OAuth_Store::create_client(
+		$client = ELPHMCP_OAuth_Store::create_client(
 			$result['client_name'],
 			$result['redirect_uris'],
 			get_current_user_id()

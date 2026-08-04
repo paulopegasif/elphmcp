@@ -9,7 +9,7 @@
  * job-site images already in their library). Backed by a direct WP_Query on
  * attachments — no HTTP round-trip.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   2.0.2
  * @link    https://github.com/msrbuilds/elementor-mcp/issues/25
  */
@@ -23,12 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 2.0.2
  */
-class Aria_Media_Library_Abilities {
+class ELPHMCP_Media_Library_Abilities {
 
 	/**
 	 * The data access layer.
 	 *
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
@@ -37,9 +37,9 @@ class Aria_Media_Library_Abilities {
 	 *
 	 * @since 2.0.2
 	 *
-	 * @param Aria_Data $data The data access layer.
+	 * @param ELPHMCP_Data $data The data access layer.
 	 */
-	public function __construct( Aria_Data $data ) {
+	public function __construct( ELPHMCP_Data $data ) {
 		$this->data = $data;
 	}
 
@@ -52,10 +52,10 @@ class Aria_Media_Library_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/list-media',
-			'aria/get-media',
-			'aria/update-media',
-			'aria/delete-media',
+			'elphmcp/list-media',
+			'elphmcp/get-media',
+			'elphmcp/update-media',
+			'elphmcp/delete-media',
 		);
 	}
 
@@ -89,12 +89,12 @@ class Aria_Media_Library_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_list_media(): void {
-		aria_register_ability(
-			'aria/list-media',
+		elphmcp_register_ability(
+			'elphmcp/list-media',
 			array(
-				'label'               => __( 'List Media', 'aria' ),
-				'description'         => __( 'Lists and searches images already in the WordPress Media Library. Use this to find a site\'s own uploaded photos (e.g. a client\'s product or job-site images) before reaching for stock photos. The optional "search" matches the title, alt text, caption, and description. Returns attachment IDs and URLs you can pass straight to add-free-widget.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Media', 'elphmcp' ),
+				'description'         => __( 'Lists and searches images already in the WordPress Media Library. Use this to find a site\'s own uploaded photos (e.g. a client\'s product or job-site images) before reaching for stock photos. The optional "search" matches the title, alt text, caption, and description. Returns attachment IDs and URLs you can pass straight to add-free-widget.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_media' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -102,29 +102,29 @@ class Aria_Media_Library_Abilities {
 					'properties' => array(
 						'search'    => array(
 							'type'        => 'string',
-							'description' => __( 'Keyword to match against the attachment title, alt text, caption, and description. Omit to list everything.', 'aria' ),
+							'description' => __( 'Keyword to match against the attachment title, alt text, caption, and description. Omit to list everything.', 'elphmcp' ),
 						),
 						'mime_type' => array(
 							'type'        => 'string',
-							'description' => __( 'MIME type filter. Accepts a top-level type ("image") or a specific type ("image/jpeg", "image/png"). Use "any" for all media types. Default: image.', 'aria' ),
+							'description' => __( 'MIME type filter. Accepts a top-level type ("image") or a specific type ("image/jpeg", "image/png"). Use "any" for all media types. Default: image.', 'elphmcp' ),
 						),
 						'page'      => array(
 							'type'        => 'integer',
-							'description' => __( 'Page number (1-based). Default: 1.', 'aria' ),
+							'description' => __( 'Page number (1-based). Default: 1.', 'elphmcp' ),
 						),
 						'per_page'  => array(
 							'type'        => 'integer',
-							'description' => __( 'Results per page (1-100). Default: 20.', 'aria' ),
+							'description' => __( 'Results per page (1-100). Default: 20.', 'elphmcp' ),
 						),
 						'orderby'   => array(
 							'type'        => 'string',
 							'enum'        => array( 'date', 'title' ),
-							'description' => __( 'Sort field. Default: date (newest first).', 'aria' ),
+							'description' => __( 'Sort field. Default: date (newest first).', 'elphmcp' ),
 						),
 						'order'     => array(
 							'type'        => 'string',
 							'enum'        => array( 'desc', 'asc' ),
-							'description' => __( 'Sort direction. Default: desc.', 'aria' ),
+							'description' => __( 'Sort direction. Default: desc.', 'elphmcp' ),
 						),
 					),
 				),
@@ -296,14 +296,14 @@ class Aria_Media_Library_Abilities {
 	private function resolve_attachment( $raw ) {
 		$id = absint( $raw );
 		if ( ! $id ) {
-			return new \WP_Error( 'missing_params', __( 'An attachment "id" is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'An attachment "id" is required.', 'elphmcp' ) );
 		}
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return new \WP_Error( 'attachment_not_found', __( 'Attachment not found.', 'aria' ) );
+			return new \WP_Error( 'attachment_not_found', __( 'Attachment not found.', 'elphmcp' ) );
 		}
 		if ( 'attachment' !== ( $post->post_type ?? '' ) ) {
-			return new \WP_Error( 'not_an_attachment', __( 'That ID is not a media attachment.', 'aria' ) );
+			return new \WP_Error( 'not_an_attachment', __( 'That ID is not a media attachment.', 'elphmcp' ) );
 		}
 		return $post;
 	}
@@ -313,17 +313,17 @@ class Aria_Media_Library_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_get_media(): void {
-		aria_register_ability(
-			'aria/get-media',
+		elphmcp_register_ability(
+			'elphmcp/get-media',
 			array(
-				'label'               => __( 'Get Media', 'aria' ),
-				'description'         => __( 'Returns full detail for one Media Library attachment: title, URL, every registered image size (url + dimensions), mime type, filesize, alt text, caption, description, and raw attachment metadata. The single-item complement to list-media.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Media', 'elphmcp' ),
+				'description'         => __( 'Returns full detail for one Media Library attachment: title, URL, every registered image size (url + dimensions), mime type, filesize, alt text, caption, description, and raw attachment metadata. The single-item complement to list-media.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_media' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'id' => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'aria' ) ) ),
+					'properties' => array( 'id' => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'elphmcp' ) ) ),
 					'required'   => array( 'id' ),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array(
@@ -397,20 +397,20 @@ class Aria_Media_Library_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update_media(): void {
-		aria_register_ability(
-			'aria/update-media',
+		elphmcp_register_ability(
+			'elphmcp/update-media',
 			array(
-				'label'               => __( 'Update Media', 'aria' ),
-				'description'         => __( 'Updates an existing attachment\'s metadata: title, alt text, caption, and/or description. Only the fields you pass change. Great for fixing missing alt text (accessibility/SEO) on images already in the library.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Media', 'elphmcp' ),
+				'description'         => __( 'Updates an existing attachment\'s metadata: title, alt text, caption, and/or description. Only the fields you pass change. Great for fixing missing alt text (accessibility/SEO) on images already in the library.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_media' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'          => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'aria' ) ),
+						'id'          => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'elphmcp' ) ),
 						'title'       => array( 'type' => 'string' ),
-						'alt'         => array( 'type' => 'string', 'description' => __( 'Alt text (accessibility).', 'aria' ) ),
+						'alt'         => array( 'type' => 'string', 'description' => __( 'Alt text (accessibility).', 'elphmcp' ) ),
 						'caption'     => array( 'type' => 'string' ),
 						'description' => array( 'type' => 'string' ),
 					),
@@ -482,20 +482,20 @@ class Aria_Media_Library_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_delete_media(): void {
-		aria_register_ability(
-			'aria/delete-media',
+		elphmcp_register_ability(
+			'elphmcp/delete-media',
 			array(
-				'label'               => __( 'Delete Media', 'aria' ),
-				'description'         => __( 'Deletes a Media Library attachment. DESTRUCTIVE and effectively permanent, WordPress bypasses Trash for media unless MEDIA_TRASH is defined. Requires confirm:true. Pass force:true to skip Trash even when MEDIA_TRASH is on.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete Media', 'elphmcp' ),
+				'description'         => __( 'Deletes a Media Library attachment. DESTRUCTIVE and effectively permanent, WordPress bypasses Trash for media unless MEDIA_TRASH is defined. Requires confirm:true. Pass force:true to skip Trash even when MEDIA_TRASH is on.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete_media' ),
 				'permission_callback' => array( $this, 'check_delete_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'      => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'aria' ) ),
-						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to proceed (acknowledges permanent deletion).', 'aria' ) ),
-						'force'   => array( 'type' => 'boolean', 'description' => __( 'Skip Trash even when MEDIA_TRASH is defined. Default: false.', 'aria' ) ),
+						'id'      => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'elphmcp' ) ),
+						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to proceed (acknowledges permanent deletion).', 'elphmcp' ) ),
+						'force'   => array( 'type' => 'boolean', 'description' => __( 'Skip Trash even when MEDIA_TRASH is defined. Default: false.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'id', 'confirm' ),
 				),
@@ -518,7 +518,7 @@ class Aria_Media_Library_Abilities {
 			return $post;
 		}
 		if ( true !== ( $input['confirm'] ?? null ) ) {
-			return new \WP_Error( 'confirmation_required', __( 'Deleting media is permanent on most sites (WordPress bypasses Trash unless MEDIA_TRASH is defined). Pass confirm:true to proceed.', 'aria' ) );
+			return new \WP_Error( 'confirmation_required', __( 'Deleting media is permanent on most sites (WordPress bypasses Trash unless MEDIA_TRASH is defined). Pass confirm:true to proceed.', 'elphmcp' ) );
 		}
 		$id      = (int) $post->ID;
 		$force   = ! empty( $input['force'] );

@@ -10,7 +10,7 @@
  *
  * Modeled on sandbox/widgets.php (same markup/JS pattern, widget → block).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.7.0
  */
 
@@ -18,26 +18,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$aria_bb_pro = class_exists( 'Aria_Block_Store' ) && Aria_Block_Store::user_has_access();
-$aria_bb_url = function_exists( 'aria_upgrade_url' ) ? aria_upgrade_url() : '#';
+$elphmcp_bb_pro = class_exists( 'ELPHMCP_Block_Store' ) && ELPHMCP_Block_Store::user_has_access();
+$elphmcp_bb_url = function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : '#';
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice render after a redirect, no state change.
-$aria_bb_imported = isset( $_GET['imported'] ) ? sanitize_text_field( wp_unslash( $_GET['imported'] ) ) : '';
+$elphmcp_bb_imported = isset( $_GET['imported'] ) ? sanitize_text_field( wp_unslash( $_GET['imported'] ) ) : '';
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice render after a redirect, no state change.
-$aria_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp_unslash( $_GET['import_error'] ) ) : '';
+$elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp_unslash( $_GET['import_error'] ) ) : '';
 ?>
 
-<p class="aria-sandbox-back">
-	<a href="<?php echo esc_url( menu_page_url( 'aria-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
+<p class="elphmcp-sandbox-back">
+	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
 		<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
-		<?php esc_html_e( 'Back to Sandbox', 'aria' ); ?>
+		<?php esc_html_e( 'Back to Sandbox', 'elphmcp' ); ?>
 	</a>
 </p>
 
-<?php if ( '1' === $aria_bb_imported ) : ?>
-	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft block.', 'aria' ); ?></p></div>
-<?php elseif ( '' !== $aria_bb_import_error ) : ?>
-	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $aria_bb_import_error ); ?></p></div>
+<?php if ( '1' === $elphmcp_bb_imported ) : ?>
+	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft block.', 'elphmcp' ); ?></p></div>
+<?php elseif ( '' !== $elphmcp_bb_import_error ) : ?>
+	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $elphmcp_bb_import_error ); ?></p></div>
 <?php endif; ?>
 
 <div class="elementor-mcp-widget-builder">
@@ -46,119 +46,119 @@ $aria_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp
 		<div class="elementor-mcp-pro-prompts-header">
 			<div class="elementor-mcp-pro-prompts-heading">
 				<h2>
-					<?php esc_html_e( 'Blocks', 'aria' ); ?>
+					<?php esc_html_e( 'Blocks', 'elphmcp' ); ?>
 					<span class="elementor-mcp-badge elementor-mcp-badge--pro">PRO</span>
 				</h2>
 				<p class="description">
-					<?php esc_html_e( 'Custom Gutenberg blocks your AI agent generated through the MCP tools, starting from a structured spec. Everything lives in an isolated sandbox under wp-content/aria-sandbox, never in your theme, core, or other plugins. Active blocks appear in the block editor inserter under "Aria Custom".', 'aria' ); ?>
+					<?php esc_html_e( 'Custom Gutenberg blocks your AI agent generated through the MCP tools, starting from a structured spec. Everything lives in an isolated sandbox under wp-content/elphmcp-sandbox, never in your theme, core, or other plugins. Active blocks appear in the block editor inserter under "ELPHMCP Custom".', 'elphmcp' ); ?>
 				</p>
 			</div>
 		</div>
 
-		<?php if ( ! $aria_bb_pro ) : ?>
+		<?php if ( ! $elphmcp_bb_pro ) : ?>
 
 			<div class="elementor-mcp-pro-cta">
 				<p>
-					<?php esc_html_e( 'Custom Blocks is a Pro feature. Upgrade to let AI agents design and ship custom Gutenberg blocks in an isolated sandbox.', 'aria' ); ?>
+					<?php esc_html_e( 'Custom Blocks is a Pro feature. Upgrade to let AI agents design and ship custom Gutenberg blocks in an isolated sandbox.', 'elphmcp' ); ?>
 				</p>
-				<a class="button button-primary" href="<?php echo esc_url( $aria_bb_url ); ?>" target="_blank" rel="noopener">
-					<?php esc_html_e( 'Upgrade to Pro', 'aria' ); ?>
+				<a class="button button-primary" href="<?php echo esc_url( $elphmcp_bb_url ); ?>" target="_blank" rel="noopener">
+					<?php esc_html_e( 'Upgrade to Pro', 'elphmcp' ); ?>
 				</a>
 			</div>
 
 		<?php else : ?>
 
-			<?php $aria_bb_list = Aria_Block_Store::instance()->list_blocks( 'any' ); ?>
+			<?php $elphmcp_bb_list = ELPHMCP_Block_Store::instance()->list_blocks( 'any' ); ?>
 
 			<div class="notice notice-warning inline" style="margin: 12px 0;">
 				<p>
-					<strong><?php esc_html_e( 'Heads up:', 'aria' ); ?></strong>
-					<?php esc_html_e( 'These blocks are compiled by this plugin from an AI-supplied spec (the AI never writes raw PHP or JS). Output is escaped by control type. You can deactivate or delete any block here at any time.', 'aria' ); ?>
+					<strong><?php esc_html_e( 'Heads up:', 'elphmcp' ); ?></strong>
+					<?php esc_html_e( 'These blocks are compiled by this plugin from an AI-supplied spec (the AI never writes raw PHP or JS). Output is escaped by control type. You can deactivate or delete any block here at any time.', 'elphmcp' ); ?>
 				</p>
 			</div>
 
 			<details style="margin: 14px 0;">
-				<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'aria' ); ?></summary>
+				<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'elphmcp' ); ?></summary>
 				<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 12px;">
-					<?php wp_nonce_field( Aria_Admin::NONCE_SANDBOX_BUNDLE ); ?>
-					<input type="hidden" name="action" value="<?php echo esc_attr( Aria_Admin::ACTION_IMPORT_ARTIFACT ); ?>" />
+					<?php wp_nonce_field( ELPHMCP_Admin::NONCE_SANDBOX_BUNDLE ); ?>
+					<input type="hidden" name="action" value="<?php echo esc_attr( ELPHMCP_Admin::ACTION_IMPORT_ARTIFACT ); ?>" />
 					<p>
 						<input type="file" name="bundle" accept="application/json,.json" required />
-						<button type="submit" class="button button-primary"><?php esc_html_e( 'Import bundle', 'aria' ); ?></button>
+						<button type="submit" class="button button-primary"><?php esc_html_e( 'Import bundle', 'elphmcp' ); ?></button>
 					</p>
-					<p class="description"><?php esc_html_e( 'Import a .json bundle exported from another site (or from Export below). Imports always land as a new inactive draft.', 'aria' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Import a .json bundle exported from another site (or from Export below). Imports always land as a new inactive draft.', 'elphmcp' ); ?></p>
 				</form>
 			</details>
 
-			<?php if ( empty( $aria_bb_list ) ) : ?>
+			<?php if ( empty( $elphmcp_bb_list ) ) : ?>
 
 				<p class="description" style="margin-top: 16px;">
-					<?php esc_html_e( 'No custom blocks yet. Ask your AI agent to create one with the create-custom-block tool.', 'aria' ); ?>
+					<?php esc_html_e( 'No custom blocks yet. Ask your AI agent to create one with the create-custom-block tool.', 'elphmcp' ); ?>
 				</p>
 
 			<?php else : ?>
 
-				<table class="widefat striped elementor-mcp-blocks-table" data-nonce="<?php echo esc_attr( wp_create_nonce( 'aria_blocks' ) ); ?>" style="margin-top: 16px;">
+				<table class="widefat striped elementor-mcp-blocks-table" data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_blocks' ) ); ?>" style="margin-top: 16px;">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( 'Block', 'aria' ); ?></th>
-							<th><?php esc_html_e( 'Machine name', 'aria' ); ?></th>
-							<th><?php esc_html_e( 'Status', 'aria' ); ?></th>
-							<th><?php esc_html_e( 'Actions', 'aria' ); ?></th>
+							<th><?php esc_html_e( 'Block', 'elphmcp' ); ?></th>
+							<th><?php esc_html_e( 'Machine name', 'elphmcp' ); ?></th>
+							<th><?php esc_html_e( 'Status', 'elphmcp' ); ?></th>
+							<th><?php esc_html_e( 'Actions', 'elphmcp' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ( $aria_bb_list as $aria_b ) :
-							$aria_bid    = (int) $aria_b['block_id'];
-							$aria_active = ( 'active' === $aria_b['status'] );
-							$aria_bcode  = "// block.json\n" . Aria_Block_Store::instance()->get_asset( $aria_bid, 'block.json' )
-								. "\n\n// render.php\n" . Aria_Block_Store::instance()->get_asset( $aria_bid, 'render.php' );
+						<?php foreach ( $elphmcp_bb_list as $elphmcp_b ) :
+							$elphmcp_bid    = (int) $elphmcp_b['block_id'];
+							$elphmcp_active = ( 'active' === $elphmcp_b['status'] );
+							$elphmcp_bcode  = "// block.json\n" . ELPHMCP_Block_Store::instance()->get_asset( $elphmcp_bid, 'block.json' )
+								. "\n\n// render.php\n" . ELPHMCP_Block_Store::instance()->get_asset( $elphmcp_bid, 'render.php' );
 							?>
-							<tr data-block-id="<?php echo esc_attr( (string) $aria_bid ); ?>">
+							<tr data-block-id="<?php echo esc_attr( (string) $elphmcp_bid ); ?>">
 								<td>
-									<strong><?php echo esc_html( $aria_b['title'] ); ?></strong>
-									<?php if ( ! empty( $aria_b['last_error'] ) ) : ?>
+									<strong><?php echo esc_html( $elphmcp_b['title'] ); ?></strong>
+									<?php if ( ! empty( $elphmcp_b['last_error'] ) ) : ?>
 										<br /><span style="color:#b32d2e;font-size:12px;">
 											<?php
 											printf(
 												/* translators: %s: error message */
-												esc_html__( 'Auto-deactivated after an error: %s', 'aria' ),
-												esc_html( $aria_b['last_error'] )
+												esc_html__( 'Auto-deactivated after an error: %s', 'elphmcp' ),
+												esc_html( $elphmcp_b['last_error'] )
 											);
 											?>
 										</span>
 									<?php endif; ?>
 								</td>
-								<td><code><?php echo esc_html( $aria_b['block_name'] ); ?></code></td>
+								<td><code><?php echo esc_html( $elphmcp_b['block_name'] ); ?></code></td>
 								<td>
-									<span class="elementor-mcp-badge <?php echo esc_attr( $aria_active ? 'elementor-mcp-badge--pro' : '' ); ?>">
-										<?php echo $aria_active ? esc_html__( 'Active', 'aria' ) : esc_html__( 'Inactive', 'aria' ); ?>
+									<span class="elementor-mcp-badge <?php echo esc_attr( $elphmcp_active ? 'elementor-mcp-badge--pro' : '' ); ?>">
+										<?php echo $elphmcp_active ? esc_html__( 'Active', 'elphmcp' ) : esc_html__( 'Inactive', 'elphmcp' ); ?>
 									</span>
 								</td>
-								<td class="aria-sb-actions">
-									<button type="button" class="button elementor-mcp-wb-toggle" data-status="<?php echo esc_attr( $aria_active ? 'draft' : 'active' ); ?>">
-										<span class="dashicons dashicons-<?php echo $aria_active ? 'controls-pause' : 'controls-play'; ?>" aria-hidden="true"></span>
-										<?php echo $aria_active ? esc_html__( 'Deactivate', 'aria' ) : esc_html__( 'Activate', 'aria' ); ?>
+								<td class="elphmcp-sb-actions">
+									<button type="button" class="button elementor-mcp-wb-toggle" data-status="<?php echo esc_attr( $elphmcp_active ? 'draft' : 'active' ); ?>">
+										<span class="dashicons dashicons-<?php echo $elphmcp_active ? 'controls-pause' : 'controls-play'; ?>" aria-hidden="true"></span>
+										<?php echo $elphmcp_active ? esc_html__( 'Deactivate', 'elphmcp' ) : esc_html__( 'Activate', 'elphmcp' ); ?>
 									</button>
-									<button type="button" class="button aria-sb-danger elementor-mcp-wb-delete">
-										<span class="dashicons dashicons-trash" aria-hidden="true"></span><?php esc_html_e( 'Delete', 'aria' ); ?>
+									<button type="button" class="button elphmcp-sb-danger elementor-mcp-wb-delete">
+										<span class="dashicons dashicons-trash" aria-hidden="true"></span><?php esc_html_e( 'Delete', 'elphmcp' ); ?>
 									</button>
-									<a class="button" href="<?php echo esc_url( Aria_Admin::sandbox_export_url( 'block', $aria_bid ) ); ?>">
-										<span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Export', 'aria' ); ?>
+									<a class="button" href="<?php echo esc_url( ELPHMCP_Admin::sandbox_export_url( 'block', $elphmcp_bid ) ); ?>">
+										<span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Export', 'elphmcp' ); ?>
 									</a>
 									<?php
 									// Cloud/marketplace button state machine. Pre-escaped markup.
 									// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-									echo Aria_Admin::render_sandbox_cloud_actions( 'block', $aria_bid );
+									echo ELPHMCP_Admin::render_sandbox_cloud_actions( 'block', $elphmcp_bid );
 									?>
 									<button
 										type="button"
 										class="button"
-										data-aria-code-view
-										data-aria-code-title="<?php echo esc_attr( $aria_b['title'] ); ?>"
-										data-aria-code-filename="<?php echo esc_attr( $aria_b['block_name'] ); ?>.php"
-									><span class="dashicons dashicons-editor-code" aria-hidden="true"></span><?php esc_html_e( 'View code', 'aria' ); ?></button>
-									<pre class="aria-code-src" hidden><?php echo esc_html( $aria_bcode ); ?></pre>
+										data-elphmcp-code-view
+										data-elphmcp-code-title="<?php echo esc_attr( $elphmcp_b['title'] ); ?>"
+										data-elphmcp-code-filename="<?php echo esc_attr( $elphmcp_b['block_name'] ); ?>.php"
+									><span class="dashicons dashicons-editor-code" aria-hidden="true"></span><?php esc_html_e( 'View code', 'elphmcp' ); ?></button>
+									<pre class="elphmcp-code-src" hidden><?php echo esc_html( $elphmcp_bcode ); ?></pre>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -188,7 +188,7 @@ $aria_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp
 							var b = new FormData();
 							b.append( 'block_id', id );
 							b.append( 'status', e.target.getAttribute( 'data-status' ) );
-							post( 'aria_toggle_block', b ).then( function ( res ) {
+							post( 'elphmcp_toggle_block', b ).then( function ( res ) {
 								if ( res && res.success ) { window.location.reload(); }
 								else { e.target.disabled = false; alert( ( res && res.data && res.data.message ) || 'Failed.' ); }
 							} ).catch( function () { e.target.disabled = false; } );
@@ -196,11 +196,11 @@ $aria_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp
 
 						if ( e.target.classList.contains( 'elementor-mcp-wb-delete' ) ) {
 							/* global confirm */
-							if ( ! confirm( '<?php echo esc_js( __( 'Delete this block permanently? Pages using it will lose it.', 'aria' ) ); ?>' ) ) { return; }
+							if ( ! confirm( '<?php echo esc_js( __( 'Delete this block permanently? Pages using it will lose it.', 'elphmcp' ) ); ?>' ) ) { return; }
 							e.target.disabled = true;
 							var d = new FormData();
 							d.append( 'block_id', id );
-							post( 'aria_delete_block', d ).then( function ( res ) {
+							post( 'elphmcp_delete_block', d ).then( function ( res ) {
 								if ( res && res.success ) { row.parentNode.removeChild( row ); }
 								else { e.target.disabled = false; alert( ( res && res.data && res.data.message ) || 'Failed.' ); }
 							} ).catch( function () { e.target.disabled = false; } );

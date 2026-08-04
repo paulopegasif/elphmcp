@@ -8,7 +8,7 @@
  * operate on post_content (classic HTML or block markup) and never touch
  * `_elementor_data`. To edit an Elementor-built page, use the Elementor tools.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.0.0
  */
-class Aria_Content_Abilities {
+class ELPHMCP_Content_Abilities {
 
 	/**
 	 * Names of the abilities actually registered by register().
@@ -124,19 +124,19 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_list_post_types(): void {
-		$this->ability_names[] = 'aria/list-post-types';
-		aria_register_ability(
-			'aria/list-post-types',
+		$this->ability_names[] = 'elphmcp/list-post-types';
+		elphmcp_register_ability(
+			'elphmcp/list-post-types',
 			array(
-				'label'               => __( 'List Post Types', 'aria' ),
-				'description'         => __( 'Lists registered WordPress post types (posts, pages, and any custom post type) so you can target the right one with create-post / list-posts. Returns name, label, whether it is hierarchical, and its taxonomies.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Post Types', 'elphmcp' ),
+				'description'         => __( 'Lists registered WordPress post types (posts, pages, and any custom post type) so you can target the right one with create-post / list-posts. Returns name, label, whether it is hierarchical, and its taxonomies.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_post_types' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'public_only' => array( 'type' => 'boolean', 'description' => __( 'Only public, non-internal types. Default: true.', 'aria' ) ),
+						'public_only' => array( 'type' => 'boolean', 'description' => __( 'Only public, non-internal types. Default: true.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -185,21 +185,21 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_list_taxonomies(): void {
-		$this->ability_names[] = 'aria/list-taxonomies';
-		aria_register_ability(
-			'aria/list-taxonomies',
+		$this->ability_names[] = 'elphmcp/list-taxonomies';
+		elphmcp_register_ability(
+			'elphmcp/list-taxonomies',
 			array(
-				'label'               => __( 'List Taxonomies', 'aria' ),
-				'description'         => __( 'Lists registered taxonomies (categories, tags, custom taxonomies) and optionally their terms, so you can categorize content with set-post-terms or the create-post "terms" param.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Taxonomies', 'elphmcp' ),
+				'description'         => __( 'Lists registered taxonomies (categories, tags, custom taxonomies) and optionally their terms, so you can categorize content with set-post-terms or the create-post "terms" param.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_taxonomies' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_type'     => array( 'type' => 'string', 'description' => __( 'Only taxonomies attached to this post type.', 'aria' ) ),
-						'include_terms' => array( 'type' => 'boolean', 'description' => __( 'Embed each taxonomy\'s terms (capped). Default: false.', 'aria' ) ),
-						'terms_limit'   => array( 'type' => 'integer', 'description' => __( 'Max terms per taxonomy when include_terms. Default: 100.', 'aria' ) ),
+						'post_type'     => array( 'type' => 'string', 'description' => __( 'Only taxonomies attached to this post type.', 'elphmcp' ) ),
+						'include_terms' => array( 'type' => 'boolean', 'description' => __( 'Embed each taxonomy\'s terms (capped). Default: false.', 'elphmcp' ) ),
+						'terms_limit'   => array( 'type' => 'integer', 'description' => __( 'Max terms per taxonomy when include_terms. Default: 100.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -281,14 +281,14 @@ class Aria_Content_Abilities {
 	 * @return true|\WP_Error
 	 */
 	private function reject_protected_meta( array $meta ) {
-		$allowed = (array) apply_filters( 'aria_content_allowed_protected_meta', array() );
+		$allowed = (array) apply_filters( 'elphmcp_content_allowed_protected_meta', array() );
 		foreach ( array_keys( $meta ) as $key ) {
 			$key = (string) $key;
 			if ( in_array( $key, $allowed, true ) ) {
 				continue;
 			}
 			if ( '_' === substr( $key, 0, 1 ) || is_protected_meta( $key, 'post' ) ) {
-				return new \WP_Error( 'protected_meta', sprintf( /* translators: %s: meta key */ __( 'Refusing to write protected meta key "%s". Use the featured_image param for thumbnails; Elementor data is never writable here.', 'aria' ), $key ) );
+				return new \WP_Error( 'protected_meta', sprintf( /* translators: %s: meta key */ __( 'Refusing to write protected meta key "%s". Use the featured_image param for thumbnails; Elementor data is never writable here.', 'elphmcp' ), $key ) );
 			}
 		}
 		return true;
@@ -335,12 +335,12 @@ class Aria_Content_Abilities {
 						require_once ABSPATH . 'wp-admin/includes/media.php';
 						require_once ABSPATH . 'wp-admin/includes/image.php';
 					}
-					// SSRF-guarded download: Aria_Url_Guard::safe_download blocks
+					// SSRF-guarded download: ELPHMCP_Url_Guard::safe_download blocks
 					// private/reserved/loopback hosts (e.g. cloud metadata
 					// 169.254.169.254) and re-validates every redirect hop, which
 					// plain media_sideload_image()/download_url() do not.
 					$fi_url   = esc_url_raw( (string) $fi['url'] );
-					$tmp_file = $fi_url ? Aria_Url_Guard::safe_download( $fi_url, 30 ) : new \WP_Error( 'invalid_url', 'empty url' );
+					$tmp_file = $fi_url ? ELPHMCP_Url_Guard::safe_download( $fi_url, 30 ) : new \WP_Error( 'invalid_url', 'empty url' );
 					if ( is_wp_error( $tmp_file ) ) {
 						$warnings[] = 'featured_image: URL rejected or download failed (' . $tmp_file->get_error_message() . ').';
 					} else {
@@ -377,32 +377,32 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_create_post(): void {
-		$this->ability_names[] = 'aria/create-post';
-		aria_register_ability(
-			'aria/create-post',
+		$this->ability_names[] = 'elphmcp/create-post';
+		elphmcp_register_ability(
+			'elphmcp/create-post',
 			array(
-				'label'               => __( 'Create Post', 'aria' ),
-				'description'         => __( 'Creates a post, page, or any custom post type. Sets title, content (classic HTML or Gutenberg block markup), excerpt, status, slug, author, date, parent/menu_order, plus optional taxonomy terms, custom-field meta, and a featured image, in one call. This writes post_content; to build an Elementor page use the Elementor tools instead.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create Post', 'elphmcp' ),
+				'description'         => __( 'Creates a post, page, or any custom post type. Sets title, content (classic HTML or Gutenberg block markup), excerpt, status, slug, author, date, parent/menu_order, plus optional taxonomy terms, custom-field meta, and a featured image, in one call. This writes post_content; to build an Elementor page use the Elementor tools instead.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create_post' ),
 				'permission_callback' => array( $this, 'check_create_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_type'      => array( 'type' => 'string', 'description' => __( 'Target type (post, page, or a CPT from list-post-types). Default: post.', 'aria' ) ),
-						'title'          => array( 'type' => 'string', 'description' => __( 'Post title.', 'aria' ) ),
-						'content'        => array( 'type' => 'string', 'description' => __( 'post_content, classic HTML or Gutenberg block markup, stored verbatim.', 'aria' ) ),
+						'post_type'      => array( 'type' => 'string', 'description' => __( 'Target type (post, page, or a CPT from list-post-types). Default: post.', 'elphmcp' ) ),
+						'title'          => array( 'type' => 'string', 'description' => __( 'Post title.', 'elphmcp' ) ),
+						'content'        => array( 'type' => 'string', 'description' => __( 'post_content, classic HTML or Gutenberg block markup, stored verbatim.', 'elphmcp' ) ),
 						'excerpt'        => array( 'type' => 'string' ),
-						'status'         => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private', 'future' ), 'description' => __( 'Default: draft.', 'aria' ) ),
+						'status'         => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private', 'future' ), 'description' => __( 'Default: draft.', 'elphmcp' ) ),
 						'slug'           => array( 'type' => 'string' ),
-						'author'         => array( 'type' => 'integer', 'description' => __( 'User ID. Default: current user.', 'aria' ) ),
-						'date'           => array( 'type' => 'string', 'description' => __( 'Y-m-d H:i:s. Required for status=future.', 'aria' ) ),
-						'parent'         => array( 'type' => 'integer', 'description' => __( 'Parent ID (hierarchical types).', 'aria' ) ),
+						'author'         => array( 'type' => 'integer', 'description' => __( 'User ID. Default: current user.', 'elphmcp' ) ),
+						'date'           => array( 'type' => 'string', 'description' => __( 'Y-m-d H:i:s. Required for status=future.', 'elphmcp' ) ),
+						'parent'         => array( 'type' => 'integer', 'description' => __( 'Parent ID (hierarchical types).', 'elphmcp' ) ),
 						'menu_order'     => array( 'type' => 'integer' ),
 						'comment_status' => array( 'type' => 'string', 'enum' => array( 'open', 'closed' ) ),
-						'terms'          => array( 'type' => 'object', 'description' => __( 'Map of taxonomy → array of term IDs or names. Names are created if missing.', 'aria' ) ),
-						'meta'           => array( 'type' => 'object', 'description' => __( 'Custom fields. Protected/underscore-prefixed keys are rejected.', 'aria' ) ),
-						'featured_image' => array( 'type' => 'object', 'description' => __( 'Featured image: { id } (attachment) or { url } (sideloaded). null clears.', 'aria' ) ),
+						'terms'          => array( 'type' => 'object', 'description' => __( 'Map of taxonomy → array of term IDs or names. Names are created if missing.', 'elphmcp' ) ),
+						'meta'           => array( 'type' => 'object', 'description' => __( 'Custom fields. Protected/underscore-prefixed keys are rejected.', 'elphmcp' ) ),
+						'featured_image' => array( 'type' => 'object', 'description' => __( 'Featured image: { id } (attachment) or { url } (sideloaded). null clears.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -433,15 +433,15 @@ class Aria_Content_Abilities {
 			$post_type = 'post';
 		}
 		if ( ! $this->is_writable_post_type( $post_type ) ) {
-			return new \WP_Error( 'invalid_post_type', sprintf( /* translators: %s: type */ __( '"%s" is not a writable post type.', 'aria' ), $post_type ) );
+			return new \WP_Error( 'invalid_post_type', sprintf( /* translators: %s: type */ __( '"%s" is not a writable post type.', 'elphmcp' ), $post_type ) );
 		}
 
 		$status = sanitize_key( $input['status'] ?? 'draft' );
 		if ( ! in_array( $status, $this->valid_statuses(), true ) ) {
-			return new \WP_Error( 'invalid_status', __( 'Invalid status.', 'aria' ) );
+			return new \WP_Error( 'invalid_status', __( 'Invalid status.', 'elphmcp' ) );
 		}
 		if ( 'publish' === $status && ! current_user_can( 'publish_posts' ) ) {
-			return new \WP_Error( 'cannot_publish', __( 'You do not have permission to publish.', 'aria' ) );
+			return new \WP_Error( 'cannot_publish', __( 'You do not have permission to publish.', 'elphmcp' ) );
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
@@ -453,7 +453,7 @@ class Aria_Content_Abilities {
 
 		$author = absint( $input['author'] ?? 0 );
 		if ( $author && (int) $author !== get_current_user_id() && ! current_user_can( 'edit_others_posts' ) ) {
-			return new \WP_Error( 'cannot_set_author', __( 'You cannot assign another author.', 'aria' ) );
+			return new \WP_Error( 'cannot_set_author', __( 'You cannot assign another author.', 'elphmcp' ) );
 		}
 
 		$postarr = array(
@@ -508,18 +508,18 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_get_post(): void {
-		$this->ability_names[] = 'aria/get-post';
-		aria_register_ability(
-			'aria/get-post',
+		$this->ability_names[] = 'elphmcp/get-post';
+		elphmcp_register_ability(
+			'elphmcp/get-post',
 			array(
-				'label'               => __( 'Get Post', 'aria' ),
-				'description'         => __( 'Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor (edit those with the Elementor tools, not update-post).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Post', 'elphmcp' ),
+				'description'         => __( 'Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor (edit those with the Elementor tools, not update-post).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_post' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'post_id' => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'aria' ) ) ),
+					'properties' => array( 'post_id' => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'elphmcp' ) ) ),
 					'required'   => array( 'post_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array(
@@ -550,11 +550,11 @@ class Aria_Content_Abilities {
 	public function execute_get_post( $input ) {
 		$post_id = absint( $input['post_id'] ?? 0 );
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'post_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'post_id is required.', 'elphmcp' ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'aria' ) );
+			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 		return $this->format_post( $post );
 	}
@@ -582,7 +582,7 @@ class Aria_Content_Abilities {
 		$meta_raw = get_post_meta( $post_id );
 		$meta     = array();
 		if ( is_array( $meta_raw ) ) {
-			$allowed = (array) apply_filters( 'aria_content_allowed_protected_meta', array() );
+			$allowed = (array) apply_filters( 'elphmcp_content_allowed_protected_meta', array() );
 			foreach ( $meta_raw as $key => $vals ) {
 				$key = (string) $key;
 				if ( ! in_array( $key, $allowed, true ) && ( '_' === substr( $key, 0, 1 ) || is_protected_meta( $key, 'post' ) ) ) {
@@ -630,21 +630,21 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_update_post(): void {
-		$this->ability_names[] = 'aria/update-post';
-		aria_register_ability(
-			'aria/update-post',
+		$this->ability_names[] = 'elphmcp/update-post';
+		elphmcp_register_ability(
+			'elphmcp/update-post',
 			array(
-				'label'               => __( 'Update Post', 'aria' ),
-				'description'         => __( 'Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data, use the Elementor tools for builder pages.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Post', 'elphmcp' ),
+				'description'         => __( 'Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data, use the Elementor tools for builder pages.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_post' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'        => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'aria' ) ),
+						'post_id'        => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'elphmcp' ) ),
 						'title'          => array( 'type' => 'string' ),
-						'content'        => array( 'type' => 'string', 'description' => __( 'post_content, classic HTML or block markup.', 'aria' ) ),
+						'content'        => array( 'type' => 'string', 'description' => __( 'post_content, classic HTML or block markup.', 'elphmcp' ) ),
 						'excerpt'        => array( 'type' => 'string' ),
 						'status'         => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private', 'future' ) ),
 						'slug'           => array( 'type' => 'string' ),
@@ -654,7 +654,7 @@ class Aria_Content_Abilities {
 						'menu_order'     => array( 'type' => 'integer' ),
 						'comment_status' => array( 'type' => 'string', 'enum' => array( 'open', 'closed' ) ),
 						'terms'          => array( 'type' => 'object' ),
-						'terms_mode'     => array( 'type' => 'string', 'enum' => array( 'replace', 'append' ), 'description' => __( 'Default: replace.', 'aria' ) ),
+						'terms_mode'     => array( 'type' => 'string', 'enum' => array( 'replace', 'append' ), 'description' => __( 'Default: replace.', 'elphmcp' ) ),
 						'meta'           => array( 'type' => 'object' ),
 						'featured_image' => array( 'type' => array( 'object', 'null' ) ),
 					),
@@ -680,14 +680,14 @@ class Aria_Content_Abilities {
 	public function execute_update_post( $input ) {
 		$post_id = absint( $input['post_id'] ?? 0 );
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'post_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'post_id is required.', 'elphmcp' ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'aria' ) );
+			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 		if ( ! $this->is_writable_post_type( (string) $post->post_type ) ) {
-			return new \WP_Error( 'invalid_post_type', __( 'That post type is not writable here.', 'aria' ) );
+			return new \WP_Error( 'invalid_post_type', __( 'That post type is not writable here.', 'elphmcp' ) );
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
@@ -710,17 +710,17 @@ class Aria_Content_Abilities {
 		if ( ! empty( $input['status'] ) ) {
 			$status = sanitize_key( $input['status'] );
 			if ( ! in_array( $status, $this->valid_statuses(), true ) ) {
-				return new \WP_Error( 'invalid_status', __( 'Invalid status.', 'aria' ) );
+				return new \WP_Error( 'invalid_status', __( 'Invalid status.', 'elphmcp' ) );
 			}
 			if ( 'publish' === $status && ! current_user_can( 'publish_posts' ) ) {
-				return new \WP_Error( 'cannot_publish', __( 'You do not have permission to publish.', 'aria' ) );
+				return new \WP_Error( 'cannot_publish', __( 'You do not have permission to publish.', 'elphmcp' ) );
 			}
 			$postarr['post_status'] = $status;
 		}
 		if ( ! empty( $input['author'] ) ) {
 			$author = absint( $input['author'] );
 			if ( (int) $author !== get_current_user_id() && ! current_user_can( 'edit_others_posts' ) ) {
-				return new \WP_Error( 'cannot_set_author', __( 'You cannot assign another author.', 'aria' ) );
+				return new \WP_Error( 'cannot_set_author', __( 'You cannot assign another author.', 'elphmcp' ) );
 			}
 			$postarr['post_author'] = $author;
 		}
@@ -750,20 +750,20 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_delete_post(): void {
-		$this->ability_names[] = 'aria/delete-post';
-		aria_register_ability(
-			'aria/delete-post',
+		$this->ability_names[] = 'elphmcp/delete-post';
+		elphmcp_register_ability(
+			'elphmcp/delete-post',
 			array(
-				'label'               => __( 'Delete Post', 'aria' ),
-				'description'         => __( 'Deletes a post/page/CPT. By default it is moved to Trash (recoverable); pass force:true to permanently delete. Destructive.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete Post', 'elphmcp' ),
+				'description'         => __( 'Deletes a post/page/CPT. By default it is moved to Trash (recoverable); pass force:true to permanently delete. Destructive.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete_post' ),
 				'permission_callback' => array( $this, 'check_delete_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'aria' ) ),
-						'force'   => array( 'type' => 'boolean', 'description' => __( 'Permanently delete instead of trashing. Default: false.', 'aria' ) ),
+						'post_id' => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'elphmcp' ) ),
+						'force'   => array( 'type' => 'boolean', 'description' => __( 'Permanently delete instead of trashing. Default: false.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id' ),
 				),
@@ -786,11 +786,11 @@ class Aria_Content_Abilities {
 	public function execute_delete_post( $input ) {
 		$post_id = absint( $input['post_id'] ?? 0 );
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'post_id is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'post_id is required.', 'elphmcp' ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'aria' ) );
+			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 		$force = ! empty( $input['force'] );
 		if ( $force ) {
@@ -806,26 +806,26 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_list_posts(): void {
-		$this->ability_names[] = 'aria/list-posts';
-		aria_register_ability(
-			'aria/list-posts',
+		$this->ability_names[] = 'elphmcp/list-posts';
+		elphmcp_register_ability(
+			'elphmcp/list-posts',
 			array(
-				'label'               => __( 'List Posts', 'aria' ),
-				'description'         => __( 'Lists/searches posts, pages, or any CPT. Filter by type, status, search text, taxonomy term, author, or parent; paginated. Returns compact rows (no content body), call get-post for the full content. The is_elementor flag flags builder pages.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Posts', 'elphmcp' ),
+				'description'         => __( 'Lists/searches posts, pages, or any CPT. Filter by type, status, search text, taxonomy term, author, or parent; paginated. Returns compact rows (no content body), call get-post for the full content. The is_elementor flag flags builder pages.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_posts' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_type' => array( 'type' => array( 'string', 'array' ), 'description' => __( 'Type(s) to query. Default: post.', 'aria' ) ),
-						'status'    => array( 'type' => array( 'string', 'array' ), 'description' => __( 'Status(es). Default: any.', 'aria' ) ),
+						'post_type' => array( 'type' => array( 'string', 'array' ), 'description' => __( 'Type(s) to query. Default: post.', 'elphmcp' ) ),
+						'status'    => array( 'type' => array( 'string', 'array' ), 'description' => __( 'Status(es). Default: any.', 'elphmcp' ) ),
 						'search'    => array( 'type' => 'string' ),
-						'taxonomy'  => array( 'type' => 'object', 'description' => __( 'Map of taxonomy → array of term IDs or slugs (AND).', 'aria' ) ),
+						'taxonomy'  => array( 'type' => 'object', 'description' => __( 'Map of taxonomy → array of term IDs or slugs (AND).', 'elphmcp' ) ),
 						'author'    => array( 'type' => 'integer' ),
 						'parent'    => array( 'type' => 'integer' ),
-						'per_page'  => array( 'type' => 'integer', 'description' => __( '1-100. Default: 20.', 'aria' ) ),
-						'page'      => array( 'type' => 'integer', 'description' => __( 'Default: 1.', 'aria' ) ),
+						'per_page'  => array( 'type' => 'integer', 'description' => __( '1-100. Default: 20.', 'elphmcp' ) ),
+						'page'      => array( 'type' => 'integer', 'description' => __( 'Default: 1.', 'elphmcp' ) ),
 						'orderby'   => array( 'type' => 'string', 'enum' => array( 'date', 'modified', 'title', 'menu_order', 'ID' ) ),
 						'order'     => array( 'type' => 'string', 'enum' => array( 'ASC', 'DESC' ) ),
 					),
@@ -927,23 +927,23 @@ class Aria_Content_Abilities {
 	// ---------------------------------------------------------------------
 
 	private function register_set_post_terms(): void {
-		$this->ability_names[] = 'aria/set-post-terms';
-		aria_register_ability(
-			'aria/set-post-terms',
+		$this->ability_names[] = 'elphmcp/set-post-terms';
+		elphmcp_register_ability(
+			'elphmcp/set-post-terms',
 			array(
-				'label'               => __( 'Set Post Terms', 'aria' ),
-				'description'         => __( 'Assigns taxonomy terms (categories, tags, custom) to a post. mode controls replace (default), append, or remove. Terms may be IDs or names; missing names are created when create_missing is true and you can manage that taxonomy.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Set Post Terms', 'elphmcp' ),
+				'description'         => __( 'Assigns taxonomy terms (categories, tags, custom) to a post. mode controls replace (default), append, or remove. Terms may be IDs or names; missing names are created when create_missing is true and you can manage that taxonomy.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_set_post_terms' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'        => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'aria' ) ),
-						'taxonomy'       => array( 'type' => 'string', 'description' => __( 'Taxonomy name (e.g. category, post_tag).', 'aria' ) ),
-						'terms'          => array( 'type' => 'array', 'items' => array( 'type' => array( 'integer', 'string' ) ), 'description' => __( 'Term IDs or names.', 'aria' ) ),
-						'mode'           => array( 'type' => 'string', 'enum' => array( 'replace', 'append', 'remove' ), 'description' => __( 'Default: replace.', 'aria' ) ),
-						'create_missing' => array( 'type' => 'boolean', 'description' => __( 'Create term names that do not exist. Default: true.', 'aria' ) ),
+						'post_id'        => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'elphmcp' ) ),
+						'taxonomy'       => array( 'type' => 'string', 'description' => __( 'Taxonomy name (e.g. category, post_tag).', 'elphmcp' ) ),
+						'terms'          => array( 'type' => 'array', 'items' => array( 'type' => array( 'integer', 'string' ) ), 'description' => __( 'Term IDs or names.', 'elphmcp' ) ),
+						'mode'           => array( 'type' => 'string', 'enum' => array( 'replace', 'append', 'remove' ), 'description' => __( 'Default: replace.', 'elphmcp' ) ),
+						'create_missing' => array( 'type' => 'boolean', 'description' => __( 'Create term names that do not exist. Default: true.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id', 'taxonomy', 'terms' ),
 				),
@@ -968,11 +968,11 @@ class Aria_Content_Abilities {
 		$post_id  = absint( $input['post_id'] ?? 0 );
 		$taxonomy = sanitize_key( $input['taxonomy'] ?? '' );
 		if ( ! $post_id || '' === $taxonomy ) {
-			return new \WP_Error( 'missing_params', __( 'post_id and taxonomy are required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'post_id and taxonomy are required.', 'elphmcp' ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'aria' ) );
+			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 		$mode  = $input['mode'] ?? 'replace';
 		$mode  = in_array( $mode, array( 'replace', 'append', 'remove' ), true ) ? $mode : 'replace';

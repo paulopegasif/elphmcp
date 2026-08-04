@@ -5,7 +5,7 @@
  * Registers 7 read-only tools that let AI agents discover widgets,
  * inspect page structures, and read Elementor data.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -18,19 +18,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Query_Abilities {
+class ELPHMCP_Query_Abilities {
 
 	/**
 	 * The data access layer.
 	 *
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
 	 * The schema generator.
 	 *
-	 * @var Aria_Schema_Generator
+	 * @var ELPHMCP_Schema_Generator
 	 */
 	private $schema_generator;
 
@@ -39,10 +39,10 @@ class Aria_Query_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Data             $data             The data access layer.
-	 * @param Aria_Schema_Generator $schema_generator The schema generator.
+	 * @param ELPHMCP_Data             $data             The data access layer.
+	 * @param ELPHMCP_Schema_Generator $schema_generator The schema generator.
 	 */
-	public function __construct( Aria_Data $data, Aria_Schema_Generator $schema_generator ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Schema_Generator $schema_generator ) {
 		$this->data             = $data;
 		$this->schema_generator = $schema_generator;
 	}
@@ -56,15 +56,15 @@ class Aria_Query_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/list-widgets',
-			'aria/get-widget-schema',
-			'aria/get-container-schema',
-			'aria/get-page-structure',
-			'aria/get-element-settings',
-			'aria/find-element',
-			'aria/list-pages',
-			'aria/list-templates',
-			'aria/get-global-settings',
+			'elphmcp/list-widgets',
+			'elphmcp/get-widget-schema',
+			'elphmcp/get-container-schema',
+			'elphmcp/get-page-structure',
+			'elphmcp/get-element-settings',
+			'elphmcp/find-element',
+			'elphmcp/list-pages',
+			'elphmcp/list-templates',
+			'elphmcp/get-global-settings',
 		);
 	}
 
@@ -104,12 +104,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_list_widgets(): void {
-		aria_register_ability(
-			'aria/list-widgets',
+		elphmcp_register_ability(
+			'elphmcp/list-widgets',
 			array(
-				'label'               => __( 'List Elementor Widgets', 'aria' ),
-				'description'         => __( 'Lists Elementor widgets from the curated catalog as a compact index (type, title, tier, one-line use-case, param names). Filter by tier (free/pro/woo), category, or search by intent. Step 1 of discover → get-widget-schema → add-free-widget/add-pro-widget.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Elementor Widgets', 'elphmcp' ),
+				'description'         => __( 'Lists Elementor widgets from the curated catalog as a compact index (type, title, tier, one-line use-case, param names). Filter by tier (free/pro/woo), category, or search by intent. Step 1 of discover → get-widget-schema → add-free-widget/add-pro-widget.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_widgets' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -118,15 +118,15 @@ class Aria_Query_Abilities {
 						'tier'     => array(
 							'type'        => 'string',
 							'enum'        => array( 'all', 'free', 'pro', 'woo' ),
-							'description' => __( 'Filter by tier. Default: all.', 'aria' ),
+							'description' => __( 'Filter by tier. Default: all.', 'elphmcp' ),
 						),
 						'category' => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by widget category.', 'aria' ),
+							'description' => __( 'Filter by widget category.', 'elphmcp' ),
 						),
 						'search'   => array(
 							'type'        => 'string',
-							'description' => __( 'Match by intent across title, use-case, and keywords (e.g. "pricing table").', 'aria' ),
+							'description' => __( 'Match by intent across title, use-case, and keywords (e.g. "pricing table").', 'elphmcp' ),
 						),
 					),
 				),
@@ -185,8 +185,8 @@ class Aria_Query_Abilities {
 		$search   = isset( $input['search'] ) ? sanitize_text_field( $input['search'] ) : '';
 
 		$catalog = '' !== $search
-			? Aria_Widget_Catalog::search( $search )
-			: Aria_Widget_Catalog::get();
+			? ELPHMCP_Widget_Catalog::search( $search )
+			: ELPHMCP_Widget_Catalog::get();
 
 		$rows = array();
 		foreach ( $catalog as $type => $entry ) {
@@ -217,12 +217,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_get_widget_schema(): void {
-		aria_register_ability(
-			'aria/get-widget-schema',
+		elphmcp_register_ability(
+			'elphmcp/get-widget-schema',
 			array(
-				'label'               => __( 'Get Widget Schema', 'aria' ),
-				'description'         => __( 'Returns curated parameters (params, required, defaults) for a widget type by default. Pass types[] for a batch lookup ({widgets:[...]}), or full:true for the raw auto-generated control schema.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Widget Schema', 'elphmcp' ),
+				'description'         => __( 'Returns curated parameters (params, required, defaults) for a widget type by default. Pass types[] for a batch lookup ({widgets:[...]}), or full:true for the raw auto-generated control schema.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_widget_schema' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -230,16 +230,16 @@ class Aria_Query_Abilities {
 					'properties' => array(
 						'widget_type' => array(
 							'type'        => 'string',
-							'description' => __( 'A single widget type, e.g. "heading".', 'aria' ),
+							'description' => __( 'A single widget type, e.g. "heading".', 'elphmcp' ),
 						),
 						'types'       => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string' ),
-							'description' => __( 'Batch: several widget types in one call. Returns {widgets:[...]}.', 'aria' ),
+							'description' => __( 'Batch: several widget types in one call. Returns {widgets:[...]}.', 'elphmcp' ),
 						),
 						'full'        => array(
 							'type'        => 'boolean',
-							'description' => __( 'Return the full auto-generated control schema instead of the curated params. Default: false.', 'aria' ),
+							'description' => __( 'Return the full auto-generated control schema instead of the curated params. Default: false.', 'elphmcp' ),
 						),
 					),
 				),
@@ -292,18 +292,18 @@ class Aria_Query_Abilities {
 		}
 
 		if ( empty( $types ) ) {
-			return new \WP_Error( 'missing_widget_type', __( 'Provide widget_type or types[].', 'aria' ) );
+			return new \WP_Error( 'missing_widget_type', __( 'Provide widget_type or types[].', 'elphmcp' ) );
 		}
 
 		$build = function ( $type ) use ( $full ) {
-			$entry = Aria_Widget_Catalog::get_widget( $type );
+			$entry = ELPHMCP_Widget_Catalog::get_widget( $type );
 
 			if ( $full ) {
 				// Escape hatch: full auto-generated control schema (needs a live widget).
 				$schema = $this->schema_generator->generate( $type );
 				return array(
 					'widget_type' => $type,
-					'tier'        => Aria_Widget_Catalog::tier_of( $type ),
+					'tier'        => ELPHMCP_Widget_Catalog::tier_of( $type ),
 					'use_case'    => $entry['use_case'] ?? '',
 					'schema'      => is_wp_error( $schema ) ? array() : $schema,
 				);
@@ -312,7 +312,7 @@ class Aria_Query_Abilities {
 			if ( null === $entry ) {
 				return array(
 					'widget_type' => $type,
-					'error'       => __( 'Not in the curated catalog. Retry with full:true for the raw control schema.', 'aria' ),
+					'error'       => __( 'Not in the curated catalog. Retry with full:true for the raw control schema.', 'elphmcp' ),
 				);
 			}
 
@@ -344,12 +344,12 @@ class Aria_Query_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_get_container_schema(): void {
-		aria_register_ability(
-			'aria/get-container-schema',
+		elphmcp_register_ability(
+			'elphmcp/get-container-schema',
 			array(
-				'label'               => __( 'Get Container Schema', 'aria' ),
-				'description'         => __( 'Returns JSON Schema for all container controls (flex + grid), including flex_direction, justify_content, align_items, flex_wrap, gap, content_width, min_height, container_type, grid controls, background, border, padding, and more.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Container Schema', 'elphmcp' ),
+				'description'         => __( 'Returns JSON Schema for all container controls (flex + grid), including flex_direction, justify_content, align_items, flex_wrap, gap, content_width, min_height, container_type, grid controls, background, border, padding, and more.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_container_schema' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -382,7 +382,7 @@ class Aria_Query_Abilities {
 		$element_type = \Elementor\Plugin::$instance->elements_manager->get_element_types( 'container' );
 
 		if ( ! $element_type ) {
-			return new \WP_Error( 'container_not_found', __( 'Container element type not available.', 'aria' ) );
+			return new \WP_Error( 'container_not_found', __( 'Container element type not available.', 'elphmcp' ) );
 		}
 
 		$controls = $element_type->get_controls();
@@ -468,12 +468,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_get_page_structure(): void {
-		aria_register_ability(
-			'aria/get-page-structure',
+		elphmcp_register_ability(
+			'elphmcp/get-page-structure',
 			array(
-				'label'               => __( 'Get Page Structure', 'aria' ),
-				'description'         => __( 'Returns the element tree for an Elementor page, showing all containers, widgets, and their nesting structure. Each element includes its ID, type, widget type (for widgets), and child elements.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Page Structure', 'elphmcp' ),
+				'description'         => __( 'Returns the element tree for an Elementor page, showing all containers, widgets, and their nesting structure. Each element includes its ID, type, widget type (for widgets), and child elements.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_page_structure' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -481,15 +481,15 @@ class Aria_Query_Abilities {
 					'properties' => array(
 						'post_id'   => array(
 							'type'        => 'integer',
-							'description' => __( 'The WordPress post/page ID.', 'aria' ),
+							'description' => __( 'The WordPress post/page ID.', 'elphmcp' ),
 						),
 						'summary'   => array(
 							'type'        => 'boolean',
-							'description' => __( 'Return a lighter tree: omit per-element settings and add a child_count per node. Use for large pages.', 'aria' ),
+							'description' => __( 'Return a lighter tree: omit per-element settings and add a child_count per node. Use for large pages.', 'elphmcp' ),
 						),
 						'max_depth' => array(
 							'type'        => 'integer',
-							'description' => __( 'Only descend this many levels; deeper nodes report child_count instead of their children. 0 or omitted = full depth.', 'aria' ),
+							'description' => __( 'Only descend this many levels; deeper nodes report child_count instead of their children. 0 or omitted = full depth.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -527,12 +527,12 @@ class Aria_Query_Abilities {
 		$post_id = absint( $input['post_id'] ?? 0 );
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'aria' ) );
+			return new \WP_Error( 'post_not_found', __( 'Post not found.', 'elphmcp' ) );
 		}
 
 		$data = $this->data->get_page_data( $post_id );
@@ -646,12 +646,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_get_element_settings(): void {
-		aria_register_ability(
-			'aria/get-element-settings',
+		elphmcp_register_ability(
+			'elphmcp/get-element-settings',
 			array(
-				'label'               => __( 'Get Element Settings', 'aria' ),
-				'description'         => __( 'Returns the current settings for a specific element on a page. Provide the post ID and element ID to retrieve all control values for that element.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Element Settings', 'elphmcp' ),
+				'description'         => __( 'Returns the current settings for a specific element on a page. Provide the post ID and element ID to retrieve all control values for that element.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_element_settings' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -659,11 +659,11 @@ class Aria_Query_Abilities {
 					'properties' => array(
 						'post_id'    => array(
 							'type'        => 'integer',
-							'description' => __( 'The WordPress post/page ID.', 'aria' ),
+							'description' => __( 'The WordPress post/page ID.', 'elphmcp' ),
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The Elementor element ID.', 'aria' ),
+							'description' => __( 'The Elementor element ID.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'element_id' ),
@@ -702,11 +702,11 @@ class Aria_Query_Abilities {
 		$element_id = sanitize_text_field( $input['element_id'] ?? '' );
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		if ( empty( $element_id ) ) {
-			return new \WP_Error( 'missing_element_id', __( 'The element_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_element_id', __( 'The element_id parameter is required.', 'elphmcp' ) );
 		}
 
 		$data = $this->data->get_page_data( $post_id );
@@ -722,7 +722,7 @@ class Aria_Query_Abilities {
 				'element_not_found',
 				sprintf(
 					/* translators: %s: element ID */
-					__( 'Element "%s" not found on this page.', 'aria' ),
+					__( 'Element "%s" not found on this page.', 'elphmcp' ),
 					$element_id
 				)
 			);
@@ -741,12 +741,12 @@ class Aria_Query_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_find_element(): void {
-		aria_register_ability(
-			'aria/find-element',
+		elphmcp_register_ability(
+			'elphmcp/find-element',
 			array(
-				'label'               => __( 'Find Element', 'aria' ),
-				'description'         => __( 'Searches elements on a page by type, widget type, or settings content. Returns matching element IDs, types, and a settings preview.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Find Element', 'elphmcp' ),
+				'description'         => __( 'Searches elements on a page by type, widget type, or settings content. Returns matching element IDs, types, and a settings preview.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_find_element' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -754,28 +754,28 @@ class Aria_Query_Abilities {
 					'properties' => array(
 						'post_id'       => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID to search.', 'aria' ),
+							'description' => __( 'The post/page ID to search.', 'elphmcp' ),
 						),
 						'widget_type'   => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by widget type (e.g. "heading", "button"). Leave empty for all.', 'aria' ),
+							'description' => __( 'Filter by widget type (e.g. "heading", "button"). Leave empty for all.', 'elphmcp' ),
 						),
 						'element_type'  => array(
 							'type'        => 'string',
 							'enum'        => array( 'container', 'widget' ),
-							'description' => __( 'Filter by element type.', 'aria' ),
+							'description' => __( 'Filter by element type.', 'elphmcp' ),
 						),
 						'search_text'   => array(
 							'type'        => 'string',
-							'description' => __( 'Search for text content in settings values (case-insensitive).', 'aria' ),
+							'description' => __( 'Search for text content in settings values (case-insensitive).', 'elphmcp' ),
 						),
 						'setting_key'   => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by setting key existence (e.g. "title_color").', 'aria' ),
+							'description' => __( 'Filter by setting key existence (e.g. "title_color").', 'elphmcp' ),
 						),
 						'setting_value' => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by setting value (requires setting_key).', 'aria' ),
+							'description' => __( 'Filter by setting value (requires setting_key).', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -819,7 +819,7 @@ class Aria_Query_Abilities {
 		$setting_value = $input['setting_value'] ?? null;
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		$data = $this->data->get_page_data( $post_id );
@@ -921,12 +921,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_list_pages(): void {
-		aria_register_ability(
-			'aria/list-pages',
+		elphmcp_register_ability(
+			'elphmcp/list-pages',
 			array(
-				'label'               => __( 'List Elementor Pages', 'aria' ),
-				'description'         => __( 'Returns all WordPress pages and posts that are built with Elementor. Optionally filter by post type and status.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Elementor Pages', 'elphmcp' ),
+				'description'         => __( 'Returns all WordPress pages and posts that are built with Elementor. Optionally filter by post type and status.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_pages' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -934,11 +934,11 @@ class Aria_Query_Abilities {
 					'properties' => array(
 						'post_type' => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by post type (e.g. "page", "post"). Default: any.', 'aria' ),
+							'description' => __( 'Filter by post type (e.g. "page", "post"). Default: any.', 'elphmcp' ),
 						),
 						'status'    => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by post status (e.g. "publish", "draft"). Default: any.', 'aria' ),
+							'description' => __( 'Filter by post status (e.g. "publish", "draft"). Default: any.', 'elphmcp' ),
 						),
 					),
 				),
@@ -1022,12 +1022,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_list_templates(): void {
-		aria_register_ability(
-			'aria/list-templates',
+		elphmcp_register_ability(
+			'elphmcp/list-templates',
 			array(
-				'label'               => __( 'List Elementor Templates', 'aria' ),
-				'description'         => __( 'Returns all saved Elementor templates from the template library. Optionally filter by template type (page, section, container).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Elementor Templates', 'elphmcp' ),
+				'description'         => __( 'Returns all saved Elementor templates from the template library. Optionally filter by template type (page, section, container).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_templates' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -1035,7 +1035,7 @@ class Aria_Query_Abilities {
 					'properties' => array(
 						'template_type' => array(
 							'type'        => 'string',
-							'description' => __( 'Filter by template type (e.g. "page", "section", "container").', 'aria' ),
+							'description' => __( 'Filter by template type (e.g. "page", "section", "container").', 'elphmcp' ),
 						),
 					),
 				),
@@ -1119,12 +1119,12 @@ class Aria_Query_Abilities {
 	 * @since 1.0.0
 	 */
 	private function register_get_global_settings(): void {
-		aria_register_ability(
-			'aria/get-global-settings',
+		elphmcp_register_ability(
+			'elphmcp/get-global-settings',
 			array(
-				'label'               => __( 'Get Global Settings', 'aria' ),
-				'description'         => __( 'Returns the active Elementor kit/global settings including colors, typography, spacing, and breakpoints. These are the site-wide design tokens used across all pages.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Global Settings', 'elphmcp' ),
+				'description'         => __( 'Returns the active Elementor kit/global settings including colors, typography, spacing, and breakpoints. These are the site-wide design tokens used across all pages.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_global_settings' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -1164,7 +1164,7 @@ class Aria_Query_Abilities {
 		$kit          = $kits_manager->get_active_kit();
 
 		if ( ! $kit ) {
-			return new \WP_Error( 'kit_not_found', __( 'Active Elementor kit not found.', 'aria' ) );
+			return new \WP_Error( 'kit_not_found', __( 'Active Elementor kit not found.', 'elphmcp' ) );
 		}
 
 		$settings = $kit->get_settings();

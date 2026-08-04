@@ -1,19 +1,19 @@
 <?php
 /**
- * Unit tests for Aria_Nav_Menu_Abilities.
+ * Unit tests for ELPHMCP_Nav_Menu_Abilities.
  *
  * Self-contained: adds the nav-menu WordPress stubs the shared harness
  * (tests/bootstrap.php) does not define, guarded so they never clash, and an
- * in-memory menu model in $GLOBALS['aria_nav']. Run:
+ * in-memory menu model in $GLOBALS['elphmcp_nav']. Run:
  *
  *     vendor/bin/phpunit -c tests/phpunit.xml
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 use PHPUnit\Framework\TestCase;
 
-require_once ARIA_DIR . 'includes/abilities/class-nav-menu-abilities.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-nav-menu-abilities.php';
 
 // ---------------------------------------------------------------------------
 // Nav-menu WordPress stubs (only those the shared harness lacks).
@@ -49,7 +49,7 @@ if ( ! function_exists( 'sanitize_title' ) ) {
 
 if ( ! function_exists( 'wp_get_nav_menus' ) ) {
 	function wp_get_nav_menus( $args = array() ) {
-		return array_values( $GLOBALS['aria_nav']['menus'] );
+		return array_values( $GLOBALS['elphmcp_nav']['menus'] );
 	}
 }
 
@@ -58,7 +58,7 @@ if ( ! function_exists( 'wp_get_nav_menu_object' ) ) {
 		if ( $ref instanceof WP_Term ) {
 			return $ref;
 		}
-		foreach ( $GLOBALS['aria_nav']['menus'] as $menu ) {
+		foreach ( $GLOBALS['elphmcp_nav']['menus'] as $menu ) {
 			if ( ( is_numeric( $ref ) && (int) $ref === (int) $menu->term_id ) || $ref === $menu->slug || $ref === $menu->name ) {
 				return $menu;
 			}
@@ -69,20 +69,20 @@ if ( ! function_exists( 'wp_get_nav_menu_object' ) ) {
 
 if ( ! function_exists( 'wp_create_nav_menu' ) ) {
 	function wp_create_nav_menu( $name ) {
-		$id                                = $GLOBALS['aria_nav']['next_menu']++;
-		$GLOBALS['aria_nav']['menus'][ $id ] = new WP_Term( array( 'term_id' => $id, 'name' => $name, 'slug' => sanitize_title( $name ), 'count' => 0 ) );
+		$id                                = $GLOBALS['elphmcp_nav']['next_menu']++;
+		$GLOBALS['elphmcp_nav']['menus'][ $id ] = new WP_Term( array( 'term_id' => $id, 'name' => $name, 'slug' => sanitize_title( $name ), 'count' => 0 ) );
 		return $id;
 	}
 }
 
 if ( ! function_exists( 'wp_update_nav_menu_object' ) ) {
 	function wp_update_nav_menu_object( $id, $data ) {
-		if ( ! isset( $GLOBALS['aria_nav']['menus'][ $id ] ) ) {
+		if ( ! isset( $GLOBALS['elphmcp_nav']['menus'][ $id ] ) ) {
 			return new WP_Error( 'menu_missing', 'no menu' );
 		}
 		if ( isset( $data['menu-name'] ) ) {
-			$GLOBALS['aria_nav']['menus'][ $id ]->name = $data['menu-name'];
-			$GLOBALS['aria_nav']['menus'][ $id ]->slug = sanitize_title( $data['menu-name'] );
+			$GLOBALS['elphmcp_nav']['menus'][ $id ]->name = $data['menu-name'];
+			$GLOBALS['elphmcp_nav']['menus'][ $id ]->slug = sanitize_title( $data['menu-name'] );
 		}
 		return $id;
 	}
@@ -94,10 +94,10 @@ if ( ! function_exists( 'wp_delete_nav_menu' ) ) {
 		if ( ! $obj ) {
 			return false;
 		}
-		unset( $GLOBALS['aria_nav']['menus'][ $obj->term_id ] );
-		foreach ( $GLOBALS['aria_nav']['item_menu'] as $iid => $mid ) {
+		unset( $GLOBALS['elphmcp_nav']['menus'][ $obj->term_id ] );
+		foreach ( $GLOBALS['elphmcp_nav']['item_menu'] as $iid => $mid ) {
 			if ( (int) $mid === (int) $obj->term_id ) {
-				unset( $GLOBALS['aria_nav']['items'][ $iid ], $GLOBALS['aria_nav']['item_menu'][ $iid ] );
+				unset( $GLOBALS['elphmcp_nav']['items'][ $iid ], $GLOBALS['elphmcp_nav']['item_menu'][ $iid ] );
 			}
 		}
 		return true;
@@ -107,7 +107,7 @@ if ( ! function_exists( 'wp_delete_nav_menu' ) ) {
 if ( ! function_exists( 'wp_setup_nav_menu_item' ) ) {
 	function wp_setup_nav_menu_item( $post ) {
 		$id      = is_object( $post ) ? (int) $post->ID : (int) $post;
-		$fields  = isset( $GLOBALS['aria_nav']['items'][ $id ] ) ? $GLOBALS['aria_nav']['items'][ $id ] : array();
+		$fields  = isset( $GLOBALS['elphmcp_nav']['items'][ $id ] ) ? $GLOBALS['elphmcp_nav']['items'][ $id ] : array();
 		$default = array(
 			'ID'               => $id,
 			'title'            => '',
@@ -135,8 +135,8 @@ if ( ! function_exists( 'wp_get_nav_menu_items' ) ) {
 			return false;
 		}
 		$items = array();
-		foreach ( $GLOBALS['aria_nav']['items'] as $iid => $fields ) {
-			if ( isset( $GLOBALS['aria_nav']['item_menu'][ $iid ] ) && (int) $GLOBALS['aria_nav']['item_menu'][ $iid ] === (int) $obj->term_id ) {
+		foreach ( $GLOBALS['elphmcp_nav']['items'] as $iid => $fields ) {
+			if ( isset( $GLOBALS['elphmcp_nav']['item_menu'][ $iid ] ) && (int) $GLOBALS['elphmcp_nav']['item_menu'][ $iid ] === (int) $obj->term_id ) {
 				$items[] = wp_setup_nav_menu_item( (object) array( 'ID' => $iid ) );
 			}
 		}
@@ -152,12 +152,12 @@ if ( ! function_exists( 'wp_get_nav_menu_items' ) ) {
 
 if ( ! function_exists( 'wp_update_nav_menu_item' ) ) {
 	function wp_update_nav_menu_item( $menu_id, $item_id, $data = array() ) {
-		if ( ! isset( $GLOBALS['aria_nav']['menus'][ $menu_id ] ) ) {
+		if ( ! isset( $GLOBALS['elphmcp_nav']['menus'][ $menu_id ] ) ) {
 			return new WP_Error( 'menu_missing', 'no menu' );
 		}
 		$item_id = (int) $item_id;
 		if ( 0 === $item_id ) {
-			$item_id = $GLOBALS['aria_nav']['next_item']++;
+			$item_id = $GLOBALS['elphmcp_nav']['next_item']++;
 		}
 		// Core resets every omitted menu-item-* key to its default — the data-loss
 		// this feature guards against — so the stub must mirror that (NOT preserve
@@ -166,7 +166,7 @@ if ( ! function_exists( 'wp_update_nav_menu_item' ) ) {
 			return array_key_exists( $key, $data ) ? $data[ $key ] : $default;
 		};
 		$title = (string) $get( 'menu-item-title', '' );
-		$GLOBALS['aria_nav']['items'][ $item_id ] = array(
+		$GLOBALS['elphmcp_nav']['items'][ $item_id ] = array(
 			'ID'               => $item_id,
 			'title'            => $title,
 			'post_title'       => $title,
@@ -182,59 +182,59 @@ if ( ! function_exists( 'wp_update_nav_menu_item' ) ) {
 			'menu_item_parent' => (int) $get( 'menu-item-parent-id', 0 ),
 			'attr_title'       => (string) $get( 'menu-item-attr-title', '' ),
 		);
-		$GLOBALS['aria_nav']['item_menu'][ $item_id ] = (int) $menu_id;
-		$GLOBALS['aria_test']['posts'][ $item_id ]    = new WP_Post( array( 'ID' => $item_id, 'post_type' => 'nav_menu_item' ) );
+		$GLOBALS['elphmcp_nav']['item_menu'][ $item_id ] = (int) $menu_id;
+		$GLOBALS['elphmcp_test']['posts'][ $item_id ]    = new WP_Post( array( 'ID' => $item_id, 'post_type' => 'nav_menu_item' ) );
 		return $item_id;
 	}
 }
 
 if ( ! function_exists( 'is_nav_menu_item' ) ) {
 	function is_nav_menu_item( $id ) {
-		return isset( $GLOBALS['aria_nav']['items'][ (int) $id ] );
+		return isset( $GLOBALS['elphmcp_nav']['items'][ (int) $id ] );
 	}
 }
 
 if ( ! function_exists( 'wp_delete_post' ) ) {
 	function wp_delete_post( $id, $force = false ) {
 		$id      = (int) $id;
-		$existed = isset( $GLOBALS['aria_nav']['items'][ $id ] );
-		unset( $GLOBALS['aria_nav']['items'][ $id ], $GLOBALS['aria_nav']['item_menu'][ $id ], $GLOBALS['aria_test']['posts'][ $id ] );
+		$existed = isset( $GLOBALS['elphmcp_nav']['items'][ $id ] );
+		unset( $GLOBALS['elphmcp_nav']['items'][ $id ], $GLOBALS['elphmcp_nav']['item_menu'][ $id ], $GLOBALS['elphmcp_test']['posts'][ $id ] );
 		return $existed ? new WP_Post( array( 'ID' => $id ) ) : false;
 	}
 }
 
 if ( ! function_exists( 'wp_get_object_terms' ) ) {
 	function wp_get_object_terms( $id, $taxonomy ) {
-		$mid = isset( $GLOBALS['aria_nav']['item_menu'][ (int) $id ] ) ? (int) $GLOBALS['aria_nav']['item_menu'][ (int) $id ] : 0;
-		if ( ! $mid || ! isset( $GLOBALS['aria_nav']['menus'][ $mid ] ) ) {
+		$mid = isset( $GLOBALS['elphmcp_nav']['item_menu'][ (int) $id ] ) ? (int) $GLOBALS['elphmcp_nav']['item_menu'][ (int) $id ] : 0;
+		if ( ! $mid || ! isset( $GLOBALS['elphmcp_nav']['menus'][ $mid ] ) ) {
 			return array();
 		}
-		return array( $GLOBALS['aria_nav']['menus'][ $mid ] );
+		return array( $GLOBALS['elphmcp_nav']['menus'][ $mid ] );
 	}
 }
 
 if ( ! function_exists( 'get_registered_nav_menus' ) ) {
 	function get_registered_nav_menus() {
-		return $GLOBALS['aria_nav']['registered'];
+		return $GLOBALS['elphmcp_nav']['registered'];
 	}
 }
 
 if ( ! function_exists( 'get_nav_menu_locations' ) ) {
 	function get_nav_menu_locations() {
-		return isset( $GLOBALS['aria_nav']['theme_mods']['nav_menu_locations'] ) ? $GLOBALS['aria_nav']['theme_mods']['nav_menu_locations'] : array();
+		return isset( $GLOBALS['elphmcp_nav']['theme_mods']['nav_menu_locations'] ) ? $GLOBALS['elphmcp_nav']['theme_mods']['nav_menu_locations'] : array();
 	}
 }
 
 if ( ! function_exists( 'set_theme_mod' ) ) {
 	function set_theme_mod( $name, $value ) {
-		$GLOBALS['aria_nav']['theme_mods'][ $name ] = $value;
+		$GLOBALS['elphmcp_nav']['theme_mods'][ $name ] = $value;
 	}
 }
 
 if ( ! function_exists( 'get_term' ) ) {
 	function get_term( $term_id, $taxonomy = '' ) {
 		$key = $taxonomy . ':' . (int) $term_id;
-		return isset( $GLOBALS['aria_nav']['terms'][ $key ] ) ? $GLOBALS['aria_nav']['terms'][ $key ] : null;
+		return isset( $GLOBALS['elphmcp_nav']['terms'][ $key ] ) ? $GLOBALS['elphmcp_nav']['terms'][ $key ] : null;
 	}
 }
 
@@ -266,12 +266,12 @@ if ( ! function_exists( 'wp_nav_menu' ) ) {
 
 class NavMenuAbilitiesTest extends TestCase {
 
-	/** @var Aria_Nav_Menu_Abilities */
+	/** @var ELPHMCP_Nav_Menu_Abilities */
 	private $abilities;
 
 	protected function setUp(): void {
-		aria_test_reset();
-		$GLOBALS['aria_nav'] = array(
+		elphmcp_test_reset();
+		$GLOBALS['elphmcp_nav'] = array(
 			'menus'      => array(),
 			'items'      => array(),
 			'item_menu'  => array(),
@@ -281,9 +281,9 @@ class NavMenuAbilitiesTest extends TestCase {
 			'next_menu'  => 1,
 			'next_item'  => 1000,
 		);
-		$GLOBALS['aria_test']['existing_types'] = array( 'page', 'post' );
-		$GLOBALS['aria_test']['existing_taxes'] = array( 'category', 'post_tag' );
-		$this->abilities                        = new Aria_Nav_Menu_Abilities();
+		$GLOBALS['elphmcp_test']['existing_types'] = array( 'page', 'post' );
+		$GLOBALS['elphmcp_test']['existing_taxes'] = array( 'category', 'post_tag' );
+		$this->abilities                        = new ELPHMCP_Nav_Menu_Abilities();
 	}
 
 	private function write( $operation, $arguments = array() ) {
@@ -348,7 +348,7 @@ class NavMenuAbilitiesTest extends TestCase {
 
 	public function test_add_page_item_validates_object(): void {
 		$menu = $this->make_menu();
-		$GLOBALS['aria_test']['posts'][10] = new WP_Post( array( 'ID' => 10, 'post_title' => 'About', 'post_type' => 'page' ) );
+		$GLOBALS['elphmcp_test']['posts'][10] = new WP_Post( array( 'ID' => 10, 'post_title' => 'About', 'post_type' => 'page' ) );
 
 		$ok  = $this->write( 'add-item', array( 'menu' => $menu, 'type' => 'page', 'object_id' => 10 ) );
 		$this->assertArrayHasKey( 'item_id', $ok );
@@ -389,7 +389,7 @@ class NavMenuAbilitiesTest extends TestCase {
 
 	public function test_assign_and_unassign_location(): void {
 		$menu                                  = $this->make_menu();
-		$GLOBALS['aria_nav']['registered']     = array( 'primary' => 'Primary Menu' );
+		$GLOBALS['elphmcp_nav']['registered']     = array( 'primary' => 'Primary Menu' );
 
 		$ok = $this->write( 'assign-location', array( 'menu' => $menu, 'location' => 'primary' ) );
 		$this->assertSame( $menu, $ok['menu_id'] );
@@ -430,9 +430,9 @@ class NavMenuAbilitiesTest extends TestCase {
 	}
 
 	public function test_permission_follows_capability(): void {
-		$GLOBALS['aria_test']['caps'] = array( 'edit_theme_options' );
+		$GLOBALS['elphmcp_test']['caps'] = array( 'edit_theme_options' );
 		$this->assertTrue( $this->abilities->check_permission() );
-		$GLOBALS['aria_test']['caps'] = array( 'edit_posts' );
+		$GLOBALS['elphmcp_test']['caps'] = array( 'edit_posts' );
 		$this->assertFalse( $this->abilities->check_permission() );
 	}
 

@@ -1,13 +1,13 @@
 <?php
 /**
- * Aria Themer MCP abilities — 8 tools to build + wire theme templates.
+ * ELPHMCP Themer MCP abilities — 8 tools to build + wire theme templates.
  *
  * Reads (list/get/list-condition-targets/resolve) need edit_posts; writes
  * (create/update/set-conditions/delete) need edit_post on the template. Granular
  * condition selectors are validated against the registered selector set, so
  * without the Pro overlay they are simply not accepted (no Pro logic in free).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -18,12 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Abilities {
+class ELPHMCP_Themer_Abilities {
 
 	/** @var string[] */
 	private $ability_names = array();
 
-	const POST_TYPE = 'aria_theme_template';
+	const POST_TYPE = 'elphmcp_theme_template';
 
 	/** @return string[] */
 	public function get_ability_names(): array {
@@ -67,7 +67,7 @@ class Aria_Themer_Abilities {
 	 * @return array
 	 */
 	private function conditions_of( int $id ): array {
-		$raw = get_post_meta( $id, '_aria_themer_conditions', true );
+		$raw = get_post_meta( $id, '_elphmcp_themer_conditions', true );
 		if ( is_array( $raw ) ) {
 			return $raw;
 		}
@@ -86,7 +86,7 @@ class Aria_Themer_Abilities {
 		return array(
 			'template_id' => $id,
 			'title'       => $post ? (string) $post->post_title : '',
-			'type'        => (string) get_post_meta( $id, '_aria_themer_type', true ),
+			'type'        => (string) get_post_meta( $id, '_elphmcp_themer_type', true ),
 			'status'      => $post ? (string) $post->post_status : '',
 			'conditions'  => $this->conditions_of( $id ),
 			'edit_url'    => get_edit_post_link( $id, 'raw' ),
@@ -105,7 +105,7 @@ class Aria_Themer_Abilities {
 		 * @param string[] $selectors Selector keys.
 		 */
 		return (array) apply_filters(
-			'aria_themer_selectors',
+			'elphmcp_themer_selectors',
 			array( 'entire-site', 'all-singular', 'all-archives', 'front-page', 'post-type', 'post-type-archive', 'tax-archive' )
 		);
 	}
@@ -113,19 +113,19 @@ class Aria_Themer_Abilities {
 	// ---- list --------------------------------------------------------------
 
 	private function register_list(): void {
-		$this->ability_names[] = 'aria/list-theme-templates';
-		aria_register_ability(
-			'aria/list-theme-templates',
+		$this->ability_names[] = 'elphmcp/list-theme-templates';
+		elphmcp_register_ability(
+			'elphmcp/list-theme-templates',
 			array(
-				'label'               => __( 'List Theme Templates', 'aria' ),
-				'description'         => __( 'Lists Aria Themer templates (header/footer/single/archive/search/404) with their type + display conditions.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Theme Templates', 'elphmcp' ),
+				'description'         => __( 'Lists ELPHMCP Themer templates (header/footer/single/archive/search/404) with their type + display conditions.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'type' => array( 'type' => 'string', 'description' => __( 'Only this template type.', 'aria' ) ),
+						'type' => array( 'type' => 'string', 'description' => __( 'Only this template type.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'templates' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
@@ -145,7 +145,7 @@ class Aria_Themer_Abilities {
 			'no_found_rows'  => true,
 		);
 		if ( '' !== $type ) {
-			$args['meta_key']   = '_aria_themer_type';
+			$args['meta_key']   = '_elphmcp_themer_type';
 			$args['meta_value'] = $type;
 		}
 		$q    = new WP_Query( $args );
@@ -159,13 +159,13 @@ class Aria_Themer_Abilities {
 	// ---- get ---------------------------------------------------------------
 
 	private function register_get(): void {
-		$this->ability_names[] = 'aria/get-theme-template';
-		aria_register_ability(
-			'aria/get-theme-template',
+		$this->ability_names[] = 'elphmcp/get-theme-template';
+		elphmcp_register_ability(
+			'elphmcp/get-theme-template',
 			array(
-				'label'               => __( 'Get Theme Template', 'aria' ),
-				'description'         => __( 'Returns one Themer template: type, display conditions, builder, and content.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Theme Template', 'elphmcp' ),
+				'description'         => __( 'Returns one Themer template: type, display conditions, builder, and content.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -184,14 +184,14 @@ class Aria_Themer_Abilities {
 		$id   = absint( $input['template_id'] ?? 0 );
 		$post = $id ? get_post( $id ) : null;
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return array( 'error' => __( 'Template not found.', 'aria' ) );
+			return array( 'error' => __( 'Template not found.', 'elphmcp' ) );
 		}
 		return array(
 			'template_id' => $id,
 			'title'       => (string) $post->post_title,
-			'type'        => (string) get_post_meta( $id, '_aria_themer_type', true ),
+			'type'        => (string) get_post_meta( $id, '_elphmcp_themer_type', true ),
 			'conditions'  => $this->conditions_of( $id ),
-			'builder'     => Aria_Themer_Content_Renderer::detect_builder( $id ),
+			'builder'     => ELPHMCP_Themer_Content_Renderer::detect_builder( $id ),
 			'content'     => (string) $post->post_content,
 		);
 	}
@@ -199,13 +199,13 @@ class Aria_Themer_Abilities {
 	// ---- list-condition-targets -------------------------------------------
 
 	private function register_list_condition_targets(): void {
-		$this->ability_names[] = 'aria/list-condition-targets';
-		aria_register_ability(
-			'aria/list-condition-targets',
+		$this->ability_names[] = 'elphmcp/list-condition-targets';
+		elphmcp_register_ability(
+			'elphmcp/list-condition-targets',
 			array(
-				'label'               => __( 'List Condition Targets', 'aria' ),
-				'description'         => __( 'Discovery for set-template-conditions: available selector keys, public post types, and taxonomies to target.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Condition Targets', 'elphmcp' ),
+				'description'         => __( 'Discovery for set-template-conditions: available selector keys, public post types, and taxonomies to target.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_condition_targets' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array( 'type' => 'object', 'properties' => array() ),
@@ -235,22 +235,22 @@ class Aria_Themer_Abilities {
 	// ---- write registrations (execs implemented in Task 4.2) --------------
 
 	private function register_create(): void {
-		$this->ability_names[] = 'aria/create-theme-template';
-		aria_register_ability(
-			'aria/create-theme-template',
+		$this->ability_names[] = 'elphmcp/create-theme-template';
+		elphmcp_register_ability(
+			'elphmcp/create-theme-template',
 			array(
-				'label'               => __( 'Create Theme Template', 'aria' ),
-				'description'         => __( 'Creates a Themer template of a type (header|footer|single|archive|search|404) with optional initial content + scope. Enforces the free 1-per-type quota. Build its content afterward with the Gutenberg/Elementor tools using the returned template_id.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create Theme Template', 'elphmcp' ),
+				'description'         => __( 'Creates a Themer template of a type (header|footer|single|archive|search|404) with optional initial content + scope. Enforces the free 1-per-type quota. Build its content afterward with the Gutenberg/Elementor tools using the returned template_id.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'type'    => array( 'type' => 'string', 'enum' => Aria_Themer_CPT::TYPES ),
+						'type'    => array( 'type' => 'string', 'enum' => ELPHMCP_Themer_CPT::TYPES ),
 						'title'   => array( 'type' => 'string' ),
-						'content' => array( 'type' => 'string', 'description' => __( 'Optional initial content (block or classic markup).', 'aria' ) ),
-						'scope'   => array( 'type' => 'string', 'description' => __( 'A broad selector key (e.g. entire-site, all-singular, post-type:page).', 'aria' ) ),
+						'content' => array( 'type' => 'string', 'description' => __( 'Optional initial content (block or classic markup).', 'elphmcp' ) ),
+						'scope'   => array( 'type' => 'string', 'description' => __( 'A broad selector key (e.g. entire-site, all-singular, post-type:page).', 'elphmcp' ) ),
 					),
 					'required'   => array( 'type' ),
 				),
@@ -261,13 +261,13 @@ class Aria_Themer_Abilities {
 	}
 
 	private function register_update(): void {
-		$this->ability_names[] = 'aria/update-theme-template';
-		aria_register_ability(
-			'aria/update-theme-template',
+		$this->ability_names[] = 'elphmcp/update-theme-template';
+		elphmcp_register_ability(
+			'elphmcp/update-theme-template',
 			array(
-				'label'               => __( 'Update Theme Template', 'aria' ),
-				'description'         => __( 'Updates a Themer template\'s title and/or content.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Theme Template', 'elphmcp' ),
+				'description'         => __( 'Updates a Themer template\'s title and/or content.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
@@ -286,13 +286,13 @@ class Aria_Themer_Abilities {
 	}
 
 	private function register_set_conditions(): void {
-		$this->ability_names[] = 'aria/set-template-conditions';
-		aria_register_ability(
-			'aria/set-template-conditions',
+		$this->ability_names[] = 'elphmcp/set-template-conditions';
+		elphmcp_register_ability(
+			'elphmcp/set-template-conditions',
 			array(
-				'label'               => __( 'Set Template Conditions', 'aria' ),
-				'description'         => __( 'Sets a template\'s include/exclude display rules + priority. Granular selectors (per-ID/per-term/per-author/exclude/priority) require Aria Pro; free accepts broad scope selectors. Use list-condition-targets for valid selectors.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Set Template Conditions', 'elphmcp' ),
+				'description'         => __( 'Sets a template\'s include/exclude display rules + priority. Granular selectors (per-ID/per-term/per-author/exclude/priority) require ELPHMCP Pro; free accepts broad scope selectors. Use list-condition-targets for valid selectors.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_set_conditions' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
@@ -312,13 +312,13 @@ class Aria_Themer_Abilities {
 	}
 
 	private function register_delete(): void {
-		$this->ability_names[] = 'aria/delete-theme-template';
-		aria_register_ability(
-			'aria/delete-theme-template',
+		$this->ability_names[] = 'elphmcp/delete-theme-template';
+		elphmcp_register_ability(
+			'elphmcp/delete-theme-template',
 			array(
-				'label'               => __( 'Delete Theme Template', 'aria' ),
-				'description'         => __( 'Deletes a Themer template (trashes by default; force:true permanently deletes). Destructive.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete Theme Template', 'elphmcp' ),
+				'description'         => __( 'Deletes a Themer template (trashes by default; force:true permanently deletes). Destructive.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
@@ -336,20 +336,20 @@ class Aria_Themer_Abilities {
 	}
 
 	private function register_resolve(): void {
-		$this->ability_names[] = 'aria/resolve-template';
-		aria_register_ability(
-			'aria/resolve-template',
+		$this->ability_names[] = 'elphmcp/resolve-template';
+		elphmcp_register_ability(
+			'elphmcp/resolve-template',
 			array(
-				'label'               => __( 'Resolve Template', 'aria' ),
-				'description'         => __( 'Given a post_id (single) or a query descriptor, returns which templates fill the header/body/footer slots, so you can verify your conditions wired correctly.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Resolve Template', 'elphmcp' ),
+				'description'         => __( 'Given a post_id (single) or a query descriptor, returns which templates fill the header/body/footer slots, so you can verify your conditions wired correctly.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_resolve' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Resolve as if viewing this singular post.', 'aria' ) ),
-						'context' => array( 'type' => 'string', 'enum' => array( 'front-page', 'search', '404' ), 'description' => __( 'Resolve a non-singular context.', 'aria' ) ),
+						'post_id' => array( 'type' => 'integer', 'description' => __( 'Resolve as if viewing this singular post.', 'elphmcp' ) ),
+						'context' => array( 'type' => 'string', 'enum' => array( 'front-page', 'search', '404' ), 'description' => __( 'Resolve a non-singular context.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
@@ -363,15 +363,15 @@ class Aria_Themer_Abilities {
 	/** @param array $input @return array */
 	public function execute_create( $input ): array {
 		$type = isset( $input['type'] ) ? (string) $input['type'] : '';
-		if ( ! in_array( $type, Aria_Themer_CPT::TYPES, true ) ) {
-			return array( 'error' => __( 'Invalid template type.', 'aria' ) );
+		if ( ! in_array( $type, ELPHMCP_Themer_CPT::TYPES, true ) ) {
+			return array( 'error' => __( 'Invalid template type.', 'elphmcp' ) );
 		}
-		$existing = Aria_Themer_CPT::count_of_type( $type );
-		if ( ! Aria_Themer_CPT::can_create( $type, $existing ) ) {
+		$existing = ELPHMCP_Themer_CPT::count_of_type( $type );
+		if ( ! ELPHMCP_Themer_CPT::can_create( $type, $existing ) ) {
 			return array(
 				'error' => sprintf(
 					/* translators: %s: template type */
-					__( 'Free quota reached: only one %s template is allowed. Upgrade to Aria Pro for unlimited templates per type.', 'aria' ),
+					__( 'Free quota reached: only one %s template is allowed. Upgrade to ELPHMCP Pro for unlimited templates per type.', 'elphmcp' ),
 					$type
 				),
 			);
@@ -392,7 +392,7 @@ class Aria_Themer_Abilities {
 			return array( 'error' => $post_id->get_error_message() );
 		}
 		$post_id = (int) $post_id;
-		update_post_meta( $post_id, '_aria_themer_type', $type );
+		update_post_meta( $post_id, '_elphmcp_themer_type', $type );
 
 		// Seed a broad scope for header/footer/single/archive; search/404 need no rule.
 		$scope = isset( $input['scope'] ) ? (string) $input['scope'] : '';
@@ -411,8 +411,8 @@ class Aria_Themer_Abilities {
 			}
 			// Scope invalid on free: keep the template but leave it unconditioned.
 		}
-		update_post_meta( $post_id, '_aria_themer_conditions', $conditions );
-		Aria_Themer_Index::rebuild();
+		update_post_meta( $post_id, '_elphmcp_themer_conditions', $conditions );
+		ELPHMCP_Themer_Index::rebuild();
 
 		return array( 'template_id' => $post_id, 'type' => $type, 'edit_url' => get_edit_post_link( $post_id, 'raw' ) );
 	}
@@ -430,7 +430,7 @@ class Aria_Themer_Abilities {
 		if ( ! in_array( $key, $valid, true ) ) {
 			return sprintf(
 				/* translators: %s: selector key */
-				__( 'Selector "%s" is not available. Granular selectors require Aria Pro; see list-condition-targets for valid keys.', 'aria' ),
+				__( 'Selector "%s" is not available. Granular selectors require ELPHMCP Pro; see list-condition-targets for valid keys.', 'elphmcp' ),
 				$key
 			);
 		}
@@ -444,7 +444,7 @@ class Aria_Themer_Abilities {
 		$id   = absint( $input['template_id'] ?? 0 );
 		$post = $id ? get_post( $id ) : null;
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return array( 'error' => __( 'Template not found.', 'aria' ) );
+			return array( 'error' => __( 'Template not found.', 'elphmcp' ) );
 		}
 		$data = array( 'ID' => $id );
 		if ( isset( $input['title'] ) ) {
@@ -464,7 +464,7 @@ class Aria_Themer_Abilities {
 		$id   = absint( $input['template_id'] ?? 0 );
 		$post = $id ? get_post( $id ) : null;
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return array( 'error' => __( 'Template not found.', 'aria' ) );
+			return array( 'error' => __( 'Template not found.', 'elphmcp' ) );
 		}
 		$include = isset( $input['include'] ) && is_array( $input['include'] ) ? $input['include'] : array();
 		$exclude = isset( $input['exclude'] ) && is_array( $input['exclude'] ) ? $input['exclude'] : array();
@@ -472,7 +472,7 @@ class Aria_Themer_Abilities {
 		// Exclude rules are Pro; reject on free (no exclude selectors registered means
 		// they'd never evaluate — fail loudly instead of silently no-op'ing).
 		if ( $exclude && ! $this->pro_conditions_available() ) {
-			return array( 'error' => __( 'Exclude rules require Aria Pro.', 'aria' ) );
+			return array( 'error' => __( 'Exclude rules require ELPHMCP Pro.', 'elphmcp' ) );
 		}
 
 		foreach ( array_merge( $include, $exclude ) as $rule ) {
@@ -493,8 +493,8 @@ class Aria_Themer_Abilities {
 			'exclude'  => array_values( $exclude ),
 			'priority' => $priority,
 		);
-		update_post_meta( $id, '_aria_themer_conditions', $conditions );
-		Aria_Themer_Index::rebuild();
+		update_post_meta( $id, '_elphmcp_themer_conditions', $conditions );
+		ELPHMCP_Themer_Index::rebuild();
 
 		return array( 'success' => true, 'template_id' => $id, 'conditions' => $conditions );
 	}
@@ -515,14 +515,14 @@ class Aria_Themer_Abilities {
 		$id   = absint( $input['template_id'] ?? 0 );
 		$post = $id ? get_post( $id ) : null;
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return array( 'error' => __( 'Template not found.', 'aria' ) );
+			return array( 'error' => __( 'Template not found.', 'elphmcp' ) );
 		}
 		$force = ! empty( $input['force'] );
 		$res   = wp_delete_post( $id, $force );
 		if ( ! $res ) {
-			return array( 'error' => __( 'Delete failed.', 'aria' ) );
+			return array( 'error' => __( 'Delete failed.', 'elphmcp' ) );
 		}
-		Aria_Themer_Index::rebuild();
+		ELPHMCP_Themer_Index::rebuild();
 		return array( 'success' => true, 'template_id' => $id, 'forced' => $force );
 	}
 
@@ -531,14 +531,14 @@ class Aria_Themer_Abilities {
 	/** @param array $input @return array */
 	public function execute_resolve( $input ): array {
 		$ctx  = $this->resolve_context( $input );
-		$reg  = Aria_Themer_Matcher_Registry::fresh();
+		$reg  = ELPHMCP_Themer_Matcher_Registry::fresh();
 		$rank = apply_filters(
-			'aria_themer_rank',
+			'elphmcp_themer_rank',
 			static function ( array $row ): int {
 				return 0;
 			}
 		);
-		$slots = Aria_Themer_Resolver::resolve( Aria_Themer_Index::get(), $ctx, $reg, $rank );
+		$slots = ELPHMCP_Themer_Resolver::resolve( ELPHMCP_Themer_Index::get(), $ctx, $reg, $rank );
 		return array( 'slots' => $slots, 'context' => $ctx );
 	}
 
@@ -557,18 +557,18 @@ class Aria_Themer_Abilities {
 				$parts['post_type'] = $post->post_type;
 				$parts['author_id'] = (int) $post->post_author;
 			}
-			return Aria_Themer_Context::from_parts( $parts );
+			return ELPHMCP_Themer_Context::from_parts( $parts );
 		}
 		$context = isset( $input['context'] ) ? (string) $input['context'] : '';
 		if ( 'search' === $context ) {
-			return Aria_Themer_Context::from_parts( array( 'is_search' => true, 'is_archive' => true ) );
+			return ELPHMCP_Themer_Context::from_parts( array( 'is_search' => true, 'is_archive' => true ) );
 		}
 		if ( '404' === $context ) {
-			return Aria_Themer_Context::from_parts( array( 'is_404' => true ) );
+			return ELPHMCP_Themer_Context::from_parts( array( 'is_404' => true ) );
 		}
 		if ( 'front-page' === $context ) {
-			return Aria_Themer_Context::from_parts( array( 'is_front_page' => true, 'is_singular' => true ) );
+			return ELPHMCP_Themer_Context::from_parts( array( 'is_front_page' => true, 'is_singular' => true ) );
 		}
-		return Aria_Themer_Context::from_parts( array() );
+		return ELPHMCP_Themer_Context::from_parts( array() );
 	}
 }

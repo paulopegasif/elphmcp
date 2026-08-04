@@ -1,12 +1,12 @@
 <?php
 /**
- * Aria Themer PHP-Template MCP abilities — 5 tools.
+ * ELPHMCP Themer PHP-Template MCP abilities — 5 tools.
  *
  * AI authors + validates DRAFT PHP templates; there is intentionally no attach
  * tool — a human selects a template in the Themer metabox (the execution gate).
  * Writes need manage_options + unfiltered_html; reads need manage_options.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_PHP_Abilities {
+class ELPHMCP_Themer_PHP_Abilities {
 
 	/** @var string[] */
 	private $ability_names = array();
@@ -37,12 +37,12 @@ class Aria_Themer_PHP_Abilities {
 
 	/** @param array|null $input @return bool */
 	public function check_write_permission( $input = null ): bool {
-		return Aria_Themer_PHP_Store::can_edit();
+		return ELPHMCP_Themer_PHP_Store::can_edit();
 	}
 
 	/** @param array|null $input @return bool */
 	public function check_read_permission( $input = null ): bool {
-		return Aria_Themer_PHP_Store::can_read();
+		return ELPHMCP_Themer_PHP_Store::can_read();
 	}
 
 	/** Normalize a store result (array|WP_Error) to a tool payload. */
@@ -50,26 +50,26 @@ class Aria_Themer_PHP_Abilities {
 		if ( is_wp_error( $result ) ) {
 			return array( 'error' => $result->get_error_message() );
 		}
-		return is_array( $result ) ? $result : array( 'error' => __( 'Unexpected result.', 'aria' ) );
+		return is_array( $result ) ? $result : array( 'error' => __( 'Unexpected result.', 'elphmcp' ) );
 	}
 
 	// ---- create ------------------------------------------------------------
 
 	private function register_create(): void {
-		$this->ability_names[] = 'aria/create-theme-php-template';
-		aria_register_ability(
-			'aria/create-theme-php-template',
+		$this->ability_names[] = 'elphmcp/create-theme-php-template';
+		elphmcp_register_ability(
+			'elphmcp/create-theme-php-template',
 			array(
-				'label'               => __( 'Create Theme PHP Template', 'aria' ),
-				'description'         => __( 'Create a DRAFT PHP template for a Themer region (header|footer|single|archive|any). Emit markup with echo/heredoc, a closing PHP tag is not allowed. Validated; critical constructs (code execution, shell, file loading, network, file writes) are rejected. Never runs until a human selects it in a template metabox.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create Theme PHP Template', 'elphmcp' ),
+				'description'         => __( 'Create a DRAFT PHP template for a Themer region (header|footer|single|archive|any). Emit markup with echo/heredoc, a closing PHP tag is not allowed. Validated; critical constructs (code execution, shell, file loading, network, file writes) are rejected. Never runs until a human selects it in a template metabox.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
 						'title' => array( 'type' => 'string' ),
-						'code'  => array( 'type' => 'string', 'description' => __( 'PHP body. echo markup; no closing tag; the WordPress loop + template tags are available.', 'aria' ) ),
+						'code'  => array( 'type' => 'string', 'description' => __( 'PHP body. echo markup; no closing tag; the WordPress loop + template tags are available.', 'elphmcp' ) ),
 						'type'  => array( 'type' => 'string', 'enum' => array( 'header', 'footer', 'single', 'archive', 'any' ) ),
 					),
 					'required'   => array( 'code', 'type' ),
@@ -82,7 +82,7 @@ class Aria_Themer_PHP_Abilities {
 
 	/** @param array $input @return array */
 	public function execute_create( $input ): array {
-		return $this->payload( Aria_Themer_PHP_Store::create_draft( array(
+		return $this->payload( ELPHMCP_Themer_PHP_Store::create_draft( array(
 			'title' => isset( $input['title'] ) ? (string) $input['title'] : '',
 			'code'  => isset( $input['code'] ) ? (string) $input['code'] : '',
 			'type'  => isset( $input['type'] ) ? (string) $input['type'] : 'any',
@@ -92,13 +92,13 @@ class Aria_Themer_PHP_Abilities {
 	// ---- list --------------------------------------------------------------
 
 	private function register_list(): void {
-		$this->ability_names[] = 'aria/list-theme-php-templates';
-		aria_register_ability(
-			'aria/list-theme-php-templates',
+		$this->ability_names[] = 'elphmcp/list-theme-php-templates';
+		elphmcp_register_ability(
+			'elphmcp/list-theme-php-templates',
 			array(
-				'label'               => __( 'List Theme PHP Templates', 'aria' ),
-				'description'         => __( 'List draft PHP templates (id, title, type, compiled state, last error). Optional type filter.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Theme PHP Templates', 'elphmcp' ),
+				'description'         => __( 'List draft PHP templates (id, title, type, compiled state, last error). Optional type filter.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -114,19 +114,19 @@ class Aria_Themer_PHP_Abilities {
 	/** @param array $input @return array */
 	public function execute_list( $input ): array {
 		$type = isset( $input['type'] ) ? (string) $input['type'] : '';
-		return array( 'templates' => Aria_Themer_PHP_Store::list_templates( $type ) );
+		return array( 'templates' => ELPHMCP_Themer_PHP_Store::list_templates( $type ) );
 	}
 
 	// ---- get ---------------------------------------------------------------
 
 	private function register_get(): void {
-		$this->ability_names[] = 'aria/get-theme-php-template';
-		aria_register_ability(
-			'aria/get-theme-php-template',
+		$this->ability_names[] = 'elphmcp/get-theme-php-template';
+		elphmcp_register_ability(
+			'elphmcp/get-theme-php-template',
 			array(
-				'label'               => __( 'Get Theme PHP Template', 'aria' ),
-				'description'         => __( 'Return one PHP template: code, type, compiled state, and validation report.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Theme PHP Template', 'elphmcp' ),
+				'description'         => __( 'Return one PHP template: code, type, compiled state, and validation report.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -142,19 +142,19 @@ class Aria_Themer_PHP_Abilities {
 
 	/** @param array $input @return array */
 	public function execute_get( $input ): array {
-		return $this->payload( Aria_Themer_PHP_Store::get( absint( $input['template_id'] ?? 0 ) ) );
+		return $this->payload( ELPHMCP_Themer_PHP_Store::get( absint( $input['template_id'] ?? 0 ) ) );
 	}
 
 	// ---- update ------------------------------------------------------------
 
 	private function register_update(): void {
-		$this->ability_names[] = 'aria/update-theme-php-template';
-		aria_register_ability(
-			'aria/update-theme-php-template',
+		$this->ability_names[] = 'elphmcp/update-theme-php-template';
+		elphmcp_register_ability(
+			'elphmcp/update-theme-php-template',
 			array(
-				'label'               => __( 'Update Theme PHP Template', 'aria' ),
-				'description'         => __( 'Update a PHP template title/code/type; re-validates. If compiled (attached), recompiles from the new code.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Theme PHP Template', 'elphmcp' ),
+				'description'         => __( 'Update a PHP template title/code/type; re-validates. If compiled (attached), recompiles from the new code.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
@@ -182,19 +182,19 @@ class Aria_Themer_PHP_Abilities {
 				$args[ $k ] = (string) $input[ $k ];
 			}
 		}
-		return $this->payload( Aria_Themer_PHP_Store::update( $id, $args ) );
+		return $this->payload( ELPHMCP_Themer_PHP_Store::update( $id, $args ) );
 	}
 
 	// ---- delete ------------------------------------------------------------
 
 	private function register_delete(): void {
-		$this->ability_names[] = 'aria/delete-theme-php-template';
-		aria_register_ability(
-			'aria/delete-theme-php-template',
+		$this->ability_names[] = 'elphmcp/delete-theme-php-template';
+		elphmcp_register_ability(
+			'elphmcp/delete-theme-php-template',
 			array(
-				'label'               => __( 'Delete Theme PHP Template', 'aria' ),
-				'description'         => __( 'Delete a PHP template and its sandbox file.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete Theme PHP Template', 'elphmcp' ),
+				'description'         => __( 'Delete a PHP template and its sandbox file.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
@@ -210,6 +210,6 @@ class Aria_Themer_PHP_Abilities {
 
 	/** @param array $input @return array */
 	public function execute_delete( $input ): array {
-		return $this->payload( Aria_Themer_PHP_Store::delete( absint( $input['template_id'] ?? 0 ) ) );
+		return $this->payload( ELPHMCP_Themer_PHP_Store::delete( absint( $input['template_id'] ?? 0 ) ) );
 	}
 }

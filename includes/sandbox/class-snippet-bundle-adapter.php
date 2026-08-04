@@ -1,26 +1,26 @@
 <?php
 /**
  * Snippet Bundle Adapter — presents the existing PHP Snippet store
- * (`Aria_PHP_Snippet_Store`) as a portable, cloud-ready
- * `Aria_Sandbox_Artifact`, without changing the store's internals.
+ * (`ELPHMCP_PHP_Snippet_Store`) as a portable, cloud-ready
+ * `ELPHMCP_Sandbox_Artifact`, without changing the store's internals.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.7.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /**
- * Thin adapter: reads/writes go through `Aria_PHP_Snippet_Store`'s
+ * Thin adapter: reads/writes go through `ELPHMCP_PHP_Snippet_Store`'s
  * existing static API; this class only shapes the result into (and out of)
- * the `Aria_Sandbox_Bundle` envelope. `apply_bundle()` always imports as
+ * the `ELPHMCP_Sandbox_Bundle` envelope. `apply_bundle()` always imports as
  * an inactive DRAFT — the human-approval activation gate is unchanged.
  *
  * @since 3.7.0
  */
-class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
+class ELPHMCP_Snippet_Bundle_Adapter implements ELPHMCP_Sandbox_Artifact {
 
-	const META_UUID = '_aria_uuid';
+	const META_UUID = '_elphmcp_uuid';
 
 	/**
 	 * @since 3.7.0
@@ -56,11 +56,11 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 	public function sync_meta( int $id ): array {
 		return array(
 			'uuid'       => $this->uuid( $id ),
-			'origin'     => (string) get_post_meta( $id, '_aria_origin', true ) ?: 'local',
-			'remote_id'  => (string) get_post_meta( $id, '_aria_remote_id', true ),
-			'sync_state' => (string) get_post_meta( $id, '_aria_sync_state', true ) ?: 'dirty',
-			'version'    => (int) get_post_meta( $id, '_aria_version', true ),
-			'updated_at' => (string) get_post_meta( $id, '_aria_updated_at', true ),
+			'origin'     => (string) get_post_meta( $id, '_elphmcp_origin', true ) ?: 'local',
+			'remote_id'  => (string) get_post_meta( $id, '_elphmcp_remote_id', true ),
+			'sync_state' => (string) get_post_meta( $id, '_elphmcp_sync_state', true ) ?: 'dirty',
+			'version'    => (int) get_post_meta( $id, '_elphmcp_version', true ),
+			'updated_at' => (string) get_post_meta( $id, '_elphmcp_updated_at', true ),
 		);
 	}
 
@@ -71,7 +71,7 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 	 * @return string
 	 */
 	public function checksum( int $id ): string {
-		return Aria_Sandbox_Bundle::checksum( $this->assets( $id ) );
+		return ELPHMCP_Sandbox_Bundle::checksum( $this->assets( $id ) );
 	}
 
 	/**
@@ -85,7 +85,7 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 	 * @return array<string,string>
 	 */
 	private function assets( int $id ): array {
-		$rec  = Aria_PHP_Snippet_Store::get( $id );
+		$rec  = ELPHMCP_PHP_Snippet_Store::get( $id );
 		$code = is_wp_error( $rec ) ? '' : (string) ( $rec['code'] ?? '' );
 		return array( 'code.php' => $code );
 	}
@@ -97,7 +97,7 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 	 * @return array|WP_Error
 	 */
 	public function to_bundle( int $id ) {
-		$rec = Aria_PHP_Snippet_Store::get( $id );
+		$rec = ELPHMCP_PHP_Snippet_Store::get( $id );
 		if ( is_wp_error( $rec ) ) {
 			return $rec;
 		}
@@ -109,7 +109,7 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 			'priority' => (int) ( $rec['priority'] ?? 10 ),
 			'title'    => (string) ( $rec['title'] ?? '' ),
 		);
-		return Aria_Sandbox_Bundle::build(
+		return ELPHMCP_Sandbox_Bundle::build(
 			'snippet',
 			$sm['uuid'],
 			array(
@@ -136,15 +136,15 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 	 * @return int|WP_Error New local snippet post ID.
 	 */
 	public function apply_bundle( array $bundle ) {
-		$valid = Aria_Sandbox_Bundle::validate( $bundle );
+		$valid = ELPHMCP_Sandbox_Bundle::validate( $bundle );
 		if ( is_wp_error( $valid ) ) {
 			return $valid;
 		}
 		if ( 'snippet' !== $bundle['kind'] ) {
-			return new WP_Error( 'kind_mismatch', __( 'Bundle is not a snippet.', 'aria' ) );
+			return new WP_Error( 'kind_mismatch', __( 'Bundle is not a snippet.', 'elphmcp' ) );
 		}
 		$spec = is_array( $bundle['spec'] ) ? $bundle['spec'] : array();
-		$res  = Aria_PHP_Snippet_Store::create_draft(
+		$res  = ELPHMCP_PHP_Snippet_Store::create_draft(
 			array(
 				'title'    => (string) ( $spec['title'] ?? ( $bundle['meta']['title'] ?? '' ) ),
 				'code'     => (string) ( $spec['code'] ?? '' ),
@@ -158,7 +158,7 @@ class Aria_Snippet_Bundle_Adapter implements Aria_Sandbox_Artifact {
 		}
 		$new_id = (int) $res['snippet_id'];
 		update_post_meta( $new_id, self::META_UUID, sanitize_text_field( (string) $bundle['uuid'] ) );
-		update_post_meta( $new_id, '_aria_origin', 'imported' );
+		update_post_meta( $new_id, '_elphmcp_origin', 'imported' );
 		return $new_id;
 	}
 }

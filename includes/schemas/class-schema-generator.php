@@ -2,7 +2,7 @@
 /**
  * Auto-generates JSON Schema from Elementor widget control definitions.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Schema_Generator {
+class ELPHMCP_Schema_Generator {
 
 	/**
 	 * Generates a JSON Schema for a widget type's settings.
@@ -34,7 +34,7 @@ class Aria_Schema_Generator {
 				'widget_not_found',
 				sprintf(
 					/* translators: %s: widget type name */
-					__( 'Widget type "%s" not found.', 'aria' ),
+					__( 'Widget type "%s" not found.', 'elphmcp' ),
 					$widget_type
 				)
 			);
@@ -47,11 +47,11 @@ class Aria_Schema_Generator {
 			foreach ( $controls as $control_id => $control ) {
 				$control_type = $control['type'] ?? '';
 
-				if ( Aria_Control_Mapper::should_skip( $control_type ) ) {
+				if ( ELPHMCP_Control_Mapper::should_skip( $control_type ) ) {
 					continue;
 				}
 
-				$schema_fragment = Aria_Control_Mapper::map( $control );
+				$schema_fragment = ELPHMCP_Control_Mapper::map( $control );
 				if ( ! empty( $schema_fragment ) ) {
 					$properties[ $control_id ] = $schema_fragment;
 				}
@@ -62,7 +62,7 @@ class Aria_Schema_Generator {
 			'type'        => 'object',
 			'description' => sprintf(
 				/* translators: %s: widget title */
-				__( 'Settings for the %s widget.', 'aria' ),
+				__( 'Settings for the %s widget.', 'elphmcp' ),
 				$widget->get_title()
 			),
 			'properties'  => $properties,

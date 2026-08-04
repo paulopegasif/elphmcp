@@ -1,6 +1,6 @@
 name: Check upstream for new commits
 
-# Aria is a rebranded fork: upstream still carries EMCP branding, the Freemius
+# ELPHMCP is a rebranded fork: upstream still carries EMCP branding, the Freemius
 # SDK, and license gates. An automatic merge would silently reintroduce all of
 # it, so this workflow never merges. It opens a PR for a human to resolve.
 

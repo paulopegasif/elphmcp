@@ -1,9 +1,9 @@
-# Aria roadmap
+# ELPHMCP roadmap
 
 Status after the fork commit: the plugin boots, 205 PHP files lint clean, 110
 PHPUnit tests and 11 proxy tests pass, and nothing is license-gated.
 
-Everything below is work Aria has to do itself. Items in **Reimplement** are
+Everything below is work ELPHMCP has to do itself. Items in **Reimplement** are
 features upstream keeps in its private `pro/` overlay — they must be written
 from scratch under the GPL, **not** copied, since that code is not public.
 
@@ -17,9 +17,9 @@ from scratch under the GPL, **not** copied, since that code is not public.
       guards, change ledger, dispatcher) need retroactive coverage.
 - [ ] **CI.** No workflow runs lint or tests today. Add PHP 8.1/8.2/8.3 matrix
       running `phpunit` + `php -l` + PHPCS (WordPress standard).
-- [ ] **Decide the real project name.** "Aria" collides with WAI-ARIA, which is
-      awkward for a plugin that will ship accessibility tooling. Renaming later
-      costs another 11k-occurrence sweep — decide now.
+- [x] **Project name settled: ELPHMCP.** (The earlier working name collided with
+      the WAI-ARIA attribute prefix, which was untenable for a plugin that will
+      ship accessibility tooling.)
 - [ ] Audit `CLAUDE.md` (105 KB of upstream dev notes) for stale guidance.
 
 ## 1. Reimplement — parity with the upstream Pro tier

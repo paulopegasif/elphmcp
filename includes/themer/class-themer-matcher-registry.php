@@ -4,11 +4,11 @@
  *
  * Maps a selector key (text before the first ":" in a rule's `object`, or the
  * whole string) to a specificity score and a matcher callable. Free selectors are
- * preloaded; the `aria_themer_matchers` filter lets the Pro overlay add granular
+ * preloaded; the `elphmcp_themer_matchers` filter lets the Pro overlay add granular
  * selectors (per-ID/per-term/per-author/exclude/date) without any Pro code in the
  * free tree. Matchers are pure: callback( array $rule, array $ctx ): bool.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Matcher_Registry {
+class ELPHMCP_Themer_Matcher_Registry {
 
 	/** @var array<string,array{specificity:int,callback:callable}> */
 	private $matchers = array();
@@ -37,7 +37,7 @@ class Aria_Themer_Matcher_Registry {
 		 *
 		 * @param array<string,array{specificity:int,callback:callable}> $matchers Selector key => spec + matcher.
 		 */
-		$filtered = apply_filters( 'aria_themer_matchers', $self->matchers );
+		$filtered = apply_filters( 'elphmcp_themer_matchers', $self->matchers );
 		if ( is_array( $filtered ) ) {
 			$self->matchers = $filtered;
 		}

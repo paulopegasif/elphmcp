@@ -5,26 +5,26 @@
  * knobs live in a separate overlay with its own form + Save button (its own
  * settings group), rendered after the main form so forms never nest.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$registry = class_exists( 'Aria_Modules_Registry' ) ? Aria_Modules_Registry::instance() : null;
+$registry = class_exists( 'ELPHMCP_Modules_Registry' ) ? ELPHMCP_Modules_Registry::instance() : null;
 $modules  = $registry ? $registry->all() : array();
 ?>
-<div class="aria-modules-tab">
-	<h2><?php esc_html_e( 'Modules', 'aria' ); ?></h2>
+<div class="elphmcp-modules-tab">
+	<h2><?php esc_html_e( 'Modules', 'elphmcp' ); ?></h2>
 	<p class="description">
-		<?php esc_html_e( 'Turn substantial features on or off. Each module is self-contained; some are free and some are Pro.', 'aria' ); ?>
+		<?php esc_html_e( 'Turn substantial features on or off. Each module is self-contained; some are free and some are Pro.', 'elphmcp' ); ?>
 	</p>
 
 	<form method="post" action="options.php">
-		<?php settings_fields( Aria_Admin::SETTINGS_GROUP_MODULES ); ?>
+		<?php settings_fields( ELPHMCP_Admin::SETTINGS_GROUP_MODULES ); ?>
 
-		<div class="elementor-mcp-tools-grid aria-modules-grid">
+		<div class="elementor-mcp-tools-grid elphmcp-modules-grid">
 			<?php
 			foreach ( $modules as $module ) :
 				$active    = $module->is_active();
@@ -34,14 +34,14 @@ $modules  = $registry ? $registry->all() : array();
 				// drive the Tools-grid toggle visuals via JS; on this page there's
 				// no such JS, so a stale is-enabled would pin the switch "on" even
 				// after unchecking. The switch is driven purely by :checked (the
-				// .aria-switch CSS), which reflects clicks live.
+				// .elphmcp-switch CSS), which reflects clicks live.
 				$state = $available ? '' : 'is-unavailable';
 				?>
-				<div class="elementor-mcp-tool-card aria-module-card <?php echo esc_attr( $state ); ?>">
-					<label class="aria-module-head aria-switch">
+				<div class="elementor-mcp-tool-card elphmcp-module-card <?php echo esc_attr( $state ); ?>">
+					<label class="elphmcp-module-head elphmcp-switch">
 						<input
 							type="checkbox"
-							name="<?php echo esc_attr( Aria_Module::OPTION_ACTIVE ); ?>[]"
+							name="<?php echo esc_attr( ELPHMCP_Module::OPTION_ACTIVE ); ?>[]"
 							value="<?php echo esc_attr( $module->id() ); ?>"
 							<?php checked( $active ); ?>
 							<?php disabled( ! $available ); ?>
@@ -51,7 +51,7 @@ $modules  = $registry ? $registry->all() : array();
 							<span class="elementor-mcp-tool-name">
 								<?php echo esc_html( $module->title() ); ?>
 								<span class="elementor-mcp-badge elementor-mcp-badge--<?php echo $is_pro ? 'pro' : 'free'; ?>">
-									<?php echo $is_pro ? esc_html__( 'Pro', 'aria' ) : esc_html__( 'Free', 'aria' ); ?>
+									<?php echo $is_pro ? esc_html__( 'Pro', 'elphmcp' ) : esc_html__( 'Free', 'elphmcp' ); ?>
 								</span>
 							</span>
 							<span class="elementor-mcp-tool-desc"><?php echo esc_html( $module->description() ); ?></span>
@@ -59,27 +59,27 @@ $modules  = $registry ? $registry->all() : array();
 					</label>
 
 					<?php if ( ! $available ) : ?>
-						<p class="aria-module-unavailable">
+						<p class="elphmcp-module-unavailable">
 							<?php
-							if ( Aria_Image_Optimization_Module::ID === $module->id() ) {
-								esc_html_e( 'Not available on this server (WebP support is missing in the image editor).', 'aria' );
+							if ( ELPHMCP_Image_Optimization_Module::ID === $module->id() ) {
+								esc_html_e( 'Not available on this server (WebP support is missing in the image editor).', 'elphmcp' );
 							} else {
-								esc_html_e( 'Not available, requires an active Pro license.', 'aria' );
+								esc_html_e( 'Not available, requires an active Pro license.', 'elphmcp' );
 							}
 							?>
 						</p>
 					<?php elseif ( $active && $module->has_settings() ) : ?>
-						<div class="aria-module-card-actions">
-							<button type="button" class="button aria-module-settings-btn" data-modal="aria-modal-<?php echo esc_attr( $module->id() ); ?>">
-								<?php esc_html_e( 'Show Settings', 'aria' ); ?>
+						<div class="elphmcp-module-card-actions">
+							<button type="button" class="button elphmcp-module-settings-btn" data-modal="elphmcp-modal-<?php echo esc_attr( $module->id() ); ?>">
+								<?php esc_html_e( 'Show Settings', 'elphmcp' ); ?>
 							</button>
 						</div>
 					<?php elseif ( $active && '' !== $module->settings_url() ) : ?>
-						<div class="aria-module-card-actions">
-							<a class="button aria-module-settings-btn" href="<?php echo esc_url( $module->settings_url() ); ?>">
+						<div class="elphmcp-module-card-actions">
+							<a class="button elphmcp-module-settings-btn" href="<?php echo esc_url( $module->settings_url() ); ?>">
 								<?php
 								/* translators: %s: module title */
-								echo esc_html( sprintf( __( 'Configure %s →', 'aria' ), $module->title() ) );
+								echo esc_html( sprintf( __( 'Configure %s →', 'elphmcp' ), $module->title() ) );
 								?>
 							</a>
 						</div>
@@ -88,7 +88,7 @@ $modules  = $registry ? $registry->all() : array();
 			<?php endforeach; ?>
 		</div>
 
-		<?php submit_button( __( 'Save Modules', 'aria' ) ); ?>
+		<?php submit_button( __( 'Save Modules', 'elphmcp' ) ); ?>
 	</form>
 
 	<?php
@@ -97,35 +97,35 @@ $modules  = $registry ? $registry->all() : array();
 		if ( ! $module->is_active() || ! $module->is_available() || ! $module->has_settings() ) {
 			continue;
 		}
-		$modal_id = 'aria-modal-' . $module->id();
+		$modal_id = 'elphmcp-modal-' . $module->id();
 		?>
-		<div class="aria-modal" id="<?php echo esc_attr( $modal_id ); ?>" hidden>
-			<div class="aria-modal-backdrop" data-close></div>
-			<div class="aria-modal-panel" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: module title */ __( '%s settings', 'aria' ), $module->title() ) ); ?>">
-				<div class="aria-modal-head">
+		<div class="elphmcp-modal" id="<?php echo esc_attr( $modal_id ); ?>" hidden>
+			<div class="elphmcp-modal-backdrop" data-close></div>
+			<div class="elphmcp-modal-panel" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: module title */ __( '%s settings', 'elphmcp' ), $module->title() ) ); ?>">
+				<div class="elphmcp-modal-head">
 					<h2><?php echo esc_html( $module->title() ); ?></h2>
-					<button type="button" class="aria-modal-close" data-close aria-label="<?php esc_attr_e( 'Close', 'aria' ); ?>">
+					<button type="button" class="elphmcp-modal-close" data-close aria-label="<?php esc_attr_e( 'Close', 'elphmcp' ); ?>">
 						<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 					</button>
 				</div>
 
-				<form method="post" action="options.php" class="aria-modal-form">
+				<form method="post" action="options.php" class="elphmcp-modal-form">
 					<?php settings_fields( $module->settings_group() ); ?>
-					<div class="aria-modal-body"><?php $module->render_settings(); ?></div>
-					<div class="aria-modal-foot">
-						<?php submit_button( __( 'Save Settings', 'aria' ), 'primary', 'submit', false ); ?>
+					<div class="elphmcp-modal-body"><?php $module->render_settings(); ?></div>
+					<div class="elphmcp-modal-foot">
+						<?php submit_button( __( 'Save Settings', 'elphmcp' ), 'primary', 'submit', false ); ?>
 					</div>
 				</form>
 
-				<?php if ( Aria_Image_Optimization_Module::ID === $module->id() ) : ?>
-					<div class="aria-modal-bulk">
-						<p class="aria-modal-bulk-title"><?php esc_html_e( 'Existing library', 'aria' ); ?></p>
-						<div class="aria-module-bulk">
-							<button type="button" class="button" id="aria-bulk-optimize"><?php esc_html_e( 'Optimize existing library', 'aria' ); ?></button>
-							<button type="button" class="button" id="aria-bulk-restore"><?php esc_html_e( 'Restore originals', 'aria' ); ?></button>
-							<div class="aria-bulk-progress" hidden>
-								<div class="aria-bulk-bar"><span></span></div>
-								<span class="aria-bulk-status"></span>
+				<?php if ( ELPHMCP_Image_Optimization_Module::ID === $module->id() ) : ?>
+					<div class="elphmcp-modal-bulk">
+						<p class="elphmcp-modal-bulk-title"><?php esc_html_e( 'Existing library', 'elphmcp' ); ?></p>
+						<div class="elphmcp-module-bulk">
+							<button type="button" class="button" id="elphmcp-bulk-optimize"><?php esc_html_e( 'Optimize existing library', 'elphmcp' ); ?></button>
+							<button type="button" class="button" id="elphmcp-bulk-restore"><?php esc_html_e( 'Restore originals', 'elphmcp' ); ?></button>
+							<div class="elphmcp-bulk-progress" hidden>
+								<div class="elphmcp-bulk-bar"><span></span></div>
+								<span class="elphmcp-bulk-status"></span>
 							</div>
 						</div>
 					</div>

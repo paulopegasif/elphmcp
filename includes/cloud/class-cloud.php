@@ -1,8 +1,8 @@
 <?php
 /**
- * Aria Cloud config + encrypted connection store.
+ * ELPHMCP Cloud config + encrypted connection store.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,27 +13,27 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Static helpers for the Cloud base URL, the stable per-site UUID, and the
  * encrypted OAuth token bundle. No network here.
  */
-class Aria_Cloud {
-	const OPTION_CONNECTION = 'aria_cloud_connection';
-	const OPTION_BASE_URL   = 'aria_cloud_base_url';
-	const OPTION_SITE_UUID  = 'aria_site_uuid';
-	const DEFAULT_BASE_URL  = 'https://aria-mcp.dev';
+class ELPHMCP_Cloud {
+	const OPTION_CONNECTION = 'elphmcp_cloud_connection';
+	const OPTION_BASE_URL   = 'elphmcp_cloud_base_url';
+	const OPTION_SITE_UUID  = 'elphmcp_site_uuid';
+	const DEFAULT_BASE_URL  = 'https://elphmcp.dev';
 	const SCOPES            = 'openid cloud offline_access';
 
 	/**
-	 * The Aria Cloud base URL. Constant overrides option overrides default;
+	 * The ELPHMCP Cloud base URL. Constant overrides option overrides default;
 	 * filterable for staging/self-host.
 	 *
 	 * @return string No trailing slash.
 	 */
 	public static function base_url(): string {
-		if ( defined( 'ARIA_CLOUD_URL' ) && '' !== (string) ARIA_CLOUD_URL ) {
-			$url = (string) ARIA_CLOUD_URL;
+		if ( defined( 'ELPHMCP_CLOUD_URL' ) && '' !== (string) ELPHMCP_CLOUD_URL ) {
+			$url = (string) ELPHMCP_CLOUD_URL;
 		} else {
 			$stored = (string) get_option( self::OPTION_BASE_URL, '' );
 			$url    = '' !== $stored ? $stored : self::DEFAULT_BASE_URL;
 		}
-		return rtrim( (string) apply_filters( 'aria_cloud_base_url', $url ), '/' );
+		return rtrim( (string) apply_filters( 'elphmcp_cloud_base_url', $url ), '/' );
 	}
 
 	/**
@@ -57,7 +57,7 @@ class Aria_Cloud {
 	 * @return void
 	 */
 	public static function save_connection( array $bundle ): void {
-		update_option( self::OPTION_CONNECTION, Aria_Secret::encrypt( (string) wp_json_encode( $bundle ) ), false );
+		update_option( self::OPTION_CONNECTION, ELPHMCP_Secret::encrypt( (string) wp_json_encode( $bundle ) ), false );
 	}
 
 	/**
@@ -70,7 +70,7 @@ class Aria_Cloud {
 		if ( '' === $raw ) {
 			return array();
 		}
-		$json = json_decode( Aria_Secret::decrypt_if_needed( $raw ), true );
+		$json = json_decode( ELPHMCP_Secret::decrypt_if_needed( $raw ), true );
 		return is_array( $json ) ? $json : array();
 	}
 

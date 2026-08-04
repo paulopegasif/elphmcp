@@ -1,13 +1,13 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-abstract class Aria_Sandbox_Store implements Aria_Sandbox_Artifact {
-	const META_UUID       = '_aria_uuid';
-	const META_ORIGIN     = '_aria_origin';
-	const META_REMOTE_ID  = '_aria_remote_id';
-	const META_SYNC_STATE = '_aria_sync_state';
-	const META_VERSION    = '_aria_version';
-	const META_UPDATED_AT = '_aria_updated_at';
+abstract class ELPHMCP_Sandbox_Store implements ELPHMCP_Sandbox_Artifact {
+	const META_UUID       = '_elphmcp_uuid';
+	const META_ORIGIN     = '_elphmcp_origin';
+	const META_REMOTE_ID  = '_elphmcp_remote_id';
+	const META_SYNC_STATE = '_elphmcp_sync_state';
+	const META_VERSION    = '_elphmcp_version';
+	const META_UPDATED_AT = '_elphmcp_updated_at';
 
 	abstract public function kind(): string;
 	abstract protected function sandbox_subdir(): string;
@@ -45,7 +45,7 @@ abstract class Aria_Sandbox_Store implements Aria_Sandbox_Artifact {
 		);
 	}
 
-	public function sandbox_base(): string { return Aria_Sandbox_Paths::base_dir(); }
+	public function sandbox_base(): string { return ELPHMCP_Sandbox_Paths::base_dir(); }
 	protected function subdir_path(): string { return $this->sandbox_base() . '/' . $this->sandbox_subdir(); }
 	public function artifact_dir( int $id ): string { return $this->subdir_path() . '/' . $id; }
 	/**
@@ -58,7 +58,7 @@ abstract class Aria_Sandbox_Store implements Aria_Sandbox_Artifact {
 	 * @return string
 	 */
 	public function artifact_url( int $id ): string {
-		return Aria_Sandbox_Paths::base_url() . '/' . $this->sandbox_subdir() . '/' . $id;
+		return ELPHMCP_Sandbox_Paths::base_url() . '/' . $this->sandbox_subdir() . '/' . $id;
 	}
 	public function manifest_path(): string { return $this->sandbox_base() . '/' . $this->manifest_filename(); }
 
@@ -92,10 +92,10 @@ abstract class Aria_Sandbox_Store implements Aria_Sandbox_Artifact {
 	protected function ensure_sandbox() {
 		$dir = $this->subdir_path();
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return new WP_Error( 'sandbox_unwritable', __( 'Could not create the sandbox directory under wp-content.', 'aria' ) );
+			return new WP_Error( 'sandbox_unwritable', __( 'Could not create the sandbox directory under wp-content.', 'elphmcp' ) );
 		}
-		Aria_Sandbox_Paths::harden();
-		Aria_Sandbox_Paths::guard_subdir( $dir );
+		ELPHMCP_Sandbox_Paths::harden();
+		ELPHMCP_Sandbox_Paths::guard_subdir( $dir );
 		return true;
 	}
 }

@@ -4,14 +4,14 @@
  *
  * One of the three stock-photo providers behind the stock-image tools (with
  * Unsplash + Pexels). Requires a free API key from https://pixabay.com/api/docs/,
- * read from the `ARIA_PIXABAY_API_KEY` constant else the
- * `aria_pixabay_api_key` option (Aria → Connection).
+ * read from the `ELPHMCP_PIXABAY_API_KEY` constant else the
+ * `elphmcp_pixabay_api_key` option (ELPHMCP → Connection).
  *
  * Results are normalized to the shared stock-image field shape. Pixabay's terms
  * require downloading/caching images rather than hotlinking — the sideload step
  * satisfies that.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -24,21 +24,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Pixabay_Client {
+class ELPHMCP_Pixabay_Client {
 
 	const API_BASE = 'https://pixabay.com/api/';
 	const TIMEOUT  = 15;
-	const OPTION   = 'aria_pixabay_api_key';
+	const OPTION   = 'elphmcp_pixabay_api_key';
 
 	/**
 	 * @since 3.1.0
 	 * @return string
 	 */
 	public static function access_key(): string {
-		if ( defined( 'ARIA_PIXABAY_API_KEY' ) && '' !== (string) ARIA_PIXABAY_API_KEY ) {
-			return (string) ARIA_PIXABAY_API_KEY;
+		if ( defined( 'ELPHMCP_PIXABAY_API_KEY' ) && '' !== (string) ELPHMCP_PIXABAY_API_KEY ) {
+			return (string) ELPHMCP_PIXABAY_API_KEY;
 		}
-		return Aria_Secret::decrypt_if_needed( (string) get_option( self::OPTION, '' ) );
+		return ELPHMCP_Secret::decrypt_if_needed( (string) get_option( self::OPTION, '' ) );
 	}
 
 	/**
@@ -53,15 +53,15 @@ class Aria_Pixabay_Client {
 	 * Search Pixabay photos.
 	 *
 	 * @since 3.1.0
-	 * @param array $params See Aria_Unsplash_Client::search_images().
+	 * @param array $params See ELPHMCP_Unsplash_Client::search_images().
 	 * @return array|\WP_Error Normalized `{ total, total_pages, results[] }` or error.
 	 */
 	public function search_images( array $params ) {
 		if ( empty( $params['q'] ) ) {
-			return new \WP_Error( 'missing_query', __( 'The search query parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_query', __( 'The search query parameter is required.', 'elphmcp' ) );
 		}
 		if ( ! self::has_key() ) {
-			return new \WP_Error( 'no_api_key', __( 'No Pixabay API key is configured. Add one on Aria → Connection.', 'aria' ) );
+			return new \WP_Error( 'no_api_key', __( 'No Pixabay API key is configured. Add one on ELPHMCP → Connection.', 'elphmcp' ) );
 		}
 
 		// Pixabay requires per_page between 3 and 200.
@@ -163,7 +163,7 @@ class Aria_Pixabay_Client {
 			$url,
 			array(
 				'timeout'    => self::TIMEOUT,
-				'user-agent' => 'Elementor-MCP/' . ARIA_VERSION . ' (WordPress/' . get_bloginfo( 'version' ) . ')',
+				'user-agent' => 'Elementor-MCP/' . ELPHMCP_VERSION . ' (WordPress/' . get_bloginfo( 'version' ) . ')',
 				'headers'    => array( 'Accept' => 'application/json' ),
 			)
 		);
@@ -173,7 +173,7 @@ class Aria_Pixabay_Client {
 				'api_request_failed',
 				sprintf(
 					/* translators: %s: error message */
-					__( 'Pixabay API request failed: %s', 'aria' ),
+					__( 'Pixabay API request failed: %s', 'elphmcp' ),
 					$response->get_error_message()
 				)
 			);
@@ -182,17 +182,17 @@ class Aria_Pixabay_Client {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( 400 === $code || 401 === $code ) {
 			// Pixabay returns 400 for a bad/missing key or invalid params.
-			return new \WP_Error( 'invalid_key', __( 'Pixabay rejected the request, check the API key on Aria → Connection.', 'aria' ) );
+			return new \WP_Error( 'invalid_key', __( 'Pixabay rejected the request, check the API key on ELPHMCP → Connection.', 'elphmcp' ) );
 		}
 		if ( 429 === $code ) {
-			return new \WP_Error( 'rate_limited', __( 'Pixabay rate limit reached (100 requests/minute). Try again shortly.', 'aria' ) );
+			return new \WP_Error( 'rate_limited', __( 'Pixabay rate limit reached (100 requests/minute). Try again shortly.', 'elphmcp' ) );
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			return new \WP_Error(
 				'api_error',
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Pixabay API returned HTTP %d.', 'aria' ),
+					__( 'Pixabay API returned HTTP %d.', 'elphmcp' ),
 					$code
 				)
 			);
@@ -200,7 +200,7 @@ class Aria_Pixabay_Client {
 
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $data ) ) {
-			return new \WP_Error( 'json_parse_error', __( 'Failed to parse the Pixabay API response.', 'aria' ) );
+			return new \WP_Error( 'json_parse_error', __( 'Failed to parse the Pixabay API response.', 'elphmcp' ) );
 		}
 		return $data;
 	}

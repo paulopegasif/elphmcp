@@ -7,7 +7,7 @@
  * request. build() is pure (records -> grouped index); rebuild() is the WP glue
  * that queries the CPT and writes the option (hooked on save/delete).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -18,16 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Index {
+class ELPHMCP_Themer_Index {
 
-	const OPTION = 'aria_themer_index';
+	const OPTION = 'elphmcp_themer_index';
 
 	/** Post type storing templates. */
-	const POST_TYPE = 'aria_theme_template';
+	const POST_TYPE = 'elphmcp_theme_template';
 
 	/** Meta keys. */
-	const META_TYPE       = '_aria_themer_type';
-	const META_CONDITIONS = '_aria_themer_conditions';
+	const META_TYPE       = '_elphmcp_themer_type';
+	const META_CONDITIONS = '_elphmcp_themer_conditions';
 
 	/**
 	 * Build the grouped index from flat records.

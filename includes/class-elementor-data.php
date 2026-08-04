@@ -5,7 +5,7 @@
  * Wraps Elementor internals to provide a clean API for reading and writing
  * Elementor page data, widget registrations, and element trees.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Data {
+class ELPHMCP_Data {
 
 	/**
 	 * Gets the Elementor document for a post.
@@ -36,7 +36,7 @@ class Aria_Data {
 				'document_not_found',
 				sprintf(
 					/* translators: %d: post ID */
-					__( 'Elementor document not found for post ID %d.', 'aria' ),
+					__( 'Elementor document not found for post ID %d.', 'elphmcp' ),
 					$post_id
 				)
 			);
@@ -145,7 +145,7 @@ class Aria_Data {
 				'widget_not_found',
 				sprintf(
 					/* translators: %s: widget type name */
-					__( 'Widget type "%s" not found.', 'aria' ),
+					__( 'Widget type "%s" not found.', 'elphmcp' ),
 					$widget_type
 				)
 			);
@@ -207,10 +207,10 @@ class Aria_Data {
 		//
 		// Sweep the tree on the way out instead. This only ever turns invalid
 		// values into valid ones, so it is a no-op for healthy pages.
-		$data = Aria_Atomic_Props::coerce_tree( $data );
+		$data = ELPHMCP_Atomic_Props::coerce_tree( $data );
 
 		// Capture the prior Elementor data so the change ledger can offer a rollback.
-		$aria_before_raw = get_post_meta( $post_id, '_elementor_data', true );
+		$elphmcp_before_raw = get_post_meta( $post_id, '_elementor_data', true );
 
 		// Attempt native Elementor save (handles CSS regen, cache busting).
 		// Elementor 4.0 atomic widgets THROW on invalid settings instead of
@@ -226,7 +226,7 @@ class Aria_Data {
 				'save_rejected',
 				sprintf(
 					/* translators: %s: error message from Elementor */
-					__( 'Elementor rejected the element data: %s', 'aria' ),
+					__( 'Elementor rejected the element data: %s', 'elphmcp' ),
 					$e->getMessage()
 				)
 			);
@@ -257,7 +257,7 @@ class Aria_Data {
 			if ( false === $json ) {
 				return new \WP_Error(
 					'json_encode_failed',
-					__( 'Failed to encode element data as JSON.', 'aria' )
+					__( 'Failed to encode element data as JSON.', 'elphmcp' )
 				);
 			}
 
@@ -281,21 +281,21 @@ class Aria_Data {
 		}
 
 		// Record the edit to the unified change ledger (skipped during rollback).
-		if ( class_exists( 'Aria_Change_Log' ) && ! Aria_Change_Log::$suppress ) {
-			$aria_before = array();
-			if ( is_string( $aria_before_raw ) && '' !== $aria_before_raw ) {
-				$aria_decoded = json_decode( $aria_before_raw, true );
-				if ( is_array( $aria_decoded ) ) {
-					$aria_before = $aria_decoded;
+		if ( class_exists( 'ELPHMCP_Change_Log' ) && ! ELPHMCP_Change_Log::$suppress ) {
+			$elphmcp_before = array();
+			if ( is_string( $elphmcp_before_raw ) && '' !== $elphmcp_before_raw ) {
+				$elphmcp_decoded = json_decode( $elphmcp_before_raw, true );
+				if ( is_array( $elphmcp_decoded ) ) {
+					$elphmcp_before = $elphmcp_decoded;
 				}
 			}
-			$aria_title = function_exists( 'get_the_title' ) ? (string) get_the_title( $post_id ) : '';
-			Aria_Change_Log::record( array(
+			$elphmcp_title = function_exists( 'get_the_title' ) ? (string) get_the_title( $post_id ) : '';
+			ELPHMCP_Change_Log::record( array(
 				'domain'   => 'elementor',
 				'action'   => 'page-edit',
-				'target'   => trim( $aria_title . ' (#' . $post_id . ')' ),
+				'target'   => trim( $elphmcp_title . ' (#' . $post_id . ')' ),
 				'summary'  => sprintf( 'Edited Elementor page #%d', $post_id ),
-				'rollback' => array( 'type' => 'elementor-data', 'post_id' => $post_id, 'before' => $aria_before ),
+				'rollback' => array( 'type' => 'elementor-data', 'post_id' => $post_id, 'before' => $elphmcp_before ),
 			) );
 		}
 
@@ -440,14 +440,14 @@ class Aria_Data {
 	 * @return array The element with new IDs.
 	 */
 	public function reassign_element_ids( array $element ): array {
-		$element['id'] = Aria_Id_Generator::generate();
+		$element['id'] = ELPHMCP_Id_Generator::generate();
 
 		// v4 atomic elements: local style classes are named `e-<id>-<hash>` and
 		// belong to a single element. A fresh element id must get fresh local
 		// classes, or the duplicate shares the source's local classes — causing
 		// cross-element style bleed and Style Origin doubling (issue #97).
-		if ( class_exists( 'Aria_Atomic_Styles' ) ) {
-			Aria_Atomic_Styles::remap_local_classes( $element );
+		if ( class_exists( 'ELPHMCP_Atomic_Styles' ) ) {
+			ELPHMCP_Atomic_Styles::remap_local_classes( $element );
 		}
 
 		if ( ! empty( $element['elements'] ) && is_array( $element['elements'] ) ) {
@@ -529,12 +529,12 @@ class Aria_Data {
 				// keys before merging. Without this, the values are saved
 				// but never read by Elementor's CSS generator (issue #32).
 				if ( 'container' === ( $item['elType'] ?? '' ) ) {
-					$settings = Aria_Element_Factory::normalize_container_settings( $settings );
+					$settings = ELPHMCP_Element_Factory::normalize_container_settings( $settings );
 				} else {
 					// Widgets/other elTypes: flatten the same background shorthand
 					// so an update-time background applies (containers already
 					// covered by normalize_container_settings above).
-					$settings = Aria_Element_Factory::normalize_background_settings( $settings );
+					$settings = ELPHMCP_Element_Factory::normalize_background_settings( $settings );
 				}
 
 				$item['settings'] = array_merge( $item['settings'], $settings );
@@ -550,7 +550,7 @@ class Aria_Data {
 				// values an agent naturally sends AND repairs anything an earlier
 				// version already wrote.
 				if ( 'widget' === ( $item['elType'] ?? '' ) && ! empty( $item['widgetType'] ) ) {
-					$item['settings'] = Aria_Atomic_Props::coerce_settings(
+					$item['settings'] = ELPHMCP_Atomic_Props::coerce_settings(
 						(string) $item['widgetType'],
 						$item['settings']
 					);

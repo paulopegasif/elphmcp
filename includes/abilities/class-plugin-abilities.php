@@ -4,11 +4,11 @@
  *
  * Seven tools to discover, install (wordpress.org only), activate, deactivate,
  * update, and delete plugins. Built on WP core's plugin + upgrader APIs and
- * guarded by Aria_Package_Guard (protected list, active checks, direct
+ * guarded by ELPHMCP_Package_Guard (protected list, active checks, direct
  * filesystem). Reads ship enabled; the five mutation tools ship disabled-by-
  * default (admin opts in on the Tools tab).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.0.0
  */
-class Aria_Plugin_Abilities {
+class ELPHMCP_Plugin_Abilities {
 
 	/** @since 3.0.0 @var string[] */
 	private $ability_names = array();
@@ -57,19 +57,19 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_list_plugins(): void {
-		$this->ability_names[] = 'aria/list-plugins';
-		aria_register_ability(
-			'aria/list-plugins',
+		$this->ability_names[] = 'elphmcp/list-plugins';
+		elphmcp_register_ability(
+			'elphmcp/list-plugins',
 			array(
-				'label'               => __( 'List Plugins', 'aria' ),
-				'description'         => __( 'Lists installed WordPress plugins with status (active/inactive/network), version, whether an update is available, and whether the plugin is protected (Aria / Elementor can never be disabled via MCP). Optional "status" filter.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Plugins', 'elphmcp' ),
+				'description'         => __( 'Lists installed WordPress plugins with status (active/inactive/network), version, whether an update is available, and whether the plugin is protected (ELPHMCP / Elementor can never be disabled via MCP). Optional "status" filter.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_plugins' ),
 				'permission_callback' => array( $this, 'can_list' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'status' => array( 'type' => 'string', 'enum' => array( 'all', 'active', 'inactive' ), 'description' => __( 'Filter by status. Default: all.', 'aria' ) ),
+						'status' => array( 'type' => 'string', 'enum' => array( 'all', 'active', 'inactive' ), 'description' => __( 'Filter by status. Default: all.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'plugins' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
@@ -83,7 +83,7 @@ class Aria_Plugin_Abilities {
 	 * @return array
 	 */
 	public function execute_list_plugins( $input ): array {
-		Aria_Package_Guard::load_upgrader_deps();
+		ELPHMCP_Package_Guard::load_upgrader_deps();
 		$filter  = in_array( $input['status'] ?? 'all', array( 'all', 'active', 'inactive' ), true ) ? ( $input['status'] ?? 'all' ) : 'all';
 		$all     = function_exists( 'get_plugins' ) ? get_plugins() : array();
 		$updates = get_site_transient( 'update_plugins' );
@@ -91,7 +91,7 @@ class Aria_Plugin_Abilities {
 
 		$rows = array();
 		foreach ( $all as $file => $data ) {
-			$active = Aria_Package_Guard::is_active_plugin( (string) $file );
+			$active = ELPHMCP_Package_Guard::is_active_plugin( (string) $file );
 			if ( 'active' === $filter && ! $active ) { continue; }
 			if ( 'inactive' === $filter && $active ) { continue; }
 			$rows[] = array(
@@ -101,7 +101,7 @@ class Aria_Plugin_Abilities {
 				'version'          => (string) ( $data['Version'] ?? '' ),
 				'author'           => wp_strip_all_tags( (string) ( $data['Author'] ?? '' ) ),
 				'active'           => $active,
-				'is_protected'     => Aria_Package_Guard::is_protected_plugin( (string) $file ),
+				'is_protected'     => ELPHMCP_Package_Guard::is_protected_plugin( (string) $file ),
 				'update_available' => isset( $resp[ $file ] ),
 				'new_version'      => isset( $resp[ $file ]->new_version ) ? (string) $resp[ $file ]->new_version : '',
 			);
@@ -114,20 +114,20 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_search_plugins(): void {
-		$this->ability_names[] = 'aria/search-plugins';
-		aria_register_ability(
-			'aria/search-plugins',
+		$this->ability_names[] = 'elphmcp/search-plugins';
+		elphmcp_register_ability(
+			'elphmcp/search-plugins',
 			array(
-				'label'               => __( 'Search Plugins', 'aria' ),
-				'description'         => __( 'Searches the wordpress.org plugin directory by keyword so you can find a slug to install. Returns slug, name, version, rating, and requirements. Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Search Plugins', 'elphmcp' ),
+				'description'         => __( 'Searches the wordpress.org plugin directory by keyword so you can find a slug to install. Returns slug, name, version, rating, and requirements. Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_search_plugins' ),
 				'permission_callback' => array( $this, 'can_install' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'search'   => array( 'type' => 'string', 'description' => __( 'Keyword(s) to search the .org directory.', 'aria' ) ),
-						'per_page' => array( 'type' => 'integer', 'description' => __( '1-50. Default: 10.', 'aria' ) ),
+						'search'   => array( 'type' => 'string', 'description' => __( 'Keyword(s) to search the .org directory.', 'elphmcp' ) ),
+						'per_page' => array( 'type' => 'integer', 'description' => __( '1-50. Default: 10.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'search' ),
 				),
@@ -144,9 +144,9 @@ class Aria_Plugin_Abilities {
 	public function execute_search_plugins( $input ) {
 		$search = sanitize_text_field( $input['search'] ?? '' );
 		if ( '' === $search ) {
-			return new \WP_Error( 'missing_params', __( 'A "search" keyword is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'A "search" keyword is required.', 'elphmcp' ) );
 		}
-		Aria_Package_Guard::load_upgrader_deps();
+		ELPHMCP_Package_Guard::load_upgrader_deps();
 		$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 10 ) ) );
 		$api      = plugins_api( 'query_plugins', array( 'search' => $search, 'per_page' => $per_page, 'fields' => array( 'short_description' => true, 'icons' => false ) ) );
 		if ( is_wp_error( $api ) ) {
@@ -174,20 +174,20 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_install_plugin(): void {
-		$this->ability_names[] = 'aria/install-plugin';
-		aria_register_ability(
-			'aria/install-plugin',
+		$this->ability_names[] = 'elphmcp/install-plugin';
+		elphmcp_register_ability(
+			'elphmcp/install-plugin',
 			array(
-				'label'               => __( 'Install Plugin', 'aria' ),
-				'description'         => __( 'Installs a plugin from the wordpress.org directory by slug (e.g. "contact-form-7"). Optionally activates it. Source is always wordpress.org, arbitrary URLs are not accepted.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Install Plugin', 'elphmcp' ),
+				'description'         => __( 'Installs a plugin from the wordpress.org directory by slug (e.g. "contact-form-7"). Optionally activates it. Source is always wordpress.org, arbitrary URLs are not accepted.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_install_plugin' ),
 				'permission_callback' => array( $this, 'can_install' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'slug'     => array( 'type' => 'string', 'description' => __( 'wordpress.org plugin slug.', 'aria' ) ),
-						'activate' => array( 'type' => 'boolean', 'description' => __( 'Activate after install. Default: false.', 'aria' ) ),
+						'slug'     => array( 'type' => 'string', 'description' => __( 'wordpress.org plugin slug.', 'elphmcp' ) ),
+						'activate' => array( 'type' => 'boolean', 'description' => __( 'Activate after install. Default: false.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'slug' ),
 				),
@@ -208,13 +208,13 @@ class Aria_Plugin_Abilities {
 	public function execute_install_plugin( $input ) {
 		$slug = sanitize_key( $input['slug'] ?? '' );
 		if ( '' === $slug ) {
-			return new \WP_Error( 'missing_params', __( 'A plugin "slug" is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'A plugin "slug" is required.', 'elphmcp' ) );
 		}
 		$activate = ! empty( $input['activate'] );
 		if ( $activate && ! current_user_can( 'activate_plugins' ) ) {
-			return new \WP_Error( 'cannot_activate', __( 'You cannot activate plugins.', 'aria' ) );
+			return new \WP_Error( 'cannot_activate', __( 'You cannot activate plugins.', 'elphmcp' ) );
 		}
-		$ready = Aria_Package_Guard::filesystem_ready();
+		$ready = ELPHMCP_Package_Guard::filesystem_ready();
 		if ( is_wp_error( $ready ) ) {
 			return $ready;
 		}
@@ -222,14 +222,14 @@ class Aria_Plugin_Abilities {
 		if ( is_wp_error( $api ) ) {
 			return $api;
 		}
-		$skin     = Aria_Package_Guard::make_skin();
+		$skin     = ELPHMCP_Package_Guard::make_skin();
 		$upgrader = new \Plugin_Upgrader( $skin );
 		$result   = $upgrader->install( $api->download_link );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 		if ( false === $result || null === $result ) {
-			return new \WP_Error( 'install_failed', __( 'Plugin installation failed.', 'aria' ) );
+			return new \WP_Error( 'install_failed', __( 'Plugin installation failed.', 'elphmcp' ) );
 		}
 		$file      = (string) $upgrader->plugin_info();
 		$activated = false;
@@ -242,7 +242,7 @@ class Aria_Plugin_Abilities {
 			'activated' => $activated,
 			'file'      => $file,
 			'slug'      => $slug,
-			'messages'  => Aria_Package_Guard::skin_messages( $skin ),
+			'messages'  => ELPHMCP_Package_Guard::skin_messages( $skin ),
 		);
 	}
 
@@ -251,18 +251,18 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_activate_plugin(): void {
-		$this->ability_names[] = 'aria/activate-plugin';
-		aria_register_ability(
-			'aria/activate-plugin',
+		$this->ability_names[] = 'elphmcp/activate-plugin';
+		elphmcp_register_ability(
+			'elphmcp/activate-plugin',
 			array(
-				'label'               => __( 'Activate Plugin', 'aria' ),
-				'description'         => __( 'Activates an installed plugin by its file path (e.g. "akismet/akismet.php") or folder slug.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Activate Plugin', 'elphmcp' ),
+				'description'         => __( 'Activates an installed plugin by its file path (e.g. "akismet/akismet.php") or folder slug.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_activate_plugin' ),
 				'permission_callback' => array( $this, 'can_activate' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file (folder/file.php) or folder slug.', 'aria' ) ) ),
+					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file (folder/file.php) or folder slug.', 'elphmcp' ) ) ),
 					'required'   => array( 'plugin' ),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'success' => array( 'type' => 'boolean' ), 'plugin' => array( 'type' => 'string' ), 'active' => array( 'type' => 'boolean' ) ) ),
@@ -284,7 +284,7 @@ class Aria_Plugin_Abilities {
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
-		return array( 'success' => true, 'plugin' => $file, 'active' => Aria_Package_Guard::is_active_plugin( $file ) );
+		return array( 'success' => true, 'plugin' => $file, 'active' => ELPHMCP_Package_Guard::is_active_plugin( $file ) );
 	}
 
 	// -------------------------------------------------------------------
@@ -292,18 +292,18 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_deactivate_plugin(): void {
-		$this->ability_names[] = 'aria/deactivate-plugin';
-		aria_register_ability(
-			'aria/deactivate-plugin',
+		$this->ability_names[] = 'elphmcp/deactivate-plugin';
+		elphmcp_register_ability(
+			'elphmcp/deactivate-plugin',
 			array(
-				'label'               => __( 'Deactivate Plugin', 'aria' ),
-				'description'         => __( 'Deactivates an active plugin. Refuses to deactivate Aria itself or Elementor (its hard dependency).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Deactivate Plugin', 'elphmcp' ),
+				'description'         => __( 'Deactivates an active plugin. Refuses to deactivate ELPHMCP itself or Elementor (its hard dependency).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_deactivate_plugin' ),
 				'permission_callback' => array( $this, 'can_activate' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file or folder slug.', 'aria' ) ) ),
+					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file or folder slug.', 'elphmcp' ) ) ),
 					'required'   => array( 'plugin' ),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'success' => array( 'type' => 'boolean' ), 'plugin' => array( 'type' => 'string' ), 'active' => array( 'type' => 'boolean' ) ) ),
@@ -321,11 +321,11 @@ class Aria_Plugin_Abilities {
 		if ( is_wp_error( $file ) ) {
 			return $file;
 		}
-		if ( Aria_Package_Guard::is_protected_plugin( $file ) ) {
-			return new \WP_Error( 'protected_plugin', sprintf( /* translators: %s: plugin file */ __( '"%s" is protected and cannot be deactivated via MCP (it would break Aria or Elementor).', 'aria' ), $file ) );
+		if ( ELPHMCP_Package_Guard::is_protected_plugin( $file ) ) {
+			return new \WP_Error( 'protected_plugin', sprintf( /* translators: %s: plugin file */ __( '"%s" is protected and cannot be deactivated via MCP (it would break ELPHMCP or Elementor).', 'elphmcp' ), $file ) );
 		}
 		deactivate_plugins( array( $file ) );
-		return array( 'success' => true, 'plugin' => $file, 'active' => Aria_Package_Guard::is_active_plugin( $file ) );
+		return array( 'success' => true, 'plugin' => $file, 'active' => ELPHMCP_Package_Guard::is_active_plugin( $file ) );
 	}
 
 	// -------------------------------------------------------------------
@@ -333,18 +333,18 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_update_plugin(): void {
-		$this->ability_names[] = 'aria/update-plugin';
-		aria_register_ability(
-			'aria/update-plugin',
+		$this->ability_names[] = 'elphmcp/update-plugin';
+		elphmcp_register_ability(
+			'elphmcp/update-plugin',
 			array(
-				'label'               => __( 'Update Plugin', 'aria' ),
-				'description'         => __( 'Updates an installed plugin to the latest wordpress.org version. Reports up_to_date when no update is pending.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Plugin', 'elphmcp' ),
+				'description'         => __( 'Updates an installed plugin to the latest wordpress.org version. Reports up_to_date when no update is pending.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_plugin' ),
 				'permission_callback' => array( $this, 'can_update' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file or folder slug.', 'aria' ) ) ),
+					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file or folder slug.', 'elphmcp' ) ) ),
 					'required'   => array( 'plugin' ),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array(
@@ -366,16 +366,16 @@ class Aria_Plugin_Abilities {
 		if ( is_wp_error( $file ) ) {
 			return $file;
 		}
-		// Protected packages (Aria, Elementor, Elementor Pro) are never
+		// Protected packages (ELPHMCP, Elementor, Elementor Pro) are never
 		// mutated via MCP — including updates — matching deactivate/delete.
-		if ( Aria_Package_Guard::is_protected_plugin( $file ) ) {
+		if ( ELPHMCP_Package_Guard::is_protected_plugin( $file ) ) {
 			return new \WP_Error(
 				'protected_plugin',
 				/* translators: %s: plugin file */
-				sprintf( __( '"%s" is protected and cannot be updated via MCP.', 'aria' ), $file )
+				sprintf( __( '"%s" is protected and cannot be updated via MCP.', 'elphmcp' ), $file )
 			);
 		}
-		$ready = Aria_Package_Guard::filesystem_ready();
+		$ready = ELPHMCP_Package_Guard::filesystem_ready();
 		if ( is_wp_error( $ready ) ) {
 			return $ready;
 		}
@@ -389,14 +389,14 @@ class Aria_Plugin_Abilities {
 		if ( ! isset( $resp[ $file ] ) ) {
 			return array( 'success' => true, 'up_to_date' => true, 'plugin' => $file, 'old_version' => $old, 'new_version' => $old, 'messages' => array() );
 		}
-		$skin     = Aria_Package_Guard::make_skin();
+		$skin     = ELPHMCP_Package_Guard::make_skin();
 		$upgrader = new \Plugin_Upgrader( $skin );
 		$result   = $upgrader->upgrade( $file );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 		if ( false === $result ) {
-			return new \WP_Error( 'update_failed', __( 'Plugin update failed.', 'aria' ) );
+			return new \WP_Error( 'update_failed', __( 'Plugin update failed.', 'elphmcp' ) );
 		}
 		return array(
 			'success'     => true,
@@ -404,7 +404,7 @@ class Aria_Plugin_Abilities {
 			'plugin'      => $file,
 			'old_version' => $old,
 			'new_version' => (string) ( $resp[ $file ]->new_version ?? '' ),
-			'messages'    => Aria_Package_Guard::skin_messages( $skin ),
+			'messages'    => ELPHMCP_Package_Guard::skin_messages( $skin ),
 		);
 	}
 
@@ -413,18 +413,18 @@ class Aria_Plugin_Abilities {
 	// -------------------------------------------------------------------
 
 	private function register_delete_plugin(): void {
-		$this->ability_names[] = 'aria/delete-plugin';
-		aria_register_ability(
-			'aria/delete-plugin',
+		$this->ability_names[] = 'elphmcp/delete-plugin';
+		elphmcp_register_ability(
+			'elphmcp/delete-plugin',
 			array(
-				'label'               => __( 'Delete Plugin', 'aria' ),
-				'description'         => __( 'Permanently deletes an installed plugin. Destructive. Refuses protected plugins (Aria / Elementor) and any active plugin (deactivate it first).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete Plugin', 'elphmcp' ),
+				'description'         => __( 'Permanently deletes an installed plugin. Destructive. Refuses protected plugins (ELPHMCP / Elementor) and any active plugin (deactivate it first).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete_plugin' ),
 				'permission_callback' => array( $this, 'can_delete' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file or folder slug.', 'aria' ) ) ),
+					'properties' => array( 'plugin' => array( 'type' => 'string', 'description' => __( 'Plugin file or folder slug.', 'elphmcp' ) ) ),
 					'required'   => array( 'plugin' ),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'deleted' => array( 'type' => 'boolean' ), 'plugin' => array( 'type' => 'string' ) ) ),
@@ -442,13 +442,13 @@ class Aria_Plugin_Abilities {
 		if ( is_wp_error( $file ) ) {
 			return $file;
 		}
-		if ( Aria_Package_Guard::is_protected_plugin( $file ) ) {
-			return new \WP_Error( 'protected_plugin', sprintf( /* translators: %s: plugin file */ __( '"%s" is protected and cannot be deleted via MCP.', 'aria' ), $file ) );
+		if ( ELPHMCP_Package_Guard::is_protected_plugin( $file ) ) {
+			return new \WP_Error( 'protected_plugin', sprintf( /* translators: %s: plugin file */ __( '"%s" is protected and cannot be deleted via MCP.', 'elphmcp' ), $file ) );
 		}
-		if ( Aria_Package_Guard::is_active_plugin( $file ) ) {
-			return new \WP_Error( 'plugin_active', __( 'Deactivate the plugin before deleting it.', 'aria' ) );
+		if ( ELPHMCP_Package_Guard::is_active_plugin( $file ) ) {
+			return new \WP_Error( 'plugin_active', __( 'Deactivate the plugin before deleting it.', 'elphmcp' ) );
 		}
-		$ready = Aria_Package_Guard::filesystem_ready();
+		$ready = ELPHMCP_Package_Guard::filesystem_ready();
 		if ( is_wp_error( $ready ) ) {
 			return $ready;
 		}
@@ -457,7 +457,7 @@ class Aria_Plugin_Abilities {
 			return $res;
 		}
 		if ( ! $res ) {
-			return new \WP_Error( 'delete_failed', __( 'Plugin deletion failed.', 'aria' ) );
+			return new \WP_Error( 'delete_failed', __( 'Plugin deletion failed.', 'elphmcp' ) );
 		}
 		return array( 'deleted' => true, 'plugin' => $file );
 	}
@@ -476,9 +476,9 @@ class Aria_Plugin_Abilities {
 	private function resolve_plugin_file( $ref ) {
 		$ref = (string) $ref;
 		if ( '' === $ref ) {
-			return new \WP_Error( 'missing_params', __( 'A "plugin" reference is required.', 'aria' ) );
+			return new \WP_Error( 'missing_params', __( 'A "plugin" reference is required.', 'elphmcp' ) );
 		}
-		Aria_Package_Guard::load_upgrader_deps();
+		ELPHMCP_Package_Guard::load_upgrader_deps();
 		$all = function_exists( 'get_plugins' ) ? get_plugins() : array();
 		if ( isset( $all[ $ref ] ) ) {
 			return $ref;
@@ -489,6 +489,6 @@ class Aria_Plugin_Abilities {
 				return (string) $file;
 			}
 		}
-		return new \WP_Error( 'plugin_not_found', sprintf( /* translators: %s: plugin reference */ __( 'No installed plugin matches "%s".', 'aria' ), $ref ) );
+		return new \WP_Error( 'plugin_not_found', sprintf( /* translators: %s: plugin reference */ __( 'No installed plugin matches "%s".', 'elphmcp' ), $ref ) );
 	}
 }

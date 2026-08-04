@@ -5,7 +5,7 @@
  * Registers the build-page tool that creates a complete page from
  * a declarative structure in a single call.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Composite_Abilities {
+class ELPHMCP_Composite_Abilities {
 
 	/**
 	 * Element count above which build-page warns about possible remote-connector
@@ -27,12 +27,12 @@ class Aria_Composite_Abilities {
 	const SOFT_ELEMENT_LIMIT = 150;
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
@@ -56,10 +56,10 @@ class Aria_Composite_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -73,7 +73,7 @@ class Aria_Composite_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/build-page',
+			'elphmcp/build-page',
 		);
 	}
 
@@ -102,12 +102,12 @@ class Aria_Composite_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_build_page(): void {
-		aria_register_ability(
-			'aria/build-page',
+		elphmcp_register_ability(
+			'elphmcp/build-page',
 			array(
-				'label'               => __( 'Build Page', 'aria' ),
-				'description'         => __( 'Creates a complete Elementor page from a declarative structure in a single call. Supports nested containers and any widget types. IMPORTANT LAYOUT RULES: (1) For side-by-side columns, use a parent container with flex_direction=row, children are auto-set to content_width=full with equal percentage widths (e.g. 2 children = 50%, 3 = 33.33%). (2) NEVER set flex_wrap or _flex_size in settings, these cause layout overflow. The tool handles layout automatically. (3) Background colors: set background_background=classic and background_color=#hex on containers. (4) Background images: set background_background=classic, background_image={url,id}, background_size=cover. (5) Background overlay: background_overlay_background=classic, background_overlay_color=#hex, background_overlay_opacity={size:0.7,unit:px}. (6) Text alignment: text_align on text/heading widgets. (7) Use search-images and sideload-image tools to get real images before building.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Build Page', 'elphmcp' ),
+				'description'         => __( 'Creates a complete Elementor page from a declarative structure in a single call. Supports nested containers and any widget types. IMPORTANT LAYOUT RULES: (1) For side-by-side columns, use a parent container with flex_direction=row, children are auto-set to content_width=full with equal percentage widths (e.g. 2 children = 50%, 3 = 33.33%). (2) NEVER set flex_wrap or _flex_size in settings, these cause layout overflow. The tool handles layout automatically. (3) Background colors: set background_background=classic and background_color=#hex on containers. (4) Background images: set background_background=classic, background_image={url,id}, background_size=cover. (5) Background overlay: background_overlay_background=classic, background_overlay_color=#hex, background_overlay_opacity={size:0.7,unit:px}. (6) Text alignment: text_align on text/heading widgets. (7) Use search-images and sideload-image tools to get real images before building.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_build_page' ),
 				'permission_callback' => array( $this, 'check_create_permission' ),
 				'input_schema'        => array(
@@ -115,35 +115,35 @@ class Aria_Composite_Abilities {
 					'properties' => array(
 						'title'         => array(
 							'type'        => 'string',
-							'description' => __( 'Page title.', 'aria' ),
+							'description' => __( 'Page title.', 'elphmcp' ),
 						),
 						'status'        => array(
 							'type'        => 'string',
 							'enum'        => array( 'draft', 'publish' ),
-							'description' => __( 'Post status. Default: draft.', 'aria' ),
+							'description' => __( 'Post status. Default: draft.', 'elphmcp' ),
 						),
 						'post_type'     => array(
 							'type'        => 'string',
 							'enum'        => array( 'page', 'post' ),
-							'description' => __( 'Post type. Default: page.', 'aria' ),
+							'description' => __( 'Post type. Default: page.', 'elphmcp' ),
 						),
 						'page_settings' => array(
 							'type'        => 'object',
-							'description' => __( 'Page-level Elementor settings (background, padding, etc.).', 'aria' ),
+							'description' => __( 'Page-level Elementor settings (background, padding, etc.).', 'elphmcp' ),
 						),
 						'dry_run'       => array(
 							'type'        => 'boolean',
-							'description' => __( 'Validate the structure and report the element count + any coercion/skip warnings WITHOUT creating a page. Use to check a large payload before committing (build-page can time out over a remote connector past ~150 elements).', 'aria' ),
+							'description' => __( 'Validate the structure and report the element count + any coercion/skip warnings WITHOUT creating a page. Use to check a large payload before committing (build-page can time out over a remote connector past ~150 elements).', 'elphmcp' ),
 						),
 						'structure'     => array(
 							'type'        => 'array',
-							'description' => __( 'Declarative element tree. Each item is type:"container" (with children) or type:"widget" (with widget_type + settings). Shorthand is accepted and coerced: type:"heading" is read as a heading widget, and any node with children is treated as a container, but the response lists these coercions under "warnings", so prefer the explicit shape. Every widget needs a widget_type; a widget with none is skipped and reported.', 'aria' ),
+							'description' => __( 'Declarative element tree. Each item is type:"container" (with children) or type:"widget" (with widget_type + settings). Shorthand is accepted and coerced: type:"heading" is read as a heading widget, and any node with children is treated as a container, but the response lists these coercions under "warnings", so prefer the explicit shape. Every widget needs a widget_type; a widget with none is skipped and reported.', 'elphmcp' ),
 							'items'       => array(
 								'type'       => 'object',
 								'properties' => array(
 									'type'        => array(
 										'type'        => 'string',
-										'description' => __( 'Preferably "container" or "widget". A widget name (e.g. "heading") is accepted as shorthand and coerced, with a note in "warnings".', 'aria' ),
+										'description' => __( 'Preferably "container" or "widget". A widget name (e.g. "heading") is accepted as shorthand and coerced, with a note in "warnings".', 'elphmcp' ),
 									),
 									'widget_type' => array( 'type' => 'string' ),
 									'settings'    => array( 'type' => 'object' ),
@@ -165,7 +165,7 @@ class Aria_Composite_Abilities {
 						'elements_created' => array( 'type' => 'integer' ),
 						'warnings'         => array(
 							'type'        => 'array',
-							'description' => __( 'Non-fatal notes: nodes that were coerced from shorthand or skipped. If present, some elements did not land exactly as written, fix and rebuild or patch with the layout/widget tools.', 'aria' ),
+							'description' => __( 'Non-fatal notes: nodes that were coerced from shorthand or skipped. If present, some elements did not land exactly as written, fix and rebuild or patch with the layout/widget tools.', 'elphmcp' ),
 							'items'       => array( 'type' => 'string' ),
 						),
 					),
@@ -198,11 +198,11 @@ class Aria_Composite_Abilities {
 		$structure     = $input['structure'] ?? array();
 
 		if ( empty( $title ) ) {
-			return new \WP_Error( 'missing_title', __( 'The title parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_title', __( 'The title parameter is required.', 'elphmcp' ) );
 		}
 
 		if ( empty( $structure ) || ! is_array( $structure ) ) {
-			return new \WP_Error( 'missing_structure', __( 'The structure parameter is required and must be an array.', 'aria' ) );
+			return new \WP_Error( 'missing_structure', __( 'The structure parameter is required and must be an array.', 'elphmcp' ) );
 		}
 
 		// 1. Build the Elementor element tree from the declarative structure
@@ -215,7 +215,7 @@ class Aria_Composite_Abilities {
 		if ( $this->elements_created > self::SOFT_ELEMENT_LIMIT ) {
 			$this->warnings[] = sprintf(
 				/* translators: %d: number of elements */
-				__( 'Large page (%d elements). If build-page times out over a remote connector, split it into multiple calls or run dry_run first.', 'aria' ),
+				__( 'Large page (%d elements). If build-page times out over a remote connector, split it into multiple calls or run dry_run first.', 'elphmcp' ),
 				$this->elements_created
 			);
 		}
@@ -440,7 +440,7 @@ class Aria_Composite_Abilities {
 	 *
 	 * For an Elementor 4.0+ atomic widget type this routes the node's settings
 	 * through the SAME convenience mapping the add-atomic-* tools use
-	 * (Aria_Atomic_Widget_Map), so friendly params like `content`,
+	 * (ELPHMCP_Atomic_Widget_Map), so friendly params like `content`,
 	 * `image_url`/`alt` and `video_url` become the typed props Elementor stores
 	 * instead of being discarded. Any style params on the node (padding,
 	 * background_color, …) are applied as a local class, exactly as the
@@ -455,19 +455,19 @@ class Aria_Composite_Abilities {
 	 */
 	private function build_widget( string $widget_type, array $settings ): array {
 		if (
-			class_exists( 'Aria_Atomic_Widget_Map' )
-			&& Aria_Atomic_Widget_Map::is_atomic( $widget_type )
+			class_exists( 'ELPHMCP_Atomic_Widget_Map' )
+			&& ELPHMCP_Atomic_Widget_Map::is_atomic( $widget_type )
 		) {
-			$mapped  = Aria_Atomic_Widget_Map::settings( $widget_type, $settings );
+			$mapped  = ELPHMCP_Atomic_Widget_Map::settings( $widget_type, $settings );
 			$element = $this->factory->create_atomic_widget( $widget_type, $mapped );
 
 			// Style params (padding, background_color, min_height, …) become a
 			// local class, mirroring the add-atomic-* tools.
-			if ( class_exists( 'Aria_Atomic_Styles' ) ) {
-				$common = Aria_Atomic_Styles::build_common_props( $settings );
+			if ( class_exists( 'ELPHMCP_Atomic_Styles' ) ) {
+				$common = ELPHMCP_Atomic_Styles::build_common_props( $settings );
 				if ( ! empty( $common ) ) {
-					$style = Aria_Atomic_Styles::create_local_class( $element['id'], $common );
-					Aria_Atomic_Styles::apply_to_element( $element, $style['class_id'], $style['style_def'] );
+					$style = ELPHMCP_Atomic_Styles::create_local_class( $element['id'], $common );
+					ELPHMCP_Atomic_Styles::apply_to_element( $element, $style['class_id'], $style['style_def'] );
 				}
 			}
 

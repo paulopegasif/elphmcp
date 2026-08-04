@@ -8,7 +8,7 @@
  * active + available state to show/hide the tab. On by default. This class is
  * metadata only (no Pro logic), so it lives safely in the free tree.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -21,18 +21,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Templates_Module extends Aria_Module {
+class ELPHMCP_Templates_Module extends ELPHMCP_Module {
 
 	public function id(): string {
 		return 'templates';
 	}
 
 	public function title(): string {
-		return __( 'Templates', 'aria' );
+		return __( 'Templates', 'elphmcp' );
 	}
 
 	public function description(): string {
-		return __( 'Ready-to-apply Elementor page templates, one-click creates a full page you edit visually.', 'aria' );
+		return __( 'Ready-to-apply Elementor page templates, one-click creates a full page you edit visually.', 'elphmcp' );
 	}
 
 	public function tier(): string {
@@ -50,7 +50,7 @@ class Aria_Templates_Module extends Aria_Module {
 
 	/** The dedicated Templates admin tab is the config surface. */
 	public function settings_url(): string {
-		return admin_url( 'admin.php?page=' . Aria_Admin::PAGE_SLUG . '-templates' );
+		return admin_url( 'admin.php?page=' . ELPHMCP_Admin::PAGE_SLUG . '-templates' );
 	}
 
 	/** No overlay settings; the feature lives on its admin tab. */

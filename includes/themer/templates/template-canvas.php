@@ -6,15 +6,15 @@
  * loader's scope, so it pulls the resolved slots from the render controller's
  * memoized resolver rather than a local variable.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$slots = class_exists( 'Aria_Themer_Render_Controller' )
-	? Aria_Themer_Render_Controller::slots()
+$slots = class_exists( 'ELPHMCP_Themer_Render_Controller' )
+	? ELPHMCP_Themer_Render_Controller::slots()
 	: array();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -23,19 +23,19 @@ $slots = class_exists( 'Aria_Themer_Render_Controller' )
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class( 'aria-themer-canvas' ); ?>>
+<body <?php body_class( 'elphmcp-themer-canvas' ); ?>>
 <?php wp_body_open(); ?>
 <?php
 if ( ! empty( $slots['header'] ) ) {
-	echo Aria_Themer_Content_Renderer::render( (int) $slots['header'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo ELPHMCP_Themer_Content_Renderer::render( (int) $slots['header'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 if ( ! empty( $slots['body'] ) ) {
-	echo '<main class="aria-themer-body">';
-	echo Aria_Themer_Content_Renderer::render( (int) $slots['body'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<main class="elphmcp-themer-body">';
+	echo ELPHMCP_Themer_Content_Renderer::render( (int) $slots['body'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo '</main>';
 }
 if ( ! empty( $slots['footer'] ) ) {
-	echo Aria_Themer_Content_Renderer::render( (int) $slots['footer'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo ELPHMCP_Themer_Content_Renderer::render( (int) $slots['footer'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 wp_footer();
 ?>

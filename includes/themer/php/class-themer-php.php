@@ -1,13 +1,13 @@
 <?php
 /**
- * Aria Themer PHP Templates — coordinator + feature flag.
+ * ELPHMCP Themer PHP Templates — coordinator + feature flag.
  *
- * Thin owner wired by the Themer module's register(): registers the aria_theme_php
+ * Thin owner wired by the Themer module's register(): registers the elphmcp_theme_php
  * CPT and (when enabled) the review-list admin page. The MCP abilities are gated
  * separately in the ability registrar (they register before init). The whole
  * feature is a true kill switch: OFF => metabox/render-delegation/tools all no-op.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -18,10 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_PHP {
+class ELPHMCP_Themer_PHP {
 
 	/** Feature toggle option (disabled-by-default). */
-	const OPTION_ENABLED = 'aria_themer_php_enabled';
+	const OPTION_ENABLED = 'elphmcp_themer_php_enabled';
 
 	/**
 	 * Feature is usable: the Themer module is active AND the admin opted in.
@@ -29,7 +29,7 @@ class Aria_Themer_PHP {
 	 * @return bool
 	 */
 	public static function enabled(): bool {
-		if ( ! class_exists( 'Aria_Themer_Module' ) || ! Aria_Themer_Module::is_enabled() ) {
+		if ( ! class_exists( 'ELPHMCP_Themer_Module' ) || ! ELPHMCP_Themer_Module::is_enabled() ) {
 			return false;
 		}
 		return '1' === (string) get_option( self::OPTION_ENABLED, '0' );
@@ -41,14 +41,14 @@ class Aria_Themer_PHP {
 	public function init(): void {
 		// Register the CPT within an active module so existing drafts remain
 		// queryable/deletable even if the feature toggle is later switched off.
-		Aria_Themer_PHP_Store::register_post_type();
+		ELPHMCP_Themer_PHP_Store::register_post_type();
 
 		if ( ! self::enabled() ) {
 			return;
 		}
 
-		if ( is_admin() && class_exists( 'Aria_Themer_PHP_Admin' ) ) {
-			( new Aria_Themer_PHP_Admin() )->init();
+		if ( is_admin() && class_exists( 'ELPHMCP_Themer_PHP_Admin' ) ) {
+			( new ELPHMCP_Themer_PHP_Admin() )->init();
 		}
 	}
 }

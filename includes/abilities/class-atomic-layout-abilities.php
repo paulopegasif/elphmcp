@@ -5,7 +5,7 @@
  * Registers tools for creating flexbox and div-block containers.
  * Only registers when Elementor >= 4.0 is active.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.5.0
  */
 
@@ -18,22 +18,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-class Aria_Atomic_Layout_Abilities {
+class ELPHMCP_Atomic_Layout_Abilities {
 
-	/** @var Aria_Data */
+	/** @var ELPHMCP_Data */
 	private $data;
 
-	/** @var Aria_Element_Factory */
+	/** @var ELPHMCP_Element_Factory */
 	private $factory;
 
 	/** @var string[] */
 	private $ability_names = array();
 
 	/**
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -49,7 +49,7 @@ class Aria_Atomic_Layout_Abilities {
 	 * Skips registration if Elementor < 4.0.
 	 */
 	public function register(): void {
-		if ( ! Aria_Atomic_Props::is_atomic_supported() ) {
+		if ( ! ELPHMCP_Atomic_Props::is_atomic_supported() ) {
 			return;
 		}
 
@@ -64,12 +64,12 @@ class Aria_Atomic_Layout_Abilities {
 	 */
 	public function check_edit_permission( $input ) {
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			return new \WP_Error( 'forbidden', __( 'You do not have permission to edit posts.', 'aria' ) );
+			return new \WP_Error( 'forbidden', __( 'You do not have permission to edit posts.', 'elphmcp' ) );
 		}
 
 		$post_id = $input['post_id'] ?? 0;
 		if ( $post_id && ! current_user_can( 'edit_post', $post_id ) ) {
-			return new \WP_Error( 'forbidden', __( 'You do not have permission to edit this post.', 'aria' ) );
+			return new \WP_Error( 'forbidden', __( 'You do not have permission to edit this post.', 'elphmcp' ) );
 		}
 
 		return true;
@@ -80,34 +80,34 @@ class Aria_Atomic_Layout_Abilities {
 	// =========================================================================
 
 	private function register_add_flexbox(): void {
-		$name                  = 'aria/add-flexbox';
+		$name                  = 'elphmcp/add-flexbox';
 		$this->ability_names[] = $name;
 
-		aria_register_ability(
+		elphmcp_register_ability(
 			$name,
 			array(
-				'label'               => __( 'Add Flexbox', 'aria' ),
-				'description'         => __( 'Adds an Elementor 4.0 flexbox container. Layout properties (direction, justify, align, gap) are applied as local styles automatically. Use this instead of add-container for Elementor 4.0+ sites.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Flexbox', 'elphmcp' ),
+				'description'         => __( 'Adds an Elementor 4.0 flexbox container. Layout properties (direction, justify, align, gap) are applied as local styles automatically. Use this instead of add-container for Elementor 4.0+ sites.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_flexbox' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'         => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'aria' ) ),
-						'parent_id'       => array( 'type' => 'string', 'description' => __( 'Parent element ID. Empty for top-level.', 'aria' ) ),
-						'position'        => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'aria' ) ),
-						'tag'             => array( 'type' => 'string', 'enum' => array( 'div', 'header', 'section', 'article', 'aside', 'footer' ), 'description' => __( 'HTML tag. Default: div.', 'aria' ) ),
-						'direction'       => array( 'type' => 'string', 'enum' => array( 'row', 'column', 'row-reverse', 'column-reverse' ), 'description' => __( 'Flex direction. Default: column.', 'aria' ) ),
-						'justify'         => array( 'type' => 'string', 'enum' => array( 'flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly' ), 'description' => __( 'Justify content.', 'aria' ) ),
-						'align'           => array( 'type' => 'string', 'enum' => array( 'flex-start', 'center', 'flex-end', 'stretch', 'baseline' ), 'description' => __( 'Align items.', 'aria' ) ),
-						'gap'             => array( 'type' => 'number', 'description' => __( 'Gap between children (px by default).', 'aria' ) ),
-						'gap_unit'        => array( 'type' => 'string', 'enum' => array( 'px', 'em', 'rem', '%', 'vw' ), 'description' => __( 'Gap unit. Default: px.', 'aria' ) ),
-						'wrap'            => array( 'type' => 'string', 'enum' => array( 'nowrap', 'wrap', 'wrap-reverse' ), 'description' => __( 'Flex wrap.', 'aria' ) ),
-						'css_id'          => array( 'type' => 'string', 'description' => __( 'Optional CSS ID.', 'aria' ) ),
-						'padding'         => array( 'type' => 'number', 'description' => __( 'Padding on all sides (px by default).', 'aria' ) ),
-						'background_color' => array( 'type' => 'string', 'description' => __( 'Background color (hex/rgba).', 'aria' ) ),
-						'min_height'      => array( 'type' => 'number', 'description' => __( 'Minimum height (px by default).', 'aria' ) ),
+						'post_id'         => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'elphmcp' ) ),
+						'parent_id'       => array( 'type' => 'string', 'description' => __( 'Parent element ID. Empty for top-level.', 'elphmcp' ) ),
+						'position'        => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'elphmcp' ) ),
+						'tag'             => array( 'type' => 'string', 'enum' => array( 'div', 'header', 'section', 'article', 'aside', 'footer' ), 'description' => __( 'HTML tag. Default: div.', 'elphmcp' ) ),
+						'direction'       => array( 'type' => 'string', 'enum' => array( 'row', 'column', 'row-reverse', 'column-reverse' ), 'description' => __( 'Flex direction. Default: column.', 'elphmcp' ) ),
+						'justify'         => array( 'type' => 'string', 'enum' => array( 'flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly' ), 'description' => __( 'Justify content.', 'elphmcp' ) ),
+						'align'           => array( 'type' => 'string', 'enum' => array( 'flex-start', 'center', 'flex-end', 'stretch', 'baseline' ), 'description' => __( 'Align items.', 'elphmcp' ) ),
+						'gap'             => array( 'type' => 'number', 'description' => __( 'Gap between children (px by default).', 'elphmcp' ) ),
+						'gap_unit'        => array( 'type' => 'string', 'enum' => array( 'px', 'em', 'rem', '%', 'vw' ), 'description' => __( 'Gap unit. Default: px.', 'elphmcp' ) ),
+						'wrap'            => array( 'type' => 'string', 'enum' => array( 'nowrap', 'wrap', 'wrap-reverse' ), 'description' => __( 'Flex wrap.', 'elphmcp' ) ),
+						'css_id'          => array( 'type' => 'string', 'description' => __( 'Optional CSS ID.', 'elphmcp' ) ),
+						'padding'         => array( 'type' => 'number', 'description' => __( 'Padding on all sides (px by default).', 'elphmcp' ) ),
+						'background_color' => array( 'type' => 'string', 'description' => __( 'Background color (hex/rgba).', 'elphmcp' ) ),
+						'min_height'      => array( 'type' => 'number', 'description' => __( 'Minimum height (px by default).', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id' ),
 				),
@@ -138,10 +138,10 @@ class Aria_Atomic_Layout_Abilities {
 		$settings = array();
 
 		if ( ! empty( $input['tag'] ) ) {
-			$settings['tag'] = Aria_Atomic_Props::string( sanitize_text_field( $input['tag'] ) );
+			$settings['tag'] = ELPHMCP_Atomic_Props::string( sanitize_text_field( $input['tag'] ) );
 		}
 		if ( ! empty( $input['css_id'] ) ) {
-			$settings['_cssid'] = Aria_Atomic_Props::string( sanitize_text_field( $input['css_id'] ) );
+			$settings['_cssid'] = ELPHMCP_Atomic_Props::string( sanitize_text_field( $input['css_id'] ) );
 		}
 
 		// Style props extracted from input.
@@ -191,27 +191,27 @@ class Aria_Atomic_Layout_Abilities {
 	// =========================================================================
 
 	private function register_add_div_block(): void {
-		$name                  = 'aria/add-div-block';
+		$name                  = 'elphmcp/add-div-block';
 		$this->ability_names[] = $name;
 
-		aria_register_ability(
+		elphmcp_register_ability(
 			$name,
 			array(
-				'label'               => __( 'Add Div Block', 'aria' ),
-				'description'         => __( 'Adds an Elementor 4.0 div-block container (block flow layout). Use for non-flex containers.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Div Block', 'elphmcp' ),
+				'description'         => __( 'Adds an Elementor 4.0 div-block container (block flow layout). Use for non-flex containers.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_div_block' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'          => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'aria' ) ),
-						'parent_id'        => array( 'type' => 'string', 'description' => __( 'Parent element ID. Empty for top-level.', 'aria' ) ),
-						'position'         => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'aria' ) ),
-						'tag'              => array( 'type' => 'string', 'enum' => array( 'div', 'header', 'section', 'article', 'aside', 'footer' ), 'description' => __( 'HTML tag. Default: div.', 'aria' ) ),
-						'css_id'           => array( 'type' => 'string', 'description' => __( 'Optional CSS ID.', 'aria' ) ),
-						'padding'          => array( 'type' => 'number', 'description' => __( 'Padding on all sides (px by default).', 'aria' ) ),
-						'background_color' => array( 'type' => 'string', 'description' => __( 'Background color (hex/rgba).', 'aria' ) ),
+						'post_id'          => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'elphmcp' ) ),
+						'parent_id'        => array( 'type' => 'string', 'description' => __( 'Parent element ID. Empty for top-level.', 'elphmcp' ) ),
+						'position'         => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'elphmcp' ) ),
+						'tag'              => array( 'type' => 'string', 'enum' => array( 'div', 'header', 'section', 'article', 'aside', 'footer' ), 'description' => __( 'HTML tag. Default: div.', 'elphmcp' ) ),
+						'css_id'           => array( 'type' => 'string', 'description' => __( 'Optional CSS ID.', 'elphmcp' ) ),
+						'padding'          => array( 'type' => 'number', 'description' => __( 'Padding on all sides (px by default).', 'elphmcp' ) ),
+						'background_color' => array( 'type' => 'string', 'description' => __( 'Background color (hex/rgba).', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id' ),
 				),
@@ -242,10 +242,10 @@ class Aria_Atomic_Layout_Abilities {
 		$settings = array();
 
 		if ( ! empty( $input['tag'] ) ) {
-			$settings['tag'] = Aria_Atomic_Props::string( sanitize_text_field( $input['tag'] ) );
+			$settings['tag'] = ELPHMCP_Atomic_Props::string( sanitize_text_field( $input['tag'] ) );
 		}
 		if ( ! empty( $input['css_id'] ) ) {
-			$settings['_cssid'] = Aria_Atomic_Props::string( sanitize_text_field( $input['css_id'] ) );
+			$settings['_cssid'] = ELPHMCP_Atomic_Props::string( sanitize_text_field( $input['css_id'] ) );
 		}
 
 		$style_params = array();
@@ -293,15 +293,15 @@ class Aria_Atomic_Layout_Abilities {
 	// =========================================================================
 
 	private function register_detect_elementor_version(): void {
-		$name                  = 'aria/detect-elementor-version';
+		$name                  = 'elphmcp/detect-elementor-version';
 		$this->ability_names[] = $name;
 
-		aria_register_ability(
+		elphmcp_register_ability(
 			$name,
 			array(
-				'label'               => __( 'Detect Elementor Version', 'aria' ),
-				'description'         => __( 'Returns the Elementor version and whether atomic elements (v4.0+) are supported. Call this first to decide whether to use legacy tools (add-free-widget, add-container) or atomic tools (add-atomic-heading, add-flexbox).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Detect Elementor Version', 'elphmcp' ),
+				'description'         => __( 'Returns the Elementor version and whether atomic elements (v4.0+) are supported. Call this first to decide whether to use legacy tools (add-free-widget, add-container) or atomic tools (add-atomic-heading, add-flexbox).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => function () {
 					$core_version = defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : 'unknown';
 					$pro_version  = defined( 'ELEMENTOR_PRO_VERSION' ) ? ELEMENTOR_PRO_VERSION : null;
@@ -309,12 +309,12 @@ class Aria_Atomic_Layout_Abilities {
 					return array(
 						'elementor_version'     => $core_version,
 						'elementor_pro_version' => $pro_version,
-						'supports_atomic'       => Aria_Atomic_Props::is_atomic_supported(),
-						'recommended_mode'      => Aria_Atomic_Props::is_atomic_supported() ? 'atomic' : 'legacy',
+						'supports_atomic'       => ELPHMCP_Atomic_Props::is_atomic_supported(),
+						'recommended_mode'      => ELPHMCP_Atomic_Props::is_atomic_supported() ? 'atomic' : 'legacy',
 					);
 				},
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' ) ? true : new \WP_Error( 'forbidden', __( 'Insufficient permissions.', 'aria' ) );
+					return current_user_can( 'edit_posts' ) ? true : new \WP_Error( 'forbidden', __( 'Insufficient permissions.', 'elphmcp' ) );
 				},
 				'input_schema'        => array(
 					'type'       => 'object',

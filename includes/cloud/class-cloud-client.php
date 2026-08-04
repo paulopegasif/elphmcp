@@ -1,15 +1,15 @@
 <?php
 /**
- * Authenticated Aria Cloud REST client (bearer + auto-refresh).
+ * Authenticated ELPHMCP Cloud REST client (bearer + auto-refresh).
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Cloud_Client {
+class ELPHMCP_Cloud_Client {
 	const LEEWAY = 60; // refresh this many seconds before expiry.
 
 	/**
@@ -18,15 +18,15 @@ class Aria_Cloud_Client {
 	 * @return string
 	 */
 	public static function valid_access_token(): string {
-		$c = Aria_Cloud::get_connection();
+		$c = ELPHMCP_Cloud::get_connection();
 		if ( empty( $c['access_token'] ) ) {
 			return '';
 		}
 		if ( (int) ( $c['access_expires_at'] ?? 0 ) - self::LEEWAY <= time() ) {
-			if ( ! Aria_Cloud_Connect::refresh() ) {
+			if ( ! ELPHMCP_Cloud_Connect::refresh() ) {
 				return '';
 			}
-			$c = Aria_Cloud::get_connection();
+			$c = ELPHMCP_Cloud::get_connection();
 		}
 		return (string) ( $c['access_token'] ?? '' );
 	}
@@ -44,14 +44,14 @@ class Aria_Cloud_Client {
 	private static function authed( string $method, string $path, ?array $body ) {
 		$token = self::valid_access_token();
 		if ( '' === $token ) {
-			return new \WP_Error( 'not_connected', __( 'This site is not connected to Aria Cloud.', 'aria' ) );
+			return new \WP_Error( 'not_connected', __( 'This site is not connected to ELPHMCP Cloud.', 'elphmcp' ) );
 		}
 		$args = array( 'headers' => array( 'Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json' ) );
 		if ( null !== $body ) {
 			$args['headers']['Content-Type'] = 'application/json';
 			$args['body']                    = wp_json_encode( $body );
 		}
-		$res = Aria_Cloud_Http::request( $method, Aria_Cloud::base_url() . $path, $args );
+		$res = ELPHMCP_Cloud_Http::request( $method, ELPHMCP_Cloud::base_url() . $path, $args );
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}

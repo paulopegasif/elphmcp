@@ -5,7 +5,7 @@
  * Registers 2 tools for updating global colors and typography
  * in the Elementor kit (site-wide settings).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -18,10 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Global_Abilities {
+class ELPHMCP_Global_Abilities {
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
@@ -30,9 +30,9 @@ class Aria_Global_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Data $data The data access layer.
+	 * @param ELPHMCP_Data $data The data access layer.
 	 */
-	public function __construct( Aria_Data $data ) {
+	public function __construct( ELPHMCP_Data $data ) {
 		$this->data = $data;
 	}
 
@@ -45,8 +45,8 @@ class Aria_Global_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/update-global-colors',
-			'aria/update-global-typography',
+			'elphmcp/update-global-colors',
+			'elphmcp/update-global-typography',
 		);
 	}
 
@@ -76,12 +76,12 @@ class Aria_Global_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update_global_colors(): void {
-		aria_register_ability(
-			'aria/update-global-colors',
+		elphmcp_register_ability(
+			'elphmcp/update-global-colors',
 			array(
-				'label'               => __( 'Update Global Colors', 'aria' ),
-				'description'         => __( 'Updates the site-wide color palette in the Elementor kit. Provide an array of color objects with id, title, and color (hex).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Global Colors', 'elphmcp' ),
+				'description'         => __( 'Updates the site-wide color palette in the Elementor kit. Provide an array of color objects with id, title, and color (hex).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_global_colors' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
@@ -89,21 +89,21 @@ class Aria_Global_Abilities {
 					'properties' => array(
 						'colors' => array(
 							'type'        => 'array',
-							'description' => __( 'Array of color definitions.', 'aria' ),
+							'description' => __( 'Array of color definitions.', 'elphmcp' ),
 							'items'       => array(
 								'type'       => 'object',
 								'properties' => array(
 									'_id'   => array(
 										'type'        => 'string',
-										'description' => __( 'Unique color ID (e.g. "primary").', 'aria' ),
+										'description' => __( 'Unique color ID (e.g. "primary").', 'elphmcp' ),
 									),
 									'title' => array(
 										'type'        => 'string',
-										'description' => __( 'Human-readable title.', 'aria' ),
+										'description' => __( 'Human-readable title.', 'elphmcp' ),
 									),
 									'color' => array(
 										'type'        => 'string',
-										'description' => __( 'Color value in hex format (e.g. "#FF5733").', 'aria' ),
+										'description' => __( 'Color value in hex format (e.g. "#FF5733").', 'elphmcp' ),
 									),
 								),
 								'required' => array( '_id', 'title', 'color' ),
@@ -142,13 +142,13 @@ class Aria_Global_Abilities {
 		$colors = $input['colors'] ?? array();
 
 		if ( empty( $colors ) || ! is_array( $colors ) ) {
-			return new \WP_Error( 'missing_colors', __( 'The colors parameter is required and must be an array.', 'aria' ) );
+			return new \WP_Error( 'missing_colors', __( 'The colors parameter is required and must be an array.', 'elphmcp' ) );
 		}
 
 		$kit = \Elementor\Plugin::$instance->kits_manager->get_active_kit();
 
 		if ( ! $kit || ! $kit->get_id() ) {
-			return new \WP_Error( 'kit_not_found', __( 'Active Elementor kit not found.', 'aria' ) );
+			return new \WP_Error( 'kit_not_found', __( 'Active Elementor kit not found.', 'elphmcp' ) );
 		}
 
 		// Get current kit settings.
@@ -193,12 +193,12 @@ class Aria_Global_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update_global_typography(): void {
-		aria_register_ability(
-			'aria/update-global-typography',
+		elphmcp_register_ability(
+			'elphmcp/update-global-typography',
 			array(
-				'label'               => __( 'Update Global Typography', 'aria' ),
-				'description'         => __( 'Updates the site-wide typography settings in the Elementor kit.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Global Typography', 'elphmcp' ),
+				'description'         => __( 'Updates the site-wide typography settings in the Elementor kit.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_global_typography' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
@@ -206,37 +206,37 @@ class Aria_Global_Abilities {
 					'properties' => array(
 						'typography' => array(
 							'type'        => 'array',
-							'description' => __( 'Array of typography definitions.', 'aria' ),
+							'description' => __( 'Array of typography definitions.', 'elphmcp' ),
 							'items'       => array(
 								'type'       => 'object',
 								'properties' => array(
 									'_id'                      => array(
 										'type'        => 'string',
-										'description' => __( 'Unique typography ID (e.g. "primary").', 'aria' ),
+										'description' => __( 'Unique typography ID (e.g. "primary").', 'elphmcp' ),
 									),
 									'title'                    => array(
 										'type'        => 'string',
-										'description' => __( 'Human-readable title.', 'aria' ),
+										'description' => __( 'Human-readable title.', 'elphmcp' ),
 									),
 									'typography_font_family'   => array(
 										'type'        => 'string',
-										'description' => __( 'Font family name.', 'aria' ),
+										'description' => __( 'Font family name.', 'elphmcp' ),
 									),
 									'typography_font_size'     => array(
 										'type'        => 'object',
-										'description' => __( 'Font size with size and unit.', 'aria' ),
+										'description' => __( 'Font size with size and unit.', 'elphmcp' ),
 									),
 									'typography_font_weight'   => array(
 										'type'        => 'string',
-										'description' => __( 'Font weight (100-900, normal, bold).', 'aria' ),
+										'description' => __( 'Font weight (100-900, normal, bold).', 'elphmcp' ),
 									),
 									'typography_line_height'   => array(
 										'type'        => 'object',
-										'description' => __( 'Line height with size and unit.', 'aria' ),
+										'description' => __( 'Line height with size and unit.', 'elphmcp' ),
 									),
 									'typography_letter_spacing' => array(
 										'type'        => 'object',
-										'description' => __( 'Letter spacing with size and unit.', 'aria' ),
+										'description' => __( 'Letter spacing with size and unit.', 'elphmcp' ),
 									),
 								),
 								'required' => array( '_id', 'title' ),
@@ -275,13 +275,13 @@ class Aria_Global_Abilities {
 		$typography = $input['typography'] ?? array();
 
 		if ( empty( $typography ) || ! is_array( $typography ) ) {
-			return new \WP_Error( 'missing_typography', __( 'The typography parameter is required and must be an array.', 'aria' ) );
+			return new \WP_Error( 'missing_typography', __( 'The typography parameter is required and must be an array.', 'elphmcp' ) );
 		}
 
 		$kit = \Elementor\Plugin::$instance->kits_manager->get_active_kit();
 
 		if ( ! $kit || ! $kit->get_id() ) {
-			return new \WP_Error( 'kit_not_found', __( 'Active Elementor kit not found.', 'aria' ) );
+			return new \WP_Error( 'kit_not_found', __( 'Active Elementor kit not found.', 'elphmcp' ) );
 		}
 
 		$kit_settings      = $kit->get_settings();

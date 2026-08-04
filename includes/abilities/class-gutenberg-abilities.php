@@ -4,9 +4,9 @@
  *
  * Ten tools to discover WordPress blocks/patterns and build/edit a post's block
  * tree incrementally with raw block markup + index-path addressing. Pure WP core
- * (no Elementor); operates on any post's post_content via Aria_Block_Tree.
+ * (no Elementor); operates on any post's post_content via ELPHMCP_Block_Tree.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Gutenberg_Abilities {
+class ELPHMCP_Gutenberg_Abilities {
 
 	/** @var string[] */
 	private $ability_names = array();
@@ -74,7 +74,7 @@ class Aria_Gutenberg_Abilities {
 	private function position_schema(): array {
 		return array(
 			'type'        => 'object',
-			'description' => __( 'Where to place the block(s). mode: append (top end) | prepend (top start) | before | after | inside. before/after/inside need "path".', 'aria' ),
+			'description' => __( 'Where to place the block(s). mode: append (top end) | prepend (top start) | before | after | inside. before/after/inside need "path".', 'elphmcp' ),
 			'properties'  => array(
 				'mode' => array( 'type' => 'string', 'enum' => array( 'append', 'prepend', 'before', 'after', 'inside' ) ),
 				'path' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
@@ -85,20 +85,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- list-blocks -------------------------------------------------------
 
 	private function register_list_blocks(): void {
-		$this->ability_names[] = 'aria/list-blocks';
-		aria_register_ability(
-			'aria/list-blocks',
+		$this->ability_names[] = 'elphmcp/list-blocks';
+		elphmcp_register_ability(
+			'elphmcp/list-blocks',
 			array(
-				'label'               => __( 'List Blocks', 'aria' ),
-				'description'         => __( 'Lists registered Gutenberg block types (name, title, category). Filter by category or search. Step 1 of build a block page: list-blocks -> get-block-schema -> add-block.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Blocks', 'elphmcp' ),
+				'description'         => __( 'Lists registered Gutenberg block types (name, title, category). Filter by category or search. Step 1 of build a block page: list-blocks -> get-block-schema -> add-block.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_blocks' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'category' => array( 'type' => 'string', 'description' => __( 'Only blocks in this category (e.g. text, media, design).', 'aria' ) ),
-						'search'   => array( 'type' => 'string', 'description' => __( 'Substring match on block name or title.', 'aria' ) ),
+						'category' => array( 'type' => 'string', 'description' => __( 'Only blocks in this category (e.g. text, media, design).', 'elphmcp' ) ),
+						'search'   => array( 'type' => 'string', 'description' => __( 'Substring match on block name or title.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'blocks' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
@@ -132,20 +132,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- get-block-schema --------------------------------------------------
 
 	private function register_get_block_schema(): void {
-		$this->ability_names[] = 'aria/get-block-schema';
-		aria_register_ability(
-			'aria/get-block-schema',
+		$this->ability_names[] = 'elphmcp/get-block-schema';
+		elphmcp_register_ability(
+			'elphmcp/get-block-schema',
 			array(
-				'label'               => __( 'Get Block Schema', 'aria' ),
-				'description'         => __( 'Returns a block type\'s attributes, supports, and a minimal markup example. Pass "name" for one or "names" for a batch. Step 2 before add-block.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Block Schema', 'elphmcp' ),
+				'description'         => __( 'Returns a block type\'s attributes, supports, and a minimal markup example. Pass "name" for one or "names" for a batch. Step 2 before add-block.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_block_schema' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'name'  => array( 'type' => 'string', 'description' => __( 'Block type name, e.g. core/heading.', 'aria' ) ),
-						'names' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Batch of block type names.', 'aria' ) ),
+						'name'  => array( 'type' => 'string', 'description' => __( 'Block type name, e.g. core/heading.', 'elphmcp' ) ),
+						'names' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Batch of block type names.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'blocks' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
@@ -170,7 +170,7 @@ class Aria_Gutenberg_Abilities {
 		foreach ( $names as $name ) {
 			$type = $registry->get_registered( $name );
 			if ( ! $type ) {
-				$rows[] = array( 'name' => $name, 'error' => __( 'Block type not registered.', 'aria' ) );
+				$rows[] = array( 'name' => $name, 'error' => __( 'Block type not registered.', 'elphmcp' ) );
 				continue;
 			}
 			$short  = ( 0 === strpos( $name, 'core/' ) ) ? substr( $name, 5 ) : $name;
@@ -189,20 +189,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- get-post-blocks ---------------------------------------------------
 
 	private function register_get_post_blocks(): void {
-		$this->ability_names[] = 'aria/get-post-blocks';
-		aria_register_ability(
-			'aria/get-post-blocks',
+		$this->ability_names[] = 'elphmcp/get-post-blocks';
+		elphmcp_register_ability(
+			'elphmcp/get-post-blocks',
 			array(
-				'label'               => __( 'Get Post Blocks', 'aria' ),
-				'description'         => __( 'Returns a post\'s parsed block tree with an index PATH per block (e.g. [2,1]). Call this immediately before update-block/remove-block/move-block to get current paths.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Post Blocks', 'elphmcp' ),
+				'description'         => __( 'Returns a post\'s parsed block tree with an index PATH per block (e.g. [2,1]). Call this immediately before update-block/remove-block/move-block to get current paths.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_post_blocks' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'depth'   => array( 'type' => 'integer', 'description' => __( 'Max nesting depth to return. Omit for full tree.', 'aria' ) ),
+						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'depth'   => array( 'type' => 'integer', 'description' => __( 'Max nesting depth to return. Omit for full tree.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id' ),
 				),
@@ -220,30 +220,30 @@ class Aria_Gutenberg_Abilities {
 		$post_id = absint( $input['post_id'] ?? 0 );
 		$post    = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
-			return array( 'error' => __( 'Post not found.', 'aria' ) );
+			return array( 'error' => __( 'Post not found.', 'elphmcp' ) );
 		}
 		$depth  = isset( $input['depth'] ) ? max( 1, (int) $input['depth'] ) : null;
-		$tree   = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		return array( 'blocks' => Aria_Block_Tree::summarize( $tree, $depth ) );
+		$tree   = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		return array( 'blocks' => ELPHMCP_Block_Tree::summarize( $tree, $depth ) );
 	}
 
 	// ---- list-patterns -----------------------------------------------------
 
 	private function register_list_patterns(): void {
-		$this->ability_names[] = 'aria/list-patterns';
-		aria_register_ability(
-			'aria/list-patterns',
+		$this->ability_names[] = 'elphmcp/list-patterns';
+		elphmcp_register_ability(
+			'elphmcp/list-patterns',
 			array(
-				'label'               => __( 'List Patterns', 'aria' ),
-				'description'         => __( 'Lists registered block patterns (prebuilt block compositions), name, title, categories, description. Use insert-pattern to drop one into a post.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Patterns', 'elphmcp' ),
+				'description'         => __( 'Lists registered block patterns (prebuilt block compositions), name, title, categories, description. Use insert-pattern to drop one into a post.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_patterns' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'search'   => array( 'type' => 'string', 'description' => __( 'Substring match on pattern name or title.', 'aria' ) ),
-						'category' => array( 'type' => 'string', 'description' => __( 'Only patterns in this category.', 'aria' ) ),
+						'search'   => array( 'type' => 'string', 'description' => __( 'Substring match on pattern name or title.', 'elphmcp' ) ),
+						'category' => array( 'type' => 'string', 'description' => __( 'Only patterns in this category.', 'elphmcp' ) ),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'patterns' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
@@ -292,7 +292,7 @@ class Aria_Gutenberg_Abilities {
 		$post_id = absint( $input['post_id'] ?? 0 );
 		$post    = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
-			return array( null, array( 'error' => __( 'Post not found.', 'aria' ) ) );
+			return array( null, array( 'error' => __( 'Post not found.', 'elphmcp' ) ) );
 		}
 		return array( $post, null );
 	}
@@ -311,7 +311,7 @@ class Aria_Gutenberg_Abilities {
 		wp_update_post(
 			array(
 				'ID'           => (int) $post->ID,
-				'post_content' => wp_slash( Aria_Block_Tree::to_markup( $tree ) ),
+				'post_content' => wp_slash( ELPHMCP_Block_Tree::to_markup( $tree ) ),
 			),
 			true
 		);
@@ -333,20 +333,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- add-block ---------------------------------------------------------
 
 	private function register_add_block(): void {
-		$this->ability_names[] = 'aria/add-block';
-		aria_register_ability(
-			'aria/add-block',
+		$this->ability_names[] = 'elphmcp/add-block';
+		elphmcp_register_ability(
+			'elphmcp/add-block',
 			array(
-				'label'               => __( 'Add Block', 'aria' ),
-				'description'         => __( 'Inserts raw Gutenberg block markup into a post at a position. markup may contain one or more blocks. position.mode = append|prepend|before|after|inside (before/after/inside need position.path from get-post-blocks).', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Add Block', 'elphmcp' ),
+				'description'         => __( 'Inserts raw Gutenberg block markup into a post at a position. markup may contain one or more blocks. position.mode = append|prepend|before|after|inside (before/after/inside need position.path from get-post-blocks).', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_add_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'markup'   => array( 'type' => 'string', 'description' => __( 'Gutenberg block markup, e.g. <!-- wp:heading --><h2>Hi</h2><!-- /wp:heading -->.', 'aria' ) ),
+						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'markup'   => array( 'type' => 'string', 'description' => __( 'Gutenberg block markup, e.g. <!-- wp:heading --><h2>Hi</h2><!-- /wp:heading -->.', 'elphmcp' ) ),
 						'position' => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'markup' ),
@@ -366,16 +366,16 @@ class Aria_Gutenberg_Abilities {
 		if ( $err ) {
 			return $err;
 		}
-		$new = Aria_Block_Tree::strip_separators( parse_blocks( (string) ( $input['markup'] ?? '' ) ) );
+		$new = ELPHMCP_Block_Tree::strip_separators( parse_blocks( (string) ( $input['markup'] ?? '' ) ) );
 		if ( ! $new ) {
-			return array( 'error' => __( 'markup did not parse to any block.', 'aria' ) );
+			return array( 'error' => __( 'markup did not parse to any block.', 'elphmcp' ) );
 		}
 		$position = $this->position_from_input( $input );
-		$tree     = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === Aria_Block_Tree::at( $tree, $position['path'] ) ) {
-			return array( 'error' => __( 'position.path does not resolve to a block. Call get-post-blocks first.', 'aria' ) );
+		$tree     = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === ELPHMCP_Block_Tree::at( $tree, $position['path'] ) ) {
+			return array( 'error' => __( 'position.path does not resolve to a block. Call get-post-blocks first.', 'elphmcp' ) );
 		}
-		$tree = Aria_Block_Tree::insert( $tree, $new, $position );
+		$tree = ELPHMCP_Block_Tree::insert( $tree, $new, $position );
 		$this->save_tree( $post, $tree );
 		return array( 'post_id' => (int) $post->ID, 'added' => count( $new ), 'path' => $position['path'] );
 	}
@@ -383,21 +383,21 @@ class Aria_Gutenberg_Abilities {
 	// ---- update-block ------------------------------------------------------
 
 	private function register_update_block(): void {
-		$this->ability_names[] = 'aria/update-block';
-		aria_register_ability(
-			'aria/update-block',
+		$this->ability_names[] = 'elphmcp/update-block';
+		elphmcp_register_ability(
+			'elphmcp/update-block',
 			array(
-				'label'               => __( 'Update Block', 'aria' ),
-				'description'         => __( 'Replaces the block at an index path with new block markup. Get the path from get-post-blocks first.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Block', 'elphmcp' ),
+				'description'         => __( 'Replaces the block at an index path with new block markup. Get the path from get-post-blocks first.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to replace, e.g. [2,1].', 'aria' ) ),
-						'markup'  => array( 'type' => 'string', 'description' => __( 'Replacement block markup.', 'aria' ) ),
+						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to replace, e.g. [2,1].', 'elphmcp' ) ),
+						'markup'  => array( 'type' => 'string', 'description' => __( 'Replacement block markup.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id', 'path', 'markup' ),
 				),
@@ -417,15 +417,15 @@ class Aria_Gutenberg_Abilities {
 			return $err;
 		}
 		$path = isset( $input['path'] ) && is_array( $input['path'] ) ? array_map( 'intval', $input['path'] ) : array();
-		$tree = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		if ( ! $path || null === Aria_Block_Tree::at( $tree, $path ) ) {
-			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'aria' ) );
+		$tree = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		if ( ! $path || null === ELPHMCP_Block_Tree::at( $tree, $path ) ) {
+			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'elphmcp' ) );
 		}
-		$new = Aria_Block_Tree::strip_separators( parse_blocks( (string) ( $input['markup'] ?? '' ) ) );
+		$new = ELPHMCP_Block_Tree::strip_separators( parse_blocks( (string) ( $input['markup'] ?? '' ) ) );
 		if ( ! $new ) {
-			return array( 'error' => __( 'markup did not parse to any block.', 'aria' ) );
+			return array( 'error' => __( 'markup did not parse to any block.', 'elphmcp' ) );
 		}
-		$tree = Aria_Block_Tree::replace( $tree, $path, $new );
+		$tree = ELPHMCP_Block_Tree::replace( $tree, $path, $new );
 		$this->save_tree( $post, $tree );
 		return array( 'post_id' => (int) $post->ID, 'path' => $path );
 	}
@@ -433,20 +433,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- remove-block ------------------------------------------------------
 
 	private function register_remove_block(): void {
-		$this->ability_names[] = 'aria/remove-block';
-		aria_register_ability(
-			'aria/remove-block',
+		$this->ability_names[] = 'elphmcp/remove-block';
+		elphmcp_register_ability(
+			'elphmcp/remove-block',
 			array(
-				'label'               => __( 'Remove Block', 'aria' ),
-				'description'         => __( 'Deletes the block at an index path (and its inner blocks). Destructive. Get the path from get-post-blocks first.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Remove Block', 'elphmcp' ),
+				'description'         => __( 'Deletes the block at an index path (and its inner blocks). Destructive. Get the path from get-post-blocks first.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_remove_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to remove.', 'aria' ) ),
+						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to remove.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id', 'path' ),
 				),
@@ -466,11 +466,11 @@ class Aria_Gutenberg_Abilities {
 			return $err;
 		}
 		$path = isset( $input['path'] ) && is_array( $input['path'] ) ? array_map( 'intval', $input['path'] ) : array();
-		$tree = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		if ( ! $path || null === Aria_Block_Tree::at( $tree, $path ) ) {
-			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'aria' ) );
+		$tree = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		if ( ! $path || null === ELPHMCP_Block_Tree::at( $tree, $path ) ) {
+			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'elphmcp' ) );
 		}
-		$tree = Aria_Block_Tree::remove( $tree, $path );
+		$tree = ELPHMCP_Block_Tree::remove( $tree, $path );
 		$this->save_tree( $post, $tree );
 		return array( 'post_id' => (int) $post->ID, 'removed' => true );
 	}
@@ -478,20 +478,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- move-block --------------------------------------------------------
 
 	private function register_move_block(): void {
-		$this->ability_names[] = 'aria/move-block';
-		aria_register_ability(
-			'aria/move-block',
+		$this->ability_names[] = 'elphmcp/move-block';
+		elphmcp_register_ability(
+			'elphmcp/move-block',
 			array(
-				'label'               => __( 'Move Block', 'aria' ),
-				'description'         => __( 'Moves the block at "path" to a target position ({mode,path}). Get paths from get-post-blocks first.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Move Block', 'elphmcp' ),
+				'description'         => __( 'Moves the block at "path" to a target position ({mode,path}). Get paths from get-post-blocks first.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_move_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'path'     => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to move.', 'aria' ) ),
+						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'path'     => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to move.', 'elphmcp' ) ),
 						'position' => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'path', 'position' ),
@@ -512,15 +512,15 @@ class Aria_Gutenberg_Abilities {
 			return $err;
 		}
 		$from = isset( $input['path'] ) && is_array( $input['path'] ) ? array_map( 'intval', $input['path'] ) : array();
-		$tree = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		if ( ! $from || null === Aria_Block_Tree::at( $tree, $from ) ) {
-			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'aria' ) );
+		$tree = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		if ( ! $from || null === ELPHMCP_Block_Tree::at( $tree, $from ) ) {
+			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'elphmcp' ) );
 		}
 		$position = $this->position_from_input( $input );
-		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === Aria_Block_Tree::at( $tree, $position['path'] ) ) {
-			return array( 'error' => __( 'target position.path does not resolve to a block.', 'aria' ) );
+		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === ELPHMCP_Block_Tree::at( $tree, $position['path'] ) ) {
+			return array( 'error' => __( 'target position.path does not resolve to a block.', 'elphmcp' ) );
 		}
-		$tree = Aria_Block_Tree::move( $tree, $from, $position );
+		$tree = ELPHMCP_Block_Tree::move( $tree, $from, $position );
 		$this->save_tree( $post, $tree );
 		return array( 'post_id' => (int) $post->ID, 'path' => $position['path'] );
 	}
@@ -528,20 +528,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- duplicate-block ---------------------------------------------------
 
 	private function register_duplicate_block(): void {
-		$this->ability_names[] = 'aria/duplicate-block';
-		aria_register_ability(
-			'aria/duplicate-block',
+		$this->ability_names[] = 'elphmcp/duplicate-block';
+		elphmcp_register_ability(
+			'elphmcp/duplicate-block',
 			array(
-				'label'               => __( 'Duplicate Block', 'aria' ),
-				'description'         => __( 'Clones the block at an index path and inserts the copy immediately after it. Get the path from get-post-blocks first.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Duplicate Block', 'elphmcp' ),
+				'description'         => __( 'Clones the block at an index path and inserts the copy immediately after it. Get the path from get-post-blocks first.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_duplicate_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to duplicate.', 'aria' ) ),
+						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to duplicate.', 'elphmcp' ) ),
 					),
 					'required'   => array( 'post_id', 'path' ),
 				),
@@ -561,11 +561,11 @@ class Aria_Gutenberg_Abilities {
 			return $err;
 		}
 		$path = isset( $input['path'] ) && is_array( $input['path'] ) ? array_map( 'intval', $input['path'] ) : array();
-		$tree = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		if ( ! $path || null === Aria_Block_Tree::at( $tree, $path ) ) {
-			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'aria' ) );
+		$tree = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		if ( ! $path || null === ELPHMCP_Block_Tree::at( $tree, $path ) ) {
+			return array( 'error' => __( 'path does not resolve to a block. Call get-post-blocks first.', 'elphmcp' ) );
 		}
-		$tree = Aria_Block_Tree::duplicate( $tree, $path );
+		$tree = ELPHMCP_Block_Tree::duplicate( $tree, $path );
 		$this->save_tree( $post, $tree );
 		$copy_path                            = $path;
 		$copy_path[ count( $copy_path ) - 1 ] = (int) end( $path ) + 1;
@@ -575,20 +575,20 @@ class Aria_Gutenberg_Abilities {
 	// ---- insert-pattern ----------------------------------------------------
 
 	private function register_insert_pattern(): void {
-		$this->ability_names[] = 'aria/insert-pattern';
-		aria_register_ability(
-			'aria/insert-pattern',
+		$this->ability_names[] = 'elphmcp/insert-pattern';
+		elphmcp_register_ability(
+			'elphmcp/insert-pattern',
 			array(
-				'label'               => __( 'Insert Pattern', 'aria' ),
-				'description'         => __( 'Inserts a registered block pattern (by name from list-patterns) into a post at a position.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Insert Pattern', 'elphmcp' ),
+				'description'         => __( 'Inserts a registered block pattern (by name from list-patterns) into a post at a position.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_insert_pattern' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'      => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'aria' ) ),
-						'pattern_name' => array( 'type' => 'string', 'description' => __( 'Pattern name from list-patterns, e.g. core/two-columns.', 'aria' ) ),
+						'post_id'      => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'elphmcp' ) ),
+						'pattern_name' => array( 'type' => 'string', 'description' => __( 'Pattern name from list-patterns, e.g. core/two-columns.', 'elphmcp' ) ),
 						'position'     => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'pattern_name' ),
@@ -611,18 +611,18 @@ class Aria_Gutenberg_Abilities {
 		$name    = (string) ( $input['pattern_name'] ?? '' );
 		$pattern = $name ? WP_Block_Patterns_Registry::get_instance()->get_registered( $name ) : null;
 		if ( ! $pattern || empty( $pattern['content'] ) ) {
-			return array( 'error' => __( 'Pattern not registered. Use list-patterns for valid names.', 'aria' ) );
+			return array( 'error' => __( 'Pattern not registered. Use list-patterns for valid names.', 'elphmcp' ) );
 		}
-		$new = Aria_Block_Tree::strip_separators( parse_blocks( (string) $pattern['content'] ) );
+		$new = ELPHMCP_Block_Tree::strip_separators( parse_blocks( (string) $pattern['content'] ) );
 		if ( ! $new ) {
-			return array( 'error' => __( 'Pattern produced no blocks.', 'aria' ) );
+			return array( 'error' => __( 'Pattern produced no blocks.', 'elphmcp' ) );
 		}
 		$position = $this->position_from_input( $input );
-		$tree     = Aria_Block_Tree::from_markup( (string) $post->post_content );
-		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === Aria_Block_Tree::at( $tree, $position['path'] ) ) {
-			return array( 'error' => __( 'position.path does not resolve to a block. Call get-post-blocks first.', 'aria' ) );
+		$tree     = ELPHMCP_Block_Tree::from_markup( (string) $post->post_content );
+		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === ELPHMCP_Block_Tree::at( $tree, $position['path'] ) ) {
+			return array( 'error' => __( 'position.path does not resolve to a block. Call get-post-blocks first.', 'elphmcp' ) );
 		}
-		$tree = Aria_Block_Tree::insert( $tree, $new, $position );
+		$tree = ELPHMCP_Block_Tree::insert( $tree, $new, $position );
 		$this->save_tree( $post, $tree );
 		return array( 'post_id' => (int) $post->ID, 'added' => count( $new ), 'path' => $position['path'] );
 	}

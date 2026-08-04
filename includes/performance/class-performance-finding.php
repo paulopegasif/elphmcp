@@ -2,7 +2,7 @@
 /**
  * Uniform finding builder for the Performance Analyzer.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.0.0
  */
-class Aria_Performance_Finding {
+class ELPHMCP_Performance_Finding {
 
 	/**
 	 * @param string     $id

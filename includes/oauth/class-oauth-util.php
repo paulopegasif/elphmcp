@@ -1,11 +1,11 @@
 <?php
 /**
- * OAuth helpers — pure, dependency-free primitives for the Aria OAuth 2.1
+ * OAuth helpers — pure, dependency-free primitives for the ELPHMCP OAuth 2.1
  * authorization server (token generation, hashing, PKCE verification,
  * base64url). Kept side-effect-free so they can be unit-tested without a
  * database or WordPress.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.1
  */
 
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.4.1
  */
-class Aria_OAuth_Util {
+class ELPHMCP_OAuth_Util {
 
 	/**
 	 * base64url-encode raw bytes (RFC 4648 §5, no padding).
@@ -75,12 +75,12 @@ class Aria_OAuth_Util {
 	}
 
 	/**
-	 * Generate a public client id (`aria_` + 24 hex chars).
+	 * Generate a public client id (`elphmcp_` + 24 hex chars).
 	 *
 	 * @return string
 	 */
 	public static function generate_client_id(): string {
-		return 'aria_' . bin2hex( random_bytes( 12 ) );
+		return 'elphmcp_' . bin2hex( random_bytes( 12 ) );
 	}
 
 	/**

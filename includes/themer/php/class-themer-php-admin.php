@@ -1,6 +1,6 @@
 <?php
 /**
- * Aria Themer PHP Templates — review + edit admin page (submenu under Aria Themer).
+ * ELPHMCP Themer PHP Templates — review + edit admin page (submenu under ELPHMCP Themer).
  *
  * Lists draft PHP templates with type/compiled state/last error, and — when viewing
  * one — a full CodeMirror editor (the same `wp_enqueue_code_editor` machinery as the
@@ -8,7 +8,7 @@
  * recompile it. A delete action is also provided. Registered only when the feature
  * is enabled.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -19,9 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_PHP_Admin {
+class ELPHMCP_Themer_PHP_Admin {
 
-	const PAGE = 'aria-themer-php';
+	const PAGE = 'elphmcp-themer-php';
 
 	/** Page hook suffix (set by add_submenu_page) — used to scope asset enqueues. */
 	private $hook = '';
@@ -29,15 +29,15 @@ class Aria_Themer_PHP_Admin {
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_action( 'admin_post_aria_themer_php_save', array( $this, 'handle_save' ) );
-		add_action( 'admin_post_aria_themer_php_delete', array( $this, 'handle_delete' ) );
+		add_action( 'admin_post_elphmcp_themer_php_save', array( $this, 'handle_save' ) );
+		add_action( 'admin_post_elphmcp_themer_php_delete', array( $this, 'handle_delete' ) );
 	}
 
 	public function menu(): void {
 		$this->hook = (string) add_submenu_page(
-			'edit.php?post_type=' . Aria_Themer_CPT::POST_TYPE,
-			__( 'PHP Templates', 'aria' ),
-			__( 'PHP Templates', 'aria' ),
+			'edit.php?post_type=' . ELPHMCP_Themer_CPT::POST_TYPE,
+			__( 'PHP Templates', 'elphmcp' ),
+			__( 'PHP Templates', 'elphmcp' ),
 			'manage_options',
 			self::PAGE,
 			array( $this, 'render' )
@@ -60,22 +60,22 @@ class Aria_Themer_PHP_Admin {
 		}
 		wp_add_inline_script(
 			'code-editor',
-			'jQuery(function($){ var el=document.getElementById("aria-themer-php-code"); if(el && window.wp && wp.codeEditor){ wp.codeEditor.initialize(el, ' . wp_json_encode( $settings ) . '); } });'
+			'jQuery(function($){ var el=document.getElementById("elphmcp-themer-php-code"); if(el && window.wp && wp.codeEditor){ wp.codeEditor.initialize(el, ' . wp_json_encode( $settings ) . '); } });'
 		);
 	}
 
 	public function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to view this page.', 'aria' ) );
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'elphmcp' ) );
 		}
-		$templates = Aria_Themer_PHP_Store::list_templates();
+		$templates = ELPHMCP_Themer_PHP_Store::list_templates();
 		$view      = isset( $_GET['view'] ) ? absint( wp_unslash( $_GET['view'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$detail    = $view ? Aria_Themer_PHP_Store::get( $view ) : null;
-		$notice    = get_transient( 'aria_themer_php_notice_' . get_current_user_id() );
+		$detail    = $view ? ELPHMCP_Themer_PHP_Store::get( $view ) : null;
+		$notice    = get_transient( 'elphmcp_themer_php_notice_' . get_current_user_id() );
 		if ( $notice ) {
-			delete_transient( 'aria_themer_php_notice_' . get_current_user_id() );
+			delete_transient( 'elphmcp_themer_php_notice_' . get_current_user_id() );
 		}
-		include ARIA_DIR . 'includes/admin/views/page-themer-php.php';
+		include ELPHMCP_DIR . 'includes/admin/views/page-themer-php.php';
 	}
 
 	/**
@@ -83,15 +83,15 @@ class Aria_Themer_PHP_Admin {
 	 */
 	public function handle_save(): void {
 		$id = isset( $_POST['template_id'] ) ? absint( wp_unslash( $_POST['template_id'] ) ) : 0;
-		check_admin_referer( 'aria_themer_php_save_' . $id );
+		check_admin_referer( 'elphmcp_themer_php_save_' . $id );
 
 		$back = add_query_arg(
-			array( 'post_type' => Aria_Themer_CPT::POST_TYPE, 'page' => self::PAGE, 'view' => $id ),
+			array( 'post_type' => ELPHMCP_Themer_CPT::POST_TYPE, 'page' => self::PAGE, 'view' => $id ),
 			admin_url( 'edit.php' )
 		);
 
-		if ( ! Aria_Themer_PHP_Store::can_edit() ) {
-			$this->notice( 'error', __( 'You do not have permission to edit PHP templates.', 'aria' ) );
+		if ( ! ELPHMCP_Themer_PHP_Store::can_edit() ) {
+			$this->notice( 'error', __( 'You do not have permission to edit PHP templates.', 'elphmcp' ) );
 			wp_safe_redirect( $back );
 			exit;
 		}
@@ -106,7 +106,7 @@ class Aria_Themer_PHP_Admin {
 			$args['type'] = sanitize_text_field( wp_unslash( $_POST['type'] ) );
 		}
 
-		$result = Aria_Themer_PHP_Store::update( $id, $args );
+		$result = ELPHMCP_Themer_PHP_Store::update( $id, $args );
 		if ( is_wp_error( $result ) ) {
 			$this->notice( 'error', $result->get_error_message() );
 		} else {
@@ -114,8 +114,8 @@ class Aria_Themer_PHP_Admin {
 			$this->notice(
 				'success',
 				$recompiled
-					? __( 'Template saved and recompiled (it is attached to a template).', 'aria' )
-					: __( 'Template saved.', 'aria' )
+					? __( 'Template saved and recompiled (it is attached to a template).', 'elphmcp' )
+					: __( 'Template saved.', 'elphmcp' )
 			);
 		}
 		wp_safe_redirect( $back );
@@ -124,18 +124,18 @@ class Aria_Themer_PHP_Admin {
 
 	public function handle_delete(): void {
 		$id = isset( $_POST['template_id'] ) ? absint( wp_unslash( $_POST['template_id'] ) ) : 0;
-		check_admin_referer( 'aria_themer_php_delete_' . $id );
+		check_admin_referer( 'elphmcp_themer_php_delete_' . $id );
 		if ( current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' ) ) {
-			Aria_Themer_PHP_Store::delete( $id );
+			ELPHMCP_Themer_PHP_Store::delete( $id );
 		}
-		wp_safe_redirect( add_query_arg( array( 'post_type' => Aria_Themer_CPT::POST_TYPE, 'page' => self::PAGE ), admin_url( 'edit.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'post_type' => ELPHMCP_Themer_CPT::POST_TYPE, 'page' => self::PAGE ), admin_url( 'edit.php' ) ) );
 		exit;
 	}
 
 	/** Stash a one-shot admin notice for the current user. */
 	private function notice( string $type, string $message ): void {
 		set_transient(
-			'aria_themer_php_notice_' . get_current_user_id(),
+			'elphmcp_themer_php_notice_' . get_current_user_id(),
 			array( 'type' => $type, 'message' => $message ),
 			60
 		);

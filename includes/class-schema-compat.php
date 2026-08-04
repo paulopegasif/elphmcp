@@ -9,13 +9,13 @@
  *   - strictify(): optional, opt-in OpenAI strict function-calling form — every
  *     property required, optionals nullable, additionalProperties:false (CrewAI
  *     and other OpenAI-compatible stacks require it; it would break Gemini, so
- *     it's gated behind the `aria_strict_schemas` option/filter).
+ *     it's gated behind the `elphmcp_strict_schemas` option/filter).
  *
  * `register_ability()` is the single entry point all ability classes use to
- * register a tool; the global `aria_register_ability()` shim (defined at
+ * register a tool; the global `elphmcp_register_ability()` shim (defined at
  * the bottom of this file) forwards to it so call sites stay terse.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   2.1.0
  */
 
@@ -28,14 +28,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 2.1.0
  */
-class Aria_Schema_Compat {
+class ELPHMCP_Schema_Compat {
 
-	const STRICT_OPTION = 'aria_strict_schemas';
+	const STRICT_OPTION = 'elphmcp_strict_schemas';
 
 	/**
 	 * Registers an ability with normalized (and optionally strict) schemas.
 	 *
-	 * @since 2.1.0 (extracted from aria_register_ability, since 1.4.3)
+	 * @since 2.1.0 (extracted from elphmcp_register_ability, since 1.4.3)
 	 *
 	 * @param string $name The ability name.
 	 * @param array  $args The ability arguments.
@@ -128,7 +128,7 @@ class Aria_Schema_Compat {
 
 	/**
 	 * Whether to emit OpenAI-strict-compatible tool schemas. OFF by default;
-	 * opt-in via the Connection-tab toggle or the `aria_strict_schemas`
+	 * opt-in via the Connection-tab toggle or the `elphmcp_strict_schemas`
 	 * filter. (GitHub #42)
 	 *
 	 * @since 2.1.0
@@ -144,7 +144,7 @@ class Aria_Schema_Compat {
 	 * Recursively removes empty strings from enum arrays and keeps empty
 	 * `properties` as a JSON object. (Gemini / Antigravity compatibility, #21)
 	 *
-	 * @since 2.1.0 (extracted from aria_sanitize_schema, since 1.4.3)
+	 * @since 2.1.0 (extracted from elphmcp_sanitize_schema, since 1.4.3)
 	 *
 	 * @param array $schema A JSON Schema array.
 	 * @return array
@@ -199,7 +199,7 @@ class Aria_Schema_Compat {
 	 * with declared properties get additionalProperties:false. Free-form objects
 	 * (no declared properties) are left untouched. (GitHub #42)
 	 *
-	 * @since 2.1.0 (extracted from aria_strictify_schema)
+	 * @since 2.1.0 (extracted from elphmcp_strictify_schema)
 	 *
 	 * @param array $schema A JSON Schema array.
 	 * @return array
@@ -245,7 +245,7 @@ class Aria_Schema_Compat {
 	 * Makes a single property schema nullable (so strict mode can list it in
 	 * `required` while still allowing it to be omitted as null).
 	 *
-	 * @since 2.1.0 (extracted from aria_make_schema_nullable)
+	 * @since 2.1.0 (extracted from elphmcp_make_schema_nullable)
 	 *
 	 * @param array $prop A property schema.
 	 * @return array
@@ -265,10 +265,10 @@ class Aria_Schema_Compat {
 	}
 }
 
-if ( ! function_exists( 'aria_register_ability' ) ) {
+if ( ! function_exists( 'elphmcp_register_ability' ) ) {
 	/**
 	 * Back-compat global shim: the public ability-registration entry point used
-	 * by every ability class. Forwards to Aria_Schema_Compat::register_ability().
+	 * by every ability class. Forwards to ELPHMCP_Schema_Compat::register_ability().
 	 *
 	 * @since 1.4.3
 	 *
@@ -276,7 +276,7 @@ if ( ! function_exists( 'aria_register_ability' ) ) {
 	 * @param array  $args The ability arguments.
 	 * @return mixed
 	 */
-	function aria_register_ability( string $name, array $args ) {
-		return Aria_Schema_Compat::register_ability( $name, $args );
+	function elphmcp_register_ability( string $name, array $args ) {
+		return ELPHMCP_Schema_Compat::register_ability( $name, $args );
 	}
 }

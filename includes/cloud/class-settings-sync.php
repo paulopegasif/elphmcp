@@ -1,19 +1,19 @@
 <?php
 /**
- * Turnkey Aria settings sync.
+ * Turnkey ELPHMCP settings sync.
  *
- * Collect a curated allowlist of Aria's own settings, push them to Aria Cloud,
+ * Collect a curated allowlist of ELPHMCP's own settings, push them to ELPHMCP Cloud,
  * and pull + apply them on another connected site. Paid-Cloud gated
  * (`syncSettings` entitlement). Never touches secrets or site-specific keys.
  *
- * @package Aria
+ * @package ELPHMCP
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Settings_Sync {
+class ELPHMCP_Settings_Sync {
 
 	/**
 	 * Curated, filterable allowlist of syncable settings. NEVER secrets, tokens,
@@ -23,18 +23,18 @@ class Aria_Settings_Sync {
 	 */
 	public static function sync_keys() {
 		$keys = array(
-			'aria_disabled_tools',            // per-tool toggle grid
+			'elphmcp_disabled_tools',            // per-tool toggle grid
 			'elementor_mcp_disabled_tools',         // legacy grid key
-			'aria_active_modules',            // module on/off
-			'aria_dispatcher_mode',           // compact tool mode
-			'aria_strict_schemas',            // behavior pref
-			'aria_content_mirror_enabled',    // content mirror opt-in
-			'aria_context_settings',          // discovery context prefs
-			'aria_module_themer_force_render', // themer render pref
-			'aria_memory_require_approval',   // memory prefs
-			'aria_memory_auto_summarize',
+			'elphmcp_active_modules',            // module on/off
+			'elphmcp_dispatcher_mode',           // compact tool mode
+			'elphmcp_strict_schemas',            // behavior pref
+			'elphmcp_content_mirror_enabled',    // content mirror opt-in
+			'elphmcp_context_settings',          // discovery context prefs
+			'elphmcp_module_themer_force_render', // themer render pref
+			'elphmcp_memory_require_approval',   // memory prefs
+			'elphmcp_memory_auto_summarize',
 		);
-		return array_values( array_unique( (array) apply_filters( 'aria_settings_sync_keys', $keys ) ) );
+		return array_values( array_unique( (array) apply_filters( 'elphmcp_settings_sync_keys', $keys ) ) );
 	}
 
 	/**
@@ -44,7 +44,7 @@ class Aria_Settings_Sync {
 	 */
 	public static function collect() {
 		$out      = array();
-		$sentinel = '__aria_absent__';
+		$sentinel = '__elphmcp_absent__';
 		foreach ( self::sync_keys() as $key ) {
 			$val = get_option( $key, $sentinel );
 			if ( $sentinel !== $val ) {
@@ -82,10 +82,10 @@ class Aria_Settings_Sync {
 		if ( null !== $cache ) {
 			return $cache;
 		}
-		if ( ! class_exists( 'Aria_Cloud_Sync' ) ) {
+		if ( ! class_exists( 'ELPHMCP_Cloud_Sync' ) ) {
 			return $cache = false;
 		}
-		$status = Aria_Cloud_Sync::status();
+		$status = ELPHMCP_Cloud_Sync::status();
 		$cache  = is_array( $status ) && ! empty( $status['limits']['syncSettings'] );
 		return $cache;
 	}
@@ -100,7 +100,7 @@ class Aria_Settings_Sync {
 		if ( is_wp_error( $gate ) ) {
 			return $gate;
 		}
-		return Aria_Cloud_Sync::push_config( 'settings', self::collect() );
+		return ELPHMCP_Cloud_Sync::push_config( 'settings', self::collect() );
 	}
 
 	/**
@@ -113,7 +113,7 @@ class Aria_Settings_Sync {
 		if ( is_wp_error( $gate ) ) {
 			return $gate;
 		}
-		$res = Aria_Cloud_Sync::pull_config( 'settings' );
+		$res = ELPHMCP_Cloud_Sync::pull_config( 'settings' );
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
@@ -128,11 +128,11 @@ class Aria_Settings_Sync {
 	 * @return true|\WP_Error
 	 */
 	private static function gate() {
-		if ( ! class_exists( 'Aria_Cloud' ) || ! Aria_Cloud::is_connected() ) {
-			return new \WP_Error( 'not_connected', __( 'Connect to Aria Cloud first.', 'aria' ) );
+		if ( ! class_exists( 'ELPHMCP_Cloud' ) || ! ELPHMCP_Cloud::is_connected() ) {
+			return new \WP_Error( 'not_connected', __( 'Connect to ELPHMCP Cloud first.', 'elphmcp' ) );
 		}
 		if ( ! self::entitled() ) {
-			return new \WP_Error( 'not_entitled', __( 'Settings sync requires a paid Aria Cloud plan.', 'aria' ) );
+			return new \WP_Error( 'not_entitled', __( 'Settings sync requires a paid ELPHMCP Cloud plan.', 'elphmcp' ) );
 		}
 		return true;
 	}

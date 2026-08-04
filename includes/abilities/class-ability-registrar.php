@@ -2,7 +2,7 @@
 /**
  * Registers all MCP Tools for Elementor abilities with the WordPress Abilities API.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -15,33 +15,33 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Ability_Registrar {
+class ELPHMCP_Ability_Registrar {
 
 	/**
 	 * The data access layer.
 	 *
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
 	 * The element factory.
 	 *
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
 	/**
 	 * The schema generator.
 	 *
-	 * @var Aria_Schema_Generator
+	 * @var ELPHMCP_Schema_Generator
 	 */
 	private $schema_generator;
 
 	/**
 	 * The settings validator.
 	 *
-	 * @var Aria_Settings_Validator
+	 * @var ELPHMCP_Settings_Validator
 	 */
 	private $validator;
 
@@ -57,16 +57,16 @@ class Aria_Ability_Registrar {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Data               $data             The data access layer.
-	 * @param Aria_Element_Factory    $factory          The element factory.
-	 * @param Aria_Schema_Generator   $schema_generator The schema generator.
-	 * @param Aria_Settings_Validator $validator        The settings validator.
+	 * @param ELPHMCP_Data               $data             The data access layer.
+	 * @param ELPHMCP_Element_Factory    $factory          The element factory.
+	 * @param ELPHMCP_Schema_Generator   $schema_generator The schema generator.
+	 * @param ELPHMCP_Settings_Validator $validator        The settings validator.
 	 */
 	public function __construct(
-		Aria_Data $data,
-		Aria_Element_Factory $factory,
-		Aria_Schema_Generator $schema_generator,
-		Aria_Settings_Validator $validator
+		ELPHMCP_Data $data,
+		ELPHMCP_Element_Factory $factory,
+		ELPHMCP_Schema_Generator $schema_generator,
+		ELPHMCP_Settings_Validator $validator
 	) {
 		$this->data             = $data;
 		$this->factory          = $factory;
@@ -89,7 +89,7 @@ class Aria_Ability_Registrar {
 	 * @return string[] Array of registered ability names.
 	 */
 	public function register_all( bool $elementor_active = true ): array {
-		$profile = defined( 'ARIA_PROFILE_REGISTRATION' ) && ARIA_PROFILE_REGISTRATION;
+		$profile = defined( 'ELPHMCP_PROFILE_REGISTRATION' ) && ELPHMCP_PROFILE_REGISTRATION;
 		$started = $profile ? microtime( true ) : 0.0;
 		try {
 			$this->register_groups( $elementor_active );
@@ -104,12 +104,12 @@ class Aria_Ability_Registrar {
 			// Keep whatever registered before the failure and carry on; the tools
 			// from the failed group are simply absent.
 			if ( function_exists( 'error_log' ) ) {
-				error_log( 'Aria: ability registration stopped early: ' . $e->getMessage() );
+				error_log( 'ELPHMCP: ability registration stopped early: ' . $e->getMessage() );
 			}
 		}
 
 		if ( $profile && function_exists( 'error_log' ) ) {
-			error_log( sprintf( 'Aria: ability registration took %.1f ms (%d tools).', ( microtime( true ) - $started ) * 1000, count( $this->ability_names ) ) );
+			error_log( sprintf( 'ELPHMCP: ability registration took %.1f ms (%d tools).', ( microtime( true ) - $started ) * 1000, count( $this->ability_names ) ) );
 		}
 
 		/**
@@ -119,9 +119,9 @@ class Aria_Ability_Registrar {
 		 *
 		 * @param string[] $ability_names The registered ability names.
 		 */
-		$this->ability_names = apply_filters( 'aria_ability_names', $this->ability_names );
+		$this->ability_names = apply_filters( 'elphmcp_ability_names', $this->ability_names );
 
-		// F-013: aria_ability_names is a public seam, so a third-party
+		// F-013: elphmcp_ability_names is a public seam, so a third-party
 		// callback can hand back non-strings or names that don't match the MCP
 		// ability-name grammar. Drop anything invalid before the list reaches
 		// create_server(), which would otherwise register broken/undefined tools.
@@ -140,47 +140,47 @@ class Aria_Ability_Registrar {
 		// ---- Always-on: pure-WordPress tool groups (no Elementor needed) ----
 
 		// Media Library query ability (list/search the site's own uploads).
-		$media_library = new Aria_Media_Library_Abilities( $this->data );
+		$media_library = new ELPHMCP_Media_Library_Abilities( $this->data );
 		$media_library->register();
 		$this->ability_names = array_merge( $this->ability_names, $media_library->get_ability_names() );
 
 		// resize-media — only when the Image Optimization module is active (it reuses
 		// that module's backup + compress + WebP machinery).
-		if ( class_exists( 'Aria_Image_Resize_Abilities' )
-			&& class_exists( 'Aria_Image_Optimization_Module' )
-			&& Aria_Image_Optimization_Module::module_is_active() ) {
-			$resize = new Aria_Image_Resize_Abilities();
+		if ( class_exists( 'ELPHMCP_Image_Resize_Abilities' )
+			&& class_exists( 'ELPHMCP_Image_Optimization_Module' )
+			&& ELPHMCP_Image_Optimization_Module::module_is_active() ) {
+			$resize = new ELPHMCP_Image_Resize_Abilities();
 			$resize->register();
 			$this->ability_names = array_merge( $this->ability_names, $resize->get_ability_names() );
 		}
 
 		// WordPress Content abilities (posts/pages/CPT CRUD + taxonomy + meta).
-		$content = new Aria_Content_Abilities();
+		$content = new ELPHMCP_Content_Abilities();
 		$content->register();
 		$this->ability_names = array_merge( $this->ability_names, $content->get_ability_names() );
 
 		// Gutenberg block abilities (discover blocks/patterns + incremental block-tree edits).
-		$gutenberg = new Aria_Gutenberg_Abilities();
+		$gutenberg = new ELPHMCP_Gutenberg_Abilities();
 		$gutenberg->register();
 		$this->ability_names = array_merge( $this->ability_names, $gutenberg->get_ability_names() );
 
 		// Page Snapshot — always-on normalized page digest (read foundation).
-		$snapshot = new Aria_Snapshot_Abilities( $this->data );
+		$snapshot = new ELPHMCP_Snapshot_Abilities( $this->data );
 		$snapshot->register();
 		$this->ability_names = array_merge( $this->ability_names, $snapshot->get_ability_names() );
 
 		// AI-safe transactions — change ledger + rollback (always-on, write foundation).
-		$transactions = new Aria_Transaction_Abilities();
+		$transactions = new ELPHMCP_Transaction_Abilities();
 		$transactions->register();
 		$this->ability_names = array_merge( $this->ability_names, $transactions->get_ability_names() );
 
 		// Content search — lexical index over pages/templates/widgets/globals (always-on).
-		$search = new Aria_Search_Abilities();
+		$search = new ELPHMCP_Search_Abilities();
 		$search->register();
 		$this->ability_names = array_merge( $this->ability_names, $search->get_ability_names() );
 
 		// Content mirror — export/restore page content as git-trackable files (always-on).
-		$mirror = new Aria_Content_Mirror_Abilities();
+		$mirror = new ELPHMCP_Content_Mirror_Abilities();
 		$mirror->register();
 		$this->ability_names = array_merge( $this->ability_names, $mirror->get_ability_names() );
 
@@ -188,70 +188,70 @@ class Aria_Ability_Registrar {
 		// Registered ALWAYS so wp_get_ability() resolves them, but deliberately
 		// NOT added to $this->ability_names — register_mcp_server() surfaces them
 		// only when dispatcher mode is on (otherwise they'd double the surface).
-		$dispatcher = new Aria_Dispatcher_Abilities();
+		$dispatcher = new ELPHMCP_Dispatcher_Abilities();
 		$dispatcher->register();
 
-		// Aria Themer MCP tools — only when the (free) Themer module is active.
+		// ELPHMCP Themer MCP tools — only when the (free) Themer module is active.
 		// The module boots on init:5, after this runs, so gate on the option directly.
-		if ( class_exists( 'Aria_Themer_Abilities' )
-			&& class_exists( 'Aria_Themer_Module' )
-			&& Aria_Themer_Module::is_enabled() ) {
-			$themer = new Aria_Themer_Abilities();
+		if ( class_exists( 'ELPHMCP_Themer_Abilities' )
+			&& class_exists( 'ELPHMCP_Themer_Module' )
+			&& ELPHMCP_Themer_Module::is_enabled() ) {
+			$themer = new ELPHMCP_Themer_Abilities();
 			$themer->register();
 			$this->ability_names = array_merge( $this->ability_names, $themer->get_ability_names() );
 		}
 
-		// Aria Themer PHP-Template MCP tools — only when the feature toggle is on
+		// ELPHMCP Themer PHP-Template MCP tools — only when the feature toggle is on
 		// (its own option, independent of the base Themer tools above).
-		if ( class_exists( 'Aria_Themer_PHP_Abilities' )
-			&& class_exists( 'Aria_Themer_PHP' )
-			&& Aria_Themer_PHP::enabled() ) {
-			$themer_php = new Aria_Themer_PHP_Abilities();
+		if ( class_exists( 'ELPHMCP_Themer_PHP_Abilities' )
+			&& class_exists( 'ELPHMCP_Themer_PHP' )
+			&& ELPHMCP_Themer_PHP::enabled() ) {
+			$themer_php = new ELPHMCP_Themer_PHP_Abilities();
 			$themer_php->register();
 			$this->ability_names = array_merge( $this->ability_names, $themer_php->get_ability_names() );
 		}
 
 		// WordPress Settings abilities (curated site-settings read/update).
-		$settings = new Aria_Settings_Abilities();
+		$settings = new ELPHMCP_Settings_Abilities();
 		$settings->register();
 		$this->ability_names = array_merge( $this->ability_names, $settings->get_ability_names() );
 
 		// WordPress Plugins & Themes abilities.
-		$plugins = new Aria_Plugin_Abilities();
+		$plugins = new ELPHMCP_Plugin_Abilities();
 		$plugins->register();
 		$this->ability_names = array_merge( $this->ability_names, $plugins->get_ability_names() );
 
-		$themes = new Aria_Theme_Abilities();
+		$themes = new ELPHMCP_Theme_Abilities();
 		$themes->register();
 		$this->ability_names = array_merge( $this->ability_names, $themes->get_ability_names() );
 
 		// WordPress Users abilities.
-		$users = new Aria_User_Abilities();
+		$users = new ELPHMCP_User_Abilities();
 		$users->register();
 		$this->ability_names = array_merge( $this->ability_names, $users->get_ability_names() );
 
 		// WordPress Nav Menu abilities (menus, items, theme locations, render).
-		$nav_menus = new Aria_Nav_Menu_Abilities();
+		$nav_menus = new ELPHMCP_Nav_Menu_Abilities();
 		$nav_menus->register();
 		$this->ability_names = array_merge( $this->ability_names, $nav_menus->get_ability_names() );
 
 		// ACF abilities — only when Advanced Custom Fields (free or Pro) is active.
-		if ( class_exists( 'Aria_ACF_Abilities' ) && Aria_ACF_Abilities::acf_active() ) {
-			$acf = new Aria_ACF_Abilities();
+		if ( class_exists( 'ELPHMCP_ACF_Abilities' ) && ELPHMCP_ACF_Abilities::acf_active() ) {
+			$acf = new ELPHMCP_ACF_Abilities();
 			$acf->register();
 			$this->ability_names = array_merge( $this->ability_names, $acf->get_ability_names() );
 		}
 
 		// WooCommerce abilities (Pro) — only when WooCommerce is active.
-		if ( class_exists( 'Aria_Woo_Integration' ) && Aria_Woo_Integration::woo_active() ) {
-			$woo = new Aria_Woo_Integration();
+		if ( class_exists( 'ELPHMCP_Woo_Integration' ) && ELPHMCP_Woo_Integration::woo_active() ) {
+			$woo = new ELPHMCP_Woo_Integration();
 			$woo->register();
 			$this->ability_names = array_merge( $this->ability_names, $woo->get_ability_names() );
 		}
 
 		// Meta Box abilities — only when Meta Box (free or extensions) is active.
-		if ( class_exists( 'Aria_Meta_Box_Abilities' ) && Aria_Meta_Box_Abilities::metabox_active() ) {
-			$metabox = new Aria_Meta_Box_Abilities();
+		if ( class_exists( 'ELPHMCP_Meta_Box_Abilities' ) && ELPHMCP_Meta_Box_Abilities::metabox_active() ) {
+			$metabox = new ELPHMCP_Meta_Box_Abilities();
 			$metabox->register();
 			$this->ability_names = array_merge( $this->ability_names, $metabox->get_ability_names() );
 		}
@@ -260,18 +260,18 @@ class Aria_Ability_Registrar {
 		// active (is_available()); adapters not yet implemented are skipped.
 		$form_integrations = array();
 		foreach ( array(
-			'Aria_CF7_Integration',
-			'Aria_WPForms_Integration',
-			'Aria_GravityForms_Integration',
-			'Aria_FluentForms_Integration',
-			'Aria_NinjaForms_Integration',
-			'Aria_Formidable_Integration',
-			'Aria_MetForm_Integration',
-			'Aria_SureForms_Integration',
-			'Aria_Forminator_Integration',
-		) as $aria_form_class ) {
-			if ( class_exists( $aria_form_class ) ) {
-				$form_integrations[] = new $aria_form_class();
+			'ELPHMCP_CF7_Integration',
+			'ELPHMCP_WPForms_Integration',
+			'ELPHMCP_GravityForms_Integration',
+			'ELPHMCP_FluentForms_Integration',
+			'ELPHMCP_NinjaForms_Integration',
+			'ELPHMCP_Formidable_Integration',
+			'ELPHMCP_MetForm_Integration',
+			'ELPHMCP_SureForms_Integration',
+			'ELPHMCP_Forminator_Integration',
+		) as $elphmcp_form_class ) {
+			if ( class_exists( $elphmcp_form_class ) ) {
+				$form_integrations[] = new $elphmcp_form_class();
 			}
 		}
 		foreach ( $form_integrations as $form_integration ) {
@@ -285,16 +285,16 @@ class Aria_Ability_Registrar {
 		// active; adapters not yet implemented are skipped.
 		$seo_integrations = array();
 		foreach ( array(
-			'Aria_SlimSEO_Integration',
-			'Aria_Yoast_Integration',
-			'Aria_RankMath_Integration',
-			'Aria_AIOSEO_Integration',
-			'Aria_SeoPress_Integration',
-			'Aria_SEOFramework_Integration',
-			'Aria_SureRank_Integration',
-		) as $aria_seo_class ) {
-			if ( class_exists( $aria_seo_class ) ) {
-				$seo_integrations[] = new $aria_seo_class();
+			'ELPHMCP_SlimSEO_Integration',
+			'ELPHMCP_Yoast_Integration',
+			'ELPHMCP_RankMath_Integration',
+			'ELPHMCP_AIOSEO_Integration',
+			'ELPHMCP_SeoPress_Integration',
+			'ELPHMCP_SEOFramework_Integration',
+			'ELPHMCP_SureRank_Integration',
+		) as $elphmcp_seo_class ) {
+			if ( class_exists( $elphmcp_seo_class ) ) {
+				$seo_integrations[] = new $elphmcp_seo_class();
 			}
 		}
 		foreach ( $seo_integrations as $seo_integration ) {
@@ -307,14 +307,14 @@ class Aria_Ability_Registrar {
 		// Themes-tab integrations — the framework-agnostic active-theme pack always,
 		// per-framework packs only when that framework is the active theme.
 		$theme_integrations = array();
-		if ( class_exists( 'Aria_Active_Theme_Integration' ) ) {
-			$theme_integrations[] = new Aria_Active_Theme_Integration();
+		if ( class_exists( 'ELPHMCP_Active_Theme_Integration' ) ) {
+			$theme_integrations[] = new ELPHMCP_Active_Theme_Integration();
 		}
-		if ( class_exists( 'Aria_Astra_Integration' ) ) {
-			$theme_integrations[] = new Aria_Astra_Integration();
+		if ( class_exists( 'ELPHMCP_Astra_Integration' ) ) {
+			$theme_integrations[] = new ELPHMCP_Astra_Integration();
 		}
-		if ( class_exists( 'Aria_Spectra_Integration' ) ) {
-			$theme_integrations[] = new Aria_Spectra_Integration();
+		if ( class_exists( 'ELPHMCP_Spectra_Integration' ) ) {
+			$theme_integrations[] = new ELPHMCP_Spectra_Integration();
 		}
 		foreach ( $theme_integrations as $theme_integration ) {
 			if ( $theme_integration->is_available() ) {
@@ -327,9 +327,9 @@ class Aria_Ability_Registrar {
 		// tool for discovery + curation; widgets are placed with the generic
 		// add-free-widget tool, so there is deliberately no write tool here.
 		$addon_packs = array();
-		foreach ( array( 'Aria_EssentialAddons_Integration', 'Aria_PremiumAddons_Integration' ) as $aria_addon_class ) {
-			if ( class_exists( $aria_addon_class ) ) {
-				$addon_packs[] = new $aria_addon_class();
+		foreach ( array( 'ELPHMCP_EssentialAddons_Integration', 'ELPHMCP_PremiumAddons_Integration' ) as $elphmcp_addon_class ) {
+			if ( class_exists( $elphmcp_addon_class ) ) {
+				$addon_packs[] = new $elphmcp_addon_class();
 			}
 		}
 		foreach ( $addon_packs as $addon_pack ) {
@@ -343,63 +343,63 @@ class Aria_Ability_Registrar {
 		// Both a widget pack AND a data plugin, so unlike the pure packs it keeps
 		// the house read/write dispatcher pair: discovery + templates on read,
 		// templates on write.
-		if ( class_exists( 'Aria_UAE_Integration' ) ) {
-			$aria_uae = new Aria_UAE_Integration();
-			if ( $aria_uae->is_available() ) {
-				$aria_uae->register();
-				$this->ability_names = array_merge( $this->ability_names, $aria_uae->get_ability_names() );
+		if ( class_exists( 'ELPHMCP_UAE_Integration' ) ) {
+			$elphmcp_uae = new ELPHMCP_UAE_Integration();
+			if ( $elphmcp_uae->is_available() ) {
+				$elphmcp_uae->register();
+				$this->ability_names = array_merge( $this->ability_names, $elphmcp_uae->get_ability_names() );
 			}
 		}
 
 		// Performance Analyzer (read-only).
-		$performance = new Aria_Performance_Abilities();
+		$performance = new ELPHMCP_Performance_Abilities();
 		$performance->register();
 		$this->ability_names = array_merge( $this->ability_names, $performance->get_ability_names() );
 
 		// Filesystem abilities (writes disabled-by-default).
-		$filesystem = new Aria_Filesystem_Abilities();
+		$filesystem = new ELPHMCP_Filesystem_Abilities();
 		$filesystem->register();
 		$this->ability_names = array_merge( $this->ability_names, $filesystem->get_ability_names() );
 
 		// Database abilities (writes disabled-by-default).
-		$database = new Aria_Database_Abilities();
+		$database = new ELPHMCP_Database_Abilities();
 		$database->register();
 		$this->ability_names = array_merge( $this->ability_names, $database->get_ability_names() );
 
 		// WP-CLI tools (run + background jobs; disabled-by-default, manage_options).
-		$wpcli = new Aria_WPCLI_Abilities();
+		$wpcli = new ELPHMCP_WPCLI_Abilities();
 		$wpcli->register();
 		$this->ability_names = array_merge( $this->ability_names, $wpcli->get_ability_names() );
 
 		// Security & Malware Scanner (read-only).
-		$security = new Aria_Security_Abilities();
+		$security = new ELPHMCP_Security_Abilities();
 		$security->register();
 		$this->ability_names = array_merge( $this->ability_names, $security->get_ability_names() );
 
 		// PHP Snippet abilities (Sandbox) — free, capability-gated, no Elementor.
-		if ( class_exists( 'Aria_PHP_Snippet_Abilities' ) ) {
-			$php_snippets = new Aria_PHP_Snippet_Abilities();
+		if ( class_exists( 'ELPHMCP_PHP_Snippet_Abilities' ) ) {
+			$php_snippets = new ELPHMCP_PHP_Snippet_Abilities();
 			$php_snippets->register();
 			$this->ability_names = array_merge( $this->ability_names, $php_snippets->get_ability_names() );
 		}
 
 		// Block Builder (Pro; self-guards on license). Gutenberg, not Elementor-gated.
-		if ( class_exists( 'Aria_Block_Builder_Abilities' ) ) {
-			$block_builder = new Aria_Block_Builder_Abilities();
+		if ( class_exists( 'ELPHMCP_Block_Builder_Abilities' ) ) {
+			$block_builder = new ELPHMCP_Block_Builder_Abilities();
 			$block_builder->register();
 			$this->ability_names = array_merge( $this->ability_names, $block_builder->get_ability_names() );
 		}
 		// Sandbox cloud export/import (free; operates over the bundle contract).
-		if ( class_exists( 'Aria_Sandbox_Cloud_Abilities' ) ) {
-			$cloud = new Aria_Sandbox_Cloud_Abilities();
+		if ( class_exists( 'ELPHMCP_Sandbox_Cloud_Abilities' ) ) {
+			$cloud = new ELPHMCP_Sandbox_Cloud_Abilities();
 			$cloud->register();
 			$this->ability_names = array_merge( $this->ability_names, $cloud->get_ability_names() );
 		}
 
-		// Aria Cloud sync tools — only when the site is connected to a cloud account.
-		if ( class_exists( 'Aria_Cloud_Abilities' ) && class_exists( 'Aria_Cloud_Module' )
-			&& Aria_Cloud_Module::is_enabled() && Aria_Cloud::is_connected() ) {
-			$cloud_sync = new Aria_Cloud_Abilities();
+		// ELPHMCP Cloud sync tools — only when the site is connected to a cloud account.
+		if ( class_exists( 'ELPHMCP_Cloud_Abilities' ) && class_exists( 'ELPHMCP_Cloud_Module' )
+			&& ELPHMCP_Cloud_Module::is_enabled() && ELPHMCP_Cloud::is_connected() ) {
+			$cloud_sync = new ELPHMCP_Cloud_Abilities();
 			$cloud_sync->register();
 			$this->ability_names = array_merge( $this->ability_names, $cloud_sync->get_ability_names() );
 		}
@@ -407,44 +407,44 @@ class Aria_Ability_Registrar {
 		// Stock-image provider tools (search-images + sideload-image) — pure WP core
 		// (a stock-provider search + a Media Library sideload), no Elementor needed,
 		// so they register on any site. add-stock-image (adds a widget) is gated below.
-		$stock_images = new Aria_Stock_Image_Abilities( $this->data, $this->factory );
+		$stock_images = new ELPHMCP_Stock_Image_Abilities( $this->data, $this->factory );
 		$stock_images->register_provider_tools();
 		$this->ability_names = array_merge( $this->ability_names, $stock_images->provider_tool_names() );
 
 		// ---- Elementor-dependent groups: only when Elementor is active ----
 		if ( $elementor_active ) {
 			// P0 query/discovery.
-			$query = new Aria_Query_Abilities( $this->data, $this->schema_generator );
+			$query = new ELPHMCP_Query_Abilities( $this->data, $this->schema_generator );
 			$query->register();
 			$this->ability_names = array_merge( $this->ability_names, $query->get_ability_names() );
 
 			// P1 page CRUD.
-			$pages = new Aria_Page_Abilities( $this->data, $this->factory );
+			$pages = new ELPHMCP_Page_Abilities( $this->data, $this->factory );
 			$pages->register();
 			$this->ability_names = array_merge( $this->ability_names, $pages->get_ability_names() );
 
 			// P1 layout/container.
-			$layout = new Aria_Layout_Abilities( $this->data, $this->factory );
+			$layout = new ELPHMCP_Layout_Abilities( $this->data, $this->factory );
 			$layout->register();
 			$this->ability_names = array_merge( $this->ability_names, $layout->get_ability_names() );
 
 			// Widgets (catalog-backed).
-			$widgets = new Aria_Widget_Abilities( $this->data, $this->factory, $this->schema_generator, $this->validator );
+			$widgets = new ELPHMCP_Widget_Abilities( $this->data, $this->factory, $this->schema_generator, $this->validator );
 			$widgets->register();
 			$this->ability_names = array_merge( $this->ability_names, $widgets->get_ability_names() );
 
 			// Templates.
-			$templates = new Aria_Template_Abilities( $this->data, $this->factory );
+			$templates = new ELPHMCP_Template_Abilities( $this->data, $this->factory );
 			$templates->register();
 			$this->ability_names = array_merge( $this->ability_names, $templates->get_ability_names() );
 
 			// Global settings.
-			$globals = new Aria_Global_Abilities( $this->data );
+			$globals = new ELPHMCP_Global_Abilities( $this->data );
 			$globals->register();
 			$this->ability_names = array_merge( $this->ability_names, $globals->get_ability_names() );
 
 			// Composite build-page.
-			$composite = new Aria_Composite_Abilities( $this->data, $this->factory );
+			$composite = new ELPHMCP_Composite_Abilities( $this->data, $this->factory );
 			$composite->register();
 			$this->ability_names = array_merge( $this->ability_names, $composite->get_ability_names() );
 
@@ -452,59 +452,59 @@ class Aria_Ability_Registrar {
 			// registered unconditionally above); this one adds an image widget so it
 			// needs Elementor.
 			$stock_images->register_widget_tool();
-			$this->ability_names[] = 'aria/add-stock-image';
+			$this->ability_names[] = 'elphmcp/add-stock-image';
 
 			// SVG icons.
-			$svg_icons = new Aria_Svg_Icon_Abilities( $this->data, $this->factory );
+			$svg_icons = new ELPHMCP_Svg_Icon_Abilities( $this->data, $this->factory );
 			$svg_icons->register();
 			$this->ability_names = array_merge( $this->ability_names, $svg_icons->get_ability_names() );
 
 			// Custom code (CSS, JS, snippets).
-			$custom_code = new Aria_Custom_Code_Abilities( $this->data, $this->factory );
+			$custom_code = new ELPHMCP_Custom_Code_Abilities( $this->data, $this->factory );
 			$custom_code->register();
 			$this->ability_names = array_merge( $this->ability_names, $custom_code->get_ability_names() );
 
 			// Atomic widgets (Elementor 4.0+; self-guards on version).
-			$atomic_widgets = new Aria_Atomic_Widget_Abilities( $this->data, $this->factory );
+			$atomic_widgets = new ELPHMCP_Atomic_Widget_Abilities( $this->data, $this->factory );
 			$atomic_widgets->register();
 			$this->ability_names = array_merge( $this->ability_names, $atomic_widgets->get_ability_names() );
 
 			// Atomic layout (Elementor 4.0+; includes detect-elementor-version).
-			$atomic_layout = new Aria_Atomic_Layout_Abilities( $this->data, $this->factory );
+			$atomic_layout = new ELPHMCP_Atomic_Layout_Abilities( $this->data, $this->factory );
 			$atomic_layout->register();
 			$this->ability_names = array_merge( $this->ability_names, $atomic_layout->get_ability_names() );
 
 			// Global Classes reader — self-gates on Elementor 4.0+.
-			if ( class_exists( 'Aria_Global_Classes_Abilities' ) ) {
-				$global_classes = new Aria_Global_Classes_Abilities();
+			if ( class_exists( 'ELPHMCP_Global_Classes_Abilities' ) ) {
+				$global_classes = new ELPHMCP_Global_Classes_Abilities();
 				$global_classes->register();
 				$this->ability_names = array_merge( $this->ability_names, $global_classes->get_ability_names() );
 			}
 
 			// Brand kit / system-kit (Pro; self-guards on license).
-			if ( class_exists( 'Aria_System_Kit_Abilities' ) ) {
-				$brand_kits = new Aria_System_Kit_Abilities();
+			if ( class_exists( 'ELPHMCP_System_Kit_Abilities' ) ) {
+				$brand_kits = new ELPHMCP_System_Kit_Abilities();
 				$brand_kits->register();
 				$this->ability_names = array_merge( $this->ability_names, $brand_kits->get_ability_names() );
 			}
 
 			// SEO toolkit (Pro; self-guards on license).
-			if ( class_exists( 'Aria_Seo_Abilities' ) ) {
-				$seo = new Aria_Seo_Abilities( $this->data );
+			if ( class_exists( 'ELPHMCP_Seo_Abilities' ) ) {
+				$seo = new ELPHMCP_Seo_Abilities( $this->data );
 				$seo->register();
 				$this->ability_names = array_merge( $this->ability_names, $seo->get_ability_names() );
 			}
 
 			// Accessibility toolkit (Pro; self-guards on license).
-			if ( class_exists( 'Aria_A11y_Abilities' ) ) {
-				$a11y = new Aria_A11y_Abilities( $this->data );
+			if ( class_exists( 'ELPHMCP_A11y_Abilities' ) ) {
+				$a11y = new ELPHMCP_A11y_Abilities( $this->data );
 				$a11y->register();
 				$this->ability_names = array_merge( $this->ability_names, $a11y->get_ability_names() );
 			}
 
 			// Widget Builder (Pro; self-guards on license).
-			if ( class_exists( 'Aria_Widget_Builder_Abilities' ) ) {
-				$widget_builder = new Aria_Widget_Builder_Abilities();
+			if ( class_exists( 'ELPHMCP_Widget_Builder_Abilities' ) ) {
+				$widget_builder = new ELPHMCP_Widget_Builder_Abilities();
 				$widget_builder->register();
 				$this->ability_names = array_merge( $this->ability_names, $widget_builder->get_ability_names() );
 			}
@@ -513,10 +513,10 @@ class Aria_Ability_Registrar {
 		// Skills read-side (Pro; self-guards on license). Not Elementor-dependent,
 		// so it registers regardless of whether Elementor is active — but gated by
 		// the Agent Skills module so the admin can switch the runtime exposure off.
-		if ( class_exists( 'Aria_Skill_Abilities' )
-			&& class_exists( 'Aria_Agent_Skills_Module' )
-			&& Aria_Agent_Skills_Module::is_enabled() ) {
-			$skills = new Aria_Skill_Abilities();
+		if ( class_exists( 'ELPHMCP_Skill_Abilities' )
+			&& class_exists( 'ELPHMCP_Agent_Skills_Module' )
+			&& ELPHMCP_Agent_Skills_Module::is_enabled() ) {
+			$skills = new ELPHMCP_Skill_Abilities();
 			$skills->register();
 			$this->ability_names = array_merge( $this->ability_names, $skills->get_ability_names() );
 		}
@@ -524,10 +524,10 @@ class Aria_Ability_Registrar {
 		// Project Memory (Pro; self-guards on license). Not Elementor-dependent;
 		// gated by the Memory module so the admin can switch the runtime exposure
 		// off. is_enabled() runs before the module's init boot.
-		if ( class_exists( 'Aria_Memory_Abilities' )
-			&& class_exists( 'Aria_Memory_Module' )
-			&& Aria_Memory_Module::is_enabled() ) {
-			$memory = new Aria_Memory_Abilities();
+		if ( class_exists( 'ELPHMCP_Memory_Abilities' )
+			&& class_exists( 'ELPHMCP_Memory_Module' )
+			&& ELPHMCP_Memory_Module::is_enabled() ) {
+			$memory = new ELPHMCP_Memory_Abilities();
 			$memory->register();
 			$this->ability_names = array_merge( $this->ability_names, $memory->get_ability_names() );
 		}
@@ -535,7 +535,7 @@ class Aria_Ability_Registrar {
 
 	/**
 	 * Keeps only well-formed MCP ability names — `[a-z0-9-]+/[a-z0-9-]+` — from
-	 * whatever the aria_ability_names filter returned. Non-array input
+	 * whatever the elphmcp_ability_names filter returned. Non-array input
 	 * yields an empty list.
 	 *
 	 * @since 3.3.1

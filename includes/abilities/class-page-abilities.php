@@ -5,7 +5,7 @@
  * Registers 5 tools for creating, updating, clearing, importing,
  * and exporting Elementor pages.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
@@ -18,15 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class Aria_Page_Abilities {
+class ELPHMCP_Page_Abilities {
 
 	/**
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
-	 * @var Aria_Element_Factory
+	 * @var ELPHMCP_Element_Factory
 	 */
 	private $factory;
 
@@ -35,10 +35,10 @@ class Aria_Page_Abilities {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Aria_Data            $data    The data access layer.
-	 * @param Aria_Element_Factory $factory The element factory.
+	 * @param ELPHMCP_Data            $data    The data access layer.
+	 * @param ELPHMCP_Element_Factory $factory The element factory.
 	 */
-	public function __construct( Aria_Data $data, Aria_Element_Factory $factory ) {
+	public function __construct( ELPHMCP_Data $data, ELPHMCP_Element_Factory $factory ) {
 		$this->data    = $data;
 		$this->factory = $factory;
 	}
@@ -52,11 +52,11 @@ class Aria_Page_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/create-page',
-			'aria/update-page-settings',
-			'aria/delete-page-content',
-			'aria/import-template',
-			'aria/export-page',
+			'elphmcp/create-page',
+			'elphmcp/update-page-settings',
+			'elphmcp/delete-page-content',
+			'elphmcp/import-template',
+			'elphmcp/export-page',
 		);
 	}
 
@@ -136,12 +136,12 @@ class Aria_Page_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_create_page(): void {
-		aria_register_ability(
-			'aria/create-page',
+		elphmcp_register_ability(
+			'elphmcp/create-page',
 			array(
-				'label'               => __( 'Create Elementor Page', 'aria' ),
-				'description'         => __( 'Creates a new WordPress page with Elementor enabled. Optionally provide initial element content.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Create Elementor Page', 'elphmcp' ),
+				'description'         => __( 'Creates a new WordPress page with Elementor enabled. Optionally provide initial element content.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_create_page' ),
 				'permission_callback' => array( $this, 'check_create_permission' ),
 				'input_schema'        => array(
@@ -149,26 +149,26 @@ class Aria_Page_Abilities {
 					'properties' => array(
 						'title'     => array(
 							'type'        => 'string',
-							'description' => __( 'Page title.', 'aria' ),
+							'description' => __( 'Page title.', 'elphmcp' ),
 						),
 						'status'    => array(
 							'type'        => 'string',
 							'enum'        => array( 'draft', 'publish' ),
-							'description' => __( 'Post status. Default: draft.', 'aria' ),
+							'description' => __( 'Post status. Default: draft.', 'elphmcp' ),
 						),
 						'post_type' => array(
 							'type'        => 'string',
 							'enum'        => array( 'page', 'post' ),
-							'description' => __( 'Post type. Default: page.', 'aria' ),
+							'description' => __( 'Post type. Default: page.', 'elphmcp' ),
 						),
 						'template'  => array(
 							'type'        => 'string',
-							'description' => __( 'Elementor template slug.', 'aria' ),
+							'description' => __( 'Elementor template slug.', 'elphmcp' ),
 						),
 						'content'   => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'object' ),
-							'description' => __( 'Initial element tree.', 'aria' ),
+							'description' => __( 'Initial element tree.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'title' ),
@@ -208,7 +208,7 @@ class Aria_Page_Abilities {
 		$post_type = sanitize_key( $input['post_type'] ?? 'page' );
 
 		if ( empty( $title ) ) {
-			return new \WP_Error( 'missing_title', __( 'The title parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_title', __( 'The title parameter is required.', 'elphmcp' ) );
 		}
 
 		$post_id = wp_insert_post(
@@ -261,12 +261,12 @@ class Aria_Page_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_update_page_settings(): void {
-		aria_register_ability(
-			'aria/update-page-settings',
+		elphmcp_register_ability(
+			'elphmcp/update-page-settings',
 			array(
-				'label'               => __( 'Update Page Settings', 'aria' ),
-				'description'         => __( 'Updates page-level Elementor settings such as background, padding, custom CSS, and layout options.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Update Page Settings', 'elphmcp' ),
+				'description'         => __( 'Updates page-level Elementor settings such as background, padding, custom CSS, and layout options.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_page_settings' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -274,11 +274,11 @@ class Aria_Page_Abilities {
 					'properties' => array(
 						'post_id'  => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 						'settings' => array(
 							'type'        => 'object',
-							'description' => __( 'Page settings object.', 'aria' ),
+							'description' => __( 'Page settings object.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'settings' ),
@@ -307,7 +307,7 @@ class Aria_Page_Abilities {
 		$settings = $input['settings'] ?? array();
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		$result = $this->data->save_page_settings( $post_id, $settings );
@@ -327,12 +327,12 @@ class Aria_Page_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_delete_page_content(): void {
-		aria_register_ability(
-			'aria/delete-page-content',
+		elphmcp_register_ability(
+			'elphmcp/delete-page-content',
 			array(
-				'label'               => __( 'Delete Page Content', 'aria' ),
-				'description'         => __( 'Clears all Elementor content from a page, resetting it to blank while keeping the page itself.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Delete Page Content', 'elphmcp' ),
+				'description'         => __( 'Clears all Elementor content from a page, resetting it to blank while keeping the page itself.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_delete_page_content' ),
 				'permission_callback' => array( $this, 'check_delete_permission' ),
 				'input_schema'        => array(
@@ -340,7 +340,7 @@ class Aria_Page_Abilities {
 					'properties' => array(
 						'post_id' => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -367,7 +367,7 @@ class Aria_Page_Abilities {
 		$post_id = absint( $input['post_id'] ?? 0 );
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		$result = $this->data->save_page_data( $post_id, array() );
@@ -384,12 +384,12 @@ class Aria_Page_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_import_template(): void {
-		aria_register_ability(
-			'aria/import-template',
+		elphmcp_register_ability(
+			'elphmcp/import-template',
 			array(
-				'label'               => __( 'Import Template', 'aria' ),
-				'description'         => __( 'Imports a JSON template structure into a page at an optional position.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Import Template', 'elphmcp' ),
+				'description'         => __( 'Imports a JSON template structure into a page at an optional position.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_import_template' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -397,18 +397,18 @@ class Aria_Page_Abilities {
 					'properties' => array(
 						'post_id'       => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 						'template_json' => array(
 							'type'        => 'array',
-							'description' => __( 'Elementor JSON element structure to import.', 'aria' ),
+							'description' => __( 'Elementor JSON element structure to import.', 'elphmcp' ),
 							'items'       => array(
 								'type' => 'object',
 							),
 						),
 						'position'      => array(
 							'type'        => 'integer',
-							'description' => __( 'Insert position. -1 = append.', 'aria' ),
+							'description' => __( 'Insert position. -1 = append.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'template_json' ),
@@ -438,11 +438,11 @@ class Aria_Page_Abilities {
 		$position      = intval( $input['position'] ?? -1 );
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		if ( empty( $template_json ) ) {
-			return new \WP_Error( 'missing_template', __( 'The template_json parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_template', __( 'The template_json parameter is required.', 'elphmcp' ) );
 		}
 
 		$data = $this->data->get_page_data( $post_id );
@@ -479,12 +479,12 @@ class Aria_Page_Abilities {
 	// -------------------------------------------------------------------------
 
 	private function register_export_page(): void {
-		aria_register_ability(
-			'aria/export-page',
+		elphmcp_register_ability(
+			'elphmcp/export-page',
 			array(
-				'label'               => __( 'Export Page', 'aria' ),
-				'description'         => __( 'Exports a page\'s full Elementor data as a JSON structure that can be imported elsewhere.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Export Page', 'elphmcp' ),
+				'description'         => __( 'Exports a page\'s full Elementor data as a JSON structure that can be imported elsewhere.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_export_page' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
@@ -492,7 +492,7 @@ class Aria_Page_Abilities {
 					'properties' => array(
 						'post_id' => array(
 							'type'        => 'integer',
-							'description' => __( 'The post/page ID.', 'aria' ),
+							'description' => __( 'The post/page ID.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -519,7 +519,7 @@ class Aria_Page_Abilities {
 		$post_id = absint( $input['post_id'] ?? 0 );
 
 		if ( ! $post_id ) {
-			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'aria' ) );
+			return new \WP_Error( 'missing_post_id', __( 'The post_id parameter is required.', 'elphmcp' ) );
 		}
 
 		$data = $this->data->get_page_data( $post_id );

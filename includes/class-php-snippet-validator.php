@@ -16,7 +16,7 @@
  * step: an AI can create a DRAFT and run the validator, but only an admin can
  * activate a snippet so it actually executes.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   2.1.0
  */
 
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 2.1.0
  */
-class Aria_PHP_Snippet_Validator {
+class ELPHMCP_PHP_Snippet_Validator {
 
 	/**
 	 * Function names that block a snippet outright (code exec, shell, dynamic
@@ -180,7 +180,7 @@ class Aria_PHP_Snippet_Validator {
 
 		if ( '' === trim( $clean ) ) {
 			$result['valid'] = false;
-			$result['parse_error'] = __( 'The snippet is empty.', 'aria' );
+			$result['parse_error'] = __( 'The snippet is empty.', 'elphmcp' );
 			return $result;
 		}
 
@@ -188,12 +188,12 @@ class Aria_PHP_Snippet_Validator {
 		// wrapper into raw HTML/inline output we can't reason about.
 		if ( false !== strpos( $clean, '?>' ) ) {
 			$result['safe'] = false;
-			$result['findings'][] = self::finding( 'critical', 'close_tag', __( 'A PHP closing tag ( ?> ) is not allowed in a snippet.', 'aria' ), 0 );
+			$result['findings'][] = self::finding( 'critical', 'close_tag', __( 'A PHP closing tag ( ?> ) is not allowed in a snippet.', 'elphmcp' ), 0 );
 		}
 
 		// Wrap so top-level statements (return, etc.) are valid in a function
 		// context — this is exactly how the snippet will be executed.
-		$wrapped = '<?php function __aria_snippet_validate() { ' . $clean . "\n}";
+		$wrapped = '<?php function __elphmcp_snippet_validate() { ' . $clean . "\n}";
 
 		$tokens = null;
 		try {
@@ -271,31 +271,31 @@ class Aria_PHP_Snippet_Validator {
 
 			// Backtick shell execution: `...`
 			if ( null === $id && '`' === $text ) {
-				$result['findings'][] = self::finding( 'critical', 'backtick', __( 'Shell execution via the backtick operator.', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'critical', 'backtick', __( 'Shell execution via the backtick operator.', 'elphmcp' ), $line );
 				continue;
 			}
 
 			// Dynamic include/require.
 			if ( in_array( $id, array( T_INCLUDE, T_INCLUDE_ONCE, T_REQUIRE, T_REQUIRE_ONCE ), true ) ) {
-				$result['findings'][] = self::finding( 'critical', 'include', __( 'Loads and runs another PHP file (include/require).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'critical', 'include', __( 'Loads and runs another PHP file (include/require).', 'elphmcp' ), $line );
 				continue;
 			}
 
 			// eval as a dedicated language construct (T_EVAL) where the engine emits it.
 			if ( defined( 'T_EVAL' ) && T_EVAL === $id ) {
-				$result['findings'][] = self::finding( 'critical', 'eval', __( 'Executes arbitrary code (eval).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'critical', 'eval', __( 'Executes arbitrary code (eval).', 'elphmcp' ), $line );
 				continue;
 			}
 
 			// Variable function call: $var( …  or  $var->( …  treated as dynamic call.
 			if ( T_VARIABLE === $id && $next && null === $next['id'] && '(' === $next['text'] ) {
-				$result['findings'][] = self::finding( 'critical', 'variable_function', __( 'Calls a function named by a variable (bypasses static checks).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'critical', 'variable_function', __( 'Calls a function named by a variable (bypasses static checks).', 'elphmcp' ), $line );
 				continue;
 			}
 
 			// Dynamic class instantiation: `new $var` — class chosen at runtime.
 			if ( T_NEW === $id && $next && T_VARIABLE === $next['id'] ) {
-				$result['findings'][] = self::finding( 'critical', 'dynamic_instantiation', __( 'Instantiates a class named by a variable (bypasses static checks).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'critical', 'dynamic_instantiation', __( 'Instantiates a class named by a variable (bypasses static checks).', 'elphmcp' ), $line );
 				continue;
 			}
 
@@ -304,7 +304,7 @@ class Aria_PHP_Snippet_Validator {
 				&& in_array( strtolower( ltrim( $next['text'], '\\' ) ), array( 'reflectionfunction', 'reflectionmethod', 'reflectionclass', 'reflectionobject', 'closure' ), true ) ) {
 				$result['findings'][] = self::finding( 'critical', 'reflection', sprintf(
 					/* translators: %s: class name */
-					__( 'Uses %s, which can invoke functions/methods chosen at runtime.', 'aria' ),
+					__( 'Uses %s, which can invoke functions/methods chosen at runtime.', 'elphmcp' ),
 					$next['text']
 				), $line );
 				continue;
@@ -312,19 +312,19 @@ class Aria_PHP_Snippet_Validator {
 
 			// die / exit — abruptly terminates the request (can skip recovery logic).
 			if ( defined( 'T_EXIT' ) && T_EXIT === $id ) {
-				$result['findings'][] = self::finding( 'warning', 'exit', __( 'Terminates the request (die/exit).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'warning', 'exit', __( 'Terminates the request (die/exit).', 'elphmcp' ), $line );
 				continue;
 			}
 
 			// Variable variable: $ immediately before a $var, or T_VARIABLE '${'.
 			if ( null === $id && '$' === $text && $next && T_VARIABLE === $next['id'] ) {
-				$result['findings'][] = self::finding( 'warning', 'variable_variable', __( 'Uses a variable variable ($$x).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'warning', 'variable_variable', __( 'Uses a variable variable ($$x).', 'elphmcp' ), $line );
 				continue;
 			}
 
 			// @ error suppression.
 			if ( null === $id && '@' === $text ) {
-				$result['findings'][] = self::finding( 'warning', 'suppress', __( 'Suppresses errors with @ (can hide failures).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'warning', 'suppress', __( 'Suppresses errors with @ (can hide failures).', 'elphmcp' ), $line );
 				continue;
 			}
 
@@ -335,7 +335,7 @@ class Aria_PHP_Snippet_Validator {
 					'superglobal',
 					sprintf(
 						/* translators: %s: superglobal name */
-						__( 'Reads request/server input (%s).', 'aria' ),
+						__( 'Reads request/server input (%s).', 'elphmcp' ),
 						$text
 					),
 					$line
@@ -346,7 +346,7 @@ class Aria_PHP_Snippet_Validator {
 			// Destructive SQL inside a string literal.
 			if ( in_array( $id, array( T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE ), true ) ) {
 				if ( preg_match( '/\b(DROP|TRUNCATE|ALTER)\s+(TABLE|DATABASE)\b/i', $text ) || preg_match( '/\bDELETE\s+FROM\b/i', $text ) ) {
-					$result['findings'][] = self::finding( 'critical', 'destructive_sql', __( 'Contains destructive SQL (DROP/TRUNCATE/ALTER/DELETE).', 'aria' ), $line );
+					$result['findings'][] = self::finding( 'critical', 'destructive_sql', __( 'Contains destructive SQL (DROP/TRUNCATE/ALTER/DELETE).', 'elphmcp' ), $line );
 				}
 				continue;
 			}
@@ -373,11 +373,11 @@ class Aria_PHP_Snippet_Validator {
 
 			// Top-level function/class definitions inside a snippet (redeclaration risk).
 			if ( in_array( $id, array( T_FUNCTION, T_CLASS, T_TRAIT, T_INTERFACE ), true ) ) {
-				// Skip the wrapper's own function token (line 1, name __aria_snippet_validate).
-				if ( $next && T_STRING === $next['id'] && '__aria_snippet_validate' === $next['text'] ) {
+				// Skip the wrapper's own function token (line 1, name __elphmcp_snippet_validate).
+				if ( $next && T_STRING === $next['id'] && '__elphmcp_snippet_validate' === $next['text'] ) {
 					continue;
 				}
-				$result['findings'][] = self::finding( 'warning', 'definition', __( 'Defines a function/class (re-runs may redeclare and fatal).', 'aria' ), $line );
+				$result['findings'][] = self::finding( 'warning', 'definition', __( 'Defines a function/class (re-runs may redeclare and fatal).', 'elphmcp' ), $line );
 				continue;
 			}
 		}

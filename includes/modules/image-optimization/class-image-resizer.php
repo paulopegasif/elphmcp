@@ -3,12 +3,12 @@
  * Image Optimization module — in-place attachment resizer.
  *
  * Resizes an existing Media Library attachment's full-size image, backs up the
- * original under `uploads/aria-originals/` (reversible), then regenerates all
+ * original under `uploads/elphmcp-originals/` (reversible), then regenerates all
  * sub-sizes + metadata via wp_generate_attachment_metadata() — which re-runs the
- * module's own compress + WebP pipeline (the `_aria_optim` marker is cleared first
+ * module's own compress + WebP pipeline (the `_elphmcp_optim` marker is cleared first
  * so it re-optimizes). The attachment ID and every URL/reference stay the same.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.1
  */
 
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.1
  */
-class Aria_Image_Resizer {
+class ELPHMCP_Image_Resizer {
 
 	/** Image mime types we can resize. */
 	const RESIZABLE = array( 'image/jpeg', 'image/png', 'image/webp', 'image/gif' );
@@ -35,15 +35,15 @@ class Aria_Image_Resizer {
 	 */
 	public static function validate_input( string $mime, $width, $height, bool $crop ) {
 		if ( ! in_array( $mime, self::RESIZABLE, true ) ) {
-			return new WP_Error( 'not_image', __( 'That attachment is not a resizable image (JPEG, PNG, WebP or GIF).', 'aria' ) );
+			return new WP_Error( 'not_image', __( 'That attachment is not a resizable image (JPEG, PNG, WebP or GIF).', 'elphmcp' ) );
 		}
 		$w = ( null !== $width && (int) $width > 0 ) ? (int) $width : null;
 		$h = ( null !== $height && (int) $height > 0 ) ? (int) $height : null;
 		if ( null === $w && null === $h ) {
-			return new WP_Error( 'no_dimensions', __( 'Provide a positive width and/or height.', 'aria' ) );
+			return new WP_Error( 'no_dimensions', __( 'Provide a positive width and/or height.', 'elphmcp' ) );
 		}
 		if ( $crop && ( null === $w || null === $h ) ) {
-			return new WP_Error( 'crop_needs_both', __( 'Cropping requires both a width and a height.', 'aria' ) );
+			return new WP_Error( 'crop_needs_both', __( 'Cropping requires both a width and a height.', 'elphmcp' ) );
 		}
 		return true;
 	}
@@ -60,7 +60,7 @@ class Aria_Image_Resizer {
 	public static function resize( int $attachment_id, $width, $height, bool $crop = false ) {
 		$post = get_post( $attachment_id );
 		if ( ! $post || 'attachment' !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Attachment not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Attachment not found.', 'elphmcp' ) );
 		}
 		$mime  = (string) get_post_mime_type( $attachment_id );
 		$valid = self::validate_input( $mime, $width, $height, $crop );
@@ -72,7 +72,7 @@ class Aria_Image_Resizer {
 
 		$file = get_attached_file( $attachment_id );
 		if ( ! $file || ! file_exists( $file ) ) {
-			return new WP_Error( 'file_missing', __( 'The attachment file could not be found on disk.', 'aria' ) );
+			return new WP_Error( 'file_missing', __( 'The attachment file could not be found on disk.', 'elphmcp' ) );
 		}
 
 		$before = @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -84,7 +84,7 @@ class Aria_Image_Resizer {
 
 		// Back up the pre-resize original (once) so the change is reversible.
 		$upload = wp_upload_dir();
-		$backup = Aria_Image_Optimizer::backup_path( $file, $upload );
+		$backup = ELPHMCP_Image_Optimizer::backup_path( $file, $upload );
 		if ( ! file_exists( $backup ) ) {
 			wp_mkdir_p( dirname( $backup ) );
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
@@ -95,7 +95,7 @@ class Aria_Image_Resizer {
 		if ( is_wp_error( $editor ) ) {
 			return $editor;
 		}
-		$editor->set_quality( Aria_Image_Optimizer::clamp_quality( (int) get_option( self::quality_option(), 60 ) ) );
+		$editor->set_quality( ELPHMCP_Image_Optimizer::clamp_quality( (int) get_option( self::quality_option(), 60 ) ) );
 		$resized = $editor->resize( $w, $h, $crop );
 		if ( is_wp_error( $resized ) ) {
 			return $resized;
@@ -108,7 +108,7 @@ class Aria_Image_Resizer {
 
 		// Regenerate sub-sizes + metadata. Clearing the optim marker lets the
 		// module's compress + WebP pipeline re-run on the new sizes.
-		delete_post_meta( $attachment_id, Aria_Image_Optimizer::META_KEY );
+		delete_post_meta( $attachment_id, ELPHMCP_Image_Optimizer::META_KEY );
 		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
@@ -136,6 +136,6 @@ class Aria_Image_Resizer {
 
 	/** The module's quality option key (used for the resize save). */
 	private static function quality_option(): string {
-		return Aria_Image_Optimization_Module::PREFIX . 'quality';
+		return ELPHMCP_Image_Optimization_Module::PREFIX . 'quality';
 	}
 }

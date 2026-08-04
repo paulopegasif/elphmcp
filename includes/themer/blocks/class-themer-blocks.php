@@ -2,8 +2,8 @@
 /**
  * Themer dynamic Gutenberg blocks.
  *
- * Registers server-rendered blocks (`aria/post-title`, `aria/archive-loop`, …)
- * that output dynamic content via Aria_Themer_Dynamic against the current
+ * Registers server-rendered blocks (`elphmcp/post-title`, `elphmcp/archive-loop`, …)
+ * that output dynamic content via ELPHMCP_Themer_Dynamic against the current
  * main query. Blocks carry native `supports` (align/color/typography/spacing/
  * border) so the editor's own controls handle styling; each block's own
  * attributes (tag, columns, which meta items, …) get an inline InspectorControls
@@ -14,7 +14,7 @@
  * client-side registerBlockType (edit/save); attributes + supports + per-block
  * controls are localized from PHP so nothing is hand-duplicated.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -25,11 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Blocks {
+class ELPHMCP_Themer_Blocks {
 
-	const CATEGORY = 'aria-themer';
-	const SCRIPT   = 'aria-themer-blocks';
-	const STYLE    = 'aria-themer-blocks';
+	const CATEGORY = 'elphmcp-themer';
+	const SCRIPT   = 'elphmcp-themer-blocks';
+	const STYLE    = 'elphmcp-themer-blocks';
 
 	/** Register blocks, the block category, and editor assets. */
 	public function init(): void {
@@ -44,7 +44,7 @@ class Aria_Themer_Blocks {
 	}
 
 	/**
-	 * Add an "Aria Themer" block category.
+	 * Add an "ELPHMCP Themer" block category.
 	 *
 	 * @param array $categories Existing categories.
 	 * @return array
@@ -59,7 +59,7 @@ class Aria_Themer_Blocks {
 			$categories,
 			array(
 				'slug'  => self::CATEGORY,
-				'title' => __( 'Aria Themer', 'aria' ),
+				'title' => __( 'ELPHMCP Themer', 'elphmcp' ),
 				'icon'  => null,
 			)
 		);
@@ -99,35 +99,35 @@ class Aria_Themer_Blocks {
 			'__experimentalBorder' => array( 'color' => true, 'radius' => true, 'style' => true, 'width' => true ),
 		);
 
-		$tag_ctrl = array( 'key' => 'tag', 'type' => 'select', 'label' => __( 'HTML tag', 'aria' ), 'options' => $tags );
+		$tag_ctrl = array( 'key' => 'tag', 'type' => 'select', 'label' => __( 'HTML tag', 'elphmcp' ), 'options' => $tags );
 
 		return array(
 			'post-title'    => array(
-				'title'      => __( 'Post/Page Title', 'aria' ),
+				'title'      => __( 'Post/Page Title', 'elphmcp' ),
 				'icon'       => 'heading',
 				'supports'   => $text_supports,
 				'attributes' => array( 'tag' => array( 'type' => 'string', 'default' => 'h1' ), 'link' => array( 'type' => 'boolean', 'default' => false ) ),
-				'controls'   => array( $tag_ctrl, array( 'key' => 'link', 'type' => 'toggle', 'label' => __( 'Link to post', 'aria' ) ) ),
+				'controls'   => array( $tag_ctrl, array( 'key' => 'link', 'type' => 'toggle', 'label' => __( 'Link to post', 'elphmcp' ) ) ),
 			),
 			'archive-title' => array(
-				'title'      => __( 'Archive Title', 'aria' ),
+				'title'      => __( 'Archive Title', 'elphmcp' ),
 				'icon'       => 'archive',
 				'supports'   => $text_supports,
 				'attributes' => array( 'tag' => array( 'type' => 'string', 'default' => 'h1' ), 'showPrefix' => array( 'type' => 'boolean', 'default' => false ) ),
-				'controls'   => array( $tag_ctrl, array( 'key' => 'showPrefix', 'type' => 'toggle', 'label' => __( 'Show "Category:" prefix', 'aria' ) ) ),
+				'controls'   => array( $tag_ctrl, array( 'key' => 'showPrefix', 'type' => 'toggle', 'label' => __( 'Show "Category:" prefix', 'elphmcp' ) ) ),
 			),
 			'breadcrumbs'   => array(
-				'title'      => __( 'Breadcrumbs', 'aria' ),
+				'title'      => __( 'Breadcrumbs', 'elphmcp' ),
 				'icon'       => 'admin-links',
 				'supports'   => $text_supports,
 				'attributes' => array( 'separator' => array( 'type' => 'string', 'default' => '/' ), 'homeLabel' => array( 'type' => 'string', 'default' => '' ) ),
 				'controls'   => array(
-					array( 'key' => 'separator', 'type' => 'text', 'label' => __( 'Separator', 'aria' ) ),
-					array( 'key' => 'homeLabel', 'type' => 'text', 'label' => __( 'Home label', 'aria' ) ),
+					array( 'key' => 'separator', 'type' => 'text', 'label' => __( 'Separator', 'elphmcp' ) ),
+					array( 'key' => 'homeLabel', 'type' => 'text', 'label' => __( 'Home label', 'elphmcp' ) ),
 				),
 			),
 			'post-meta'     => array(
-				'title'      => __( 'Post Meta', 'aria' ),
+				'title'      => __( 'Post Meta', 'elphmcp' ),
 				'icon'       => 'list-view',
 				'supports'   => $text_supports,
 				'attributes' => array(
@@ -138,50 +138,50 @@ class Aria_Themer_Blocks {
 					'showComments'   => array( 'type' => 'boolean', 'default' => false ),
 				),
 				'controls'   => array(
-					array( 'key' => 'showDate', 'type' => 'toggle', 'label' => __( 'Date', 'aria' ) ),
-					array( 'key' => 'showAuthor', 'type' => 'toggle', 'label' => __( 'Author', 'aria' ) ),
-					array( 'key' => 'showCategories', 'type' => 'toggle', 'label' => __( 'Categories', 'aria' ) ),
-					array( 'key' => 'showTags', 'type' => 'toggle', 'label' => __( 'Tags', 'aria' ) ),
-					array( 'key' => 'showComments', 'type' => 'toggle', 'label' => __( 'Comments', 'aria' ) ),
+					array( 'key' => 'showDate', 'type' => 'toggle', 'label' => __( 'Date', 'elphmcp' ) ),
+					array( 'key' => 'showAuthor', 'type' => 'toggle', 'label' => __( 'Author', 'elphmcp' ) ),
+					array( 'key' => 'showCategories', 'type' => 'toggle', 'label' => __( 'Categories', 'elphmcp' ) ),
+					array( 'key' => 'showTags', 'type' => 'toggle', 'label' => __( 'Tags', 'elphmcp' ) ),
+					array( 'key' => 'showComments', 'type' => 'toggle', 'label' => __( 'Comments', 'elphmcp' ) ),
 				),
 			),
 			'site-logo'     => array(
-				'title'      => __( 'Site Logo', 'aria' ),
+				'title'      => __( 'Site Logo', 'elphmcp' ),
 				'icon'       => 'format-image',
 				'supports'   => array( 'align' => array( 'left', 'center', 'right' ), 'spacing' => array( 'margin' => true, 'padding' => true ) ),
 				'attributes' => array( 'maxWidth' => array( 'type' => 'number', 'default' => 160 ) ),
-				'controls'   => array( array( 'key' => 'maxWidth', 'type' => 'number', 'label' => __( 'Max width (px)', 'aria' ) ) ),
+				'controls'   => array( array( 'key' => 'maxWidth', 'type' => 'number', 'label' => __( 'Max width (px)', 'elphmcp' ) ) ),
 			),
 			'site-title'    => array(
-				'title'      => __( 'Site Title', 'aria' ),
+				'title'      => __( 'Site Title', 'elphmcp' ),
 				'icon'       => 'admin-home',
 				'supports'   => $text_supports,
 				'attributes' => array( 'tag' => array( 'type' => 'string', 'default' => 'span' ), 'showTagline' => array( 'type' => 'boolean', 'default' => false ) ),
-				'controls'   => array( $tag_ctrl, array( 'key' => 'showTagline', 'type' => 'toggle', 'label' => __( 'Show tagline', 'aria' ) ) ),
+				'controls'   => array( $tag_ctrl, array( 'key' => 'showTagline', 'type' => 'toggle', 'label' => __( 'Show tagline', 'elphmcp' ) ) ),
 			),
 			'nav-menu'      => array(
-				'title'      => __( 'Menu', 'aria' ),
+				'title'      => __( 'Menu', 'elphmcp' ),
 				'icon'       => 'menu',
 				'supports'   => $box_supports,
 				'attributes' => array( 'menuId' => array( 'type' => 'number', 'default' => 0 ) ),
-				'controls'   => array( array( 'key' => 'menuId', 'type' => 'menu', 'label' => __( 'Menu', 'aria' ) ) ),
+				'controls'   => array( array( 'key' => 'menuId', 'type' => 'menu', 'label' => __( 'Menu', 'elphmcp' ) ) ),
 			),
 			'description'   => array(
-				'title'      => __( 'Description', 'aria' ),
+				'title'      => __( 'Description', 'elphmcp' ),
 				'icon'       => 'text',
 				'supports'   => $text_supports,
 				'attributes' => array( 'length' => array( 'type' => 'number', 'default' => 0 ) ),
-				'controls'   => array( array( 'key' => 'length', 'type' => 'number', 'label' => __( 'Max words (0 = full)', 'aria' ) ) ),
+				'controls'   => array( array( 'key' => 'length', 'type' => 'number', 'label' => __( 'Max words (0 = full)', 'elphmcp' ) ) ),
 			),
 			'post-content'  => array(
-				'title'      => __( 'Post Content', 'aria' ),
+				'title'      => __( 'Post Content', 'elphmcp' ),
 				'icon'       => 'media-document',
 				'supports'   => $box_supports,
 				'attributes' => array(),
 				'controls'   => array(),
 			),
 			'archive-loop'  => array(
-				'title'      => __( 'Archive Posts', 'aria' ),
+				'title'      => __( 'Archive Posts', 'elphmcp' ),
 				'icon'       => 'grid-view',
 				'supports'   => $box_supports,
 				'attributes' => array(
@@ -196,15 +196,15 @@ class Aria_Themer_Blocks {
 					'pagination'  => array( 'type' => 'boolean', 'default' => true ),
 				),
 				'controls'   => array(
-					array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'Layout', 'aria' ), 'options' => array( 'grid', 'list' ) ),
-					array( 'key' => 'columns', 'type' => 'number', 'label' => __( 'Columns (grid)', 'aria' ) ),
-					array( 'key' => 'showImage', 'type' => 'toggle', 'label' => __( 'Featured image', 'aria' ) ),
-					array( 'key' => 'showTitle', 'type' => 'toggle', 'label' => __( 'Title', 'aria' ) ),
-					array( 'key' => 'showExcerpt', 'type' => 'toggle', 'label' => __( 'Excerpt', 'aria' ) ),
-					array( 'key' => 'showMeta', 'type' => 'toggle', 'label' => __( 'Meta (date)', 'aria' ) ),
-					array( 'key' => 'showMore', 'type' => 'toggle', 'label' => __( 'Read-more link', 'aria' ) ),
-					array( 'key' => 'moreText', 'type' => 'text', 'label' => __( 'Read-more text', 'aria' ) ),
-					array( 'key' => 'pagination', 'type' => 'toggle', 'label' => __( 'Pagination', 'aria' ) ),
+					array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'Layout', 'elphmcp' ), 'options' => array( 'grid', 'list' ) ),
+					array( 'key' => 'columns', 'type' => 'number', 'label' => __( 'Columns (grid)', 'elphmcp' ) ),
+					array( 'key' => 'showImage', 'type' => 'toggle', 'label' => __( 'Featured image', 'elphmcp' ) ),
+					array( 'key' => 'showTitle', 'type' => 'toggle', 'label' => __( 'Title', 'elphmcp' ) ),
+					array( 'key' => 'showExcerpt', 'type' => 'toggle', 'label' => __( 'Excerpt', 'elphmcp' ) ),
+					array( 'key' => 'showMeta', 'type' => 'toggle', 'label' => __( 'Meta (date)', 'elphmcp' ) ),
+					array( 'key' => 'showMore', 'type' => 'toggle', 'label' => __( 'Read-more link', 'elphmcp' ) ),
+					array( 'key' => 'moreText', 'type' => 'text', 'label' => __( 'Read-more text', 'elphmcp' ) ),
+					array( 'key' => 'pagination', 'type' => 'toggle', 'label' => __( 'Pagination', 'elphmcp' ) ),
 				),
 			),
 		);
@@ -216,23 +216,23 @@ class Aria_Themer_Blocks {
 			return;
 		}
 
-		$js  = ARIA_DIR . 'assets/js/themer-blocks.js';
-		$css = ARIA_DIR . 'assets/css/themer-blocks.css';
-		$jsv = ( defined( 'WP_DEBUG' ) && WP_DEBUG && file_exists( $js ) ) ? (string) filemtime( $js ) : ARIA_VERSION;
-		$csv = ( defined( 'WP_DEBUG' ) && WP_DEBUG && file_exists( $css ) ) ? (string) filemtime( $css ) : ARIA_VERSION;
+		$js  = ELPHMCP_DIR . 'assets/js/themer-blocks.js';
+		$css = ELPHMCP_DIR . 'assets/css/themer-blocks.css';
+		$jsv = ( defined( 'WP_DEBUG' ) && WP_DEBUG && file_exists( $js ) ) ? (string) filemtime( $js ) : ELPHMCP_VERSION;
+		$csv = ( defined( 'WP_DEBUG' ) && WP_DEBUG && file_exists( $css ) ) ? (string) filemtime( $css ) : ELPHMCP_VERSION;
 
 		wp_register_script(
 			self::SCRIPT,
-			ARIA_URL . 'assets/js/themer-blocks.js',
+			ELPHMCP_URL . 'assets/js/themer-blocks.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render' ),
 			$jsv,
 			true
 		);
-		wp_register_style( self::STYLE, ARIA_URL . 'assets/css/themer-blocks.css', array(), $csv );
+		wp_register_style( self::STYLE, ELPHMCP_URL . 'assets/css/themer-blocks.css', array(), $csv );
 
 		wp_localize_script(
 			self::SCRIPT,
-			'ariaThemerBlocks',
+			'elphmcpThemerBlocks',
 			array(
 				'category' => self::CATEGORY,
 				'blocks'   => self::editor_payload(),
@@ -241,11 +241,11 @@ class Aria_Themer_Blocks {
 		);
 
 		foreach ( self::blocks() as $key => $def ) {
-			if ( \WP_Block_Type_Registry::get_instance()->is_registered( 'aria/' . $key ) ) {
+			if ( \WP_Block_Type_Registry::get_instance()->is_registered( 'elphmcp/' . $key ) ) {
 				continue;
 			}
 			register_block_type(
-				'aria/' . $key,
+				'elphmcp/' . $key,
 				array(
 					'api_version'     => 2,
 					'title'           => $def['title'],
@@ -257,7 +257,7 @@ class Aria_Themer_Blocks {
 					'editor_style'    => self::STYLE,
 					'style'           => self::STYLE,
 					'render_callback' => static function ( $attributes ) use ( $key ) {
-						return Aria_Themer_Blocks::render_block( $key, is_array( $attributes ) ? $attributes : array() );
+						return ELPHMCP_Themer_Blocks::render_block( $key, is_array( $attributes ) ? $attributes : array() );
 					},
 				)
 			);
@@ -293,14 +293,14 @@ class Aria_Themer_Blocks {
 	 * @return string
 	 */
 	public static function render_block( string $key, array $attributes ): string {
-		$args  = Aria_Themer_Dynamic::args_from( $key, $attributes );
-		$inner = Aria_Themer_Dynamic::render( $key, $args );
+		$args  = ELPHMCP_Themer_Dynamic::args_from( $key, $attributes );
+		$inner = ELPHMCP_Themer_Dynamic::render( $key, $args );
 		if ( '' === $inner ) {
 			// In the editor preview, show the block name so it isn't invisible;
 			// on the front end, render nothing.
 			if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 				$titles = self::blocks();
-				$inner  = '<span class="aria-dyn-placeholder">' . esc_html( $titles[ $key ]['title'] ?? $key ) . '</span>';
+				$inner  = '<span class="elphmcp-dyn-placeholder">' . esc_html( $titles[ $key ]['title'] ?? $key ) . '</span>';
 			} else {
 				return '';
 			}
@@ -315,7 +315,7 @@ class Aria_Themer_Blocks {
 	 * @return array<int,array{value:int,label:string}>
 	 */
 	private static function menu_choices(): array {
-		$out   = array( array( 'value' => 0, 'label' => __( ', Auto (first menu) , ', 'aria' ) ) );
+		$out   = array( array( 'value' => 0, 'label' => __( ', Auto (first menu) , ', 'elphmcp' ) ) );
 		$menus = function_exists( 'wp_get_nav_menus' ) ? wp_get_nav_menus() : array();
 		foreach ( $menus as $menu ) {
 			$out[] = array( 'value' => (int) $menu->term_id, 'label' => $menu->name );

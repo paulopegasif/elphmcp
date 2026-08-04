@@ -3,9 +3,9 @@
  * Free + core Elementor widget catalog data.
  *
  * Harvested from the convenience-tool registrations in class-widget-abilities.php.
- * Plain data — see Aria_Widget_Catalog for the read API.
+ * Plain data — see ELPHMCP_Widget_Catalog for the read API.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 

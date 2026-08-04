@@ -8,7 +8,7 @@
  * operations() plus their execute_* methods; this base owns registration,
  * dispatch, the discovery catalog, and per-operation permission delegation.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.4.0
  */
 
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Two-dispatcher base for a theme integration.
  */
-abstract class Aria_Theme_Integration {
+abstract class ELPHMCP_Theme_Integration {
 
 	/**
 	 * Short integration id, used to build the tool names (`<id>-read`/`-write`).
@@ -54,14 +54,14 @@ abstract class Aria_Theme_Integration {
 	 * @return string The read tool ability name.
 	 */
 	final public function read_tool(): string {
-		return 'aria/' . $this->id() . '-read';
+		return 'elphmcp/' . $this->id() . '-read';
 	}
 
 	/**
 	 * @return string The write tool ability name.
 	 */
 	final public function write_tool(): string {
-		return 'aria/' . $this->id() . '-write';
+		return 'elphmcp/' . $this->id() . '-write';
 	}
 
 	/**
@@ -75,12 +75,12 @@ abstract class Aria_Theme_Integration {
 	 * Register the read + write dispatcher tools.
 	 */
 	public function register(): void {
-		aria_register_ability(
+		elphmcp_register_ability(
 			$this->read_tool(),
 			array(
 				'label'               => $this->label() . ' Read',
 				'description'         => $this->read_description(),
-				'category'            => 'aria',
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'run_read' ),
 				'permission_callback' => array( $this, 'can_read' ),
 				'input_schema'        => $this->dispatch_schema(),
@@ -90,12 +90,12 @@ abstract class Aria_Theme_Integration {
 				),
 			)
 		);
-		aria_register_ability(
+		elphmcp_register_ability(
 			$this->write_tool(),
 			array(
 				'label'               => $this->label() . ' Write',
 				'description'         => $this->write_description(),
-				'category'            => 'aria',
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'run_write' ),
 				'permission_callback' => array( $this, 'can_write' ),
 				'input_schema'        => $this->dispatch_schema(),
@@ -166,7 +166,7 @@ abstract class Aria_Theme_Integration {
 				'unknown_operation',
 				sprintf(
 					/* translators: 1: mode (read/write), 2: operation name. */
-					__( 'Unknown %1$s operation: %2$s', 'aria' ),
+					__( 'Unknown %1$s operation: %2$s', 'elphmcp' ),
 					$mode,
 					$operation
 				),
@@ -178,7 +178,7 @@ abstract class Aria_Theme_Integration {
 		if ( ! call_user_func( $op['perm'] ) ) {
 			return new WP_Error(
 				'forbidden',
-				__( 'You do not have permission for this operation.', 'aria' ),
+				__( 'You do not have permission for this operation.', 'elphmcp' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -221,11 +221,11 @@ abstract class Aria_Theme_Integration {
 			'properties' => array(
 				'operation' => array(
 					'type'        => 'string',
-					'description' => __( 'Operation name. Omit to list the available operations.', 'aria' ),
+					'description' => __( 'Operation name. Omit to list the available operations.', 'elphmcp' ),
 				),
 				'arguments' => array(
 					'type'        => 'object',
-					'description' => __( 'Arguments for the operation.', 'aria' ),
+					'description' => __( 'Arguments for the operation.', 'elphmcp' ),
 				),
 			),
 		);

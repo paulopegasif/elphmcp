@@ -10,7 +10,7 @@
  * Saving parses the hidden JSON, validates selectors against the registered set,
  * and writes the conditions meta (the index rebuilds on save_post).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -21,24 +21,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_Metabox {
+class ELPHMCP_Themer_Metabox {
 
-	const NONCE = 'aria_themer_conditions_nonce';
+	const NONCE = 'elphmcp_themer_conditions_nonce';
 
 	/** Wire admin hooks. */
 	public function init(): void {
-		add_action( 'add_meta_boxes_' . Aria_Themer_CPT::POST_TYPE, array( $this, 'add' ) );
-		add_action( 'save_post_' . Aria_Themer_CPT::POST_TYPE, array( $this, 'save' ), 10, 2 );
+		add_action( 'add_meta_boxes_' . ELPHMCP_Themer_CPT::POST_TYPE, array( $this, 'add' ) );
+		add_action( 'save_post_' . ELPHMCP_Themer_CPT::POST_TYPE, array( $this, 'save' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 	}
 
 	/** Register the metabox. */
 	public function add(): void {
 		add_meta_box(
-			'aria-themer-conditions',
-			__( 'Aria Themer, Display Conditions', 'aria' ),
+			'elphmcp-themer-conditions',
+			__( 'ELPHMCP Themer, Display Conditions', 'elphmcp' ),
 			array( $this, 'render' ),
-			Aria_Themer_CPT::POST_TYPE,
+			ELPHMCP_Themer_CPT::POST_TYPE,
 			'normal',
 			'high'
 		);
@@ -46,13 +46,13 @@ class Aria_Themer_Metabox {
 
 	/** Whether the Pro condition layer is active (a granular selector is registered). */
 	private function is_pro(): bool {
-		return in_array( 'post', (array) apply_filters( 'aria_themer_selectors', array() ), true );
+		return in_array( 'post', (array) apply_filters( 'elphmcp_themer_selectors', array() ), true );
 	}
 
 	/** The selector keys valid for saving (free broad set + any Pro-registered). */
 	private function valid_selectors(): array {
 		return (array) apply_filters(
-			'aria_themer_selectors',
+			'elphmcp_themer_selectors',
 			array( 'entire-site', 'all-singular', 'all-archives', 'front-page', 'post-type', 'post-type-archive', 'tax-archive' )
 		);
 	}
@@ -67,41 +67,41 @@ class Aria_Themer_Metabox {
 			return;
 		}
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || Aria_Themer_CPT::POST_TYPE !== $screen->post_type ) {
+		if ( ! $screen || ELPHMCP_Themer_CPT::POST_TYPE !== $screen->post_type ) {
 			return;
 		}
 
-		wp_enqueue_style( 'aria-themer-conditions', ARIA_URL . 'assets/css/themer-conditions.css', array(), ARIA_VERSION );
-		wp_enqueue_script( 'aria-themer-conditions', ARIA_URL . 'assets/js/themer-conditions.js', array( 'jquery' ), ARIA_VERSION, true );
+		wp_enqueue_style( 'elphmcp-themer-conditions', ELPHMCP_URL . 'assets/css/themer-conditions.css', array(), ELPHMCP_VERSION );
+		wp_enqueue_script( 'elphmcp-themer-conditions', ELPHMCP_URL . 'assets/js/themer-conditions.js', array( 'jquery' ), ELPHMCP_VERSION, true );
 
 		$schemas = array();
-		foreach ( Aria_Themer_CPT::TYPES as $t ) {
-			if ( Aria_Themer_Condition_Schema::type_uses_builder( $t ) ) {
-				$schemas[ $t ] = Aria_Themer_Condition_Schema::for_type( $t );
+		foreach ( ELPHMCP_Themer_CPT::TYPES as $t ) {
+			if ( ELPHMCP_Themer_Condition_Schema::type_uses_builder( $t ) ) {
+				$schemas[ $t ] = ELPHMCP_Themer_Condition_Schema::for_type( $t );
 			}
 		}
 
 		wp_localize_script(
-			'aria-themer-conditions',
-			'ariaThemerCond',
+			'elphmcp-themer-conditions',
+			'elphmcpThemerCond',
 			array(
 				'schemasByType' => $schemas,
 				'isPro'         => $this->is_pro(),
 				'ajax'          => array(
 					'url'    => admin_url( 'admin-ajax.php' ),
-					'action' => 'aria_themer_object_search',
-					'nonce'  => wp_create_nonce( 'aria_themer_object_search' ),
+					'action' => 'elphmcp_themer_object_search',
+					'nonce'  => wp_create_nonce( 'elphmcp_themer_object_search' ),
 				),
 				'i18n'          => array(
-					'include'      => __( 'Include', 'aria' ),
-					'exclude'      => __( 'Exclude', 'aria' ),
-					'addCondition' => __( 'Add condition', 'aria' ),
-					'chooseGroup'  => __( 'Choose…', 'aria' ),
-					'all'          => __( 'All', 'aria' ),
-					'searchType'   => __( 'Type 1+ characters…', 'aria' ),
-					'noBuilder'    => __( 'This template type applies automatically, no display conditions needed.', 'aria' ),
-					'proHint'      => __( 'Upgrade to Aria Pro for Exclude rules, per-page / per-category / per-author targeting, and priority.', 'aria' ),
-					'remove'       => __( 'Remove', 'aria' ),
+					'include'      => __( 'Include', 'elphmcp' ),
+					'exclude'      => __( 'Exclude', 'elphmcp' ),
+					'addCondition' => __( 'Add condition', 'elphmcp' ),
+					'chooseGroup'  => __( 'Choose…', 'elphmcp' ),
+					'all'          => __( 'All', 'elphmcp' ),
+					'searchType'   => __( 'Type 1+ characters…', 'elphmcp' ),
+					'noBuilder'    => __( 'This template type applies automatically, no display conditions needed.', 'elphmcp' ),
+					'proHint'      => __( 'Upgrade to ELPHMCP Pro for Exclude rules, per-page / per-category / per-author targeting, and priority.', 'elphmcp' ),
+					'remove'       => __( 'Remove', 'elphmcp' ),
 				),
 			)
 		);
@@ -109,24 +109,24 @@ class Aria_Themer_Metabox {
 		// PHP-template picker: rebuild its option list client-side whenever the type
 		// select changes (server-side it's only correct for the saved type — a new
 		// template starts with no type, so the dropdown must react live).
-		if ( class_exists( 'Aria_Themer_PHP' ) && Aria_Themer_PHP::enabled() ) {
+		if ( class_exists( 'ELPHMCP_Themer_PHP' ) && ELPHMCP_Themer_PHP::enabled() ) {
 			$templates = array();
-			foreach ( Aria_Themer_PHP_Store::list_templates() as $tpl ) {
+			foreach ( ELPHMCP_Themer_PHP_Store::list_templates() as $tpl ) {
 				$templates[] = array( 'id' => (int) $tpl['template_id'], 'title' => (string) $tpl['title'], 'type' => (string) $tpl['type'] );
 			}
 			wp_localize_script(
-				'aria-themer-conditions',
-				'ariaThemerPhp',
+				'elphmcp-themer-conditions',
+				'elphmcpThemerPhp',
 				array(
 					'templates' => $templates,
 					'i18n'      => array(
-						'none'       => __( ', None (use builder content) , ', 'aria' ),
-						'chooseType' => __( 'Choose a template type first to list matching PHP templates.', 'aria' ),
-						'noMatch'    => __( 'No PHP templates match this type yet. Ask your AI agent to create one.', 'aria' ),
+						'none'       => __( ', None (use builder content) , ', 'elphmcp' ),
+						'chooseType' => __( 'Choose a template type first to list matching PHP templates.', 'elphmcp' ),
+						'noMatch'    => __( 'No PHP templates match this type yet. Ask your AI agent to create one.', 'elphmcp' ),
 					),
 				)
 			);
-			wp_add_inline_script( 'aria-themer-conditions', self::php_picker_script() );
+			wp_add_inline_script( 'elphmcp-themer-conditions', self::php_picker_script() );
 		}
 	}
 
@@ -134,11 +134,11 @@ class Aria_Themer_Metabox {
 	private static function php_picker_script(): string {
 		return <<<'JS'
 (function(){
-	var data = window.ariaThemerPhp; if (!data) return;
+	var data = window.elphmcpThemerPhp; if (!data) return;
 	function init(){
-		var typeSel = document.getElementById('aria-themer-type');
-		var phpSel  = document.getElementById('aria-themer-php');
-		var msg     = document.getElementById('aria-themer-php-msg');
+		var typeSel = document.getElementById('elphmcp-themer-type');
+		var phpSel  = document.getElementById('elphmcp-themer-php');
+		var msg     = document.getElementById('elphmcp-themer-php-msg');
 		if (!typeSel || !phpSel) return;
 		var attached = phpSel.getAttribute('data-attached') || '0';
 		function rebuild(){
@@ -170,59 +170,59 @@ JS;
 	 */
 	public function render( $post ): void {
 		wp_nonce_field( self::NONCE, self::NONCE );
-		$type = (string) get_post_meta( $post->ID, '_aria_themer_type', true );
+		$type = (string) get_post_meta( $post->ID, '_elphmcp_themer_type', true );
 		if ( '' === $type ) {
-			// New template: seed from ?aria_themer_type= if present, otherwise leave
+			// New template: seed from ?elphmcp_themer_type= if present, otherwise leave
 			// UNSET so the user must consciously choose. Do NOT default to a real
 			// type ('header') — that silently mistyped templates (e.g. a template
 			// named "Single Page" saved as a header, which then renders in the
 			// header slot instead of the body).
-			$req  = isset( $_GET['aria_themer_type'] ) ? sanitize_key( wp_unslash( $_GET['aria_themer_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$type = in_array( $req, Aria_Themer_CPT::TYPES, true ) ? $req : '';
+			$req  = isset( $_GET['elphmcp_themer_type'] ) ? sanitize_key( wp_unslash( $_GET['elphmcp_themer_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$type = in_array( $req, ELPHMCP_Themer_CPT::TYPES, true ) ? $req : '';
 		}
-		$cond = get_post_meta( $post->ID, '_aria_themer_conditions', true );
+		$cond = get_post_meta( $post->ID, '_elphmcp_themer_conditions', true );
 		$cond = is_array( $cond ) ? $cond : array( 'include' => array(), 'exclude' => array(), 'priority' => 0 );
 
 		$type_labels = array(
-			'header'  => __( 'Header', 'aria' ),
-			'footer'  => __( 'Footer', 'aria' ),
-			'single'  => __( 'Single (post/page)', 'aria' ),
-			'archive' => __( 'Archive', 'aria' ),
-			'search'  => __( 'Search results', 'aria' ),
-			'404'     => __( '404 (not found)', 'aria' ),
+			'header'  => __( 'Header', 'elphmcp' ),
+			'footer'  => __( 'Footer', 'elphmcp' ),
+			'single'  => __( 'Single (post/page)', 'elphmcp' ),
+			'archive' => __( 'Archive', 'elphmcp' ),
+			'search'  => __( 'Search results', 'elphmcp' ),
+			'404'     => __( '404 (not found)', 'elphmcp' ),
 		);
 
-		$php_enabled = class_exists( 'Aria_Themer_PHP' ) && Aria_Themer_PHP::enabled();
+		$php_enabled = class_exists( 'ELPHMCP_Themer_PHP' ) && ELPHMCP_Themer_PHP::enabled();
 
 		// Template type + (optional) PHP-template override, side by side in one row.
-		echo '<div class="aria-themer-field-row" style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin:0 0 4px;">';
+		echo '<div class="elphmcp-themer-field-row" style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin:0 0 4px;">';
 
 		// Template type (left column, or full width when the PHP field is hidden).
-		echo '<div class="aria-themer-field" style="flex:1 1 260px;min-width:240px;">';
-		echo '<p style="margin-top:0;"><label for="aria-themer-type"><strong>' . esc_html__( 'Template type', 'aria' ) . '</strong> <span style="color:#d63638">*</span></label><br>';
-		echo '<select id="aria-themer-type" name="aria_themer_type" class="aria-themer-type-select" required style="width:100%;max-width:340px;">';
-		printf( '<option value="" %s>%s</option>', selected( $type, '', false ), esc_html__( ', Choose a template type , ', 'aria' ) );
-		foreach ( Aria_Themer_CPT::TYPES as $t ) {
+		echo '<div class="elphmcp-themer-field" style="flex:1 1 260px;min-width:240px;">';
+		echo '<p style="margin-top:0;"><label for="elphmcp-themer-type"><strong>' . esc_html__( 'Template type', 'elphmcp' ) . '</strong> <span style="color:#d63638">*</span></label><br>';
+		echo '<select id="elphmcp-themer-type" name="elphmcp_themer_type" class="elphmcp-themer-type-select" required style="width:100%;max-width:340px;">';
+		printf( '<option value="" %s>%s</option>', selected( $type, '', false ), esc_html__( ', Choose a template type , ', 'elphmcp' ) );
+		foreach ( ELPHMCP_Themer_CPT::TYPES as $t ) {
 			printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $t ), selected( $type, $t, false ), esc_html( $type_labels[ $t ] ?? ucfirst( $t ) ) );
 		}
 		echo '</select>';
-		echo '<br><span class="description">' . esc_html__( 'What this template replaces on the front end. A Single template renders in the content area (keeping your theme header/footer); a Header/Footer template replaces the theme\'s header/footer.', 'aria' ) . '</span></p>';
+		echo '<br><span class="description">' . esc_html__( 'What this template replaces on the front end. A Single template renders in the content area (keeping your theme header/footer); a Header/Footer template replaces the theme\'s header/footer.', 'elphmcp' ) . '</span></p>';
 		echo '</div>';
 
 		// Optional PHP-template override (right column). The <select> + message are
 		// always rendered; php_picker_script() (re)builds the options client-side to
 		// match the chosen type — a new template starts with no saved type.
 		if ( $php_enabled ) {
-			$attached  = (int) get_post_meta( $post->ID, '_aria_themer_php_template', true );
+			$attached  = (int) get_post_meta( $post->ID, '_elphmcp_themer_php_template', true );
 			$has_type  = ( '' !== $type );
-			echo '<div class="aria-themer-field" style="flex:1 1 260px;min-width:240px;">';
-			echo '<p style="margin-top:0;"><label for="aria-themer-php"><strong>' . esc_html__( 'Render with PHP template', 'aria' ) . '</strong></label><br>';
+			echo '<div class="elphmcp-themer-field" style="flex:1 1 260px;min-width:240px;">';
+			echo '<p style="margin-top:0;"><label for="elphmcp-themer-php"><strong>' . esc_html__( 'Render with PHP template', 'elphmcp' ) . '</strong></label><br>';
 			printf(
-				'<select id="aria-themer-php" name="aria_themer_php_template" data-attached="%d" style="width:100%%;max-width:340px;%s">',
+				'<select id="elphmcp-themer-php" name="elphmcp_themer_php_template" data-attached="%d" style="width:100%%;max-width:340px;%s">',
 				$attached,
 				$has_type ? '' : 'display:none;'
 			);
-			printf( '<option value="0">%s</option>', esc_html__( ', None (use builder content) , ', 'aria' ) );
+			printf( '<option value="0">%s</option>', esc_html__( ', None (use builder content) , ', 'elphmcp' ) );
 			if ( $has_type ) {
 				foreach ( self::eligible_templates( $type ) as $tpl ) {
 					printf(
@@ -235,22 +235,22 @@ JS;
 			}
 			echo '</select>';
 			printf(
-				'<span id="aria-themer-php-msg" class="description"%s>%s</span>',
+				'<span id="elphmcp-themer-php-msg" class="description"%s>%s</span>',
 				$has_type ? ' style="display:none;"' : '',
-				$has_type ? '' : esc_html__( 'Choose a template type first to list matching PHP templates.', 'aria' )
+				$has_type ? '' : esc_html__( 'Choose a template type first to list matching PHP templates.', 'elphmcp' )
 			);
-			echo '<br><span class="description">' . esc_html__( 'If selected, this PHP template renders this region instead of the builder content.', 'aria' ) . '</span></p>';
+			echo '<br><span class="description">' . esc_html__( 'If selected, this PHP template renders this region instead of the builder content.', 'elphmcp' ) . '</span></p>';
 			echo '</div>';
 		}
 
-		echo '</div>'; // .aria-themer-field-row
+		echo '</div>'; // .elphmcp-themer-field-row
 
 		// Conflict notice: another template of the same type already targets an
 		// overlapping condition. Only one can render a given slot, so warn the admin.
 		$conflicts = self::find_conflicts( (int) $post->ID, $type, $cond );
 		if ( ! empty( $conflicts ) ) {
-			echo '<div class="notice notice-warning inline aria-themer-conflict" style="margin:4px 0 14px;padding:8px 12px;">';
-			echo '<p style="margin:.35em 0;"><strong>' . esc_html__( 'Conflict', 'aria' ) . '</strong>: ';
+			echo '<div class="notice notice-warning inline elphmcp-themer-conflict" style="margin:4px 0 14px;padding:8px 12px;">';
+			echo '<p style="margin:.35em 0;"><strong>' . esc_html__( 'Conflict', 'elphmcp' ) . '</strong>: ';
 			echo esc_html(
 				sprintf(
 					/* translators: 1: count, 2: template type label */
@@ -258,7 +258,7 @@ JS;
 						'%1$d other %2$s template targets an overlapping condition. Only one template can render a given page, the resolver picks the most specific rule, then the highest priority, then the newest.',
 						'%1$d other %2$s templates target overlapping conditions. Only one template can render a given page, the resolver picks the most specific rule, then the highest priority, then the newest.',
 						count( $conflicts ),
-						'aria'
+						'elphmcp'
 					),
 					count( $conflicts ),
 					strtolower( (string) ( $type_labels[ $type ] ?? $type ) )
@@ -269,23 +269,23 @@ JS;
 				printf(
 					'<li><a href="%1$s">%2$s</a> <span class="description">(%3$s)</span></li>',
 					esc_url( $c['edit'] ),
-					esc_html( '' !== $c['title'] ? $c['title'] : __( '(untitled)', 'aria' ) ),
+					esc_html( '' !== $c['title'] ? $c['title'] : __( '(untitled)', 'elphmcp' ) ),
 					/* translators: shared condition selectors */
-					esc_html( sprintf( __( 'shares: %s', 'aria' ), implode( ', ', $c['shared'] ) ) )
+					esc_html( sprintf( __( 'shares: %s', 'elphmcp' ), implode( ', ', $c['shared'] ) ) )
 				);
 			}
 			echo '</ul></div>';
 		}
 
 		// Mount point for the JS cascading builder + the serialized value it writes.
-		echo '<div id="aria-themer-conditions-app" class="aria-themer-conditions"></div>';
+		echo '<div id="elphmcp-themer-conditions-app" class="elphmcp-themer-conditions"></div>';
 		printf(
-			'<input type="hidden" id="aria-themer-conditions-json" name="aria_themer_conditions_json" value="%s">',
+			'<input type="hidden" id="elphmcp-themer-conditions-json" name="elphmcp_themer_conditions_json" value="%s">',
 			esc_attr( (string) wp_json_encode( $cond ) )
 		);
 
 		if ( ! $this->is_pro() ) {
-			echo '<p class="description aria-themer-pro-hint">' . esc_html__( 'Free templates support Include rules with broad targeting. Upgrade to Aria Pro for Exclude rules, per-page / per-category / per-author targeting, priority, and unlimited templates per type.', 'aria' ) . '</p>';
+			echo '<p class="description elphmcp-themer-pro-hint">' . esc_html__( 'Free templates support Include rules with broad targeting. Upgrade to ELPHMCP Pro for Exclude rules, per-page / per-category / per-author targeting, priority, and unlimited templates per type.', 'elphmcp' ) . '</p>';
 		}
 	}
 
@@ -306,34 +306,34 @@ JS;
 			return;
 		}
 
-		if ( isset( $_POST['aria_themer_type'] ) ) {
-			$type = sanitize_text_field( wp_unslash( $_POST['aria_themer_type'] ) );
-			if ( in_array( $type, Aria_Themer_CPT::TYPES, true ) ) {
-				update_post_meta( $post_id, '_aria_themer_type', $type );
+		if ( isset( $_POST['elphmcp_themer_type'] ) ) {
+			$type = sanitize_text_field( wp_unslash( $_POST['elphmcp_themer_type'] ) );
+			if ( in_array( $type, ELPHMCP_Themer_CPT::TYPES, true ) ) {
+				update_post_meta( $post_id, '_elphmcp_themer_type', $type );
 			}
 		}
 
 		// PHP-template attachment (feature-gated; type-enforced server-side).
-		if ( class_exists( 'Aria_Themer_PHP' ) && Aria_Themer_PHP::enabled() && isset( $_POST['aria_themer_php_template'] ) ) {
-			$prev   = (int) get_post_meta( $post_id, '_aria_themer_php_template', true );
-			$chosen = absint( wp_unslash( $_POST['aria_themer_php_template'] ) );
-			$ptype  = (string) get_post_meta( $post_id, '_aria_themer_type', true );
+		if ( class_exists( 'ELPHMCP_Themer_PHP' ) && ELPHMCP_Themer_PHP::enabled() && isset( $_POST['elphmcp_themer_php_template'] ) ) {
+			$prev   = (int) get_post_meta( $post_id, '_elphmcp_themer_php_template', true );
+			$chosen = absint( wp_unslash( $_POST['elphmcp_themer_php_template'] ) );
+			$ptype  = (string) get_post_meta( $post_id, '_elphmcp_themer_type', true );
 			if ( $chosen > 0 ) {
 				$ok = self::validate_attachment( $chosen, $ptype );
 				if ( is_wp_error( $ok ) ) {
-					set_transient( 'aria_themer_php_notice_' . get_current_user_id(), $ok->get_error_message(), 60 );
+					set_transient( 'elphmcp_themer_php_notice_' . get_current_user_id(), $ok->get_error_message(), 60 );
 					$chosen = $prev; // keep the previous state on rejection
 				}
 			}
 			self::apply_attachment( $post_id, $chosen, $prev );
 		}
 
-		if ( ! isset( $_POST['aria_themer_conditions_json'] ) ) {
+		if ( ! isset( $_POST['elphmcp_themer_conditions_json'] ) ) {
 			return;
 		}
-		$raw     = sanitize_textarea_field( wp_unslash( $_POST['aria_themer_conditions_json'] ) );
+		$raw     = sanitize_textarea_field( wp_unslash( $_POST['elphmcp_themer_conditions_json'] ) );
 		$decoded = json_decode( $raw, true );
-		update_post_meta( $post_id, '_aria_themer_conditions', $this->sanitize_conditions( is_array( $decoded ) ? $decoded : array() ) );
+		update_post_meta( $post_id, '_elphmcp_themer_conditions', $this->sanitize_conditions( is_array( $decoded ) ? $decoded : array() ) );
 	}
 
 	/**
@@ -410,20 +410,20 @@ JS;
 		}
 		$q = new WP_Query(
 			array(
-				'post_type'      => Aria_Themer_CPT::POST_TYPE,
+				'post_type'      => ELPHMCP_Themer_CPT::POST_TYPE,
 				'post_status'    => array( 'publish', 'draft' ),
 				'posts_per_page' => 100,
 				'no_found_rows'  => true,
 				'fields'         => 'ids',
 				'post__not_in'   => array( $current_id ),
-				'meta_key'       => '_aria_themer_type',
+				'meta_key'       => '_elphmcp_themer_type',
 				'meta_value'     => $type,
 			)
 		);
 		$out = array();
 		foreach ( (array) $q->posts as $oid ) {
 			$oid    = (int) $oid;
-			$ocond  = get_post_meta( $oid, '_aria_themer_conditions', true );
+			$ocond  = get_post_meta( $oid, '_elphmcp_themer_conditions', true );
 			$ocond  = is_array( $ocond ) ? $ocond : array();
 			$shared = array_values( array_intersect( $mine, self::include_objects( $ocond ) ) );
 			if ( ! empty( $shared ) ) {
@@ -449,11 +449,11 @@ JS;
 	 * @return array<int,array>
 	 */
 	public static function eligible_templates( string $themer_type ): array {
-		if ( ! class_exists( 'Aria_Themer_PHP_Store' ) ) {
+		if ( ! class_exists( 'ELPHMCP_Themer_PHP_Store' ) ) {
 			return array();
 		}
 		$out = array();
-		foreach ( Aria_Themer_PHP_Store::list_templates() as $tpl ) {
+		foreach ( ELPHMCP_Themer_PHP_Store::list_templates() as $tpl ) {
 			if ( $tpl['type'] === $themer_type || 'any' === $tpl['type'] ) {
 				$out[] = $tpl;
 			}
@@ -469,12 +469,12 @@ JS;
 	 * @return true|WP_Error
 	 */
 	public static function validate_attachment( int $php_id, string $themer_type ) {
-		$summary = Aria_Themer_PHP_Store::summary( $php_id );
+		$summary = ELPHMCP_Themer_PHP_Store::summary( $php_id );
 		if ( is_wp_error( $summary ) ) {
 			return $summary;
 		}
 		if ( $summary['type'] !== $themer_type && 'any' !== $summary['type'] ) {
-			return new WP_Error( 'type_mismatch', __( 'That PHP template is for a different template type.', 'aria' ) );
+			return new WP_Error( 'type_mismatch', __( 'That PHP template is for a different template type.', 'elphmcp' ) );
 		}
 		return true;
 	}
@@ -488,16 +488,16 @@ JS;
 	 */
 	public static function apply_attachment( int $themer_id, int $new_php_id, int $prev_php_id ): void {
 		if ( $new_php_id > 0 ) {
-			update_post_meta( $themer_id, '_aria_themer_php_template', $new_php_id );
+			update_post_meta( $themer_id, '_elphmcp_themer_php_template', $new_php_id );
 		} else {
-			delete_post_meta( $themer_id, '_aria_themer_php_template' );
+			delete_post_meta( $themer_id, '_elphmcp_themer_php_template' );
 		}
 		// Reconcile after the meta write so reference_count() reflects the new state.
 		if ( $prev_php_id > 0 && $prev_php_id !== $new_php_id ) {
-			Aria_Themer_PHP_Store::sync_reference( $prev_php_id );
+			ELPHMCP_Themer_PHP_Store::sync_reference( $prev_php_id );
 		}
 		if ( $new_php_id > 0 ) {
-			Aria_Themer_PHP_Store::sync_reference( $new_php_id );
+			ELPHMCP_Themer_PHP_Store::sync_reference( $new_php_id );
 		}
 	}
 }

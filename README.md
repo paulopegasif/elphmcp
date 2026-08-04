@@ -1,6 +1,6 @@
 <h1 align="center">
-  <img src="assets/img/logo.svg" width="72" alt="Aria logo"><br>
-  Aria
+  <img src="assets/img/logo.svg" width="72" alt="ELPHMCP logo"><br>
+  ELPHMCP
 </h1>
 
 <div align="center">
@@ -13,7 +13,7 @@
 
 </div>
 
-Aria turns your WordPress site into something an AI agent can actually operate —
+ELPHMCP turns your WordPress site into something an AI agent can actually operate —
 and, uniquely, **verify**. Claude, Cursor, or any MCP client can build Elementor
 and Gutenberg pages, write content, manage plugins and users, audit performance
 and security, then *render the result and look at it*.
@@ -21,14 +21,14 @@ and security, then *render the result and look at it*.
 Built on the [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter)
 and the WordPress Abilities API, both bundled.
 
-> **Aria is a fork of [EMCP Tools](https://github.com/msrbuilds/elementor-mcp)**
+> **ELPHMCP is a fork of [EMCP Tools](https://github.com/msrbuilds/elementor-mcp)**
 > by Mian Shahzad Raza (GPL-2.0-or-later), which deserves the credit for the
-> foundation. See [NOTICE](NOTICE) for full attribution and how Aria diverges.
+> foundation. See [NOTICE](NOTICE) for full attribution and how ELPHMCP diverges.
 > If you want a commercially supported product, buy their Pro tier.
 
-## What makes Aria different
+## What makes ELPHMCP different
 
-| | EMCP Tools | Aria |
+| | EMCP Tools | ELPHMCP |
 |---|---|---|
 | License model | Open-core (free + proprietary Pro) | **Fully GPL, no paid tier** |
 | SEO / a11y / form / builder tools | Pro only | **Included** |
@@ -69,11 +69,11 @@ Requires WordPress 6.9+ and PHP 8.1+. Elementor 3.20+ is optional (4.0+ for
 atomic elements). The MCP Adapter and Abilities API need no separate install.
 
 ```bash
-git clone https://github.com/paulosilva/aria.git wp-content/plugins/aria
-cd wp-content/plugins/aria && composer install --no-dev
+git clone https://github.com/paulosilva/elphmcp.git wp-content/plugins/elphmcp
+cd wp-content/plugins/elphmcp && composer install --no-dev
 ```
 
-Then activate from **Plugins**, and open the **Aria** menu.
+Then activate from **Plugins**, and open the **ELPHMCP** menu.
 
 ## Safe by default
 
@@ -89,7 +89,7 @@ an audit log.
 ## Multi-site proxy
 
 `bin/mcp-proxy.mjs` is a stdio MCP proxy that can front several WordPress sites
-and switch between them with the `aria_use_site` tool. See [bin/README.md](bin/README.md).
+and switch between them with the `elphmcp_use_site` tool. See [bin/README.md](bin/README.md).
 
 ## Contributing
 

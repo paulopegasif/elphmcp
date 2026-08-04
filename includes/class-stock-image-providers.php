@@ -9,7 +9,7 @@
  * Each client exposes: `const OPTION`, static `has_key()` / `access_key()`, and
  * instance `search_images( array )` / `trigger_download( string )`.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Stock_Image_Providers {
+class ELPHMCP_Stock_Image_Providers {
 
 	/**
 	 * Provider id => { label, class }. Order is the fallback priority when no
@@ -33,9 +33,9 @@ class Aria_Stock_Image_Providers {
 	 */
 	public static function map(): array {
 		return array(
-			'unsplash' => array( 'label' => 'Unsplash', 'class' => 'Aria_Unsplash_Client' ),
-			'pexels'   => array( 'label' => 'Pexels', 'class' => 'Aria_Pexels_Client' ),
-			'pixabay'  => array( 'label' => 'Pixabay', 'class' => 'Aria_Pixabay_Client' ),
+			'unsplash' => array( 'label' => 'Unsplash', 'class' => 'ELPHMCP_Unsplash_Client' ),
+			'pexels'   => array( 'label' => 'Pexels', 'class' => 'ELPHMCP_Pexels_Client' ),
+			'pixabay'  => array( 'label' => 'Pixabay', 'class' => 'ELPHMCP_Pixabay_Client' ),
 		);
 	}
 
@@ -109,7 +109,7 @@ class Aria_Stock_Image_Providers {
 					'unknown_provider',
 					sprintf(
 						/* translators: %s: provider id */
-						__( 'Unknown stock-image provider "%s". Use one of: unsplash, pexels, pixabay.', 'aria' ),
+						__( 'Unknown stock-image provider "%s". Use one of: unsplash, pexels, pixabay.', 'elphmcp' ),
 						$requested
 					)
 				);
@@ -119,7 +119,7 @@ class Aria_Stock_Image_Providers {
 					'no_api_key',
 					sprintf(
 						/* translators: %s: provider label */
-						__( 'No %s API key is configured. Add one on Aria → Connection, or use a provider you have connected.', 'aria' ),
+						__( 'No %s API key is configured. Add one on ELPHMCP → Connection, or use a provider you have connected.', 'elphmcp' ),
 						self::label( $requested )
 					)
 				);
@@ -131,7 +131,7 @@ class Aria_Stock_Image_Providers {
 		if ( empty( $available ) ) {
 			return new \WP_Error(
 				'no_api_key',
-				__( 'No stock-image provider is configured. Add a free Unsplash, Pexels, or Pixabay API key on Aria → Connection.', 'aria' )
+				__( 'No stock-image provider is configured. Add a free Unsplash, Pexels, or Pixabay API key on ELPHMCP → Connection.', 'elphmcp' )
 			);
 		}
 		$id = $available[0];

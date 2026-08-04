@@ -2,7 +2,7 @@
 /**
  * Content search MCP abilities: search-content + reindex-search.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Search_Abilities {
+class ELPHMCP_Search_Abilities {
 
 	/**
 	 * Ability names.
@@ -23,7 +23,7 @@ class Aria_Search_Abilities {
 	 * @return string[]
 	 */
 	public function get_ability_names(): array {
-		return array( 'aria/search-content', 'aria/reindex-search' );
+		return array( 'elphmcp/search-content', 'elphmcp/reindex-search' );
 	}
 
 	/**
@@ -39,36 +39,36 @@ class Aria_Search_Abilities {
 	 * Register the abilities.
 	 */
 	public function register(): void {
-		aria_register_ability(
-			'aria/search-content',
+		elphmcp_register_ability(
+			'elphmcp/search-content',
 			array(
-				'label'               => __( 'Search Content', 'aria' ),
-				'description'         => __( 'Searches an indexed corpus of the site\'s own pages, saved templates, widgets, and global styles by natural-language query, returning the best matches ranked by relevance, so you can REUSE an existing page/template/widget instead of building from scratch. Returns object_type + object_id + title + score + snippet; then read/clone the winner with the relevant tool (get-page-structure, apply-template, add-*-widget, etc.). Filter by types. Call reindex-search first if results look stale. Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Search Content', 'elphmcp' ),
+				'description'         => __( 'Searches an indexed corpus of the site\'s own pages, saved templates, widgets, and global styles by natural-language query, returning the best matches ranked by relevance, so you can REUSE an existing page/template/widget instead of building from scratch. Returns object_type + object_id + title + score + snippet; then read/clone the winner with the relevant tool (get-page-structure, apply-template, add-*-widget, etc.). Filter by types. Call reindex-search first if results look stale. Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_search' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'query' => array( 'type' => 'string', 'description' => __( 'Natural-language query, e.g. "pricing table" or "team testimonials".', 'aria' ) ),
+						'query' => array( 'type' => 'string', 'description' => __( 'Natural-language query, e.g. "pricing table" or "team testimonials".', 'elphmcp' ) ),
 						'types' => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string', 'enum' => array( 'page', 'template', 'widget', 'global_color', 'global_font', 'global_class' ) ),
-							'description' => __( 'Restrict to these object types. Default: all.', 'aria' ),
+							'description' => __( 'Restrict to these object types. Default: all.', 'elphmcp' ),
 						),
-						'limit' => array( 'type' => 'integer', 'description' => __( 'Max results (default 20).', 'aria' ) ),
+						'limit' => array( 'type' => 'integer', 'description' => __( 'Max results (default 20).', 'elphmcp' ) ),
 					),
 					'required'   => array( 'query' ),
 				),
 			)
 		);
 
-		aria_register_ability(
-			'aria/reindex-search',
+		elphmcp_register_ability(
+			'elphmcp/reindex-search',
 			array(
-				'label'               => __( 'Reindex Search', 'aria' ),
-				'description'         => __( 'Rebuilds the content-search index from the current site (pages, templates, widgets, global styles). The index also updates incrementally when a page/template is saved, so this is only needed for a full refresh or a first-time build. Returns the number of items indexed per group. Optionally restrict to certain types.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Reindex Search', 'elphmcp' ),
+				'description'         => __( 'Rebuilds the content-search index from the current site (pages, templates, widgets, global styles). The index also updates incrementally when a page/template is saved, so this is only needed for a full refresh or a first-time build. Returns the number of items indexed per group. Optionally restrict to certain types.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_reindex' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -77,7 +77,7 @@ class Aria_Search_Abilities {
 						'types' => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string', 'enum' => array( 'page', 'template', 'widget', 'global_color', 'global_font', 'global_class' ) ),
-							'description' => __( 'Restrict the rebuild to these types. Default: all.', 'aria' ),
+							'description' => __( 'Restrict the rebuild to these types. Default: all.', 'elphmcp' ),
 						),
 					),
 				),
@@ -94,12 +94,12 @@ class Aria_Search_Abilities {
 	public function execute_search( $input ) {
 		$query = isset( $input['query'] ) ? trim( (string) $input['query'] ) : '';
 		if ( '' === $query ) {
-			return new WP_Error( 'query_required', __( 'A query is required.', 'aria' ) );
+			return new WP_Error( 'query_required', __( 'A query is required.', 'elphmcp' ) );
 		}
-		Aria_Search_Index::maybe_install();
+		ELPHMCP_Search_Index::maybe_install();
 		$types   = ( isset( $input['types'] ) && is_array( $input['types'] ) ) ? array_map( 'strval', $input['types'] ) : array();
 		$limit   = isset( $input['limit'] ) ? max( 1, (int) $input['limit'] ) : 20;
-		$results = Aria_Search_Index::search( $query, $types, $limit );
+		$results = ELPHMCP_Search_Index::search( $query, $types, $limit );
 		return array(
 			'query'   => $query,
 			'results' => $results,
@@ -114,9 +114,9 @@ class Aria_Search_Abilities {
 	 * @return array
 	 */
 	public function execute_reindex( $input ) {
-		Aria_Search_Index::maybe_install();
+		ELPHMCP_Search_Index::maybe_install();
 		$types   = ( isset( $input['types'] ) && is_array( $input['types'] ) ) ? array_map( 'strval', $input['types'] ) : array();
-		$indexed = Aria_Search_Index::rebuild( $types );
+		$indexed = ELPHMCP_Search_Index::rebuild( $types );
 		return array(
 			'indexed' => $indexed,
 			'total'   => array_sum( $indexed ),

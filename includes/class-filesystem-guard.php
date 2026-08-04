@@ -6,7 +6,7 @@
  * This is the security boundary for the filesystem tools. resolve_path() is the
  * one chokepoint that makes "inside the WordPress install only" true.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.0.0
  */
 
@@ -17,13 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.0.0
  */
-class Aria_Filesystem_Guard {
+class ELPHMCP_Filesystem_Guard {
 
 	const MAX_READ_BYTES  = 5242880; // 5 MB
 	const MAX_WRITE_BYTES = 5242880; // 5 MB
-	const AUDIT_OPTION    = 'aria_fs_audit_log';
+	const AUDIT_OPTION    = 'elphmcp_fs_audit_log';
 	const AUDIT_MAX       = 200;
-	const BACKUP_DIR      = 'aria-fs-backups';
+	const BACKUP_DIR      = 'elphmcp-fs-backups';
 
 	/**
 	 * Confine a path to $root (defaults to ABSPATH). Returns the canonical
@@ -37,7 +37,7 @@ class Aria_Filesystem_Guard {
 		$root = ( null === $root ) ? ABSPATH : $root;
 
 		if ( '' === $path || false !== strpos( $path, "\0" ) ) {
-			return new \WP_Error( 'invalid_path', __( 'Invalid file path.', 'aria' ) );
+			return new \WP_Error( 'invalid_path', __( 'Invalid file path.', 'elphmcp' ) );
 		}
 
 		$is_abs = ( '/' === $path[0] ) || ( '\\' === $path[0] ) || 1 === preg_match( '#^[A-Za-z]:[\\\\/]#', $path );
@@ -47,20 +47,20 @@ class Aria_Filesystem_Guard {
 		if ( false === $real ) {
 			$parent = realpath( dirname( $candidate ) );
 			if ( false === $parent ) {
-				return new \WP_Error( 'parent_missing', __( 'The target directory does not exist.', 'aria' ) );
+				return new \WP_Error( 'parent_missing', __( 'The target directory does not exist.', 'elphmcp' ) );
 			}
 			$real = $parent . DIRECTORY_SEPARATOR . basename( $candidate );
 		}
 
 		$root_real = realpath( $root );
 		if ( false === $root_real ) {
-			return new \WP_Error( 'bad_root', __( 'Filesystem root is unavailable.', 'aria' ) );
+			return new \WP_Error( 'bad_root', __( 'Filesystem root is unavailable.', 'elphmcp' ) );
 		}
 
 		$real_n = rtrim( $real, '/\\' );
 		$root_n = rtrim( $root_real, '/\\' );
 		if ( $real_n !== $root_n && 0 !== strpos( $real_n, $root_n . DIRECTORY_SEPARATOR ) ) {
-			return new \WP_Error( 'outside_root', __( 'Path is outside the WordPress installation.', 'aria' ) );
+			return new \WP_Error( 'outside_root', __( 'Path is outside the WordPress installation.', 'elphmcp' ) );
 		}
 		return $real;
 	}
@@ -75,7 +75,7 @@ class Aria_Filesystem_Guard {
 		$base      = strtolower( basename( $abs ) );
 		$protected = array( 'wp-config.php', '.htaccess' );
 		/** Filter the write/delete-protected basenames. */
-		$protected = (array) apply_filters( 'aria_fs_protected_paths', $protected, $abs );
+		$protected = (array) apply_filters( 'elphmcp_fs_protected_paths', $protected, $abs );
 		return in_array( $base, array_map( 'strtolower', $protected ), true );
 	}
 
@@ -117,10 +117,10 @@ class Aria_Filesystem_Guard {
 	 */
 	public static function check_writes( bool $can_edit_files, bool $disallow_file_edit ) {
 		if ( $disallow_file_edit ) {
-			return new \WP_Error( 'file_edit_disabled', __( 'File editing is disabled on this site (DISALLOW_FILE_EDIT).', 'aria' ) );
+			return new \WP_Error( 'file_edit_disabled', __( 'File editing is disabled on this site (DISALLOW_FILE_EDIT).', 'elphmcp' ) );
 		}
 		if ( ! $can_edit_files ) {
-			return new \WP_Error( 'file_edit_disabled', __( 'You do not have permission to edit files.', 'aria' ) );
+			return new \WP_Error( 'file_edit_disabled', __( 'You do not have permission to edit files.', 'elphmcp' ) );
 		}
 		return true;
 	}
@@ -153,7 +153,7 @@ class Aria_Filesystem_Guard {
 	}
 
 	/**
-	 * Copy a file to a timestamped backup under uploads/aria-fs-backups/.
+	 * Copy a file to a timestamped backup under uploads/elphmcp-fs-backups/.
 	 * Returns the backup absolute path, '' if the source doesn't exist yet
 	 * (a create, not an overwrite), or WP_Error on failure.
 	 *
@@ -166,11 +166,11 @@ class Aria_Filesystem_Guard {
 		}
 		$uploads = wp_upload_dir();
 		if ( ! empty( $uploads['error'] ) ) {
-			return new \WP_Error( 'no_uploads', __( 'Uploads directory is unavailable for backups.', 'aria' ) );
+			return new \WP_Error( 'no_uploads', __( 'Uploads directory is unavailable for backups.', 'elphmcp' ) );
 		}
 		$dir = trailingslashit( $uploads['basedir'] ) . self::BACKUP_DIR;
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return new \WP_Error( 'backup_dir', __( 'Could not create the backup directory.', 'aria' ) );
+			return new \WP_Error( 'backup_dir', __( 'Could not create the backup directory.', 'elphmcp' ) );
 		}
 		// Block direct web access to backups.
 		if ( ! is_file( $dir . '/.htaccess' ) ) {
@@ -180,7 +180,7 @@ class Aria_Filesystem_Guard {
 		$name = self::backup_name( self::to_relative( $abs ), gmdate( 'Ymd-His' ) );
 		$dest = $dir . '/' . $name;
 		if ( ! copy( $abs, $dest ) ) {
-			return new \WP_Error( 'backup_failed', __( 'Could not back up the file before writing.', 'aria' ) );
+			return new \WP_Error( 'backup_failed', __( 'Could not back up the file before writing.', 'elphmcp' ) );
 		}
 		return $dest;
 	}

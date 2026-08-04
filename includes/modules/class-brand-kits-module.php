@@ -7,7 +7,7 @@
  * no-op — the admin class reads the module's active state to show/hide the tab.
  * Free tier; on by default.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -20,18 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.1.0
  */
-class Aria_Brand_Kits_Module extends Aria_Module {
+class ELPHMCP_Brand_Kits_Module extends ELPHMCP_Module {
 
 	public function id(): string {
 		return 'brand-kits';
 	}
 
 	public function title(): string {
-		return __( 'Brand Kits', 'aria' );
+		return __( 'Brand Kits', 'elphmcp' );
 	}
 
 	public function description(): string {
-		return __( 'One-click color + typography kits for your site, bundled free kits plus the premium library.', 'aria' );
+		return __( 'One-click color + typography kits for your site, bundled free kits plus the premium library.', 'elphmcp' );
 	}
 
 	public function tier(): string {
@@ -44,7 +44,7 @@ class Aria_Brand_Kits_Module extends Aria_Module {
 
 	/** The dedicated Brand Kits admin tab is the config surface. */
 	public function settings_url(): string {
-		return admin_url( 'admin.php?page=' . Aria_Admin::PAGE_SLUG . '-brand-kits' );
+		return admin_url( 'admin.php?page=' . ELPHMCP_Admin::PAGE_SLUG . '-brand-kits' );
 	}
 
 	/** No overlay settings; the feature lives on its admin tab. */

@@ -7,7 +7,7 @@
  * via the right mechanism (re-save prior Elementor data, restore/delete a file
  * backup, or inverse a $wpdb write from a before-image).
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Change_Log {
+class ELPHMCP_Change_Log {
 
-	const OPTION    = 'aria_changelog';
+	const OPTION    = 'elphmcp_changelog';
 	const MAX_COUNT = 200;
 	const MAX_BYTES = 1048576; // ~1 MB.
 
@@ -177,14 +177,14 @@ class Aria_Change_Log {
 	public static function rollback( string $id ) {
 		$entry = self::get( $id );
 		if ( null === $entry ) {
-			return new WP_Error( 'not_found', __( 'Change not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Change not found.', 'elphmcp' ) );
 		}
 		if ( ! empty( $entry['rolled_back'] ) ) {
-			return new WP_Error( 'already_rolled_back', __( 'This change has already been rolled back.', 'aria' ) );
+			return new WP_Error( 'already_rolled_back', __( 'This change has already been rolled back.', 'elphmcp' ) );
 		}
 		$rb = ( isset( $entry['rollback'] ) && is_array( $entry['rollback'] ) ) ? $entry['rollback'] : null;
 		if ( null === $rb ) {
-			return new WP_Error( 'not_reversible', __( 'This change is not reversible.', 'aria' ) );
+			return new WP_Error( 'not_reversible', __( 'This change is not reversible.', 'elphmcp' ) );
 		}
 
 		self::$suppress = true;
@@ -232,7 +232,7 @@ class Aria_Change_Log {
 			case 'meta-before-image':
 				return self::rollback_meta( $rb );
 			default:
-				return new WP_Error( 'unknown_rollback', __( 'Unknown rollback type.', 'aria' ) );
+				return new WP_Error( 'unknown_rollback', __( 'Unknown rollback type.', 'elphmcp' ) );
 		}
 	}
 
@@ -245,10 +245,10 @@ class Aria_Change_Log {
 	private static function rollback_elementor( array $rb ) {
 		$post_id = (int) ( $rb['post_id'] ?? 0 );
 		$before  = ( isset( $rb['before'] ) && is_array( $rb['before'] ) ) ? $rb['before'] : array();
-		if ( $post_id <= 0 || ! class_exists( 'Aria_Data' ) ) {
-			return new WP_Error( 'rollback_failed', __( 'Cannot restore this page.', 'aria' ) );
+		if ( $post_id <= 0 || ! class_exists( 'ELPHMCP_Data' ) ) {
+			return new WP_Error( 'rollback_failed', __( 'Cannot restore this page.', 'elphmcp' ) );
 		}
-		$data = new Aria_Data();
+		$data = new ELPHMCP_Data();
 		$res  = $data->save_page_data( $post_id, $before );
 		return is_wp_error( $res ) ? $res : true;
 	}
@@ -263,13 +263,13 @@ class Aria_Change_Log {
 		$target = (string) ( $rb['target_path'] ?? '' );
 		$backup = (string) ( $rb['backup_path'] ?? '' );
 		if ( '' === $target || '' === $backup || ! is_file( $backup ) ) {
-			return new WP_Error( 'rollback_failed', __( 'Backup is unavailable.', 'aria' ) );
+			return new WP_Error( 'rollback_failed', __( 'Backup is unavailable.', 'elphmcp' ) );
 		}
 		$safe = self::guard_target( $target );
 		if ( is_wp_error( $safe ) ) {
 			return $safe;
 		}
-		return copy( $backup, $safe ) ? true : new WP_Error( 'rollback_failed', __( 'Could not restore the file.', 'aria' ) );
+		return copy( $backup, $safe ) ? true : new WP_Error( 'rollback_failed', __( 'Could not restore the file.', 'elphmcp' ) );
 	}
 
 	/**
@@ -287,7 +287,7 @@ class Aria_Change_Log {
 		if ( is_wp_error( $safe ) ) {
 			return $safe;
 		}
-		return @unlink( $safe ) ? true : new WP_Error( 'rollback_failed', __( 'Could not delete the created file.', 'aria' ) );
+		return @unlink( $safe ) ? true : new WP_Error( 'rollback_failed', __( 'Could not delete the created file.', 'elphmcp' ) );
 	}
 
 	/**
@@ -301,7 +301,7 @@ class Aria_Change_Log {
 		$table = (string) ( $rb['table'] ?? '' );
 		$op    = (string) ( $rb['op'] ?? '' );
 		if ( '' === $table ) {
-			return new WP_Error( 'rollback_failed', __( 'Missing table.', 'aria' ) );
+			return new WP_Error( 'rollback_failed', __( 'Missing table.', 'elphmcp' ) );
 		}
 		$keys = (array) ( $rb['key_cols'] ?? array() );
 		switch ( $op ) {
@@ -325,7 +325,7 @@ class Aria_Change_Log {
 				$wpdb->delete( $table, (array) ( $rb['inserted_key'] ?? array() ) );
 				return true;
 			default:
-				return new WP_Error( 'rollback_failed', __( 'Unknown DB operation.', 'aria' ) );
+				return new WP_Error( 'rollback_failed', __( 'Unknown DB operation.', 'elphmcp' ) );
 		}
 	}
 
@@ -343,7 +343,7 @@ class Aria_Change_Log {
 		$id     = (int) ( $rb['id'] ?? 0 );
 		$before = ( isset( $rb['before'] ) && is_array( $rb['before'] ) ) ? $rb['before'] : array();
 		if ( $id <= 0 ) {
-			return new WP_Error( 'rollback_failed', __( 'Missing object id.', 'aria' ) );
+			return new WP_Error( 'rollback_failed', __( 'Missing object id.', 'elphmcp' ) );
 		}
 		foreach ( $before as $key => $value ) {
 			$key   = (string) $key;
@@ -364,8 +364,8 @@ class Aria_Change_Log {
 	 * @return string|WP_Error Canonical path or error.
 	 */
 	private static function guard_target( string $target ) {
-		if ( class_exists( 'Aria_Filesystem_Guard' ) ) {
-			return Aria_Filesystem_Guard::resolve_path( $target );
+		if ( class_exists( 'ELPHMCP_Filesystem_Guard' ) ) {
+			return ELPHMCP_Filesystem_Guard::resolve_path( $target );
 		}
 		return $target;
 	}

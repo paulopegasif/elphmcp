@@ -2,7 +2,7 @@
 /**
  * Compact tool mode — the meta-tool dispatcher.
  *
- * When dispatcher mode is on (Aria_Plugin::is_dispatcher_mode()), the MCP
+ * When dispatcher mode is on (ELPHMCP_Plugin::is_dispatcher_mode()), the MCP
  * server surfaces only these three tools instead of every individual ability:
  *   - list-tools       : compact catalog of the enabled tools
  *   - get-tool-schema  : full input schema for named tools
@@ -10,7 +10,7 @@
  * They route to the existing abilities via wp_get_ability(); call-tool never
  * bypasses a target's permission_callback.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.2.0
  */
 
@@ -18,12 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Aria_Dispatcher_Abilities {
+class ELPHMCP_Dispatcher_Abilities {
 
 	const NAMES = array(
-		'aria/list-tools',
-		'aria/get-tool-schema',
-		'aria/call-tool',
+		'elphmcp/list-tools',
+		'elphmcp/get-tool-schema',
+		'elphmcp/call-tool',
 	);
 
 	/**
@@ -34,15 +34,15 @@ class Aria_Dispatcher_Abilities {
 	}
 
 	/**
-	 * The enabled ability-name set (after the aria_ability_names filter).
+	 * The enabled ability-name set (after the elphmcp_ability_names filter).
 	 * Seam for testing.
 	 *
 	 * @return string[]
 	 */
 	protected function active_names(): array {
 		$names = array();
-		if ( class_exists( 'Aria_Plugin' ) && method_exists( 'Aria_Plugin', 'instance' ) ) {
-			$names = Aria_Plugin::instance()->get_active_ability_names();
+		if ( class_exists( 'ELPHMCP_Plugin' ) && method_exists( 'ELPHMCP_Plugin', 'instance' ) ) {
+			$names = ELPHMCP_Plugin::instance()->get_active_ability_names();
 		}
 		// Fold in the same WordPress core context abilities the server surfaces
 		// directly in full mode, so they stay listable + callable via call-tool
@@ -110,7 +110,7 @@ class Aria_Dispatcher_Abilities {
 
 		return array(
 			'tools'   => $tools,
-			'context' => class_exists( 'Aria_Site_Context' ) ? Aria_Site_Context::environment_summary() : '',
+			'context' => class_exists( 'ELPHMCP_Site_Context' ) ? ELPHMCP_Site_Context::environment_summary() : '',
 		);
 	}
 
@@ -154,16 +154,16 @@ class Aria_Dispatcher_Abilities {
 		$args = (array) ( $input['arguments'] ?? array() );
 
 		if ( '' === $name || ! in_array( $name, $this->active_names(), true ) ) {
-			return new \WP_Error( 'tool_unavailable', __( 'Unknown or disabled tool.', 'aria' ) );
+			return new \WP_Error( 'tool_unavailable', __( 'Unknown or disabled tool.', 'elphmcp' ) );
 		}
 		$ability = $this->resolve_ability( $name );
 		if ( ! $ability ) {
-			return new \WP_Error( 'tool_unavailable', __( 'Tool is not registered.', 'aria' ) );
+			return new \WP_Error( 'tool_unavailable', __( 'Tool is not registered.', 'elphmcp' ) );
 		}
 
 		$perm = $ability->check_permissions( $args );
 		if ( is_wp_error( $perm ) || ! $perm ) {
-			return new \WP_Error( 'forbidden', __( 'You are not allowed to run this tool.', 'aria' ) );
+			return new \WP_Error( 'forbidden', __( 'You are not allowed to run this tool.', 'elphmcp' ) );
 		}
 
 		if ( method_exists( $ability, 'validate_input' ) ) {
@@ -181,31 +181,31 @@ class Aria_Dispatcher_Abilities {
 	 * resolves them); only surfaced on the server when dispatcher mode is on.
 	 */
 	public function register(): void {
-		aria_register_ability(
-			'aria/list-tools',
+		elphmcp_register_ability(
+			'elphmcp/list-tools',
 			array(
-				'label'               => __( 'List Tools', 'aria' ),
-				'description'         => __( 'Compact catalog of the available Aria tools (name, description, category). Filter with search or category. Step 1 of compact tool mode: list-tools -> get-tool-schema -> call-tool. Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'List Tools', 'elphmcp' ),
+				'description'         => __( 'Compact catalog of the available ELPHMCP tools (name, description, category). Filter with search or category. Step 1 of compact tool mode: list-tools -> get-tool-schema -> call-tool. Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_list_tools' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'search'   => array( 'type' => 'string', 'description' => __( 'Filter by substring of the tool name or description.', 'aria' ) ),
-						'category' => array( 'type' => 'string', 'description' => __( 'Filter by tool category.', 'aria' ) ),
+						'search'   => array( 'type' => 'string', 'description' => __( 'Filter by substring of the tool name or description.', 'elphmcp' ) ),
+						'category' => array( 'type' => 'string', 'description' => __( 'Filter by tool category.', 'elphmcp' ) ),
 					),
 				),
 				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
 			)
 		);
 
-		aria_register_ability(
-			'aria/get-tool-schema',
+		elphmcp_register_ability(
+			'elphmcp/get-tool-schema',
 			array(
-				'label'               => __( 'Get Tool Schema', 'aria' ),
-				'description'         => __( 'Return the full input schema for one or more tools by name. Step 2 of compact tool mode. Read-only.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Get Tool Schema', 'elphmcp' ),
+				'description'         => __( 'Return the full input schema for one or more tools by name. Step 2 of compact tool mode. Read-only.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_tool_schema' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -215,7 +215,7 @@ class Aria_Dispatcher_Abilities {
 						'names' => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string' ),
-							'description' => __( 'Tool names to fetch schemas for (e.g. ["aria/list-widgets"]).', 'aria' ),
+							'description' => __( 'Tool names to fetch schemas for (e.g. ["elphmcp/list-widgets"]).', 'elphmcp' ),
 						),
 					),
 				),
@@ -223,20 +223,20 @@ class Aria_Dispatcher_Abilities {
 			)
 		);
 
-		aria_register_ability(
-			'aria/call-tool',
+		elphmcp_register_ability(
+			'elphmcp/call-tool',
 			array(
-				'label'               => __( 'Call Tool', 'aria' ),
-				'description'         => __( 'Run a tool by name with its arguments. Step 3 of compact tool mode. Enforces the target tool\'s own permissions; check the destructive flag from list-tools before calling.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Call Tool', 'elphmcp' ),
+				'description'         => __( 'Run a tool by name with its arguments. Step 3 of compact tool mode. Enforces the target tool\'s own permissions; check the destructive flag from list-tools before calling.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_call_tool' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
 					'required'   => array( 'name' ),
 					'properties' => array(
-						'name'      => array( 'type' => 'string', 'description' => __( 'The tool name to run (from list-tools).', 'aria' ) ),
-						'arguments' => array( 'type' => 'object', 'description' => __( 'The arguments object for the tool (shape from get-tool-schema).', 'aria' ) ),
+						'name'      => array( 'type' => 'string', 'description' => __( 'The tool name to run (from list-tools).', 'elphmcp' ) ),
+						'arguments' => array( 'type' => 'object', 'description' => __( 'The arguments object for the tool (shape from get-tool-schema).', 'elphmcp' ) ),
 					),
 				),
 				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false ), 'show_in_rest' => true ),

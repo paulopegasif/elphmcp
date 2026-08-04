@@ -1,13 +1,13 @@
 <?php
 /**
- * Aria Themer PHP Template Store — source of truth + sandbox.
+ * ELPHMCP Themer PHP Template Store — source of truth + sandbox.
  *
- * A private aria_theme_php CPT holds each template's raw PHP, region type, and
- * validation report. Modeled on Aria_PHP_Snippet_Store but region-oriented:
+ * A private elphmcp_theme_php CPT holds each template's raw PHP, region type, and
+ * validation report. Modeled on ELPHMCP_PHP_Snippet_Store but region-oriented:
  * the executable file is compiled ONLY while a Themer post references the template
  * (see class-themer-php.php + the metabox). A draft has no runnable file on disk.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.1.0
  */
 
@@ -18,14 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * @since 3.1.0
  */
-class Aria_Themer_PHP_Store {
+class ELPHMCP_Themer_PHP_Store {
 
-	const POST_TYPE       = 'aria_theme_php';
-	const META_CODE       = '_aria_theme_php_code';
-	const META_TYPE       = '_aria_theme_php_type';
-	const META_VALIDATION = '_aria_theme_php_validation';
-	const META_HASH       = '_aria_theme_php_hash';
-	const META_ERROR      = '_aria_theme_php_error';
+	const POST_TYPE       = 'elphmcp_theme_php';
+	const META_CODE       = '_elphmcp_theme_php_code';
+	const META_TYPE       = '_elphmcp_theme_php_type';
+	const META_VALIDATION = '_elphmcp_theme_php_validation';
+	const META_HASH       = '_elphmcp_theme_php_hash';
+	const META_ERROR      = '_elphmcp_theme_php_error';
 
 	/** Region types a template may target. `any` = attachable to any slot type. */
 	const TYPES = array( 'header', 'footer', 'single', 'archive', 'any' );
@@ -53,7 +53,7 @@ class Aria_Themer_PHP_Store {
 				'capability_type'     => 'page',
 				'map_meta_cap'        => true,
 				'supports'            => array( 'title', 'author' ),
-				'labels'              => array( 'name' => __( 'Aria Theme PHP Templates', 'aria' ) ),
+				'labels'              => array( 'name' => __( 'ELPHMCP Theme PHP Templates', 'elphmcp' ) ),
 			)
 		);
 	}
@@ -76,7 +76,7 @@ class Aria_Themer_PHP_Store {
 	// -------------------------------------------------------------------------
 
 	public static function dir(): string {
-		return Aria_PHP_Snippet_Store::sandbox_dir() . '/' . self::SUBDIR;
+		return ELPHMCP_PHP_Snippet_Store::sandbox_dir() . '/' . self::SUBDIR;
 	}
 
 	public static function relative_php_path( int $id ): string {
@@ -84,15 +84,15 @@ class Aria_Themer_PHP_Store {
 	}
 
 	public static function php_path( int $id ): string {
-		return Aria_PHP_Snippet_Store::sandbox_dir() . '/' . self::relative_php_path( $id );
+		return ELPHMCP_PHP_Snippet_Store::sandbox_dir() . '/' . self::relative_php_path( $id );
 	}
 
 	public static function manifest_path(): string {
-		return Aria_PHP_Snippet_Store::sandbox_dir() . '/theme-php-manifest.json';
+		return ELPHMCP_PHP_Snippet_Store::sandbox_dir() . '/theme-php-manifest.json';
 	}
 
 	public static function func_name( int $id ): string {
-		return 'aria_theme_php_' . $id;
+		return 'elphmcp_theme_php_' . $id;
 	}
 
 	// -------------------------------------------------------------------------
@@ -107,20 +107,20 @@ class Aria_Themer_PHP_Store {
 	 */
 	public static function create_draft( array $args ) {
 		if ( ! self::can_edit() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to create PHP templates.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to create PHP templates.', 'elphmcp' ) );
 		}
 		$code       = isset( $args['code'] ) ? (string) $args['code'] : '';
-		$validation = Aria_PHP_Snippet_Validator::validate( $code );
+		$validation = ELPHMCP_PHP_Snippet_Validator::validate( $code );
 		if ( ! $validation['valid'] ) {
-			return new WP_Error( 'invalid_php', sprintf( /* translators: %s: parse error */ __( 'The template is not valid PHP: %s', 'aria' ), $validation['parse_error'] ), array( 'validation' => $validation ) );
+			return new WP_Error( 'invalid_php', sprintf( /* translators: %s: parse error */ __( 'The template is not valid PHP: %s', 'elphmcp' ), $validation['parse_error'] ), array( 'validation' => $validation ) );
 		}
 		if ( ! $validation['safe'] ) {
-			return new WP_Error( 'unsafe_php', __( 'The template was blocked by the security validator (critical finding).', 'aria' ), array( 'validation' => $validation ) );
+			return new WP_Error( 'unsafe_php', __( 'The template was blocked by the security validator (critical finding).', 'elphmcp' ), array( 'validation' => $validation ) );
 		}
 
 		$title = isset( $args['title'] ) && '' !== trim( (string) $args['title'] )
 			? sanitize_text_field( (string) $args['title'] )
-			: __( 'PHP Template', 'aria' );
+			: __( 'PHP Template', 'elphmcp' );
 
 		$post_id = wp_insert_post(
 			array(
@@ -152,20 +152,20 @@ class Aria_Themer_PHP_Store {
 	 */
 	public static function update( int $id, array $args ) {
 		if ( ! self::can_edit() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to update PHP templates.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to update PHP templates.', 'elphmcp' ) );
 		}
 		$post = get_post( $id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Template not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Template not found.', 'elphmcp' ) );
 		}
 
 		$code       = array_key_exists( 'code', $args ) ? (string) $args['code'] : (string) get_post_meta( $id, self::META_CODE, true );
-		$validation = Aria_PHP_Snippet_Validator::validate( $code );
+		$validation = ELPHMCP_PHP_Snippet_Validator::validate( $code );
 		if ( ! $validation['valid'] ) {
-			return new WP_Error( 'invalid_php', sprintf( /* translators: %s: parse error */ __( 'The template is not valid PHP: %s', 'aria' ), $validation['parse_error'] ), array( 'validation' => $validation ) );
+			return new WP_Error( 'invalid_php', sprintf( /* translators: %s: parse error */ __( 'The template is not valid PHP: %s', 'elphmcp' ), $validation['parse_error'] ), array( 'validation' => $validation ) );
 		}
 		if ( ! $validation['safe'] ) {
-			return new WP_Error( 'unsafe_php', __( 'The template was blocked by the security validator (critical finding).', 'aria' ), array( 'validation' => $validation ) );
+			return new WP_Error( 'unsafe_php', __( 'The template was blocked by the security validator (critical finding).', 'elphmcp' ), array( 'validation' => $validation ) );
 		}
 
 		if ( isset( $args['title'] ) && '' !== trim( (string) $args['title'] ) ) {
@@ -217,7 +217,7 @@ class Aria_Themer_PHP_Store {
 	public static function summary( int $id ) {
 		$post = get_post( $id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Template not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Template not found.', 'elphmcp' ) );
 		}
 		$compiled = '' !== (string) get_post_meta( $id, self::META_HASH, true );
 		return array(
@@ -279,11 +279,11 @@ class Aria_Themer_PHP_Store {
 	 */
 	public static function delete( int $id ) {
 		if ( ! self::can_edit() ) {
-			return new WP_Error( 'forbidden', __( 'You do not have permission to delete PHP templates.', 'aria' ) );
+			return new WP_Error( 'forbidden', __( 'You do not have permission to delete PHP templates.', 'elphmcp' ) );
 		}
 		$post = get_post( $id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Template not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Template not found.', 'elphmcp' ) );
 		}
 		self::decompile( $id );
 		wp_delete_post( $id, true );
@@ -300,13 +300,13 @@ class Aria_Themer_PHP_Store {
 	 * @return true|WP_Error
 	 */
 	private static function ensure_dir() {
-		$ensured = Aria_PHP_Snippet_Store::ensure_sandbox();
+		$ensured = ELPHMCP_PHP_Snippet_Store::ensure_sandbox();
 		if ( is_wp_error( $ensured ) ) {
 			return $ensured;
 		}
 		$dir = self::dir();
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return new WP_Error( 'sandbox_unwritable', __( 'Could not create the PHP-template sandbox directory.', 'aria' ) );
+			return new WP_Error( 'sandbox_unwritable', __( 'Could not create the PHP-template sandbox directory.', 'elphmcp' ) );
 		}
 		self::write_file( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
 		return true;
@@ -341,13 +341,13 @@ class Aria_Themer_PHP_Store {
 	public static function ensure_compiled( int $id ) {
 		$post = get_post( $id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
-			return new WP_Error( 'not_found', __( 'Template not found.', 'aria' ) );
+			return new WP_Error( 'not_found', __( 'Template not found.', 'elphmcp' ) );
 		}
 		$code       = (string) get_post_meta( $id, self::META_CODE, true );
-		$validation = Aria_PHP_Snippet_Validator::validate( $code );
+		$validation = ELPHMCP_PHP_Snippet_Validator::validate( $code );
 		if ( ! $validation['valid'] || ! $validation['safe'] ) {
 			update_post_meta( $id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
-			return new WP_Error( 'compile_blocked', __( 'Cannot compile, the template fails validation.', 'aria' ), array( 'validation' => $validation ) );
+			return new WP_Error( 'compile_blocked', __( 'Cannot compile, the template fails validation.', 'elphmcp' ), array( 'validation' => $validation ) );
 		}
 
 		$ensured = self::ensure_dir();
@@ -355,10 +355,10 @@ class Aria_Themer_PHP_Store {
 			return $ensured;
 		}
 
-		$body = Aria_PHP_Snippet_Validator::strip_tags( $code );
+		$body = ELPHMCP_PHP_Snippet_Validator::strip_tags( $code );
 		$func = self::func_name( $id );
 		$php  = "<?php\n"
-			. "// Aria Theme PHP Template {$id}, generated; edits fail the integrity check.\n"
+			. "// ELPHMCP Theme PHP Template {$id}, generated; edits fail the integrity check.\n"
 			. "if ( ! function_exists( '{$func}' ) ) {\n"
 			. "\tfunction {$func}() {\n"
 			. $body . "\n"
@@ -373,7 +373,7 @@ class Aria_Themer_PHP_Store {
 
 		$path = self::php_path( $id );
 		if ( ! self::write_file( $path, $php ) ) {
-			return new WP_Error( 'write_failed', __( 'Could not write the template file to the sandbox.', 'aria' ) );
+			return new WP_Error( 'write_failed', __( 'Could not write the template file to the sandbox.', 'elphmcp' ) );
 		}
 		update_post_meta( $id, self::META_HASH, hash( 'sha256', $php ) );
 		self::rebuild_manifest();
@@ -400,12 +400,12 @@ class Aria_Themer_PHP_Store {
 	public static function reference_count( int $id ): int {
 		$q = new WP_Query(
 			array(
-				'post_type'      => Aria_Themer_CPT::POST_TYPE,
+				'post_type'      => ELPHMCP_Themer_CPT::POST_TYPE,
 				'post_status'    => array( 'publish', 'draft' ),
 				'posts_per_page' => 100,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
-				'meta_key'       => '_aria_themer_php_template',
+				'meta_key'       => '_elphmcp_themer_php_template',
 				'meta_value'     => (string) $id,
 			)
 		);

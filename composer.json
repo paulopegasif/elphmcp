@@ -1,6 +1,6 @@
 {
-    "name": "aria/aria",
-    "description": "Aria — WordPress as an MCP server for AI agents, with visual verification.",
+    "name": "elphmcp/elphmcp",
+    "description": "ELPHMCP — WordPress as an MCP server for AI agents, with visual verification.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {

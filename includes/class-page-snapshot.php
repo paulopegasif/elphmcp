@@ -7,9 +7,9 @@
  * outline, SEO-lite) so an AI agent can reason about a page from a single
  * call instead of chaining get-page-structure / get-global-settings /
  * list-global-classes and reassembling. Heavy audit summaries are opt-in and
- * resolved through the `aria_page_snapshot_sections` filter seam.
+ * resolved through the `elphmcp_page_snapshot_sections` filter seam.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.3.0
  */
 
@@ -22,21 +22,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.3.0
  */
-class Aria_Page_Snapshot {
+class ELPHMCP_Page_Snapshot {
 
 	/**
 	 * The data access layer.
 	 *
-	 * @var Aria_Data
+	 * @var ELPHMCP_Data
 	 */
 	private $data;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Aria_Data $data The data access layer.
+	 * @param ELPHMCP_Data $data The data access layer.
 	 */
-	public function __construct( Aria_Data $data ) {
+	public function __construct( ELPHMCP_Data $data ) {
 		$this->data = $data;
 	}
 
@@ -150,7 +150,7 @@ class Aria_Page_Snapshot {
 
 	/**
 	 * Resolve opt-in heavy sections. Free-core supplies `performance`; the Pro overlay
-	 * hooks `aria_page_snapshot_sections` for `a11y` + deep `seo`. Anything still
+	 * hooks `elphmcp_page_snapshot_sections` for `a11y` + deep `seo`. Anything still
 	 * unresolved degrades to a pro-gated/unavailable stub. Heavy sections are
 	 * transient-cached (15 min) unless $args['fresh'].
 	 *
@@ -176,13 +176,13 @@ class Aria_Page_Snapshot {
 							'reason'    => 'permission',
 						);
 					}
-					if ( ! class_exists( 'Aria_Performance_Analyzer' ) ) {
+					if ( ! class_exists( 'ELPHMCP_Performance_Analyzer' ) ) {
 						return array(
 							'available' => false,
 							'reason'    => 'unavailable',
 						);
 					}
-					$analyzer = new Aria_Performance_Analyzer();
+					$analyzer = new ELPHMCP_Performance_Analyzer();
 					$input    = array( 'post_id' => $post_id );
 					if ( ! empty( $args['url'] ) ) {
 						$input['url'] = (string) $args['url'];
@@ -206,7 +206,7 @@ class Aria_Page_Snapshot {
 		}
 
 		// Pro sections via the seam.
-		$seam = apply_filters( 'aria_page_snapshot_sections', array(), $post_id, $include, $args );
+		$seam = apply_filters( 'elphmcp_page_snapshot_sections', array(), $post_id, $include, $args );
 		foreach ( array( 'a11y', 'seo' ) as $key ) {
 			if ( ! in_array( $key, $include, true ) ) {
 				continue;
@@ -234,7 +234,7 @@ class Aria_Page_Snapshot {
 	 * @return array
 	 */
 	private function cached_section( int $post_id, string $section, bool $fresh, callable $compute ): array {
-		$key = 'aria_snap_' . $post_id . '_' . $section;
+		$key = 'elphmcp_snap_' . $post_id . '_' . $section;
 		if ( ! $fresh && function_exists( 'get_transient' ) ) {
 			$hit = get_transient( $key );
 			if ( is_array( $hit ) ) {
@@ -627,8 +627,8 @@ class Aria_Page_Snapshot {
 		if ( is_string( $prop ) ) {
 			return $prop;
 		}
-		if ( is_array( $prop ) && isset( $prop['$$type'] ) && class_exists( 'Aria_Atomic_Props' ) ) {
-			$value = Aria_Atomic_Props::unwrap( $prop );
+		if ( is_array( $prop ) && isset( $prop['$$type'] ) && class_exists( 'ELPHMCP_Atomic_Props' ) ) {
+			$value = ELPHMCP_Atomic_Props::unwrap( $prop );
 			return is_string( $value ) ? $value : '';
 		}
 		return '';
@@ -642,10 +642,10 @@ class Aria_Page_Snapshot {
 	 * @return array{id:mixed,url:mixed}|null
 	 */
 	private static function atomic_image( $prop ): ?array {
-		if ( ! is_array( $prop ) || ! isset( $prop['$$type'] ) || ! class_exists( 'Aria_Atomic_Props' ) ) {
+		if ( ! is_array( $prop ) || ! isset( $prop['$$type'] ) || ! class_exists( 'ELPHMCP_Atomic_Props' ) ) {
 			return null;
 		}
-		$image = Aria_Atomic_Props::unwrap( $prop );
+		$image = ELPHMCP_Atomic_Props::unwrap( $prop );
 		if ( is_array( $image ) && ( ! empty( $image['id'] ) || ! empty( $image['url'] ) ) ) {
 			return $image;
 		}

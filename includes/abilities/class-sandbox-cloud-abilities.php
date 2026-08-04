@@ -3,16 +3,16 @@
  * Sandbox Cloud abilities — export/import any sandbox artifact (block/widget/
  * snippet) as a portable bundle over the cloud contract.
  *
- * This is the single MCP surface a future Aria Cloud client reuses: it does
+ * This is the single MCP surface a future ELPHMCP Cloud client reuses: it does
  * not know or care which concrete store backs a given artifact kind, only
- * that the resolved store implements Aria_Sandbox_Artifact. Two tools:
+ * that the resolved store implements ELPHMCP_Sandbox_Artifact. Two tools:
  *
  *   - `export-sandbox-artifact` — { kind, id } -> { bundle }
  *   - `import-sandbox-artifact` — { bundle }   -> { id }
  *
  * Free tree. Unlike the Widget Builder / Widget Generator abilities, this
  * class does NOT self-gate on Pro — the tools always register. The `block`
- * kind is Pro-only via the resolver: `Aria_Block_Store` is absent on
+ * kind is Pro-only via the resolver: `ELPHMCP_Block_Store` is absent on
  * free sites, so `resolve_artifact('block')` returns null there and a block
  * export/import cleanly fails with a `pro_required` WP_Error instead of a
  * fatal. Each resolved artifact's own store still enforces its own
@@ -20,7 +20,7 @@
  * checks Pro + manage_options) — this class only adds the manage_options
  * floor common to both tools.
  *
- * @package Aria
+ * @package ELPHMCP
  * @since   3.7.0
  */
 
@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 3.7.0
  */
-class Aria_Sandbox_Cloud_Abilities {
+class ELPHMCP_Sandbox_Cloud_Abilities {
 
 	/**
 	 * Registered ability names.
@@ -51,8 +51,8 @@ class Aria_Sandbox_Cloud_Abilities {
 	 */
 	public function get_ability_names(): array {
 		return array(
-			'aria/export-sandbox-artifact',
-			'aria/import-sandbox-artifact',
+			'elphmcp/export-sandbox-artifact',
+			'elphmcp/import-sandbox-artifact',
 		);
 	}
 
@@ -87,25 +87,25 @@ class Aria_Sandbox_Cloud_Abilities {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Resolves an artifact kind to its backing Aria_Sandbox_Artifact
+	 * Resolves an artifact kind to its backing ELPHMCP_Sandbox_Artifact
 	 * store/adapter.
 	 *
 	 * @since 3.7.0
 	 *
 	 * @param string $kind One of 'block', 'widget', 'snippet'.
-	 * @return Aria_Sandbox_Artifact|null Null when the kind is unknown,
+	 * @return ELPHMCP_Sandbox_Artifact|null Null when the kind is unknown,
 	 *                                          or when its backing class is
 	 *                                          unavailable (block store is
 	 *                                          Pro-only).
 	 */
-	public function resolve_artifact( string $kind ): ?Aria_Sandbox_Artifact {
+	public function resolve_artifact( string $kind ): ?ELPHMCP_Sandbox_Artifact {
 		switch ( $kind ) {
 			case 'block':
-				return class_exists( 'Aria_Block_Store' ) ? Aria_Block_Store::instance() : null;
+				return class_exists( 'ELPHMCP_Block_Store' ) ? ELPHMCP_Block_Store::instance() : null;
 			case 'widget':
-				return new Aria_Widget_Bundle_Adapter();
+				return new ELPHMCP_Widget_Bundle_Adapter();
 			case 'snippet':
-				return new Aria_Snippet_Bundle_Adapter();
+				return new ELPHMCP_Snippet_Bundle_Adapter();
 			default:
 				return null;
 		}
@@ -116,18 +116,18 @@ class Aria_Sandbox_Cloud_Abilities {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Registers `aria/export-sandbox-artifact`.
+	 * Registers `elphmcp/export-sandbox-artifact`.
 	 *
 	 * @since 3.7.0
 	 */
 	private function register_export_sandbox_artifact(): void {
-		$this->ability_names[] = 'aria/export-sandbox-artifact';
-		aria_register_ability(
-			'aria/export-sandbox-artifact',
+		$this->ability_names[] = 'elphmcp/export-sandbox-artifact';
+		elphmcp_register_ability(
+			'elphmcp/export-sandbox-artifact',
 			array(
-				'label'               => __( 'Export Sandbox Artifact', 'aria' ),
-				'description'         => __( 'Exports a sandbox artifact (custom block, custom widget, or PHP snippet) as a portable, checksum-verified bundle suitable for sharing or cloud sync.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Export Sandbox Artifact', 'elphmcp' ),
+				'description'         => __( 'Exports a sandbox artifact (custom block, custom widget, or PHP snippet) as a portable, checksum-verified bundle suitable for sharing or cloud sync.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_export' ),
 				'permission_callback' => array( $this, 'check_permission' ),
 				'input_schema'        => array(
@@ -136,11 +136,11 @@ class Aria_Sandbox_Cloud_Abilities {
 						'kind' => array(
 							'type'        => 'string',
 							'enum'        => array( 'block', 'widget', 'snippet' ),
-							'description' => __( 'The kind of sandbox artifact to export.', 'aria' ),
+							'description' => __( 'The kind of sandbox artifact to export.', 'elphmcp' ),
 						),
 						'id'   => array(
 							'type'        => 'integer',
-							'description' => __( 'The artifact\'s local post ID.', 'aria' ),
+							'description' => __( 'The artifact\'s local post ID.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'kind', 'id' ),
@@ -189,18 +189,18 @@ class Aria_Sandbox_Cloud_Abilities {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Registers `aria/import-sandbox-artifact`.
+	 * Registers `elphmcp/import-sandbox-artifact`.
 	 *
 	 * @since 3.7.0
 	 */
 	private function register_import_sandbox_artifact(): void {
-		$this->ability_names[] = 'aria/import-sandbox-artifact';
-		aria_register_ability(
-			'aria/import-sandbox-artifact',
+		$this->ability_names[] = 'elphmcp/import-sandbox-artifact';
+		elphmcp_register_ability(
+			'elphmcp/import-sandbox-artifact',
 			array(
-				'label'               => __( 'Import Sandbox Artifact', 'aria' ),
-				'description'         => __( 'Imports a portable sandbox-artifact bundle (custom block, custom widget, or PHP snippet) as a new local draft. The bundle is validated (schema version, checksum) before anything is written.', 'aria' ),
-				'category'            => 'aria',
+				'label'               => __( 'Import Sandbox Artifact', 'elphmcp' ),
+				'description'         => __( 'Imports a portable sandbox-artifact bundle (custom block, custom widget, or PHP snippet) as a new local draft. The bundle is validated (schema version, checksum) before anything is written.', 'elphmcp' ),
+				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_import' ),
 				'permission_callback' => array( $this, 'check_permission' ),
 				'input_schema'        => array(
@@ -208,7 +208,7 @@ class Aria_Sandbox_Cloud_Abilities {
 					'properties' => array(
 						'bundle' => array(
 							'type'        => 'object',
-							'description' => __( 'A bundle produced by export-sandbox-artifact.', 'aria' ),
+							'description' => __( 'A bundle produced by export-sandbox-artifact.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'bundle' ),
@@ -238,7 +238,7 @@ class Aria_Sandbox_Cloud_Abilities {
 	public function execute_import( $input ) {
 		$bundle = isset( $input['bundle'] ) && is_array( $input['bundle'] ) ? $input['bundle'] : array();
 
-		$valid = Aria_Sandbox_Bundle::validate( $bundle );
+		$valid = ELPHMCP_Sandbox_Bundle::validate( $bundle );
 		if ( is_wp_error( $valid ) ) {
 			return $valid;
 		}
@@ -273,12 +273,12 @@ class Aria_Sandbox_Cloud_Abilities {
 	 * @return WP_Error
 	 */
 	private function unresolved_kind_error( string $kind ): WP_Error {
-		if ( in_array( $kind, Aria_Sandbox_Bundle::KINDS, true ) ) {
+		if ( in_array( $kind, ELPHMCP_Sandbox_Bundle::KINDS, true ) ) {
 			return new WP_Error(
 				'pro_required',
 				sprintf(
 					/* translators: %s: artifact kind (e.g. "block") */
-					__( 'The "%s" artifact kind requires Aria Pro.', 'aria' ),
+					__( 'The "%s" artifact kind requires ELPHMCP Pro.', 'elphmcp' ),
 					$kind
 				)
 			);
@@ -288,7 +288,7 @@ class Aria_Sandbox_Cloud_Abilities {
 			'unsupported_kind',
 			sprintf(
 				/* translators: %s: artifact kind */
-				__( 'Unsupported sandbox artifact kind "%s".', 'aria' ),
+				__( 'Unsupported sandbox artifact kind "%s".', 'elphmcp' ),
 				$kind
 			)
 		);
