@@ -28,9 +28,10 @@ class ELPHMCP_Bootstrap {
 	 * @since 2.1.0 (since 1.0.0 as elphmcp_init)
 	 */
 	public static function boot(): void {
-		// Fallback legacy-data migration (the primary snapshot happens in the
-		// legacy guard while the old plugin is still present). Idempotent.
-		ELPHMCP_Migration::migrate();
+		// A legacy-data migration ran here for the elementor-mcp → emcp-tools
+		// rename. This fork has no upgrade path from either plugin, so the class
+		// was deleted in the rebrand — but the call survived it and fataled on
+		// the very first line of boot(), which is why the plugin never activated.
 
 		// Make the MCP Adapter available (active standalone plugin, else our
 		// bundled copy) BEFORE the dependency check, so the adapter is never a
