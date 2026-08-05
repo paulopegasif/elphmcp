@@ -122,6 +122,11 @@ freemius.env
 bin/visual/node_modules/
 bin/visual/package-lock.json
 
+# MCP site credentials (WordPress Application Passwords). Only the .example
+# is tracked. An Application Password is a full-privilege credential for the
+# user it belongs to — it never goes in the repo.
+.elphmcp-sites.json
+
 # Build output from bin/build-zip.sh. The GitHub release asset is the durable
 # artifact; a tracked zip would add its full size to the history on every
 # version and clones never get that back.
