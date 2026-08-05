@@ -448,21 +448,26 @@ async function run(job) {
       }).catch(() => {});
 
       // Lazy-loaded media below the fold never fires without a scroll pass.
-      if (job.fullPage) {
-        await page.evaluate(async () => {
-          await new Promise((resolve) => {
-            let y = 0;
-            const step = () => {
-              y += window.innerHeight;
-              window.scrollTo(0, y);
-              if (y < document.body.scrollHeight) setTimeout(step, 60);
-              else { window.scrollTo(0, 0); setTimeout(resolve, 150); }
-            };
-            step();
-          });
-        }).catch(() => {});
-        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-      }
+      //
+      // This runs for EVERY capture, not just fullPage ones. The audit below
+      // walks the whole document regardless of what region gets photographed,
+      // so on an unsettled page it measures a layout that is still reflowing:
+      // a lazy <img> that has not reserved its height yet reads as overlapping
+      // whatever follows it, and the run reports a collision that no user will
+      // ever see. Settling is about DOM state; fullPage is about framing.
+      await page.evaluate(async () => {
+        await new Promise((resolve) => {
+          let y = 0;
+          const step = () => {
+            y += window.innerHeight;
+            window.scrollTo(0, y);
+            if (y < document.body.scrollHeight) setTimeout(step, 60);
+            else { window.scrollTo(0, 0); setTimeout(resolve, 150); }
+          };
+          step();
+        });
+      }).catch(() => {});
+      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
 
       // A source string, not a function reference: the audit needs the helper
       // definitions travelling with it (see buildAuditSource).
