@@ -59,6 +59,34 @@ for required in "$SLUG/$SLUG.php" "$SLUG/vendor/autoload_packages.php" "$SLUG/ve
 	fi
 done
 
+# Unguarded `require_once ELPHMCP_DIR . '<path>'` pointing at a file that is not
+# in the build. PHP makes this fatal at the require line, so a single stale line
+# left behind by a deleted feature takes down every request that reaches it —
+# which is how a dead Freemius upsell banner white-screened all of wp-admin while
+# the front end kept serving 200s. Guarded lookups (file_exists, Pro_Loader::path)
+# are fine and are not matched here: only require/include statements are.
+DANGLING=0
+while IFS= read -r ref; do
+	file="${ref%%:*}"
+	target="${ref#*:}"
+	if [ ! -e "$STAGE/$SLUG/$target" ]; then
+		echo "error: $file requires '$target', which is not in the build" >&2
+		DANGLING=$((DANGLING + 1))
+	fi
+done < <(
+	grep -rhnoE "(require|include)(_once)? +ELPHMCP_DIR \. '[^']+'" "$STAGE/$SLUG" --include='*.php' 2>/dev/null |
+		sed -E "s/^.*ELPHMCP_DIR \. '([^']+)'.*$/\1/" |
+		sort -u |
+		while read -r t; do
+			src=$(grep -rlE "(require|include)(_once)? +ELPHMCP_DIR \. '$(printf '%s' "$t" | sed 's/[].[^$*\/]/\\&/g')'" "$STAGE/$SLUG" --include='*.php' | head -1)
+			printf '%s:%s\n' "${src#"$STAGE/$SLUG/"}" "$t"
+		done
+)
+if [ "$DANGLING" -gt 0 ]; then
+	echo "error: $DANGLING dangling require(s) — refusing to ship" >&2
+	exit 1
+fi
+
 mkdir -p "$OUT_DIR"
 ZIP="$OUT_DIR/$SLUG-$VERSION.zip"
 rm -f "$ZIP"

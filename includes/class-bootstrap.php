@@ -397,14 +397,12 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/admin/class-elementor-notice.php';
 		( new ELPHMCP_Elementor_Notice() )->init();
 
-		require_once ELPHMCP_DIR . 'includes/admin/class-upgrade-notice.php';
-		( new ELPHMCP_Upgrade_Notice() )->init();
-
-		// Facebook community banner — only renders once the upgrade banner is out
-		// of the way (Pro users, or free users who dismissed it), so we never
-		// stack two banners on the dashboard.
-		require_once ELPHMCP_DIR . 'includes/admin/class-community-notice.php';
-		( new ELPHMCP_Community_Notice() )->init();
+		// The upgrade banner and the Facebook community banner used to load here.
+		// Both were Freemius-era upsell surfaces and were deleted when the license
+		// gates came out; their require_once lines outlived them and fataled every
+		// wp-admin request, because require_once on a missing file is fatal and
+		// this whole method runs behind is_admin(). That is also why the front end
+		// and the REST API kept serving normally while the dashboard was dead.
 	}
 
 	/**

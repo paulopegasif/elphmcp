@@ -39,7 +39,13 @@ class ELPHMCP_Library_Refresher {
 	 * @since 2.1.0
 	 */
 	public static function refresh_prompts(): void {
-		require_once ELPHMCP_DIR . 'includes/admin/class-pro-prompts.php';
+		// Resolved through the Pro loader, which returns '' when the unit is not
+		// installed. The class_exists() below cannot protect this: require_once on
+		// a missing path is fatal before the check is ever reached.
+		$unit = ELPHMCP_Pro_Loader::path( 'includes/admin/class-pro-prompts.php' );
+		if ( '' !== $unit ) {
+			require_once $unit;
+		}
 		if ( class_exists( 'ELPHMCP_Pro_Prompts' ) && ELPHMCP_Pro_Prompts::user_has_access() ) {
 			ELPHMCP_Pro_Prompts::get_bundle( true );
 		}
@@ -51,7 +57,10 @@ class ELPHMCP_Library_Refresher {
 	 * @since 2.1.0
 	 */
 	public static function refresh_brand_kits(): void {
-		require_once ELPHMCP_DIR . 'includes/admin/class-pro-brand-kits.php';
+		$unit = ELPHMCP_Pro_Loader::path( 'includes/admin/class-pro-brand-kits.php' );
+		if ( '' !== $unit ) {
+			require_once $unit;
+		}
 		if ( class_exists( 'ELPHMCP_Pro_Brand_Kits' ) && ELPHMCP_Pro_Brand_Kits::user_has_access() ) {
 			ELPHMCP_Pro_Brand_Kits::get_bundle( true );
 		}
