@@ -87,6 +87,47 @@ if [ "$DANGLING" -gt 0 ]; then
 	exit 1
 fi
 
+# Jetpack autoloader manifests pointing at files that are not in the build.
+#
+# This one bites from a distance and does not look like our bug. The Jetpack
+# autoloader ARBITRATES ACROSS PLUGINS: whichever active plugin ships the
+# highest autoloader version drives the request and loads every participating
+# plugin's manifests, ours included. So a manifest entry we ship pointing at a
+# file we do NOT ship becomes a fatal require inside a stranger's plugin, with a
+# stack trace that never mentions ELPHMCP.
+#
+# That is exactly what shipped: the manifests were committed from a `composer
+# install` WITH dev dependencies, so the filemap listed phpunit and
+# myclabs/deep-copy — both pruned from the archive by .gitignore. Regenerate the
+# manifests from a `composer install --no-dev` before committing them.
+MANIFEST_ERRORS="$(
+	php -r '
+		$stage = $argv[1];
+		$dir   = $stage . "/vendor/composer";
+		$bad   = 0;
+		foreach ( array( "jetpack_autoload_filemap.php", "jetpack_autoload_classmap.php", "jetpack_autoload_psr4.php" ) as $manifest ) {
+			$file = $dir . "/" . $manifest;
+			if ( ! is_file( $file ) ) {
+				continue; // A manifest with no entries is simply not generated.
+			}
+			$entries = require $file;
+			foreach ( (array) $entries as $key => $entry ) {
+				foreach ( (array) ( $entry["path"] ?? array() ) as $path ) {
+					if ( ! file_exists( $path ) ) {
+						fwrite( STDERR, sprintf( "error: %s maps %s to %s, which is not in the build\n", $manifest, $key, $path ) );
+						$bad++;
+					}
+				}
+			}
+		}
+		exit( $bad > 0 ? 1 : 0 );
+	' "$STAGE/$SLUG" 2>&1 >/dev/null
+)" || {
+	printf '%s\n' "$MANIFEST_ERRORS" >&2
+	echo "error: jetpack autoloader manifest references missing files — refusing to ship" >&2
+	exit 1
+}
+
 mkdir -p "$OUT_DIR"
 ZIP="$OUT_DIR/$SLUG-$VERSION.zip"
 rm -f "$ZIP"
