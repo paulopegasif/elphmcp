@@ -212,6 +212,20 @@ class ELPHMCP_Data {
 		// Capture the prior Elementor data so the change ledger can offer a rollback.
 		$elphmcp_before_raw = get_post_meta( $post_id, '_elementor_data', true );
 
+		/**
+		 * Fires immediately before a page's Elementor data is overwritten.
+		 *
+		 * The only moment the page still looks like it did before the edit, so
+		 * it is where the visual loop captures its automatic baseline. Listeners
+		 * must not write to the post.
+		 *
+		 * @since 0.2.0
+		 * @param int $post_id The page about to be written.
+		 */
+		if ( function_exists( 'do_action' ) ) {
+			do_action( 'elphmcp_before_page_write', $post_id );
+		}
+
 		// Attempt native Elementor save (handles CSS regen, cache busting).
 		// Elementor 4.0 atomic widgets THROW on invalid settings instead of
 		// returning false, so catch it and return a clean error rather than

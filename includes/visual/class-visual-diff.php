@@ -35,6 +35,9 @@ class ELPHMCP_Visual_Diff {
 	const GRID_COLS = 4;
 	const GRID_ROWS = 12;
 
+	/** Width of the generated overlay image. Wide enough to read, small enough to send. */
+	const OVERLAY_WIDTH = 900;
+
 	/**
 	 * Compares two PNG files.
 	 *
@@ -90,17 +93,151 @@ class ELPHMCP_Visual_Diff {
 		imagedestroy( $a );
 		imagedestroy( $b );
 
+		$scan = self::scan( $na, $nb, self::COMPARE_WIDTH, $h, false );
+		imagedestroy( $na );
+		imagedestroy( $nb );
+
+		$percent = $scan['total'] > 0 ? ( $scan['changed'] / $scan['total'] ) * 100 : 0.0;
+
+		return array(
+			'difference_percent' => round( $percent, 2 ),
+			'identical'          => $percent < 0.1,
+			'changed_regions'    => self::regions_from( $scan['cells'], $scan['counts'] ),
+			'dimensions'         => $dims,
+			'height_changed_by'  => $taller_by,
+			'note'               => $height_delta > 0
+				? __( 'Page height changed; only the overlapping area was compared pixel-for-pixel.', 'elphmcp' )
+				: null,
+		);
+	}
+
+	/**
+	 * Renders a human-lookable overlay: the current page washed out, with every
+	 * changed area tinted red.
+	 *
+	 * A percentage tells an agent THAT something moved; this tells it WHAT. The
+	 * grid coordinates in compare() were a text approximation of the same thing
+	 * — this is the version a model can actually look at.
+	 *
+	 * @param string $baseline_path Absolute path to the baseline PNG.
+	 * @param string $current_path  Absolute path to the new PNG.
+	 * @param string $out_path      Absolute path to write the overlay PNG to.
+	 * @return array|WP_Error { path, width, height, difference_percent }
+	 */
+	public static function overlay( string $baseline_path, string $current_path, string $out_path ) {
+		if ( ! function_exists( 'imagecreatefrompng' ) ) {
+			return new WP_Error(
+				'gd_missing',
+				__( 'The diff overlay needs the GD extension, which is not available on this server.', 'elphmcp' )
+			);
+		}
+		foreach ( array( $baseline_path, $current_path ) as $p ) {
+			if ( ! is_readable( $p ) ) {
+				return new WP_Error( 'missing_image', __( 'A screenshot to compare is missing.', 'elphmcp' ) );
+			}
+		}
+
+		$a = @imagecreatefrompng( $baseline_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$b = @imagecreatefrompng( $current_path );  // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( ! $a || ! $b ) {
+			if ( $a ) {
+				imagedestroy( $a );
+			}
+			if ( $b ) {
+				imagedestroy( $b );
+			}
+			return new WP_Error( 'bad_png', __( 'One of the screenshots could not be decoded.', 'elphmcp' ) );
+		}
+
+		// The mask is computed in the same downscaled space compare() uses, so
+		// the overlay marks exactly the pixels the score counted.
+		$mh = (int) round( self::COMPARE_WIDTH * max( imagesy( $a ), 1 ) / max( imagesx( $a ), 1 ) );
+		$mh = max( 1, min( 4000, $mh ) );
+
+		$na   = self::normalize( $a, self::COMPARE_WIDTH, $mh );
+		$nb   = self::normalize( $b, self::COMPARE_WIDTH, $mh );
+		$scan = self::scan( $na, $nb, self::COMPARE_WIDTH, $mh, true );
+		imagedestroy( $na );
+		imagedestroy( $nb );
+
+		// Output is sized from the CURRENT render — the overlay describes what
+		// the page looks like now, not what it used to.
+		$ow = self::OVERLAY_WIDTH;
+		$oh = (int) round( $ow * max( imagesy( $b ), 1 ) / max( imagesx( $b ), 1 ) );
+		$oh = max( 1, min( 8000, $oh ) );
+
+		$dst = self::normalize( $b, $ow, $oh );
+		imagedestroy( $a );
+		imagedestroy( $b );
+
+		// Wash the page out so the red reads as the subject, not as decoration.
+		imagealphablending( $dst, true );
+		$veil = imagecolorallocatealpha( $dst, 255, 255, 255, 60 );
+		imagefilledrectangle( $dst, 0, 0, $ow, $oh, $veil );
+
+		if ( $scan['mask'] instanceof \GdImage || is_resource( $scan['mask'] ) ) {
+			// Resampling the sparse mask up is deliberate: it turns scattered
+			// changed pixels into a readable blob instead of unreadable static.
+			imagecopyresampled( $dst, $scan['mask'], 0, 0, 0, 0, $ow, $oh, self::COMPARE_WIDTH, $mh );
+			imagedestroy( $scan['mask'] );
+		}
+
+		$dir = dirname( $out_path );
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			imagedestroy( $dst );
+			return new WP_Error( 'unwritable', __( 'Could not create the overlay directory.', 'elphmcp' ) );
+		}
+
+		$written = imagepng( $dst, $out_path );
+		imagedestroy( $dst );
+		if ( ! $written ) {
+			return new WP_Error( 'write_failed', __( 'Could not write the diff overlay.', 'elphmcp' ) );
+		}
+
+		$percent = $scan['total'] > 0 ? ( $scan['changed'] / $scan['total'] ) * 100 : 0.0;
+
+		return array(
+			'path'               => $out_path,
+			'width'              => $ow,
+			'height'             => $oh,
+			'difference_percent' => round( $percent, 2 ),
+		);
+	}
+
+	/**
+	 * One comparison pass over two already-normalized images.
+	 *
+	 * Shared by compare() and overlay() so the score and the picture can never
+	 * disagree about which pixels changed.
+	 *
+	 * @param resource|GdImage $na        Normalized baseline.
+	 * @param resource|GdImage $nb        Normalized current.
+	 * @param int              $w         Width of both.
+	 * @param int              $h         Height of both.
+	 * @param bool             $want_mask Also build a red-on-transparent mask.
+	 * @return array { changed:int, total:int, cells:int[], counts:int[], mask:resource|GdImage|null }
+	 */
+	private static function scan( $na, $nb, int $w, int $h, bool $want_mask ): array {
 		$cells   = array_fill( 0, self::GRID_COLS * self::GRID_ROWS, 0 );
 		$counts  = array_fill( 0, self::GRID_COLS * self::GRID_ROWS, 0 );
 		$changed = 0;
-		$total   = self::COMPARE_WIDTH * $h;
+
+		$mask = null;
+		$red  = 0;
+		if ( $want_mask ) {
+			$mask = imagecreatetruecolor( $w, $h );
+			imagealphablending( $mask, false );
+			imagesavealpha( $mask, true );
+			imagefilledrectangle( $mask, 0, 0, $w, $h, imagecolorallocatealpha( $mask, 0, 0, 0, 127 ) );
+			$red = imagecolorallocatealpha( $mask, 220, 20, 60, 40 );
+		}
 
 		for ( $y = 0; $y < $h; $y++ ) {
 			$row = (int) ( $y * self::GRID_ROWS / $h );
-			for ( $x = 0; $x < self::COMPARE_WIDTH; $x++ ) {
-				$pa = imagecolorat( $na, $x, $y );
-				$pb = imagecolorat( $nb, $x, $y );
-				$idx = ( (int) ( $x * self::GRID_COLS / self::COMPARE_WIDTH ) ) + ( $row * self::GRID_COLS );
+			for ( $x = 0; $x < $w; $x++ ) {
+				$pa  = imagecolorat( $na, $x, $y );
+				$pb  = imagecolorat( $nb, $x, $y );
+				$idx = ( (int) ( $x * self::GRID_COLS / $w ) ) + ( $row * self::GRID_COLS );
 				++$counts[ $idx ];
 				if ( $pa === $pb ) {
 					continue;
@@ -111,15 +248,30 @@ class ELPHMCP_Visual_Diff {
 				if ( $dr > self::CHANNEL_TOLERANCE || $dg > self::CHANNEL_TOLERANCE || $db > self::CHANNEL_TOLERANCE ) {
 					++$changed;
 					++$cells[ $idx ];
+					if ( null !== $mask ) {
+						imagesetpixel( $mask, $x, $y, $red );
+					}
 				}
 			}
 		}
 
-		imagedestroy( $na );
-		imagedestroy( $nb );
+		return array(
+			'changed' => $changed,
+			'total'   => $w * $h,
+			'cells'   => $cells,
+			'counts'  => $counts,
+			'mask'    => $mask,
+		);
+	}
 
-		$percent = $total > 0 ? ( $changed / $total ) * 100 : 0.0;
-
+	/**
+	 * Turns per-cell change counts into ranked, human-readable regions.
+	 *
+	 * @param int[] $cells  Changed-pixel count per cell.
+	 * @param int[] $counts Total pixels per cell.
+	 * @return array[] Most-changed first, capped at 8.
+	 */
+	private static function regions_from( array $cells, array $counts ): array {
 		$regions = array();
 		foreach ( $cells as $i => $n ) {
 			if ( $n < 1 || empty( $counts[ $i ] ) ) {
@@ -142,17 +294,7 @@ class ELPHMCP_Visual_Diff {
 				return $y['changed_percent'] <=> $x['changed_percent'];
 			}
 		);
-
-		return array(
-			'difference_percent' => round( $percent, 2 ),
-			'identical'          => $percent < 0.1,
-			'changed_regions'    => array_slice( $regions, 0, 8 ),
-			'dimensions'         => $dims,
-			'height_changed_by'  => $taller_by,
-			'note'               => $height_delta > 0
-				? __( 'Page height changed; only the overlapping area was compared pixel-for-pixel.', 'elphmcp' )
-				: null,
-		);
+		return array_slice( $regions, 0, 8 );
 	}
 
 	/**

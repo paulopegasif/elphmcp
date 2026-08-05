@@ -48,14 +48,132 @@ function fail(code, message) {
   process.exit(code);
 }
 
+// ---------------------------------------------------------------------------
+// Pure audit helpers.
+//
+// These are exported so they can be unit-tested under node, and they are ALSO
+// shipped into the browser: buildAuditSource() serializes them next to
+// auditPage(), because page.evaluate() sends a detached function that cannot
+// reach this module scope. Serializing beats duplicating — there is one copy of
+// the WCAG math, and the tests exercise the same code the browser runs.
+// ---------------------------------------------------------------------------
+
 /**
- * In-page audit. Runs in the browser, so it must be self-contained.
+ * Parses a CSS color. getComputedStyle always normalizes to rgb()/rgba(), so
+ * that is the only form worth handling.
+ *
+ * @param {string} str Color string.
+ * @returns {number[]|null} [r, g, b, a] or null when unparseable.
+ */
+export function parseCssColor(str) {
+  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)/i.exec(String(str || ''));
+  if (!m) return null;
+  return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+}
+
+/**
+ * WCAG 2.x relative luminance.
+ *
+ * @param {number[]} rgb [r, g, b] in 0-255.
+ * @returns {number} 0..1
+ */
+export function relativeLuminance(rgb) {
+  const [r, g, b] = [rgb[0], rgb[1], rgb[2]].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * WCAG contrast ratio between two colors. 1 = identical, 21 = black on white.
+ *
+ * @param {number[]} a First color.
+ * @param {number[]} b Second color.
+ * @returns {number}
+ */
+export function contrastRatio(a, b) {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * Composites a possibly-translucent foreground over an opaque background.
+ * Without this, `color: rgba(0,0,0,.4)` would score as pure black and pass a
+ * contrast check it actually fails.
+ *
+ * @param {number[]} fg Foreground with optional alpha.
+ * @param {number[]} bg Opaque background.
+ * @returns {number[]} Opaque composited color.
+ */
+export function blendOver(fg, bg) {
+  const a = fg[3] === undefined ? 1 : fg[3];
+  return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a));
+}
+
+/**
+ * The contrast WCAG AA requires for this text. Large text gets a lower bar.
+ *
+ * @param {number} fontSizePx Computed font size.
+ * @param {number} fontWeight Computed numeric weight.
+ * @returns {number} 3 or 4.5
+ */
+export function requiredContrast(fontSizePx, fontWeight) {
+  const large = fontSizePx >= 24 || (fontSizePx >= 18.66 && Number(fontWeight) >= 700);
+  return large ? 3 : 4.5;
+}
+
+/**
+ * Fraction of the SMALLER rectangle that the two rectangles share.
+ *
+ * Measuring against the smaller box is what makes this useful: a caption
+ * swallowed by an image is a defect even though it covers little of the image.
+ *
+ * @param {{left:number,top:number,right:number,bottom:number}} a First rect.
+ * @param {{left:number,top:number,right:number,bottom:number}} b Second rect.
+ * @returns {number} 0..1
+ */
+export function overlapFraction(a, b) {
+  const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  if (w <= 0 || h <= 0) return 0;
+  const areaA = Math.max(0, a.right - a.left) * Math.max(0, a.bottom - a.top);
+  const areaB = Math.max(0, b.right - b.left) * Math.max(0, b.bottom - b.top);
+  const smaller = Math.min(areaA, areaB);
+  return smaller > 0 ? (w * h) / smaller : 0;
+}
+
+/** Helpers serialized into the page alongside auditPage(). */
+const AUDIT_HELPERS = [parseCssColor, relativeLuminance, contrastRatio, blendOver, requiredContrast, overlapFraction];
+
+/**
+ * The expression page.evaluate() runs: helper definitions, the audit, and a call.
+ *
+ * @returns {string}
+ */
+export function buildAuditSource() {
+  const helpers = AUDIT_HELPERS.map((fn) => fn.toString().replace(/^export\s+/, '')).join('\n');
+  return `(() => {\n${helpers}\n${auditPage.toString()}\nreturn auditPage();\n})()`;
+}
+
+/**
+ * In-page audit. Runs in the browser, so it may only call the helpers above
+ * (which buildAuditSource injects) and the DOM.
  * Returns layout problems a screenshot alone would not make machine-readable.
  */
 /* c8 ignore start -- executes in the browser context, not under node coverage */
 function auditPage() {
   const issues = [];
   const doc = document.documentElement;
+
+  /** A short, human-recognizable handle for an element. */
+  const describe = (el) =>
+    el.tagName.toLowerCase() +
+    (el.id ? '#' + el.id : '') +
+    (el.className && typeof el.className === 'string'
+      ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+      : '');
 
   // Horizontal overflow: the single most common responsive break.
   if (doc.scrollWidth > doc.clientWidth + 1) {
@@ -64,11 +182,7 @@ function auditPage() {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.right > doc.clientWidth + 1) {
         offenders.push({
-          selector: el.tagName.toLowerCase() +
-            (el.id ? '#' + el.id : '') +
-            (el.className && typeof el.className === 'string'
-              ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
-              : ''),
+          selector: describe(el),
           overflowPx: Math.round(r.right - doc.clientWidth),
         });
         if (offenders.length >= 5) break;
@@ -112,6 +226,124 @@ function auditPage() {
   const textLen = (document.body?.innerText || '').trim().length;
   if (textLen < 20 && document.images.length === 0) {
     issues.push({ type: 'blank_page', severity: 'high', detail: 'Rendered page has almost no visible content.' });
+  }
+
+  // --- Element collision ---------------------------------------------------
+  // Two pieces of content sitting on top of each other. Restricted hard,
+  // because the naive version reports every page as broken:
+  //   - LEAF nodes only; a container always "overlaps" its own children.
+  //   - Unpositioned only. Absolute/fixed/sticky boxes, offset relatives,
+  //     transforms and negative margins are how designers deliberately stack
+  //     things (badges, hero overlays, pulled-up cards).
+  // What survives those filters is a genuine collision: text that ran into its
+  // neighbour because a container stopped constraining it.
+  const boxes = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (boxes.length >= 400) break;
+    const isLeafText = el.children.length === 0 && el.textContent && el.textContent.trim().length > 1;
+    if (!isLeafText && el.tagName !== 'IMG') continue;
+
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.1) continue;
+    if (cs.position === 'absolute' || cs.position === 'fixed' || cs.position === 'sticky') continue;
+    if (cs.position === 'relative' &&
+        (cs.top !== 'auto' || cs.left !== 'auto' || cs.right !== 'auto' || cs.bottom !== 'auto')) continue;
+    if (cs.transform && cs.transform !== 'none') continue;
+    if (parseFloat(cs.marginTop) < 0 || parseFloat(cs.marginLeft) < 0 ||
+        parseFloat(cs.marginRight) < 0 || parseFloat(cs.marginBottom) < 0) continue;
+
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) continue;
+    boxes.push({ el, r });
+  }
+
+  const collisions = [];
+  for (let i = 0; i < boxes.length && collisions.length < 5; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+
+      const frac = overlapFraction(a.r, b.r);
+      if (frac < 0.25) continue;
+      // Sub-pixel rounding produces hairline intersections between stacked
+      // blocks; require a real 2D overlap before calling it a collision.
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w < 4 || h < 4) continue;
+
+      collisions.push({
+        a: describe(a.el),
+        b: describe(b.el),
+        overlapPercent: Math.round(frac * 100),
+      });
+      break; // One report per element; the pair is the finding.
+    }
+  }
+  if (collisions.length) {
+    issues.push({
+      type: 'element_collision',
+      severity: collisions.some((c) => c.overlapPercent > 50) ? 'high' : 'medium',
+      detail: `${collisions.length} pair(s) of elements overlap each other.`,
+      offenders: collisions,
+    });
+  }
+
+  // --- Color contrast ------------------------------------------------------
+  // Computed in the browser, where the real cascade is already resolved. That
+  // beats inferring colors from builder settings: it sees inherited color,
+  // theme CSS, and translucent text the settings tree knows nothing about.
+  const resolveBackground = (el) => {
+    let node = el;
+    while (node) {
+      const cs = getComputedStyle(node);
+      // A background image could be any color behind the text. Say nothing
+      // rather than report a confident wrong answer.
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
+      const c = parseCssColor(cs.backgroundColor);
+      if (c && c[3] > 0.95) return c;
+      if (c && c[3] > 0) return null; // Translucent stack; not worth guessing.
+      node = node.parentElement;
+    }
+    return [255, 255, 255, 1]; // Nothing painted anywhere: the canvas is white.
+  };
+
+  const lowContrast = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (lowContrast.length >= 5) break;
+    if (el.children.length !== 0) continue;
+    const text = (el.textContent || '').trim();
+    if (text.length < 2) continue;
+
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.1) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+
+    const fg = parseCssColor(cs.color);
+    const bg = resolveBackground(el);
+    if (!fg || !bg) continue;
+
+    const need = requiredContrast(parseFloat(cs.fontSize) || 16, cs.fontWeight);
+    const ratio = contrastRatio(blendOver(fg, bg), bg);
+    if (ratio + 0.05 >= need) continue;
+
+    lowContrast.push({
+      selector: describe(el),
+      text: text.slice(0, 40),
+      contrastRatio: Math.round(ratio * 100) / 100,
+      required: need,
+      color: cs.color,
+      background: 'rgb(' + bg.slice(0, 3).map((n) => Math.round(n)).join(', ') + ')',
+    });
+  }
+  if (lowContrast.length) {
+    issues.push({
+      type: 'low_contrast',
+      severity: lowContrast.some((c) => c.contrastRatio < 3) ? 'high' : 'medium',
+      detail: `${lowContrast.length} text element(s) fall below the WCAG AA contrast minimum.`,
+      offenders: lowContrast,
+    });
   }
 
   return issues;
@@ -232,7 +464,9 @@ async function run(job) {
         await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
       }
 
-      const pageIssues = await page.evaluate(auditPage).catch(() => []);
+      // A source string, not a function reference: the audit needs the helper
+      // definitions travelling with it (see buildAuditSource).
+      const pageIssues = await page.evaluate(buildAuditSource()).catch(() => []);
       for (const i of pageIssues) issues.push({ ...i, breakpoint: bp.name });
 
       const file = join(job.outDir, `${job.prefix}-${bp.name}.png`);

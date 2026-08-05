@@ -144,7 +144,7 @@ class ELPHMCP_Visual_Abilities {
 			'elphmcp/visual-diff',
 			array(
 				'label'               => __( 'Visual Diff', 'elphmcp' ),
-				'description'         => __( 'Re-renders a page and compares it against the stored baseline, returning a difference percentage and WHICH regions changed (top left, middle center, …) per breakpoint. Use it after an edit to confirm you changed only what you meant to change. Requires save-visual-baseline to have run first.', 'elphmcp' ),
+				'description'         => __( 'Re-renders a page and compares it against the stored baseline, returning a difference percentage and WHICH regions changed (top left, middle center, …) per breakpoint. Use it after an edit to confirm you changed only what you meant to change. Pass overlay:true to get the comparison back AS AN IMAGE instead — the current page washed out with every changed area tinted red — when the numbers alone do not tell you enough. Requires save-visual-baseline to have run first.', 'elphmcp' ),
 				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_diff' ),
 				'permission_callback' => array( $this, 'check_permission' ),
@@ -156,6 +156,10 @@ class ELPHMCP_Visual_Abilities {
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string', 'enum' => $bp_enum ),
 							'description' => __( 'Viewports to compare. Default: whatever was baselined.', 'elphmcp' ),
+						),
+						'overlay'     => array(
+							'type'        => 'boolean',
+							'description' => __( 'Return the diff as an image (changed areas tinted red over the faded current render) instead of the JSON report. The most-changed breakpoint is used unless you request exactly one. Default false.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -328,6 +332,7 @@ class ELPHMCP_Visual_Abilities {
 		$dir         = ELPHMCP_Visual_Runner::artifact_dir( $post_id );
 		$comparisons = array();
 		$max         = 0.0;
+		$worst       = '';
 
 		foreach ( $names as $name ) {
 			$baseline = $dir . '/baseline-' . $name . '.png';
@@ -344,8 +349,15 @@ class ELPHMCP_Visual_Abilities {
 				$comparisons[] = array( 'breakpoint' => $name, 'error' => $cmp->get_error_message() );
 				continue;
 			}
+			if ( '' === $worst || (float) $cmp['difference_percent'] > $max ) {
+				$worst = $name;
+			}
 			$max           = max( $max, (float) $cmp['difference_percent'] );
 			$comparisons[] = array_merge( array( 'breakpoint' => $name ), $cmp );
+		}
+
+		if ( ! empty( $input['overlay'] ) ) {
+			return $this->overlay_image( $post_id, $dir, $worst );
 		}
 
 		return array(
@@ -355,6 +367,44 @@ class ELPHMCP_Visual_Abilities {
 			'unchanged'              => $max < 0.1,
 			'comparisons'            => $comparisons,
 			'issues'                 => isset( $result['issues'] ) ? $result['issues'] : array(),
+			'overlay_hint'           => $max >= 0.1
+				? __( 'Call visual-diff again with overlay:true to see the changed areas marked on the page.', 'elphmcp' )
+				: null,
+		);
+	}
+
+	/**
+	 * Builds the diff overlay for one breakpoint and returns it as image content.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $dir     Artifact directory.
+	 * @param string $name    Breakpoint to render the overlay for.
+	 * @return array|WP_Error
+	 */
+	private function overlay_image( int $post_id, string $dir, string $name ) {
+		if ( '' === $name ) {
+			return new WP_Error( 'no_comparison', __( 'No breakpoint could be compared, so there is nothing to overlay.', 'elphmcp' ) );
+		}
+
+		$made = ELPHMCP_Visual_Diff::overlay(
+			$dir . '/baseline-' . $name . '.png',
+			$dir . '/current-' . $name . '.png',
+			$dir . '/overlay-' . $name . '.png'
+		);
+		if ( is_wp_error( $made ) ) {
+			return $made;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$binary = file_get_contents( $made['path'] );
+		if ( false === $binary ) {
+			return new WP_Error( 'unreadable_overlay', __( 'The diff overlay could not be read back.', 'elphmcp' ) );
+		}
+
+		return array(
+			'type'     => 'image',
+			'results'  => $binary,
+			'mimeType' => 'image/png',
 		);
 	}
 

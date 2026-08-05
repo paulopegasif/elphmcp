@@ -110,6 +110,72 @@ $elphmcp_badge_labels = array(
 			</label>
 		</div>
 	<?php endif; ?>
+
+	<?php
+	// Visual verification. The Node/Playwright sidecar is optional, so this card
+	// exists mainly to answer "why don't the screenshot tools work?" without
+	// making the admin read a tool's error message to find out.
+	$elphmcp_visual_reason  = ELPHMCP_Visual_Runner::unavailable_reason();
+	$elphmcp_visual_ready   = '' === $elphmcp_visual_reason;
+	$elphmcp_visual_node    = (string) get_option( ELPHMCP_Visual_Runner::NODE_PATH_OPTION, '' );
+	$elphmcp_visual_found   = ELPHMCP_Visual_Runner::node_binary();
+	$elphmcp_visual_auto_on = '1' === (string) get_option( ELPHMCP_Visual_Ledger::OPTION_ENABLED, '0' );
+	?>
+	<div class="elementor-mcp-low-mode-card elementor-mcp-visual-card">
+		<label class="elementor-mcp-low-mode-toggle">
+			<input type="hidden" name="<?php echo esc_attr( ELPHMCP_Visual_Ledger::OPTION_ENABLED ); ?>" value="0" />
+			<input
+				type="checkbox"
+				name="<?php echo esc_attr( ELPHMCP_Visual_Ledger::OPTION_ENABLED ); ?>"
+				value="1"
+				<?php checked( $elphmcp_visual_auto_on ); ?>
+			/><?php // Deliberately NOT disabled when the sidecar is missing: the hidden 0 still posts, so a disabled box would silently clear this setting every time the Tools form is saved. Nothing runs without the sidecar anyway. ?>
+			<span class="elementor-mcp-toggle" aria-hidden="true">
+				<span class="elementor-mcp-toggle-track"></span>
+			</span>
+			<span class="elementor-mcp-low-mode-info">
+				<span class="elementor-mcp-low-mode-title">
+					<?php esc_html_e( 'Automatic visual verification', 'elphmcp' ); ?>
+				</span>
+				<span class="elementor-mcp-low-mode-desc">
+					<?php esc_html_e( 'Renders the page in a headless browser before and after each AI edit and attaches the difference to that entry in the History tab. Off by default: a render costs seconds, so every page write gets slower. The screenshot and diff tools work on demand either way.', 'elphmcp' ); ?>
+				</span>
+			</span>
+		</label>
+
+		<div class="elementor-mcp-visual-status is-<?php echo esc_attr( $elphmcp_visual_ready ? 'ready' : 'blocked' ); ?>">
+			<span class="dashicons <?php echo esc_attr( $elphmcp_visual_ready ? 'dashicons-yes-alt' : 'dashicons-warning' ); ?>" aria-hidden="true"></span>
+			<span>
+				<?php if ( $elphmcp_visual_ready ) : ?>
+					<?php
+					printf(
+						/* translators: %s: absolute path to the node binary. */
+						esc_html__( 'Render sidecar ready, using Node at %s', 'elphmcp' ),
+						'<code>' . esc_html( $elphmcp_visual_found ) . '</code>'
+					);
+					?>
+				<?php else : ?>
+					<?php echo esc_html( $elphmcp_visual_reason ); ?>
+				<?php endif; ?>
+			</span>
+		</div>
+
+		<p class="elementor-mcp-visual-field">
+			<label for="elphmcp-visual-node-path"><?php esc_html_e( 'Node.js binary path', 'elphmcp' ); ?></label>
+			<input
+				type="text"
+				class="regular-text code"
+				id="elphmcp-visual-node-path"
+				name="<?php echo esc_attr( ELPHMCP_Visual_Runner::NODE_PATH_OPTION ); ?>"
+				value="<?php echo esc_attr( $elphmcp_visual_node ); ?>"
+				placeholder="/usr/local/bin/node"
+				spellcheck="false"
+			/>
+			<span class="description">
+				<?php esc_html_e( 'Leave empty to auto-detect. Set an absolute path when Node is installed somewhere the web server does not look. Anything else is ignored.', 'elphmcp' ); ?>
+			</span>
+		</p>
+	</div>
 	</div><!-- .elementor-mcp-mode-cards -->
 
 	<?php if ( $elphmcp_compact_mode ) : ?>

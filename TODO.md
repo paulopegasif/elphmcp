@@ -91,16 +91,33 @@ breakpoint where it actually overflows, and the diff scored a real change at
 - [x] Degrades cleanly when the sidecar is absent: tools still register and
       return an actionable install message
 
+**v2 landed.** The loop now closes itself, reports two more classes of defect,
+and can hand back a picture instead of a number.
+
+- [x] Wired into the change ledger: `elphmcp_before_page_write` captures a
+      baseline, `elphmcp_change_recorded` queues the diff, and a shutdown pass
+      annotates the entry (`ELPHMCP_Visual_Ledger`). One baseline and one diff
+      per request, not per write. **Off by default** — a render costs seconds,
+      so the admin opts in; the verdict shows on the History tab.
+- [x] Admin UI: sidecar status card on the Tools tab (ready / why not), the
+      Node path override, the auto-verify toggle, and the four visual tools now
+      have their own toggles in the catalog (they had none)
+- [x] `check-responsive`: `element_collision` and `low_contrast`. Both are
+      heavily filtered — see `bin/visual/README.md` for why the naive versions
+      report every real page as broken
+- [x] `visual-diff overlay:true` returns the comparison as an image: the
+      current page washed out with changed areas tinted red. Score and picture
+      come from one scan pass, so they cannot disagree
+
 Remaining:
 
-- [ ] Wire into the change ledger: auto-baseline before a write, diff after
-- [ ] Admin UI: show sidecar status and let the user set the node path
-- [ ] `check-responsive`: add element-collision and contrast detection
-- [ ] Return the diff as a visual overlay image, not only a score
 - [ ] Integration test exercising the abilities against a real WordPress, not
       just the sidecar and the diff in isolation
 - [ ] Consider a persistent browser process if per-call startup becomes the
-      bottleneck (the stdin/stdout job contract already allows swapping it)
+      bottleneck (the stdin/stdout job contract already allows swapping it).
+      Auto-verify makes this matter more than it did.
+- [ ] Auto-verify only watches Elementor writes. Gutenberg and Themer templates
+      go through different write paths and record different ledger domains.
 
 ## 3. Beyond parity (later)
 

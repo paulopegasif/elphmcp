@@ -1511,6 +1511,45 @@ class ELPHMCP_Admin {
 			)
 		);
 
+		// Automatic visual verification (Tools tab). Off by default — it renders
+		// the page in a headless browser before and after each edit, which costs
+		// seconds per write. The result is attached to the change-ledger entry.
+		register_setting(
+			self::SETTINGS_GROUP,
+			ELPHMCP_Visual_Ledger::OPTION_ENABLED,
+			array(
+				'type'              => 'string',
+				'default'           => '0',
+				'sanitize_callback' => static function ( $value ) {
+					return '1' === (string) $value ? '1' : '0';
+				},
+			)
+		);
+
+		// Explicit Node.js binary for the render sidecar (Tools tab). Only needed
+		// when node is not on PATH and not in one of the probed locations.
+		register_setting(
+			self::SETTINGS_GROUP,
+			ELPHMCP_Visual_Runner::NODE_PATH_OPTION,
+			array(
+				'type'              => 'string',
+				'default'           => '',
+				'sanitize_callback' => static function ( $value ) {
+					$value = trim( str_replace( "\0", '', sanitize_text_field( (string) $value ) ) );
+					if ( '' === $value ) {
+						return '';
+					}
+					// Absolute paths only. A bare "node" would be resolved by the
+					// shell against whatever PATH the web server happens to have,
+					// which is exactly the ambiguity this setting exists to remove.
+					if ( ! preg_match( '#^(/|[A-Za-z]:[\\\\/])#', $value ) ) {
+						return '';
+					}
+					return $value;
+				},
+			)
+		);
+
 		// "Activate Abilities API for ELPHMCP" server gate (Connection tab). On by
 		// default; an absent checkbox on submit sanitizes to '0' (off).
 		register_setting(
@@ -3673,6 +3712,32 @@ class ELPHMCP_Admin {
 					'elphmcp/scan-security' => array(
 						'label'       => __( 'Scan Security', 'elphmcp' ),
 						'description' => __( 'Scans for malware heuristics, core file integrity, configuration hardening, and outdated/abandoned software; returns a scored report with recommendations.', 'elphmcp' ),
+						'badges'      => array( 'read-only' ),
+					),
+				),
+			),
+			'visual'           => array(
+				'platform' => 'wordpress',
+				'label' => __( 'Visual Verification', 'elphmcp' ),
+				'tools' => array(
+					'elphmcp/screenshot-page'      => array(
+						'label'       => __( 'Screenshot Page', 'elphmcp' ),
+						'description' => __( 'Renders a page in a headless browser and returns the screenshot as an image, so the agent can see what it built.', 'elphmcp' ),
+						'badges'      => array( 'read-only' ),
+					),
+					'elphmcp/check-responsive'     => array(
+						'label'       => __( 'Check Responsive', 'elphmcp' ),
+						'description' => __( 'Renders across breakpoints and reports overflow, element collisions, low contrast, broken images, tiny text, and console errors.', 'elphmcp' ),
+						'badges'      => array( 'read-only' ),
+					),
+					'elphmcp/save-visual-baseline' => array(
+						'label'       => __( 'Save Visual Baseline', 'elphmcp' ),
+						'description' => __( 'Stores the current appearance of a page as the reference for later comparisons.', 'elphmcp' ),
+						'badges'      => array(),
+					),
+					'elphmcp/visual-diff'          => array(
+						'label'       => __( 'Visual Diff', 'elphmcp' ),
+						'description' => __( 'Re-renders and compares against the baseline; returns a difference score, the changed regions, or a red-tinted overlay image.', 'elphmcp' ),
 						'badges'      => array( 'read-only' ),
 					),
 				),

@@ -1433,6 +1433,59 @@
 	gap: 4px;
 }
 
+/* Visual verification card: the toggle plus a sidecar status line and the
+   Node path override, since "it isn't working" is almost always one of those. */
+.elementor-mcp-visual-status {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 12px 0 0;
+	padding: 8px 12px;
+	border-radius: var(--mcp-radius-sm, 6px);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.elementor-mcp-visual-status .dashicons {
+	flex: 0 0 auto;
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.elementor-mcp-visual-status.is-ready {
+	background: rgba(22, 163, 74, 0.08);
+	color: #15803d;
+}
+
+.elementor-mcp-visual-status.is-blocked {
+	background: rgba(217, 119, 6, 0.08);
+	color: #b45309;
+}
+
+.elementor-mcp-visual-status code {
+	background: transparent;
+	padding: 0;
+	font-size: 12px;
+}
+
+.elementor-mcp-visual-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 12px 0 0;
+}
+
+.elementor-mcp-visual-field label {
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.elementor-mcp-visual-field .description {
+	font-size: 12px;
+	color: var(--mcp-gray-600, #6b7280);
+}
+
 .elementor-mcp-low-mode-title {
 	font-weight: 600;
 	font-size: 14px;
@@ -4191,6 +4244,30 @@ body.elphmcp-modal-open { overflow: hidden; }
 .elphmcp-history__table { margin-top: 8px; }
 .elphmcp-history__ago { display: block; color: #787c82; font-size: 11px; }
 .elphmcp-history__summary { color: #50575e; font-size: 12px; }
+
+/* Verdict chip from automatic visual verification (see ELPHMCP_Visual_Ledger). */
+.elphmcp-history__visual {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 4px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.elphmcp-history__visual .dashicons {
+	font-size: 13px;
+	width: 13px;
+	height: 13px;
+}
+
+.elphmcp-history__visual.is-ok    { background: rgba(37, 99, 235, 0.1);  color: #1d4ed8; }
+.elphmcp-history__visual.is-none  { background: rgba(22, 163, 74, 0.1);  color: #15803d; }
+.elphmcp-history__visual.is-bad   { background: rgba(220, 38, 38, 0.1);  color: #b91c1c; }
+.elphmcp-history__visual.is-blocked { background: rgba(107, 114, 128, 0.12); color: #4b5563; white-space: normal; }
 .elphmcp-history__target { font-family: Consolas, Monaco, monospace; font-size: 12px; word-break: break-all; }
 .elphmcp-history__badge {
 	display: inline-block;

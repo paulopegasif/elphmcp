@@ -133,6 +133,47 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 						<td>
 							<strong><?php echo esc_html( (string) ( $elphmcp_e['action'] ?? '' ) ); ?></strong><br />
 							<span class="elphmcp-history__summary"><?php echo esc_html( (string) ( $elphmcp_e['summary'] ?? '' ) ); ?></span>
+							<?php
+							// Verdict from automatic visual verification, when it ran.
+							$elphmcp_v = ( isset( $elphmcp_e['visual'] ) && is_array( $elphmcp_e['visual'] ) ) ? $elphmcp_e['visual'] : null;
+							if ( $elphmcp_v && 'verified' === ( $elphmcp_v['status'] ?? '' ) ) :
+								$elphmcp_v_pct   = (float) ( $elphmcp_v['max_difference_percent'] ?? 0 );
+								$elphmcp_v_high  = (array) ( $elphmcp_v['high_severity_issues'] ?? array() );
+								$elphmcp_v_where = '';
+								if ( ! empty( $elphmcp_v['changed_regions'][0]['approx_position'] ) ) {
+									$elphmcp_v_where = (string) $elphmcp_v['changed_regions'][0]['approx_position'];
+								}
+								$elphmcp_v_state = $elphmcp_v_high ? 'bad' : ( $elphmcp_v_pct < 0.1 ? 'none' : 'ok' );
+								?>
+								<span class="elphmcp-history__visual is-<?php echo esc_attr( $elphmcp_v_state ); ?>">
+									<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+									<?php if ( $elphmcp_v_high ) : ?>
+										<?php
+										printf(
+											/* translators: %d: number of high-severity layout problems found. */
+											esc_html( _n( '%d layout problem after this edit', '%d layout problems after this edit', count( $elphmcp_v_high ), 'elphmcp' ) ),
+											count( $elphmcp_v_high )
+										);
+										?>
+									<?php elseif ( 'none' === $elphmcp_v_state ) : ?>
+										<?php esc_html_e( 'Verified: the page looks unchanged', 'elphmcp' ); ?>
+									<?php else : ?>
+										<?php
+										printf(
+											/* translators: 1: percentage of the page that changed, 2: rough position such as " (top center)". */
+											esc_html__( 'Verified: %1$s%% of the page changed%2$s', 'elphmcp' ),
+											esc_html( number_format_i18n( $elphmcp_v_pct, 1 ) ),
+											'' !== $elphmcp_v_where ? esc_html( ' (' . $elphmcp_v_where . ')' ) : ''
+										);
+										?>
+									<?php endif; ?>
+								</span>
+							<?php elseif ( $elphmcp_v && 'unavailable' === ( $elphmcp_v['status'] ?? '' ) ) : ?>
+								<span class="elphmcp-history__visual is-blocked">
+									<span class="dashicons dashicons-hidden" aria-hidden="true"></span>
+									<?php echo esc_html( (string) ( $elphmcp_v['reason'] ?? '' ) ); ?>
+								</span>
+							<?php endif; ?>
 						</td>
 						<td class="elphmcp-history__target"><?php echo esc_html( (string) ( $elphmcp_e['target'] ?? '' ) ); ?></td>
 						<td class="elphmcp-history__actions-col">

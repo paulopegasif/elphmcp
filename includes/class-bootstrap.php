@@ -141,6 +141,7 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-runner.php';
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-diff.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-visual-abilities.php';
+		require_once ELPHMCP_DIR . 'includes/visual/class-visual-ledger.php';
 		require_once ELPHMCP_DIR . 'includes/class-admin-bar.php';
 		require_once ELPHMCP_DIR . 'includes/class-github-updater.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-content-abilities.php';
@@ -328,6 +329,9 @@ class ELPHMCP_Bootstrap {
 		// Headless-render preview tokens. Must hook early: the token has to be
 		// honoured before template_redirect would bounce an unpublished post.
 		ELPHMCP_Visual_Preview::init();
+		// Automatic before/after verification around recorded page writes. The
+		// hooks are always registered; each one self-gates on the opt-in setting.
+		ELPHMCP_Visual_Ledger::init();
 		add_action( 'init', array( 'ELPHMCP_Kit_Backup_Store', 'register_post_type' ) );
 		add_action( 'init', array( 'ELPHMCP_Widget_Store', 'register_post_type' ) );
 		( new ELPHMCP_Widget_Loader() )->register_hooks();

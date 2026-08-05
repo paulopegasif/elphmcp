@@ -51,6 +51,8 @@ function elphmcp_test_reset(): void {
 		'imported_types'     => array(),   // recorded acf_import_post_type() args.
 		'imported_taxes'     => array(),   // recorded acf_import_taxonomy() args.
 		'updated_internal'   => array(),   // recorded acf_update_internal_post_type() args.
+		'hooks'              => array(),   // hook => priority => callbacks (add_action/do_action).
+		'current_user_id'    => 1,
 	);
 }
 elphmcp_test_reset();
@@ -134,6 +136,72 @@ function get_option( $name, $default = false ) {
 function update_option( $name, $value, $autoload = null ): bool {
 	$GLOBALS['elphmcp_test']['options'][ $name ] = $value;
 	return true;
+}
+
+function wp_json_encode( $data, $options = 0, $depth = 512 ) {
+	return json_encode( $data, $options, $depth );
+}
+
+// ---------------------------------------------------------------------------
+// Hook registry. Real enough that code under test can register a callback and
+// see it fire — a no-op stub would let a broken do_action() pass silently.
+// ---------------------------------------------------------------------------
+
+function add_action( $hook, $callback, $priority = 10, $accepted_args = 1 ): bool {
+	$GLOBALS['elphmcp_test']['hooks'][ $hook ][ $priority ][] = $callback;
+	return true;
+}
+
+function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ): bool {
+	return add_action( $hook, $callback, $priority, $accepted_args );
+}
+
+function do_action( $hook, ...$args ): void {
+	$registered = $GLOBALS['elphmcp_test']['hooks'][ $hook ] ?? array();
+	ksort( $registered );
+	foreach ( $registered as $callbacks ) {
+		foreach ( $callbacks as $callback ) {
+			call_user_func_array( $callback, $args );
+		}
+	}
+}
+
+function apply_filters( $hook, $value, ...$args ) {
+	$registered = $GLOBALS['elphmcp_test']['hooks'][ $hook ] ?? array();
+	ksort( $registered );
+	foreach ( $registered as $callbacks ) {
+		foreach ( $callbacks as $callback ) {
+			$value = call_user_func_array( $callback, array_merge( array( $value ), $args ) );
+		}
+	}
+	return $value;
+}
+
+function has_action( $hook, $callback = false ) {
+	$registered = $GLOBALS['elphmcp_test']['hooks'][ $hook ] ?? array();
+	foreach ( $registered as $priority => $callbacks ) {
+		foreach ( $callbacks as $registered_callback ) {
+			if ( false === $callback ) {
+				return true;
+			}
+			if ( $registered_callback === $callback ) {
+				return $priority;
+			}
+		}
+	}
+	return false;
+}
+
+function __return_true(): bool {
+	return true;
+}
+
+function __return_false(): bool {
+	return false;
+}
+
+function get_current_user_id(): int {
+	return (int) ( $GLOBALS['elphmcp_test']['current_user_id'] ?? 0 );
 }
 
 function current_user_can( $cap, $object_id = null ): bool {

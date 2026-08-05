@@ -63,7 +63,56 @@ class ELPHMCP_Change_Log {
 		$log   = self::all();
 		$log[] = $entry;
 		update_option( self::OPTION, self::cap( $log ), false );
+
+		/**
+		 * Fires after a change is written to the ledger.
+		 *
+		 * The seam the visual verification loop hangs off: it watches for page
+		 * edits and attaches a rendered before/after diff to the entry.
+		 *
+		 * @since 0.2.0
+		 * @param string $id    The new entry's id.
+		 * @param array  $entry The stored entry.
+		 */
+		if ( function_exists( 'do_action' ) ) {
+			do_action( 'elphmcp_change_recorded', $id, $entry );
+		}
+
 		return $id;
+	}
+
+	/**
+	 * Attach extra data to an existing entry.
+	 *
+	 * Deliberately additive and namespaced under a caller-chosen key: an
+	 * annotation must never be able to overwrite `rollback`, which is the only
+	 * thing standing between a bad edit and an unrecoverable site.
+	 *
+	 * @since 0.2.0
+	 * @param string $id    Entry id.
+	 * @param string $key   Annotation key. Reserved keys are refused.
+	 * @param mixed  $value Annotation value.
+	 * @return bool True when an entry was annotated.
+	 */
+	public static function annotate( string $id, string $key, $value ): bool {
+		$reserved = array( 'id', 'ts', 'domain', 'action', 'target', 'summary', 'rollback', 'rolled_back', 'user_id', 'user_login' );
+		if ( '' === $id || '' === $key || in_array( $key, $reserved, true ) ) {
+			return false;
+		}
+		$log   = self::all();
+		$found = false;
+		foreach ( $log as &$e ) {
+			if ( isset( $e['id'] ) && $e['id'] === $id ) {
+				$e[ $key ] = $value;
+				$found     = true;
+			}
+		}
+		unset( $e );
+		if ( ! $found ) {
+			return false;
+		}
+		update_option( self::OPTION, self::cap( $log ), false );
+		return true;
 	}
 
 	/**
