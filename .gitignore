@@ -117,3 +117,7 @@ docs/
 .freemius.env
 .freemius.env.local
 freemius.env
+
+# Visual sidecar (optional, installed locally)
+bin/visual/node_modules/
+bin/visual/package-lock.json

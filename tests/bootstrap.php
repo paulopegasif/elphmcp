@@ -101,6 +101,20 @@ function absint( $value ): int {
 	return abs( (int) $value );
 }
 
+function wp_list_pluck( $list, $field, $index_key = null ) {
+	$out = array();
+	foreach ( (array) $list as $key => $item ) {
+		$value = is_object( $item ) ? ( $item->$field ?? null ) : ( $item[ $field ] ?? null );
+		if ( null === $index_key ) {
+			$out[] = $value;
+			continue;
+		}
+		$idx         = is_object( $item ) ? ( $item->$index_key ?? $key ) : ( $item[ $index_key ] ?? $key );
+		$out[ $idx ] = $value;
+	}
+	return $out;
+}
+
 function sanitize_text_field( $value ): string {
 	return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $value ) ) );
 }

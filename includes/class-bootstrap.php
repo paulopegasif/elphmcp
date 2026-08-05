@@ -135,6 +135,12 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/abilities/class-search-abilities.php';
 		require_once ELPHMCP_DIR . 'includes/class-content-mirror.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-content-mirror-abilities.php';
+		// Visual verification loop. The Node/Playwright sidecar is optional; the
+		// classes always load so the tools can explain how to enable it.
+		require_once ELPHMCP_DIR . 'includes/visual/class-visual-preview.php';
+		require_once ELPHMCP_DIR . 'includes/visual/class-visual-runner.php';
+		require_once ELPHMCP_DIR . 'includes/visual/class-visual-diff.php';
+		require_once ELPHMCP_DIR . 'includes/abilities/class-visual-abilities.php';
 		require_once ELPHMCP_DIR . 'includes/class-admin-bar.php';
 		require_once ELPHMCP_DIR . 'includes/class-github-updater.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-content-abilities.php';
@@ -319,6 +325,9 @@ class ELPHMCP_Bootstrap {
 		ELPHMCP_OAuth_Server::init();
 		// Content mirror: auto-export-on-save (gated by its option) + delete cleanup.
 		ELPHMCP_Content_Mirror::init();
+		// Headless-render preview tokens. Must hook early: the token has to be
+		// honoured before template_redirect would bounce an unpublished post.
+		ELPHMCP_Visual_Preview::init();
 		add_action( 'init', array( 'ELPHMCP_Kit_Backup_Store', 'register_post_type' ) );
 		add_action( 'init', array( 'ELPHMCP_Widget_Store', 'register_post_type' ) );
 		( new ELPHMCP_Widget_Loader() )->register_hooks();

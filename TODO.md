@@ -73,21 +73,34 @@ Grouped roughly by dependency order. Source of truth for the list is upstream's
 
 ## 2. Visual verification loop (the actual differentiator)
 
-No upstream equivalent. The agent currently builds blind; this closes the loop.
+No upstream equivalent. The agent used to build blind; this closes the loop.
 
-- [ ] Node sidecar under `bin/` driving Playwright (headless Chromium)
-- [ ] Bridge from PHP: signed short-lived preview URLs so drafts render without
-      exposing them publicly
-- [ ] New abilities:
-      - `render-page` — render a post/template to a real URL
-      - `screenshot-page` — full-page and above-the-fold, per breakpoint
-      - `visual-diff` — compare against a stored baseline, return a score plus
-        the changed regions
-      - `check-responsive` — screenshot a breakpoint matrix, flag overflow,
-        collision, and unreadable contrast
-- [ ] Return images as MCP image content so the agent actually *sees* them
-- [ ] Wire into the change ledger: snapshot before/after every write
-- [ ] Degrade cleanly when the sidecar is absent — this must stay optional
+**v1 landed and verified end to end** against a fixture page with three planted
+defects: the audit caught all three, flagged the overflow *only* at the
+breakpoint where it actually overflows, and the diff scored a real change at
+20.7% while scoring an unchanged page at 0.0%.
+
+- [x] Node sidecar at `bin/visual/` driving Playwright (headless Chromium)
+- [x] Bridge from PHP: signed, single-post, 120s preview tokens so drafts render
+      without being exposed publicly (`class-visual-preview.php`)
+- [x] Abilities: `screenshot-page`, `check-responsive`, `visual-diff`,
+      `save-visual-baseline`
+- [x] `screenshot-page` returns MCP image content — the model sees real pixels
+- [x] Perceptual diff on GD with a channel tolerance, so antialiasing noise does
+      not read as a change, plus grid localization ("top center")
+- [x] Degrades cleanly when the sidecar is absent: tools still register and
+      return an actionable install message
+
+Remaining:
+
+- [ ] Wire into the change ledger: auto-baseline before a write, diff after
+- [ ] Admin UI: show sidecar status and let the user set the node path
+- [ ] `check-responsive`: add element-collision and contrast detection
+- [ ] Return the diff as a visual overlay image, not only a score
+- [ ] Integration test exercising the abilities against a real WordPress, not
+      just the sidecar and the diff in isolation
+- [ ] Consider a persistent browser process if per-call startup becomes the
+      bottleneck (the stdin/stdout job contract already allows swapping it)
 
 ## 3. Beyond parity (later)
 
