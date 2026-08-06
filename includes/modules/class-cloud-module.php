@@ -27,7 +27,7 @@ class ELPHMCP_Cloud_Module extends ELPHMCP_Module {
 	}
 
 	public function default_active(): bool {
-		return true;
+		return false;
 	}
 
 	public function register(): void {
@@ -48,7 +48,6 @@ class ELPHMCP_Cloud_Module extends ELPHMCP_Module {
 	 * @return bool
 	 */
 	public static function is_enabled(): bool {
-		$active = (array) get_option( ELPHMCP_Module::OPTION_ACTIVE, array() );
-		return in_array( 'cloud', $active, true );
+		return false;
 	}
 }

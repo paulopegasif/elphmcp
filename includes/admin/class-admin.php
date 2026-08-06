@@ -2599,12 +2599,12 @@ class ELPHMCP_Admin {
 			<?php
 			$elphmcp_anncs = array(
 				array(
-					'key'   => 'cloud',
-					'badge' => __( 'New', 'elphmcp' ),
-					'icon'  => 'dashicons-cloud',
-					'title' => __( 'ELPHMCP Cloud is live', 'elphmcp' ),
-					'text'  => __( 'Back up, sync and sell your blocks, widgets and snippets across every site you run.', 'elphmcp' ),
-					'cta'   => __( 'Explore Cloud', 'elphmcp' ),
+					'key'   => 'local',
+					'badge' => __( 'Local-First', 'elphmcp' ),
+					'icon'  => 'dashicons-shield',
+					'title' => __( 'ELPHMCP runs fully locally', 'elphmcp' ),
+					'text'  => __( 'This fork is 100% open-source and free. All Pro features are unlocked locally.', 'elphmcp' ),
+					'cta'   => __( 'View Repository', 'elphmcp' ),
 					'url'   => 'https://github.com/paulopegasif/elphmcp',
 				),
 			);
