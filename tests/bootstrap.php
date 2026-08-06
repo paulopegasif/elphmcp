@@ -20,6 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'ELPHMCP_DIR' ) ) {
 	define( 'ELPHMCP_DIR', dirname( __DIR__ ) . '/' );
 }
+if ( ! defined( 'WP_CONTENT_DIR' ) ) {
+	define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/wordpress/wp-content' );
+}
 
 /**
  * Resets the shared stub fixture. Call from setUp().
@@ -40,13 +43,20 @@ function elphmcp_test_reset(): void {
 		'updated_groups'     => array(),
 		'updated_fields'     => array(),
 		'posts'              => array(),   // post_id => post-ish object.
+		'post_meta'          => array(),   // post_id => key => value.
+		'terms'              => array(),   // term_id => term-ish object.
+		'term_meta'          => array(),   // term_id => key => value.
+		'attachments'        => array(),   // attachment_id => url.
+		'thumbnails'         => array(),   // post_id => attachment_id.
+		'aioseo_posts'       => array(),   // post_id => aioseo_posts row (assoc array).
+		'aioseo_terms'       => array(),   // term_id => aioseo_terms row (assoc array).
 		'options_pages'      => array(),
 		'abilities'          => array(),   // name => registration args.
 		'options'            => array(),   // option name => value (get_option/update_option).
 		'cpt_tax_supported'  => true,      // Toggles the ACF 6.1+ CPT/tax API stubs.
 		'acf_post_types'     => array(),   // key/ID => acf-post-type definition.
 		'acf_taxonomies'     => array(),   // key/ID => acf-taxonomy definition.
-		'existing_types'     => array(),   // slugs seen as already-registered post types.
+		'existing_types'     => array( 'wpforms', 'metform-form', 'srf_form', 'sureforms', 'forminator_forms' ),   // slugs seen as already-registered post types.
 		'existing_taxes'     => array(),   // slugs seen as already-registered taxonomies.
 		'imported_types'     => array(),   // recorded acf_import_post_type() args.
 		'imported_taxes'     => array(),   // recorded acf_import_taxonomy() args.
@@ -91,12 +101,167 @@ if ( ! class_exists( 'WP_Post' ) ) {
 	}
 }
 
+if ( ! class_exists( 'WP_Query' ) ) {
+	class WP_Query {
+		public $posts = array();
+		public function __construct( array $args = array() ) {
+			$post_type   = $args['post_type'] ?? 'post';
+			$post_status = $args['post_status'] ?? 'any';
+			$found       = array();
+			foreach ( $GLOBALS['elphmcp_test']['posts'] as $post ) {
+				$match_type   = 'any' === $post_type || $post->post_type === $post_type;
+				$status_val   = $post->post_status ?? 'publish';
+				$match_status = 'any' === $post_status
+					|| $status_val === $post_status
+					|| ( is_array( $post_status ) && in_array( $status_val, $post_status, true ) );
+
+				if ( $match_type && $match_status ) {
+					$found[] = $post;
+				}
+			}
+			$this->posts = $found;
+		}
+	}
+}
+
 function is_wp_error( $thing ): bool {
 	return $thing instanceof WP_Error;
 }
 
 function __( $text, $domain = 'default' ) {
 	return $text;
+}
+
+function wp_mkdir_p( $target ): bool {
+	if ( ! is_dir( $target ) ) {
+		return @mkdir( $target, 0777, true );
+	}
+	return true;
+}
+
+function wp_normalize_path( $path ): string {
+	$path = str_replace( '\\', '/', (string) $path );
+	return preg_replace( '|/+|', '/', $path );
+}
+
+function wp_insert_post( $postarr, $wp_error = false ) {
+	static $auto_id = 100;
+	$id             = isset( $postarr['ID'] ) && (int) $postarr['ID'] > 0 ? (int) $postarr['ID'] : ++$auto_id;
+	$post           = new WP_Post(
+		array_merge(
+			array(
+				'ID'          => $id,
+				'post_title'  => $postarr['post_title'] ?? '',
+				'post_type'   => $postarr['post_type'] ?? 'post',
+				'post_status' => $postarr['post_status'] ?? 'publish',
+			),
+			(array) $postarr
+		)
+	);
+	$GLOBALS['elphmcp_test']['posts'][ $id ] = $post;
+	return $id;
+}
+
+function wp_update_post( $postarr, $wp_error = false ) {
+	return wp_insert_post( $postarr, $wp_error );
+}
+
+function wp_delete_post( $postid, $force_delete = false ) {
+	$postid  = (int) $postid;
+	$existed = isset( $GLOBALS['elphmcp_test']['posts'][ $postid ] ) || isset( $GLOBALS['elphmcp_nav']['items'][ $postid ] );
+	unset( $GLOBALS['elphmcp_test']['posts'][ $postid ], $GLOBALS['elphmcp_nav']['items'][ $postid ], $GLOBALS['elphmcp_nav']['item_menu'][ $postid ] );
+	return $existed ? new WP_Post( array( 'ID' => $postid ) ) : false;
+}
+
+if ( ! function_exists( 'wp_get_current_user' ) ) {
+	function wp_get_current_user() {
+		return (object) array(
+			'user_login' => 'admin',
+			'ID'         => 1,
+		);
+	}
+}
+
+if ( ! function_exists( 'wp_generate_uuid4' ) ) {
+	function wp_generate_uuid4(): string {
+		return sprintf(
+			'%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0x0fff ) | 0x4000,
+			mt_rand( 0, 0x3fff ) | 0x8000,
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff )
+		);
+	}
+}
+
+if ( ! function_exists( 'wp_slash' ) ) {
+	function wp_slash( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( 'wp_slash', $value );
+		}
+		return addslashes( (string) $value );
+	}
+}
+
+if ( ! function_exists( 'get_posts' ) ) {
+	function get_posts( array $args = array() ): array {
+		$post_type   = $args['post_type'] ?? 'post';
+		$post_status = $args['post_status'] ?? 'publish';
+		$found       = array();
+		foreach ( $GLOBALS['elphmcp_test']['posts'] as $post ) {
+			$match_type = 'any' === $post_type
+				|| $post->post_type === $post_type
+				|| ( is_array( $post_type ) && in_array( $post->post_type, (array) $post_type, true ) );
+
+			$status_val   = $post->post_status ?? 'publish';
+			$match_status = 'any' === $post_status
+				|| $status_val === $post_status
+				|| ( is_array( $post_status ) && in_array( $status_val, (array) $post_status, true ) );
+
+			if ( $match_type && $match_status ) {
+				$found[] = $post;
+			}
+		}
+		return $found;
+	}
+}
+
+if ( ! class_exists( 'GFAPI' ) ) {
+	class GFAPI {
+		public static function get_forms() {
+			return array();
+		}
+		public static function get_form( $id ) {
+			return array(
+				'id'            => $id,
+				'title'         => 'Test Form',
+				'fields'        => array(),
+				'notifications' => array(),
+			);
+		}
+		public static function update_form( $form ) {
+			return true;
+		}
+	}
+}
+
+function get_post_status( $postid ) {
+	$postid = (int) ( is_object( $postid ) ? ( $postid->ID ?? 0 ) : $postid );
+	return $GLOBALS['elphmcp_test']['posts'][ $postid ]->post_status ?? 'draft';
+}
+
+if ( ! function_exists( 'get_post' ) ) {
+	function get_post( $postid = null ) {
+		if ( $postid instanceof WP_Post ) {
+			return $postid;
+		}
+		$postid = (int) $postid;
+		return $GLOBALS['elphmcp_test']['posts'][ $postid ] ?? null;
+	}
 }
 
 function absint( $value ): int {
@@ -123,6 +288,22 @@ function sanitize_text_field( $value ): string {
 
 function sanitize_key( $value ): string {
 	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) );
+}
+
+function esc_html( $value ): string {
+	return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' );
+}
+
+function esc_attr( $value ): string {
+	return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' );
+}
+
+function esc_url( $value ): string {
+	return filter_var( (string) $value, FILTER_SANITIZE_URL );
+}
+
+function wp_kses_post( $value ): string {
+	return (string) $value;
 }
 
 function esc_url_raw( $value ): string {
@@ -226,6 +407,149 @@ function get_permalink( $post = null ): string {
 function admin_url( $path = '' ): string {
 	return 'http://example.test/wp-admin/' . $path;
 }
+
+// ---------------------------------------------------------------------------
+// Post-meta / attachment / content stubs (fixture-driven — used by the SEO
+// and Accessibility toolkits).
+// ---------------------------------------------------------------------------
+
+function get_post_meta( $post_id, $key = '', $single = false ) {
+	$all = $GLOBALS['elphmcp_test']['post_meta'][ (int) $post_id ] ?? array();
+	if ( '' === $key ) {
+		return $all;
+	}
+	$value = $all[ $key ] ?? '';
+	return $single ? $value : array( $value );
+}
+
+function update_post_meta( $post_id, $key, $value ) {
+	$GLOBALS['elphmcp_test']['post_meta'][ (int) $post_id ][ $key ] = $value;
+	return true;
+}
+
+function get_post_type( $post = null ) {
+	$id = is_object( $post ) ? (int) $post->ID : (int) $post;
+	$p  = $GLOBALS['elphmcp_test']['posts'][ $id ] ?? null;
+	return $p->post_type ?? false;
+}
+
+function get_the_title( $post = null ): string {
+	$id = is_object( $post ) ? (int) $post->ID : (int) $post;
+	$p  = $GLOBALS['elphmcp_test']['posts'][ $id ] ?? null;
+	return $p->post_title ?? '';
+}
+
+function get_the_date( $format = '', $post = null ) {
+	return '2026-01-01T00:00:00+00:00';
+}
+
+function get_the_modified_date( $format = '', $post = null ) {
+	return '2026-01-02T00:00:00+00:00';
+}
+
+function get_the_author_meta( $field, $user_id = false ) {
+	return 'Test Author';
+}
+
+function get_bloginfo( $show = '' ) {
+	return 'name' === $show ? 'Test Site' : '';
+}
+
+function home_url( $path = '/' ) {
+	return 'http://example.test' . $path;
+}
+
+function wp_get_attachment_url( $attachment_id ) {
+	return $GLOBALS['elphmcp_test']['attachments'][ (int) $attachment_id ] ?? false;
+}
+
+function has_post_thumbnail( $post_id ): bool {
+	return ! empty( $GLOBALS['elphmcp_test']['thumbnails'][ (int) $post_id ] );
+}
+
+function set_post_thumbnail( $post_id, $attachment_id ): bool {
+	$GLOBALS['elphmcp_test']['thumbnails'][ (int) $post_id ] = (int) $attachment_id;
+	return true;
+}
+
+function wp_strip_all_tags( $text ) {
+	return trim( (string) preg_replace( '/<[^>]*>/', ' ', (string) $text ) );
+}
+
+function get_term( $term_id, $taxonomy = '' ) {
+	return $GLOBALS['elphmcp_test']['terms'][ (int) $term_id ] ?? null;
+}
+
+function get_term_meta( $term_id, $key = '', $single = false ) {
+	$all = $GLOBALS['elphmcp_test']['term_meta'][ (int) $term_id ] ?? array();
+	if ( '' === $key ) {
+		return $all;
+	}
+	$value = $all[ $key ] ?? '';
+	return $single ? $value : array( $value );
+}
+
+function update_term_meta( $term_id, $key, $value ) {
+	$GLOBALS['elphmcp_test']['term_meta'][ (int) $term_id ][ $key ] = $value;
+	return true;
+}
+
+/**
+ * Minimal $wpdb stand-in for the AIOSEO adapter (the only integration that
+ * uses a custom table instead of post/term meta). `get_row()` only
+ * understands the "WHERE post_id = %d" / "WHERE term_id = %d" shapes this
+ * adapter actually issues — it is not a general SQL engine.
+ */
+if ( ! class_exists( 'wpdb' ) ) {
+	class wpdb {
+		public $prefix = 'wp_';
+
+		public function prepare( $query, ...$args ) {
+			foreach ( $args as $arg ) {
+				$query = preg_replace( '/%[ds]/', is_string( $arg ) ? "'" . addslashes( $arg ) . "'" : (string) (int) $arg, $query, 1 );
+			}
+			return $query;
+		}
+
+		public function get_row( $query ) {
+			if ( preg_match( '/aioseo_posts.*post_id\s*=\s*(\d+)/is', $query, $m ) ) {
+				$row = $GLOBALS['elphmcp_test']['aioseo_posts'][ (int) $m[1] ] ?? null;
+				return $row ? (object) $row : null;
+			}
+			if ( preg_match( '/aioseo_terms.*term_id\s*=\s*(\d+)/is', $query, $m ) ) {
+				$row = $GLOBALS['elphmcp_test']['aioseo_terms'][ (int) $m[1] ] ?? null;
+				return $row ? (object) $row : null;
+			}
+			return null;
+		}
+
+		public function insert( $table, $data ) {
+			$this->store( $table, $data );
+			return 1;
+		}
+
+		public function replace( $table, $data ) {
+			$this->store( $table, $data );
+			return 1;
+		}
+
+		public function update( $table, $data, $where ) {
+			$this->store( $table, array_merge( $where, $data ) );
+			return 1;
+		}
+
+		private function store( $table, $data ) {
+			if ( false !== strpos( $table, 'aioseo_posts' ) && isset( $data['post_id'] ) ) {
+				$id = (int) $data['post_id'];
+				$GLOBALS['elphmcp_test']['aioseo_posts'][ $id ] = array_merge( $GLOBALS['elphmcp_test']['aioseo_posts'][ $id ] ?? array(), $data );
+			} elseif ( false !== strpos( $table, 'aioseo_terms' ) && isset( $data['term_id'] ) ) {
+				$id = (int) $data['term_id'];
+				$GLOBALS['elphmcp_test']['aioseo_terms'][ $id ] = array_merge( $GLOBALS['elphmcp_test']['aioseo_terms'][ $id ] ?? array(), $data );
+			}
+		}
+	}
+}
+$GLOBALS['wpdb'] = new wpdb();
 
 // ---------------------------------------------------------------------------
 // ACF stubs (fixture-driven)
@@ -500,5 +824,40 @@ if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
 
 require_once ELPHMCP_DIR . 'includes/abilities/forms/class-form-integration.php';
 require_once ELPHMCP_DIR . 'includes/abilities/forms/class-cf7-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-wpforms-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-gravityforms-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-fluentforms-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-ninjaforms-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-formidable-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-metform-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-sureforms-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/forms/class-forminator-integration.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-acf-abilities.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-metabox-abilities.php';
+require_once ELPHMCP_DIR . 'includes/class-elementor-data.php';
+require_once ELPHMCP_DIR . 'includes/class-content-extractor.php';
+require_once ELPHMCP_DIR . 'includes/class-color-contrast.php';
+require_once ELPHMCP_DIR . 'includes/class-seo-meta.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-seo-abilities.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-a11y-abilities.php';
+require_once ELPHMCP_DIR . 'includes/class-page-snapshot-pro.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-seo-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-slimseo-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-yoast-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-rankmath-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-seopress-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-seoframework-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-aioseo-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/seo/class-surerank-integration.php';
+require_once ELPHMCP_DIR . 'includes/class-sandbox-template-compiler.php';
+require_once ELPHMCP_DIR . 'includes/class-widget-generator.php';
+require_once ELPHMCP_DIR . 'includes/sandbox/interface-sandbox-artifact.php';
+require_once ELPHMCP_DIR . 'includes/sandbox/class-sandbox-paths.php';
+require_once ELPHMCP_DIR . 'includes/sandbox/class-sandbox-bundle.php';
+require_once ELPHMCP_DIR . 'includes/sandbox/class-sandbox-store.php';
+require_once ELPHMCP_DIR . 'includes/class-block-generator.php';
+require_once ELPHMCP_DIR . 'includes/class-block-store.php';
+require_once ELPHMCP_DIR . 'includes/class-block-loader.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-widget-builder-abilities.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-block-builder-abilities.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-system-kit-abilities.php';

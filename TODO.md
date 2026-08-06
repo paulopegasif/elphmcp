@@ -7,6 +7,12 @@ Everything below is work ELPHMCP has to do itself. Items in **Reimplement** are
 features upstream keeps in its private `pro/` overlay — they must be written
 from scratch under the GPL, **not** copied, since that code is not public.
 
+**Section 1 (Reimplement) is tracked in detail as an OpenSpec change:**
+`openspec/changes/pro-parity-reimplementation/` (`proposal.md`, `design.md`,
+`tasks.md`, `specs/`). That's the resumable source of truth for what's done,
+what's in progress, and the exact file paths/class names/method signatures
+already fixed by the free-tree code — read it before picking this back up.
+
 ---
 
 ## 0. Inherited debt (do first — it blocks everything else)

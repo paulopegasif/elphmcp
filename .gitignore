@@ -75,22 +75,25 @@ skills/*
 #Security
 .mcp.json
 
-#Meta
+# Local-only development, planning, and AI agent artifacts (OpenSpec, Claude, Agents)
+openspec/
+.agent/
+.agents/
+.claude/
+.planning/
+.codex/
+.github/agents/
+.github/prompts/
+.github/skills/
+.github/workflows/copilot-setup-steps.yml
+
+# Meta
 # Local-only working docs (superpowers specs/plans, design notes). Never ship
 # to GitHub or the release zip.
 docs/
 .commandcode/
 
-# Pro overlay lives in the private pro/ submodule (see pro-manifest.txt).
-# Anchored so bare entries don't match nested dirs (e.g. vendor Tools/).
-/includes/abilities/class-seo-abilities.php
-/includes/abilities/class-a11y-abilities.php
-/includes/abilities/class-widget-builder-abilities.php
-/includes/abilities/class-system-kit-abilities.php
-/includes/class-color-contrast.php
-/includes/class-content-extractor.php
-/includes/class-seo-meta.php
-/includes/class-widget-generator.php
+# Pro overlay files (only unbuilt Pro modules remain ignored; reimplemented classes are tracked)
 /includes/ai-chat/
 /includes/admin/class-pro-prompts.php
 /includes/admin/class-pro-templates.php
