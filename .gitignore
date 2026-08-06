@@ -97,7 +97,6 @@ docs/
 /includes/ai-chat/
 /includes/admin/class-pro-prompts.php
 /includes/admin/class-pro-templates.php
-/includes/admin/class-pro-ajax.php
 /includes/admin/class-pro-skills.php
 /includes/admin/class-pro-brand-kits.php
 /includes/admin/views/page-ai-chat.php

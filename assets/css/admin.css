@@ -25,9 +25,9 @@
 
 .elementor-mcp-admin {
 	--mcp-font-heading: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-	--mcp-primary: #6366f1;
-	--mcp-primary-hover: #4f46e5;
-	--mcp-primary-light: #eef2ff;
+	--mcp-primary: #000000;
+	--mcp-primary-hover: #333333;
+	--mcp-primary-light: #f3f4f6;
 	--mcp-success: #10b981;
 	--mcp-success-light: #ecfdf5;
 	--mcp-danger: #ef4444;

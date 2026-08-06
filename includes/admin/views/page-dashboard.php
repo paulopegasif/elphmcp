@@ -129,29 +129,9 @@ $elphmcp_features = array(
  */
 $elphmcp_videos = array(
 	array(
-		'title'   => 'Build a Full WordPress Site Without Touching Elementor',
-		'channel' => 'WP Academy',
-		'id'      => 'KkOioXKT_Eo',
-	),
-	array(
-		'title'   => 'Create Elementor Landing Pages FAST with Claude and MCP Server',
-		'channel' => 'WP Academy',
-		'id'      => 'tXCpGa-hqxk',
-	),
-	array(
-		'title'   => 'How to Use Elementor MCP with Open Models (DeepSeek, Kimi, MiniMax)',
-		'channel' => 'WP Academy',
-		'id'      => 'wAEJORy5eek',
-	),
-	array(
 		'title'   => 'How I Use Elementor MCP + Claude Code to Create Custom Websites',
 		'channel' => 'WPDev',
 		'id'      => 'tCRt5m4jsY8',
-	),
-	array(
-		'title'   => 'Create Elementor Websites with AI Agents | Urdu & Hindi Tutorial',
-		'channel' => 'WP Academy',
-		'id'      => 'B0K-9I4v5zc',
 	),
 );
 ?>
@@ -363,20 +343,17 @@ $elphmcp_videos = array(
 	</section>
 
 		<aside class="elphmcp-dash-side">
-			<!-- ELPHMCP Cloud -->
+			<!-- ELPHMCP Local-First -->
 			<div class="elphmcp-dash-promo elphmcp-dash-promo--cloud">
-				<span class="elphmcp-dash-promo-badge"><?php esc_html_e( 'ELPHMCP Cloud', 'elphmcp' ); ?></span>
-				<span class="elphmcp-dash-promo-icon dashicons dashicons-cloud" aria-hidden="true"></span>
-				<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'Your artifacts, everywhere', 'elphmcp' ); ?></h3>
-				<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'Back up your blocks, widgets and snippets, sync them across sites, and publish to the marketplace.', 'elphmcp' ); ?></p>
+				<span class="elphmcp-dash-promo-badge"><?php esc_html_e( 'Local-First', 'elphmcp' ); ?></span>
+				<span class="elphmcp-dash-promo-icon dashicons dashicons-shield" aria-hidden="true"></span>
+				<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( '100% Private & Local', 'elphmcp' ); ?></h3>
+				<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'Every capability runs fully inside your WordPress server. No external cloud queries, no tracking, and no data leaks.', 'elphmcp' ); ?></p>
 				<ul class="elphmcp-dash-promo-list">
-					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Back up & restore anywhere', 'elphmcp' ); ?></li>
-					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Sync across all your sites', 'elphmcp' ); ?></li>
-					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Publish & sell on the marketplace', 'elphmcp' ); ?></li>
+					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Local change ledger', 'elphmcp' ); ?></li>
+					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Local agent memory', 'elphmcp' ); ?></li>
+					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Offline-ready execution', 'elphmcp' ); ?></li>
 				</ul>
-				<a class="elphmcp-dash-promo-cta" href="<?php echo esc_url( admin_url( 'admin.php?page=elphmcp-connection' ) ); ?>">
-					<?php esc_html_e( 'Explore ELPHMCP Cloud', 'elphmcp' ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
-				</a>
 			</div>
 			<!-- ELPHMCP Pro -->
 			<div class="elphmcp-dash-promo elphmcp-dash-promo--pro">
@@ -390,9 +367,9 @@ $elphmcp_videos = array(
 					</a>
 				<?php else : ?>
 					<span class="elphmcp-dash-promo-icon dashicons dashicons-yes-alt" aria-hidden="true"></span>
-					<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'You\'re on the Pro plan', 'elphmcp' ); ?></h3>
-					<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'Thanks for going Pro — every premium feature is unlocked on this site.', 'elphmcp' ); ?></p>
-					<span class="elphmcp-dash-promo-note"><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Pro plan active', 'elphmcp' ); ?></span>
+					<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'All features unlocked', 'elphmcp' ); ?></h3>
+					<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'This fork is fully free and open-source. Every premium feature is unlocked.', 'elphmcp' ); ?></p>
+					<span class="elphmcp-dash-promo-note"><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Active', 'elphmcp' ); ?></span>
 				<?php endif; ?>
 			</div>
 		</aside>
@@ -488,18 +465,18 @@ $elphmcp_videos = array(
 					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Guides and reference for every feature.', 'elphmcp' ); ?></span>
 				</span>
 			</a>
-			<a class="elphmcp-dash-help-link" href="https://support.msrbuilds.com/" target="_blank" rel="noopener noreferrer">
+			<a class="elphmcp-dash-help-link" href="https://github.com/paulopegasif/elphmcp/issues" target="_blank" rel="noopener noreferrer">
 				<span class="dashicons dashicons-sos" aria-hidden="true"></span>
 				<span>
-					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'Ticket Support', 'elphmcp' ); ?></span>
-					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Stuck? Open a ticket with our team.', 'elphmcp' ); ?></span>
+					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'GitHub Issues', 'elphmcp' ); ?></span>
+					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Stuck? Open an issue on GitHub.', 'elphmcp' ); ?></span>
 				</span>
 			</a>
-			<a class="elphmcp-dash-help-link" href="https://www.facebook.com/groups/elphmcp" target="_blank" rel="noopener noreferrer">
+			<a class="elphmcp-dash-help-link" href="https://github.com/paulopegasif/elphmcp" target="_blank" rel="noopener noreferrer">
 				<span class="dashicons dashicons-groups" aria-hidden="true"></span>
 				<span>
-					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'Community', 'elphmcp' ); ?></span>
-					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Share builds and get tips from other users.', 'elphmcp' ); ?></span>
+					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'Repository', 'elphmcp' ); ?></span>
+					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Contribute or star the repository.', 'elphmcp' ); ?></span>
 				</span>
 			</a>
 			<a class="elphmcp-dash-help-link" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $elphmcp_page . '-changelog' ) ); ?>">

@@ -2575,7 +2575,7 @@ class ELPHMCP_Admin {
 
 		?>
 		<div class="wrap elementor-mcp-admin">
-			<h1><?php esc_html_e( 'MCP Tools for WordPress & Page Builders', 'elphmcp' ); ?></h1>
+			<h1><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></h1>
 
 			<?php
 			// Success notice after a Settings API save (options.php redirects back
@@ -2656,8 +2656,8 @@ class ELPHMCP_Admin {
 			<div class="elphmcp-appbar">
 				<div class="elphmcp-appbar-brand">
 					<img class="elphmcp-appbar-logo" src="<?php echo esc_url( ELPHMCP_URL . 'assets/img/logo.svg' ); ?>" alt="" />
-					<span class="elphmcp-appbar-title elphmcp-appbar-title--full"><?php esc_html_e( 'MCP Tools for WordPress & Page Builders', 'elphmcp' ); ?></span>
-					<span class="elphmcp-appbar-title elphmcp-appbar-title--short"><?php esc_html_e( 'MCP Tools', 'elphmcp' ); ?></span>
+					<span class="elphmcp-appbar-title elphmcp-appbar-title--full"><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></span>
+					<span class="elphmcp-appbar-title elphmbar-title--short"><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></span>
 					<span class="elphmcp-appbar-version">v<?php echo esc_html( ELPHMCP_VERSION ); ?></span>
 				</div>
 				<div class="elphmcp-appbar-actions">

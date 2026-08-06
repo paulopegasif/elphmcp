@@ -323,6 +323,16 @@ function wp_json_encode( $data, $options = 0, $depth = 512 ) {
 	return json_encode( $data, $options, $depth );
 }
 
+if ( ! function_exists( 'wp_trim_words' ) ) {
+	function wp_trim_words( $text, $num_words = 55, $more = null ) {
+		$words = preg_split( '/\s+/', trim( (string) $text ) );
+		if ( count( $words ) > $num_words ) {
+			return implode( ' ', array_slice( $words, 0, $num_words ) ) . ( $more ?? '...' );
+		}
+		return $text;
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Hook registry. Real enough that code under test can register a callback and
 // see it fire — a no-op stub would let a broken do_action() pass silently.
@@ -861,3 +871,20 @@ require_once ELPHMCP_DIR . 'includes/class-block-loader.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-widget-builder-abilities.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-block-builder-abilities.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-system-kit-abilities.php';
+require_once ELPHMCP_DIR . 'includes/abilities/addons/class-addon-pack-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/addons/class-essential-addons-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/addons/class-premium-addons-integration.php';
+require_once ELPHMCP_DIR . 'includes/abilities/addons/class-uae-integration.php';
+require_once ELPHMCP_DIR . 'includes/memory/class-memory-store.php';
+require_once ELPHMCP_DIR . 'includes/memory/class-memory-digest.php';
+require_once ELPHMCP_DIR . 'includes/memory/class-memory-injector.php';
+require_once ELPHMCP_DIR . 'includes/memory/class-memory-summarizer.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-memory-abilities.php';
+require_once ELPHMCP_DIR . 'includes/modules/class-module.php';
+require_once ELPHMCP_DIR . 'includes/modules/class-memory-module.php';
+require_once ELPHMCP_DIR . 'includes/themer/class-themer-matcher-registry.php';
+require_once ELPHMCP_DIR . 'includes/themer/class-themer-context.php';
+require_once ELPHMCP_DIR . 'includes/themer/class-themer-conditions.php';
+require_once ELPHMCP_DIR . 'includes/themer/class-themer-pro-matchers.php';
+require_once ELPHMCP_DIR . 'includes/themer/class-themer-pro-conditions.php';
+require_once ELPHMCP_DIR . 'includes/themer/class-themer-pro.php';
