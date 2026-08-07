@@ -39,6 +39,11 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/class-mcp-adapter-bootstrap.php';
 		ELPHMCP_Adapter_Bootstrap::ensure();
 
+		// Support Pro Elements (which acts as Elementor Pro but might not define the constant early).
+		if ( ! defined( 'ELEMENTOR_PRO_VERSION' ) && class_exists( '\ElementorPro\Plugin' ) ) {
+			define( 'ELEMENTOR_PRO_VERSION', defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : '4.1.0' );
+		}
+
 		if ( ! self::check_dependencies() ) {
 			return;
 		}
