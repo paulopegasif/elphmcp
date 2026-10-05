@@ -49,15 +49,16 @@ As of v3.0.0 the 62 per-widget tools were folded into a catalog-backed model, so
 * **Brand Kits**: One-click color + typography kits that re-skin your whole site. 10 kits are free to apply (with backup + restore); 50+ with Pro.
 * **Low-tools Mode**: One-click toggle that trims the active tool list to a curated essentials set for MCP clients with strict tool caps (Antigravity, Gemini API, etc.). After the v3.0.0 widget consolidation the active count already fits most caps, so this is rarely needed now.
 * **Sample Prompts**: Ready-to-use landing page blueprints with one-click copy from the admin dashboard.
-* **Admin Dashboard**: Dedicated top-level menu with Tools, Connection, Prompts, Templates, Brand Kits, Skills, Widget Builder, and Changelog tabs. Toggle individual tools on/off, view connection configs for all supported MCP clients, and get help via the built-in Get Support link.
+* **Agent Skills**: Bundled agent skills (`skills/`) that teach connected AI assistants how to build Elementor motion systems (GSAP + Lenis), responsive containers, manage Elementor Pro dynamic tags and widgets, build WordPress plugins, and run comprehensive security/code reviews. Connected agents access them dynamically over MCP (`list-skills`, `get-skill`), and administrators can download the full bundle from the Skills tab.
+* **Requires:**
 
-**Requires:**
-
-* WordPress 6.9 or later
-* WordPress Abilities API: included in WordPress core 6.9+ (and 7.0)
+* WordPress 6.9 or later (tested up to 7.1.2)
+* WordPress Abilities API: included in WordPress core 6.9+ (and 7.0/7.1)
 * WordPress MCP Adapter: bundled with the plugin (no separate install needed; an active standalone MCP Adapter plugin is used instead when present)
 
 **Recommended (optional):**
+
+* Elementor 3.20 or later (optional, tested up to 4.3.3; 4.0+ for atomic elements)
 
 * Elementor 3.20 or later: enables the full Elementor tool family (query, pages, layout, widgets, templates, globals, composite, stock images, SVG icons, custom code, atomic elements, global classes, brand kits, widget builder, SEO/A11y). The plugin and all beyond-Elementor tools work without it; the admin shows a warning when Elementor is not active.
 

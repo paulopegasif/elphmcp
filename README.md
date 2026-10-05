@@ -33,6 +33,7 @@ and the WordPress Abilities API, both bundled.
 | License model | Open-core (free + proprietary Pro) | **Fully GPL, no paid tier** |
 | SEO / a11y / form / builder tools | Pro only | **Included** |
 | AI Chat in WP, Project Memory | Pro only | **Included** |
+| Agent Skills & Recipes | Pro only | **Included (bundled in `skills/` + dynamic MCP tools)** |
 | Agent sees what it built | ✗ | **✓ render → screenshot → diff** |
 
 ## Status
@@ -41,7 +42,9 @@ and the WordPress Abilities API, both bundled.
 set and the visual loop are in progress. Not yet recommended for production.
 
 - [x] Fork, rebrand, license cleanup — no Freemius, no gates
-- [ ] Reimplement the previously-Pro feature set under GPL
+- [x] Agent Skills catalog & bundled recipes (`list-skills`, `get-skill`)
+- [x] Compatibility verified up to WordPress 7.1.2 and Elementor 4.3.3
+- [ ] Reimplement remaining Pro feature parity under GPL
 - [ ] Visual verification loop (render / screenshot / diff)
 
 ## What it does
@@ -49,6 +52,8 @@ set and the visual loop are in progress. Not yet recommended for production.
 **Build pages.** The full Elementor workflow — containers, widgets, templates,
 global styles, and atomic elements for Elementor 4.0+. Also Gutenberg blocks and
 a builder-agnostic theme builder for headers, footers, and archives.
+
+**Teach your agent with Skills.** Bundled Agent Skills in `skills/` for Elementor motion systems (GSAP + Lenis), responsive grids, WordPress and Elementor Pro development, plugin authoring, and automated code review. Connected agents query them on the fly over MCP (`elphmcp/list-skills` and `elphmcp/get-skill`).
 
 **Run the site.** Content and taxonomies, media, users, settings, plugins and
 themes, nav menus, the filesystem, and the database — all over MCP.
