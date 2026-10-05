@@ -65,7 +65,7 @@ Elementor is **optional** — every WordPress domain works without it.
 
 ## Install
 
-Requires WordPress 6.9+ and PHP 8.1+. Elementor 3.20+ is optional (4.0+ for
+Requires WordPress 6.9+ (tested up to 7.1.2) and PHP 8.1+. Elementor 3.20+ is optional (tested up to 4.3.3; 4.0+ for
 atomic elements). The MCP Adapter and Abilities API need no separate install.
 
 ```bash

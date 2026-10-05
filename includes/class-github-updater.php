@@ -350,7 +350,7 @@ class ELPHMCP_GitHub_Updater {
 			'changelog'    => (string) ( $data['body'] ?? '' ),
 			'published'    => (string) ( $data['published_at'] ?? '' ),
 			'html_url'     => (string) ( $data['html_url'] ?? ( 'https://github.com/' . self::REPO . '/releases' ) ),
-			'tested'       => $this->plugin_header( 'Tested up to', '6.9' ),
+			'tested'       => $this->plugin_header( 'Tested up to', '7.1.2' ),
 			'requires'     => $this->plugin_header( 'Requires at least', '6.9' ),
 			'requires_php' => $this->plugin_header( 'Requires PHP', '8.1' ),
 		);

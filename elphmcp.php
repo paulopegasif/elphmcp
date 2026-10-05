@@ -5,8 +5,10 @@
  * Description:       Turns WordPress into an MCP server for AI agents — build Elementor and Gutenberg pages, run the site, and verify the result visually.
  * Version:           0.1.1-dev
  * Requires at least: 6.9
- * Tested up to:      6.9
+ * Tested up to:      7.1.2
  * Requires PHP:      8.1
+ * Elementor tested up to:     4.3.3
+ * Elementor Pro tested up to: 4.3.3
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       elphmcp

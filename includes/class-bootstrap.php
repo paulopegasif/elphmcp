@@ -41,7 +41,7 @@ class ELPHMCP_Bootstrap {
 
 		// Support Pro Elements (which acts as Elementor Pro but might not define the constant early).
 		if ( ! defined( 'ELEMENTOR_PRO_VERSION' ) && class_exists( '\ElementorPro\Plugin' ) ) {
-			define( 'ELEMENTOR_PRO_VERSION', defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : '4.1.0' );
+			define( 'ELEMENTOR_PRO_VERSION', defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : '4.3.3' );
 		}
 
 		if ( ! self::check_dependencies() ) {
