@@ -41,14 +41,13 @@ class ELPHMCP_Agent_Skills_Module extends ELPHMCP_Module {
 	}
 
 	public function tier(): string {
-		return 'pro';
+		return 'free';
 	}
 
 	public function default_active(): bool {
 		return true;
 	}
 
-	/** Requires an active Pro license (the skills are Pro content). */
 	public function is_available(): bool {
 		return true;
 	}
@@ -67,12 +66,15 @@ class ELPHMCP_Agent_Skills_Module extends ELPHMCP_Module {
 	/**
 	 * Whether the module is active (static helper for the ability registrar,
 	 * which runs on wp_abilities_api_init, before the module's init:5 boot).
-	 * Reads the active-modules option directly.
+	 * Reads the active-modules option directly. Defaults to true on fresh install.
 	 *
 	 * @return bool
 	 */
 	public static function is_enabled(): bool {
-		$active = (array) get_option( ELPHMCP_Module::OPTION_ACTIVE, array() );
-		return in_array( 'agent-skills', $active, true );
+		$active = get_option( ELPHMCP_Module::OPTION_ACTIVE, null );
+		if ( null === $active ) {
+			return true;
+		}
+		return is_array( $active ) && in_array( 'agent-skills', $active, true );
 	}
 }

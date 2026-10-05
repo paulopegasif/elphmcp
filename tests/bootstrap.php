@@ -888,3 +888,7 @@ require_once ELPHMCP_DIR . 'includes/themer/class-themer-conditions.php';
 require_once ELPHMCP_DIR . 'includes/themer/class-themer-pro-matchers.php';
 require_once ELPHMCP_DIR . 'includes/themer/class-themer-pro-conditions.php';
 require_once ELPHMCP_DIR . 'includes/themer/class-themer-pro.php';
+require_once ELPHMCP_DIR . 'includes/class-skill-catalog.php';
+require_once ELPHMCP_DIR . 'includes/abilities/class-skill-abilities.php';
+require_once ELPHMCP_DIR . 'includes/admin/class-pro-skills.php';
+require_once ELPHMCP_DIR . 'includes/modules/class-agent-skills-module.php';

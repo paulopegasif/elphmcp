@@ -71,7 +71,6 @@ Thumbs.db
 
 #Tests
 releases/*
-skills/*
 #Security
 .mcp.json
 
@@ -97,10 +96,8 @@ docs/
 /includes/ai-chat/
 /includes/admin/class-pro-prompts.php
 /includes/admin/class-pro-templates.php
-/includes/admin/class-pro-skills.php
 /includes/admin/class-pro-brand-kits.php
 /includes/admin/views/page-ai-chat.php
-/includes/admin/views/page-skills.php
 /assets/js/ai-chat.js
 /assets/css/ai-chat.css
 /tools/
