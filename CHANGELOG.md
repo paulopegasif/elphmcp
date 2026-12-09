@@ -2,6 +2,17 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.3] - 2026-12-09
+
+### Added
+- **Self-updating.** ELPHMCP checks twice a day for a newer stable GitHub release
+  and installs it on its own, through core's `Plugin_Upgrader` under cron. Needed
+  because hosts such as Hostinger disable WordPress's auto-updater site-wide (and
+  hide the "Enable auto-updates" column), so a plugin served from GitHub never
+  updated unattended. On by default; turn it off on the Dashboard tab or with
+  `define( 'ELPHMCP_DISABLE_SELF_UPDATE', true );`. Steps aside when WordPress's own
+  auto-updater is active for the plugin. The last result shows on the Dashboard.
+
 ## [0.1.2] - 2026-12-09
 
 ### Fixed

@@ -19,7 +19,7 @@ It is a GPL fork of EMCP Tools / "MCP Tools for Elementor"
 3. **Visual verification loop** (screenshot / responsive audit / visual diff),
    which upstream does not have.
 
-Version: `0.1.2` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
+Version: `0.1.3` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
 open items: `TODO.md`. Detailed specs for the Pro-parity work live in
 `openspec/` (git-ignored, local only).
 
@@ -143,8 +143,9 @@ a higher version, so pointing it upstream would replace the fork.
    `.github/workflows/release.yml` checks the tag matches all three version
    strings, runs PHPUnit, builds the zip and publishes the GitHub release with
    the CHANGELOG section as notes. Sites pick it up through the updater
-   (cached ~6 h, plus WordPress's 12 h update check; auto-updates if enabled
-   on the Plugins screen).
+   (release cached ~6 h). `ELPHMCP_Self_Updater` installs it under a
+   twice-daily cron, because hosts like Hostinger disable WordPress's own
+   auto-updater via a mu-plugin.
 3. The updater only offers **stable** releases: a tag with a suffix
    (`v0.2.0-beta.1`) becomes a pre-release and is never offered. It reads the
    GitHub API unauthenticated, so the repo must stay **public**.

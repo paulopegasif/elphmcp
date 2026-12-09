@@ -150,6 +150,7 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-ledger.php';
 		require_once ELPHMCP_DIR . 'includes/class-admin-bar.php';
 		require_once ELPHMCP_DIR . 'includes/class-github-updater.php';
+		require_once ELPHMCP_DIR . 'includes/class-self-updater.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-content-abilities.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-dispatcher-abilities.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-settings-abilities.php';
@@ -377,8 +378,11 @@ class ELPHMCP_Bootstrap {
 		// self-gates on capability + is_admin_bar_showing()).
 		( new ELPHMCP_Admin_Bar() )->init();
 
-		// Updates from this fork's stable GitHub releases.
-		( new ELPHMCP_GitHub_Updater() )->init();
+		// Updates from this fork's stable GitHub releases, installed unattended
+		// by the self-updater (hosts may disable WordPress's own auto-updater).
+		$elphmcp_github = new ELPHMCP_GitHub_Updater();
+		$elphmcp_github->init();
+		( new ELPHMCP_Self_Updater( $elphmcp_github ) )->init();
 	}
 
 	/**

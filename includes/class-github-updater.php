@@ -126,20 +126,7 @@ class ELPHMCP_GitHub_Updater {
 			? (string) $transient->checked[ ELPHMCP_BASENAME ]
 			: ELPHMCP_VERSION;
 
-		$item = (object) array(
-			'id'            => 'github.com/' . self::REPO,
-			'slug'          => $this->slug,
-			'plugin'        => ELPHMCP_BASENAME,
-			'new_version'   => $release['version'],
-			'url'           => 'https://github.com/' . self::REPO,
-			'package'       => $release['package'],
-			'icons'         => $this->plugin_icons(),
-			'banners'       => array(),
-			'tested'        => $release['tested'],
-			'requires'      => $release['requires'],
-			'requires_php'  => $release['requires_php'],
-			'compatibility' => new stdClass(),
-		);
+		$item = $this->build_item( $release );
 
 		if (
 			'' !== $release['package']
@@ -159,6 +146,30 @@ class ELPHMCP_GitHub_Updater {
 		}
 
 		return $transient;
+	}
+
+	/**
+	 * The `update_plugins` transient entry for a release.
+	 *
+	 * @since 0.1.3
+	 * @param array $release Parsed release from get_latest_release().
+	 * @return object
+	 */
+	public function build_item( array $release ) {
+		return (object) array(
+			'id'            => 'github.com/' . self::REPO,
+			'slug'          => $this->slug,
+			'plugin'        => ELPHMCP_BASENAME,
+			'new_version'   => $release['version'],
+			'url'           => 'https://github.com/' . self::REPO,
+			'package'       => $release['package'],
+			'icons'         => $this->plugin_icons(),
+			'banners'       => array(),
+			'tested'        => $release['tested'],
+			'requires'      => $release['requires'],
+			'requires_php'  => $release['requires_php'],
+			'compatibility' => new stdClass(),
+		);
 	}
 
 	/**
@@ -277,7 +288,7 @@ class ELPHMCP_GitHub_Updater {
 	 *
 	 * @return array{version:string,package:string,changelog:string,published:string,html_url:string,tested:string,requires:string,requires_php:string}|null
 	 */
-	private function get_latest_release(): ?array {
+	public function get_latest_release(): ?array {
 		$cached = get_transient( self::TRANSIENT );
 		if ( is_array( $cached ) ) {
 			return isset( $cached['version'] ) ? $cached : null;
