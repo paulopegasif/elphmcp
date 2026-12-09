@@ -66,12 +66,6 @@ class ELPHMCP_Visual_Diff {
 		$a = @imagecreatefrompng( $baseline_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$b = @imagecreatefrompng( $current_path );  // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( ! $a || ! $b ) {
-			if ( $a ) {
-				imagedestroy( $a );
-			}
-			if ( $b ) {
-				imagedestroy( $b );
-			}
 			return new WP_Error( 'bad_png', __( 'One of the screenshots could not be decoded.', 'elphmcp' ) );
 		}
 
@@ -90,12 +84,8 @@ class ELPHMCP_Visual_Diff {
 
 		$na = self::normalize( $a, self::COMPARE_WIDTH, $h );
 		$nb = self::normalize( $b, self::COMPARE_WIDTH, $h );
-		imagedestroy( $a );
-		imagedestroy( $b );
 
 		$scan = self::scan( $na, $nb, self::COMPARE_WIDTH, $h, false );
-		imagedestroy( $na );
-		imagedestroy( $nb );
 
 		$percent = $scan['total'] > 0 ? ( $scan['changed'] / $scan['total'] ) * 100 : 0.0;
 
@@ -140,12 +130,6 @@ class ELPHMCP_Visual_Diff {
 		$a = @imagecreatefrompng( $baseline_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$b = @imagecreatefrompng( $current_path );  // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( ! $a || ! $b ) {
-			if ( $a ) {
-				imagedestroy( $a );
-			}
-			if ( $b ) {
-				imagedestroy( $b );
-			}
 			return new WP_Error( 'bad_png', __( 'One of the screenshots could not be decoded.', 'elphmcp' ) );
 		}
 
@@ -157,8 +141,6 @@ class ELPHMCP_Visual_Diff {
 		$na   = self::normalize( $a, self::COMPARE_WIDTH, $mh );
 		$nb   = self::normalize( $b, self::COMPARE_WIDTH, $mh );
 		$scan = self::scan( $na, $nb, self::COMPARE_WIDTH, $mh, true );
-		imagedestroy( $na );
-		imagedestroy( $nb );
 
 		// Output is sized from the CURRENT render — the overlay describes what
 		// the page looks like now, not what it used to.
@@ -167,8 +149,6 @@ class ELPHMCP_Visual_Diff {
 		$oh = max( 1, min( 8000, $oh ) );
 
 		$dst = self::normalize( $b, $ow, $oh );
-		imagedestroy( $a );
-		imagedestroy( $b );
 
 		// Wash the page out so the red reads as the subject, not as decoration.
 		imagealphablending( $dst, true );
@@ -179,17 +159,14 @@ class ELPHMCP_Visual_Diff {
 			// Resampling the sparse mask up is deliberate: it turns scattered
 			// changed pixels into a readable blob instead of unreadable static.
 			imagecopyresampled( $dst, $scan['mask'], 0, 0, 0, 0, $ow, $oh, self::COMPARE_WIDTH, $mh );
-			imagedestroy( $scan['mask'] );
 		}
 
 		$dir = dirname( $out_path );
 		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
-			imagedestroy( $dst );
 			return new WP_Error( 'unwritable', __( 'Could not create the overlay directory.', 'elphmcp' ) );
 		}
 
 		$written = imagepng( $dst, $out_path );
-		imagedestroy( $dst );
 		if ( ! $written ) {
 			return new WP_Error( 'write_failed', __( 'Could not write the diff overlay.', 'elphmcp' ) );
 		}

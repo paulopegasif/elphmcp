@@ -89,10 +89,33 @@ if ( ! class_exists( 'WP_Error' ) ) {
 }
 
 if ( ! class_exists( 'WP_Post' ) ) {
+	// Mirrors core WP_Post's declared properties so tests neither trip PHP 8.2+
+	// dynamic-property deprecations nor read properties core always has.
 	class WP_Post {
-		public $ID         = 0;
-		public $post_title = '';
-		public $post_type  = 'post';
+		public $ID                    = 0;
+		public $post_author           = '0';
+		public $post_date             = '0000-00-00 00:00:00';
+		public $post_date_gmt         = '0000-00-00 00:00:00';
+		public $post_content          = '';
+		public $post_title            = '';
+		public $post_excerpt          = '';
+		public $post_status           = 'publish';
+		public $comment_status        = 'open';
+		public $ping_status           = 'open';
+		public $post_password         = '';
+		public $post_name             = '';
+		public $to_ping               = '';
+		public $pinged                = '';
+		public $post_modified         = '0000-00-00 00:00:00';
+		public $post_modified_gmt     = '0000-00-00 00:00:00';
+		public $post_content_filtered = '';
+		public $post_parent           = 0;
+		public $guid                  = '';
+		public $menu_order            = 0;
+		public $post_type             = 'post';
+		public $post_mime_type        = '';
+		public $comment_count         = '0';
+		public $filter;
 		public function __construct( array $props = array() ) {
 			foreach ( $props as $k => $v ) {
 				$this->$k = $v;

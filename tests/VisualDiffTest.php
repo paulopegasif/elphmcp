@@ -58,7 +58,6 @@ class VisualDiffTest extends TestCase {
 		}
 		$path = tempnam( sys_get_temp_dir(), 'elphshot' ) . '.png';
 		imagepng( $im, $path );
-		imagedestroy( $im );
 		$this->tmp[] = $path;
 		return $path;
 	}
@@ -217,7 +216,6 @@ class VisualDiffTest extends TestCase {
 		$mg   = ( $miss >> 8 ) & 0xFF;
 		$this->assertLessThan( 12, abs( $mr - $mg ), 'Unchanged pixels must not be tinted.' );
 
-		imagedestroy( $im );
 	}
 
 	public function test_overlay_of_an_unchanged_page_stays_neutral(): void {
@@ -232,7 +230,6 @@ class VisualDiffTest extends TestCase {
 		$im  = imagecreatefrompng( $out );
 		$mid = imagecolorat( $im, (int) ( imagesx( $im ) / 2 ), (int) ( imagesy( $im ) * 0.6 ) );
 		$this->assertSame( ( $mid >> 16 ) & 0xFF, ( $mid >> 8 ) & 0xFF, 'Nothing changed, so nothing may be tinted.' );
-		imagedestroy( $im );
 	}
 
 	public function test_overlay_reports_a_missing_source_instead_of_crashing(): void {

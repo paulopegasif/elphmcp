@@ -33,10 +33,10 @@ EXCLUDE=(
 	composer.lock
 	CLAUDE.md
 	TODO.md
+	openspec
 	CONTRIBUTING.md
 	SECURITY.md
 	bin/build-zip.sh
-	bin/smoke-free-build.sh
 	bin/mcp-proxy.test.mjs
 	bin/visual/shot.test.mjs
 )

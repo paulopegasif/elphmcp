@@ -33,7 +33,6 @@ class VisualLedgerTest extends TestCase {
 	 */
 	private function set_static( string $name, $value ): void {
 		$prop = new ReflectionProperty( 'ELPHMCP_Visual_Ledger', $name );
-		$prop->setAccessible( true );
 		$prop->setValue( null, $value );
 	}
 
@@ -45,7 +44,6 @@ class VisualLedgerTest extends TestCase {
 	 */
 	private function get_static( string $name ) {
 		$prop = new ReflectionProperty( 'ELPHMCP_Visual_Ledger', $name );
-		$prop->setAccessible( true );
 		return $prop->getValue();
 	}
 
