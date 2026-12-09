@@ -23,10 +23,10 @@ $elphmcp_compact_mode  = '1' === (string) get_option( ELPHMCP_Plugin::OPTION_DIS
 $elphmcp_tabs               = ELPHMCP_Admin::platform_tabs();
 $elphmcp_buckets            = ELPHMCP_Admin::partition_by_platform( $elphmcp_all_tools );
 $elphmcp_elementor_active   = ELPHMCP_Bootstrap::elementor_active();
-// Whether this build can run Pro code. Pro tool sections stay visible on free
-// (as an upsell) but locked; get_all_tools() already flags their tools.
+// No paid tier in this distribution: every tool section is unlocked. The
+// internal `pro` flag/badge on categories and tools is kept for grouping but
+// is never shown as an upsell.
 $elphmcp_is_pro             = true;
-$elphmcp_upgrade_url        = function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp';
 
 /**
  * Per-tab enabled/total counts, computed from the stored disabled set.
@@ -46,11 +46,11 @@ foreach ( $elphmcp_buckets as $elphmcp_tab_id => $elphmcp_tab_cats ) {
 	$elphmcp_tab_counts[ $elphmcp_tab_id ] = array( 'enabled' => $elphmcp_t_enabled, 'total' => $elphmcp_t_total );
 }
 
-// Human-readable labels for badge slugs. "pro" means the ELPHMCP Pro
-// license; "elementor-pro" means the tool needs Elementor Pro (a different
-// product) — kept visually distinct so the two aren't confused.
-$elphmcp_badge_labels = array(
-	'pro'           => __( 'Pro', 'elphmcp' ),
+// Human-readable labels for badge slugs. "elementor-pro" means the tool needs
+// Elementor Pro (a third-party plugin). The internal "pro" badge (an upstream
+// paid-tier marker) is not rendered — everything here is free.
+$elphmcp_hidden_badges = array( 'pro' );
+$elphmcp_badge_labels  = array(
 	'elementor-pro' => __( 'Elementor Pro', 'elphmcp' ),
 	'read-only'     => __( 'read-only', 'elphmcp' ),
 	'free'          => __( 'Free', 'elphmcp' ),
@@ -273,7 +273,7 @@ $elphmcp_badge_labels = array(
 			// Render one category (the "plugin card"): header + toggle grid.
 			// Defined once and reused for both ungrouped categories (inline) and
 			// grouped ones (nested under a group heading on the Plugins tab).
-			$elphmcp_render_category = function ( $elphmcp_category_id, $elphmcp_category ) use ( $elphmcp_disabled, $elphmcp_elementor_active, $elphmcp_badge_labels, $elphmcp_is_pro, $elphmcp_upgrade_url ) {
+			$elphmcp_render_category = function ( $elphmcp_category_id, $elphmcp_category ) use ( $elphmcp_disabled, $elphmcp_elementor_active, $elphmcp_badge_labels, $elphmcp_hidden_badges, $elphmcp_is_pro ) {
 				?>
 				<div class="elementor-mcp-category <?php echo esc_attr( ! empty( $elphmcp_category['danger'] ) ? 'is-danger' : '' ); ?>" data-category="<?php echo esc_attr( $elphmcp_category_id ); ?>">
 					<?php
@@ -298,9 +298,6 @@ $elphmcp_badge_labels = array(
 								<svg viewBox="0 0 20 20" width="14" height="14"><path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 							</span>
 							<span class="elementor-mcp-category-title"><?php echo esc_html( $elphmcp_category['label'] ); ?></span>
-							<?php if ( ! empty( $elphmcp_category['pro'] ) ) : ?>
-								<span class="elementor-mcp-badge elementor-mcp-badge--pro"><?php esc_html_e( 'Pro', 'elphmcp' ); ?></span>
-							<?php endif; ?>
 							<span class="elementor-mcp-category-count">
 								<?php
 								printf(
@@ -312,12 +309,6 @@ $elphmcp_badge_labels = array(
 								?>
 							</span>
 						</button>
-						<?php if ( ! empty( $elphmcp_category['pro'] ) && ! $elphmcp_is_pro ) : ?>
-							<a class="elementor-mcp-cat-upgrade" href="<?php echo esc_url( $elphmcp_upgrade_url ); ?>" target="_blank" rel="noopener noreferrer">
-								<span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
-								<?php esc_html_e( 'Requires ELPHMCP Pro, Upgrade', 'elphmcp' ); ?>
-							</a>
-						<?php endif; ?>
 						<?php if ( empty( $elphmcp_category['pro'] ) || $elphmcp_is_pro ) : ?>
 							<span class="elementor-mcp-cat-toggle-group" role="group" aria-label="<?php esc_attr_e( 'Toggle all tools in this section', 'elphmcp' ); ?>">
 								<button type="button" class="elementor-mcp-cat-btn elementor-mcp-cat-enable-all"><?php esc_html_e( 'All', 'elphmcp' ); ?></button>
@@ -373,7 +364,12 @@ $elphmcp_badge_labels = array(
 								<span class="elementor-mcp-tool-info">
 									<span class="elementor-mcp-tool-name">
 										<?php echo esc_html( $elphmcp_tool['label'] ); ?>
-										<?php foreach ( $elphmcp_tool['badges'] as $elphmcp_badge ) : ?>
+										<?php
+										foreach ( $elphmcp_tool['badges'] as $elphmcp_badge ) :
+											if ( in_array( $elphmcp_badge, $elphmcp_hidden_badges, true ) ) {
+												continue;
+											}
+											?>
 											<span class="elementor-mcp-badge elementor-mcp-badge--<?php echo esc_attr( $elphmcp_badge ); ?>">
 												<?php echo esc_html( $elphmcp_badge_labels[ $elphmcp_badge ] ?? $elphmcp_badge ); ?>
 											</span>

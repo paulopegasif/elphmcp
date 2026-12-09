@@ -111,9 +111,16 @@ class ELPHMCP_Admin {
 	/**
 	 * Whether the AI Chat submenu tab should show.
 	 *
+	 * AI Chat is not implemented in this distribution yet (see TODO.md, 1g):
+	 * without its admin view the tab would only open a placeholder, so it is
+	 * hidden from the tab nav and the Dashboard until the view exists.
+	 *
 	 * @return bool
 	 */
 	private function ai_chat_tab_visible(): bool {
+		if ( '' === ELPHMCP_Pro_Loader::path( 'includes/admin/views/page-ai-chat.php' ) ) {
+			return false;
+		}
 		return $this->module_tab_visible( 'ai-chat' );
 	}
 
@@ -146,7 +153,7 @@ class ELPHMCP_Admin {
 			'context'    => 'dashicons-info-outline',
 			'memory'     => 'dashicons-database',
 			'prompts'    => 'dashicons-lightbulb',
-			'templates'  => 'dashicons-layout',
+			'templates'  => 'dashicons-admin-page',
 			'brand-kits' => 'dashicons-art',
 			'skills'     => 'dashicons-superhero',
 			'widgets'    => 'dashicons-editor-code',
@@ -191,6 +198,12 @@ class ELPHMCP_Admin {
 				if ( ! $this->module_tab_visible( $elphmcp_mod_id ) ) {
 					unset( $this->submenus[ self::PAGE_SLUG . '-' . $elphmcp_mod_id ] );
 				}
+			}
+			// The templates library needs a provider (ELPHMCP_Pro_Templates) that
+			// this distribution does not ship yet; without it the tab would only
+			// show a placeholder, so keep it out of the nav.
+			if ( ! self::templates_library_available() ) {
+				unset( $this->submenus[ self::PAGE_SLUG . '-templates' ] );
 			}
 		}
 		return $this->submenus;
@@ -2352,7 +2365,7 @@ class ELPHMCP_Admin {
 
 		$artifact = ( new ELPHMCP_Sandbox_Cloud_Abilities() )->resolve_artifact( $kind );
 		if ( null === $artifact ) {
-			wp_die( esc_html__( 'That artifact kind is unavailable on this site (it may require ELPHMCP Pro).', 'elphmcp' ), '', array( 'response' => 400 ) );
+			wp_die( esc_html__( 'That artifact kind is unavailable on this site.', 'elphmcp' ), '', array( 'response' => 400 ) );
 		}
 
 		$bundle = $artifact->to_bundle( $id );
@@ -2446,7 +2459,7 @@ class ELPHMCP_Admin {
 					rawurlencode(
 						sprintf(
 							/* translators: %s: artifact kind (e.g. "block") */
-							__( 'The "%s" artifact kind requires ELPHMCP Pro.', 'elphmcp' ),
+							__( 'The "%s" artifact kind is not available on this site.', 'elphmcp' ),
 							$kind
 						)
 					),
@@ -2484,7 +2497,7 @@ class ELPHMCP_Admin {
 	/**
 	 * Build the headline stat cards shown on the Dashboard.
 	 *
-	 * Always includes Total Tools, Active, and Pro Tools. Prompts, Brand Kits,
+	 * Always includes Total Tools, Active, and Disabled. Prompts, Brand Kits,
 	 * and Templates are appended only when their module is active (and, for the
 	 * Pro-gated counts, when a value is available) — mirroring the module-tab
 	 * visibility rules. Each entry is `key`/`value`/`label`; the view maps `key`
@@ -2499,16 +2512,9 @@ class ELPHMCP_Admin {
 			array( 'key' => 'active', 'value' => (int) $this->get_enabled_tool_count(), 'label' => __( 'Active', 'elphmcp' ) ),
 		);
 
-		// Count Pro tools.
-		$pro_count = 0;
-		foreach ( $this->get_all_tools() as $category ) {
-			foreach ( $category['tools'] as $tool ) {
-				if ( in_array( 'pro', $tool['badges'], true ) || in_array( 'elementor-pro', $tool['badges'], true ) ) {
-					$pro_count++;
-				}
-			}
-		}
-		$stats[] = array( 'key' => 'pro', 'value' => $pro_count, 'label' => __( 'Pro Tools', 'elphmcp' ) );
+		// Tools currently switched off (opt-in tools ship disabled by default;
+		// the admin enables them on the Tools tab).
+		$stats[] = array( 'key' => 'disabled', 'value' => max( 0, $stats[0]['value'] - $stats[1]['value'] ), 'label' => __( 'Disabled', 'elphmcp' ) );
 
 		// Count prompts. For Pro sites with a synced bundle, use the actual
 		// premium-library count (matches the Prompts tab). Otherwise count the
@@ -2590,65 +2596,23 @@ class ELPHMCP_Admin {
 			endif;
 			?>
 
-			<?php
-			// No paid tier in this distribution: never render an upgrade CTA.
-			$elphmcp_show_upgrade = false;
-			?>
-
-			<!-- Rotating promo / announcement bar -->
-			<?php
-			$elphmcp_anncs = array(
-				array(
-					'key'   => 'local',
-					'badge' => __( 'Local-First', 'elphmcp' ),
-					'icon'  => 'dashicons-shield',
-					'title' => __( 'ELPHMCP runs fully locally', 'elphmcp' ),
-					'text'  => __( 'This fork is 100% open-source and free. All Pro features are unlocked locally.', 'elphmcp' ),
-					'cta'   => __( 'View Repository', 'elphmcp' ),
-					'url'   => 'https://github.com/paulopegasif/elphmcp',
-				),
-			);
-			if ( $elphmcp_show_upgrade ) {
-				$elphmcp_anncs[] = array(
-					'key'   => 'ltd',
-					'badge' => __( 'Limited', 'elphmcp' ),
-					'icon'  => 'dashicons-clock',
-					'title' => __( 'Lifetime deal ends soon', 'elphmcp' ),
-					'text'  => __( 'Pay once, own ELPHMCP Pro forever — this lifetime deal is going away for good.', 'elphmcp' ),
-					'cta'   => __( 'Get the LTD', 'elphmcp' ),
-					'url'   => function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp',
-				);
-			}
-			$elphmcp_annc_rotate = count( $elphmcp_anncs ) > 1;
-			?>
-			<div class="elphmcp-annc" data-elphmcp-annc data-rotate="<?php echo $elphmcp_annc_rotate ? '1' : '0'; ?>">
-				<div class="elphmcp-annc-slides">
-					<?php foreach ( $elphmcp_anncs as $elphmcp_i => $elphmcp_a ) : ?>
-						<a class="elphmcp-annc-slide elphmcp-annc-slide--<?php echo esc_attr( $elphmcp_a['key'] ); ?><?php echo 0 === $elphmcp_i ? ' is-active' : ''; ?>" href="<?php echo esc_url( $elphmcp_a['url'] ); ?>" target="_blank" rel="noopener">
-							<span class="elphmcp-annc-badge"><?php echo esc_html( $elphmcp_a['badge'] ); ?></span>
-							<span class="elphmcp-annc-icon dashicons <?php echo esc_attr( $elphmcp_a['icon'] ); ?>" aria-hidden="true"></span>
-							<span class="elphmcp-annc-text"><strong><?php echo esc_html( $elphmcp_a['title'] ); ?></strong> <?php echo esc_html( $elphmcp_a['text'] ); ?></span>
-							<span class="elphmcp-annc-cta"><?php echo esc_html( $elphmcp_a['cta'] ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></span>
-						</a>
-					<?php endforeach; ?>
-				</div>
-				<?php if ( $elphmcp_annc_rotate ) : ?>
-					<div class="elphmcp-annc-dots">
-						<?php foreach ( $elphmcp_anncs as $elphmcp_i => $elphmcp_a ) : ?>
-							<button type="button" class="elphmcp-annc-dot<?php echo 0 === $elphmcp_i ? ' is-active' : ''; ?>" data-i="<?php echo (int) $elphmcp_i; ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: announcement number */ __( 'Announcement %d', 'elphmcp' ), $elphmcp_i + 1 ) ); ?>"></button>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
+			<!-- Local-first notice (dismissible; dismissal remembered per browser) -->
+			<div class="elphmcp-annc" data-elphmcp-annc role="region" aria-label="<?php esc_attr_e( 'Project notice', 'elphmcp' ); ?>">
+				<span class="elphmcp-annc-badge"><?php esc_html_e( 'Local-first', 'elphmcp' ); ?></span>
+				<span class="elphmcp-annc-icon dashicons dashicons-shield" aria-hidden="true"></span>
+				<span class="elphmcp-annc-text"><strong><?php esc_html_e( 'ELPHMCP runs fully on your server.', 'elphmcp' ); ?></strong> <?php esc_html_e( 'Free and open source (GPL), every feature included, no account or license required.', 'elphmcp' ); ?></span>
+				<a class="elphmcp-annc-cta" href="https://github.com/paulopegasif/elphmcp" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View repository', 'elphmcp' ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></a>
+				<button type="button" class="elphmcp-annc-close" aria-label="<?php esc_attr_e( 'Dismiss this notice', 'elphmcp' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
 			</div>
 			<script>
 			( function () {
-				var b = document.querySelector( '[data-elphmcp-annc]' );
+				var b = document.querySelector( '[data-elphmcp-annc]' ), k = 'elphmcp_annc_dismissed';
 				if ( ! b ) { return; }
-				var slides = b.querySelectorAll( '.elphmcp-annc-slide' ), dots = b.querySelectorAll( '.elphmcp-annc-dot' ), i = 0, t;
-				function go( n ) { i = ( n + slides.length ) % slides.length; slides.forEach( function ( s, x ) { s.classList.toggle( 'is-active', x === i ); } ); dots.forEach( function ( d, x ) { d.classList.toggle( 'is-active', x === i ); } ); }
-				function reset() { if ( b.getAttribute( 'data-rotate' ) !== '1' ) { return; } clearInterval( t ); t = setInterval( function () { go( i + 1 ); }, 7000 ); }
-				dots.forEach( function ( d ) { d.addEventListener( 'click', function () { go( parseInt( d.getAttribute( 'data-i' ), 10 ) ); reset(); } ); } );
-				reset();
+				try { if ( window.localStorage.getItem( k ) === '1' ) { b.hidden = true; return; } } catch ( e ) {}
+				b.querySelector( '.elphmcp-annc-close' ).addEventListener( 'click', function () {
+					b.hidden = true;
+					try { window.localStorage.setItem( k, '1' ); } catch ( e ) {}
+				} );
 			} )();
 			</script>
 
@@ -2656,8 +2620,7 @@ class ELPHMCP_Admin {
 			<div class="elphmcp-appbar">
 				<div class="elphmcp-appbar-brand">
 					<img class="elphmcp-appbar-logo" src="<?php echo esc_url( ELPHMCP_URL . 'assets/img/logo.svg' ); ?>" alt="" />
-					<span class="elphmcp-appbar-title elphmcp-appbar-title--full"><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></span>
-					<span class="elphmcp-appbar-title elphmbar-title--short"><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></span>
+					<span class="elphmcp-appbar-title"><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></span>
 					<span class="elphmcp-appbar-version">v<?php echo esc_html( ELPHMCP_VERSION ); ?></span>
 				</div>
 				<div class="elphmcp-appbar-actions">
@@ -2677,12 +2640,6 @@ class ELPHMCP_Admin {
 						<a class="elphmcp-appbar-changelog" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-affiliation' ) ); ?>">
 							<span class="dashicons dashicons-money-alt" aria-hidden="true"></span>
 							<?php esc_html_e( 'Affiliate', 'elphmcp' ); ?>
-						</a>
-					<?php endif; ?>
-					<?php if ( $elphmcp_show_upgrade ) : ?>
-						<a class="elphmcp-appbar-upgrade" href="<?php echo esc_url( elphmcp_upgrade_url() ); ?>" target="_blank" rel="noopener noreferrer">
-							<span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
-							<?php esc_html_e( 'Upgrade to Pro', 'elphmcp' ); ?>
 						</a>
 					<?php endif; ?>
 					<div class="elphmcp-help-menu">
@@ -3335,18 +3292,18 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Whether Freemius's Affiliation page actually exists right now.
+	 * Whether a templates-library provider is loaded (the Templates tab has
+	 * something real to show).
 	 *
-	 * We hide the Affiliation submenu (see the `is_submenu_visible` filter in
-	 * the bootstrap) and link to it from the header instead. Hiding keeps the
-	 * page URL-reachable, BUT Freemius only *registers* its submenu pages when
-	 * `should_add_submenu_or_action_links()` passes — which is false in
-	 * **activation mode**. A fresh install (free especially) sits in activation
-	 * mode until the user opts in or skips, so the page doesn't exist yet and
-	 * linking to it yields "Sorry, you are not allowed to access this page."
-	 * Mirror Freemius's own condition so the link only shows when it works.
+	 * @return bool
+	 */
+	public static function templates_library_available(): bool {
+		return class_exists( 'ELPHMCP_Pro_Templates' );
+	}
+
+	/**
+	 * Whether the (upstream Freemius) affiliation page exists. Always false here.
 	 *
-	 * @since 3.4.2
 	 * @return bool
 	 */
 	public static function affiliation_page_available(): bool {

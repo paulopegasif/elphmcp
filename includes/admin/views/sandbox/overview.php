@@ -16,7 +16,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $elphmcp_sb_base_url    = menu_page_url( 'elphmcp-widgets', false );
-$elphmcp_sb_upgrade_url = function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : '#';
 
 /**
  * Splits a store's list into an [active, draft] count pair.
@@ -37,13 +36,13 @@ $elphmcp_sb_counts = static function ( array $list ): array {
 	return array( $active, $draft );
 };
 
-// ----- Blocks (Pro) -----
+// ----- Blocks -----
 $elphmcp_sb_blocks_ok = class_exists( 'ELPHMCP_Block_Store' ) && ELPHMCP_Block_Store::user_has_access();
 list( $elphmcp_sb_bl_active, $elphmcp_sb_bl_draft ) = $elphmcp_sb_counts(
 	$elphmcp_sb_blocks_ok ? ELPHMCP_Block_Store::instance()->list_blocks( 'any' ) : array()
 );
 
-// ----- Widgets (Pro) -----
+// ----- Widgets -----
 $elphmcp_sb_widgets_ok = class_exists( 'ELPHMCP_Widget_Store' ) && ELPHMCP_Widget_Store::user_has_access();
 list( $elphmcp_sb_wd_active, $elphmcp_sb_wd_draft ) = $elphmcp_sb_counts(
 	$elphmcp_sb_widgets_ok ? ELPHMCP_Widget_Store::list_widgets( 'any' ) : array()

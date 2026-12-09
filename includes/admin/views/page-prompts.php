@@ -2,9 +2,8 @@
 /**
  * Prompts tab view for the MCP Tools for Elementor admin settings page.
  *
- * Free section: 5 bundled sample prompts.
- * Premium section: 50+ categorized prompts fetched from the ELPHMCP Pro
- * server when a valid license is active.
+ * Bundled sample prompts. The remote prompt-library section only renders when
+ * a library provider class (ELPHMCP_Pro_Prompts) is loaded.
  *
  * @package ELPHMCP
  * @since   1.3.0
@@ -58,8 +57,6 @@ if ( $elphmcp_has_pro ) {
 		$elphmcp_pro_bundle = $elphmcp_pro_result;
 	}
 }
-
-$elphmcp_upgrade_url = elphmcp_upgrade_url();
 
 // Legacy (v1) prompt archive: bundled with premium builds only, and streamed
 // through a capability + nonce + license gated admin-post handler.
@@ -154,8 +151,7 @@ $elphmcp_v1_url       = $elphmcp_v1_available ? ELPHMCP_Pro_Prompts::v1_download
 			<div class="elementor-mcp-pro-prompts-header">
 				<div class="elementor-mcp-pro-prompts-heading">
 					<h2>
-						<?php esc_html_e( 'Premium Prompts Library', 'elphmcp' ); ?>
-						<span class="elementor-mcp-badge elementor-mcp-badge--pro">PRO</span>
+						<?php esc_html_e( 'Prompts Library', 'elphmcp' ); ?>
 					</h2>
 					<p class="description">
 						<?php
@@ -283,19 +279,6 @@ $elphmcp_v1_url       = $elphmcp_v1_available ? ELPHMCP_Pro_Prompts::v1_download
 						</a>
 					<?php endif; ?>
 				</p>
-			</div>
-		</div>
-
-	<?php else : ?>
-
-		<div class="elementor-mcp-prompts-cta">
-			<div class="elementor-mcp-prompts-cta-content">
-				<h3><?php esc_html_e( 'Unlock 50+ Premium Prompts', 'elphmcp' ); ?></h3>
-				<p><?php esc_html_e( 'Industry-specific landing page blueprints across 10 categories, restaurants, dental clinics, law firms, photographers, wedding venues, and more. Auto-synced to your site when you upgrade.', 'elphmcp' ); ?></p>
-				<a href="<?php echo esc_url( $elphmcp_upgrade_url ); ?>" class="button button-primary elementor-mcp-prompts-cta-btn" target="_blank" rel="noopener noreferrer">
-					<svg viewBox="0 0 20 20" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-					<?php esc_html_e( 'Upgrade to Pro', 'elphmcp' ); ?>
-				</a>
 			</div>
 		</div>
 

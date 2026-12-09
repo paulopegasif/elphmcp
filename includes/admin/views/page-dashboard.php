@@ -3,8 +3,7 @@
  * Dashboard tab — the landing screen for ELPHMCP.
  *
  * Shows the headline stat cards (large format), a sneak-peek grid of every
- * feature area that doubles as fast navigation, a row of featured video guides,
- * and a help & resources panel. Included from ELPHMCP_Admin::render_page(),
+ * feature area that doubles as fast navigation, and a help & resources panel. Included from ELPHMCP_Admin::render_page(),
  * so `$this` is the admin instance.
  *
  * @package ELPHMCP
@@ -17,8 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$elphmcp_page    = ELPHMCP_Admin::PAGE_SLUG;
-$elphmcp_is_free = false;
+$elphmcp_page = ELPHMCP_Admin::PAGE_SLUG;
 
 /**
  * Inline SVGs for the headline stat cards, keyed by the stat `key` returned by
@@ -28,22 +26,25 @@ $elphmcp_is_free = false;
 $elphmcp_stat_svgs = array(
 	'tools'      => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
 	'active'     => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>',
-	'pro'        => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>',
+	'disabled'   => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>',
 	'prompts'    => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>',
 	'brand-kits' => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M2 5a2 2 0 012-2h3a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm6.5 9.5L12 6l3.8 1.5a1 1 0 01.56 1.3l-3 7.5a2 2 0 01-2.6 1.1l-2.26-.9zM11 4a2 2 0 114 0 2 2 0 01-4 0z"/></svg>',
 	'templates'  => '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 5a1 1 0 011-1h6a1 1 0 011 1v7a1 1 0 01-1 1H4a1 1 0 01-1-1V9zm10 0a1 1 0 011-1h2a1 1 0 011 1v7a1 1 0 01-1 1h-2a1 1 0 01-1-1V9z"/></svg>',
 );
 
 /**
- * Feature sneak-peek cards. `href` is the destination; `pro` badges a
- * premium-tier area; `show` gates visibility (module-backed cards drop when
- * their module is off, matching the tab nav).
+ * Feature sneak-peek cards. `href` is the destination; `show` gates visibility
+ * (module-backed cards drop when their module is off, matching the tab nav).
  */
 $elphmcp_features = array(
 	array(
 		'icon'  => 'dashicons-admin-tools',
 		'title' => __( 'MCP Tools', 'elphmcp' ),
-		'desc'  => __( 'Toggle the ~140 abilities your AI client can call, Elementor, WordPress core, and Gutenberg.', 'elphmcp' ),
+		'desc'  => sprintf(
+			/* translators: %s: number of available MCP tools */
+			__( 'Toggle the %s tools your AI client can call: Elementor, WordPress core, Gutenberg and more.', 'elphmcp' ),
+			number_format_i18n( $this->get_total_tool_count() )
+		),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-tools' ),
 		'show'  => true,
 	),
@@ -57,7 +58,7 @@ $elphmcp_features = array(
 	array(
 		'icon'  => 'dashicons-screenoptions',
 		'title' => __( 'Modules', 'elphmcp' ),
-		'desc'  => __( 'Turn big features on and off: AI Chat, Themer, Image Optimization, Prompts, Brand Kits and more.', 'elphmcp' ),
+		'desc'  => __( 'Turn big features on and off: Themer, Image Optimization, Prompts, Brand Kits, Memory and more.', 'elphmcp' ),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-modules' ),
 		'show'  => true,
 	),
@@ -73,7 +74,6 @@ $elphmcp_features = array(
 		'title' => __( 'AI Chat', 'elphmcp' ),
 		'desc'  => __( 'Edit pages by chatting with AI right inside the Elementor and Gutenberg editors.', 'elphmcp' ),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-ai-chat' ),
-		'pro'   => true,
 		'show'  => $this->ai_chat_tab_visible(),
 	),
 	array(
@@ -98,19 +98,17 @@ $elphmcp_features = array(
 		'show'  => $this->module_tab_visible( 'brand-kits' ),
 	),
 	array(
-		'icon'  => 'dashicons-layout',
+		'icon'  => 'dashicons-admin-page',
 		'title' => __( 'Templates', 'elphmcp' ),
 		'desc'  => __( 'Import professionally designed Elementor templates straight into your pages.', 'elphmcp' ),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-templates' ),
-		'pro'   => true,
-		'show'  => $this->module_tab_visible( 'templates' ),
+		'show'  => $this->module_tab_visible( 'templates' ) && ELPHMCP_Admin::templates_library_available(),
 	),
 	array(
 		'icon'  => 'dashicons-superhero',
 		'title' => __( 'Skills', 'elphmcp' ),
 		'desc'  => __( 'Install Claude Code skills that teach your AI how to build with this plugin like an expert.', 'elphmcp' ),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-skills' ),
-		'pro'   => true,
 		'show'  => true,
 	),
 	array(
@@ -122,18 +120,6 @@ $elphmcp_features = array(
 	),
 );
 
-/**
- * Featured video guides. Real YouTube tutorials — `id` is the video ID (used
- * for the thumbnail + watch link), `channel` is the creator. To feature a
- * different video, swap `id`/`title`/`channel` and the `watch?v=` URL.
- */
-$elphmcp_videos = array(
-	array(
-		'title'   => 'How I Use Elementor MCP + Claude Code to Create Custom Websites',
-		'channel' => 'WPDev',
-		'id'      => 'tCRt5m4jsY8',
-	),
-);
 ?>
 
 <div class="elphmcp-dash">
@@ -154,9 +140,8 @@ $elphmcp_videos = array(
 	</section>
 
 	<?php
-	// Activity pulse: usage KPIs (Pro), change-ledger overview, most-used actions,
-	// and the Sandbox item count. History + Most-used + Sandbox are free features,
-	// so the whole section renders on both tiers.
+	// Activity pulse: usage KPIs, change-ledger overview, most-used actions,
+	// and the Sandbox item count.
 	$elphmcp_has_usage   = class_exists( 'ELPHMCP_Pro_Usage' );
 	$elphmcp_usage_local = $elphmcp_has_usage
 		? ELPHMCP_Pro_Usage::local_summary()
@@ -190,7 +175,7 @@ $elphmcp_videos = array(
 	$elphmcp_top_actions = array_slice( $elphmcp_action_ct, 0, 4, true );
 
 	// Sandbox items across all three pillars (blocks + widgets + snippets):
-	// active = publish, drafts = draft. Blocks/widgets are Pro CPTs; on a free
+	// active = publish, drafts = draft. When a CPT is not registered on this
 	// site they simply do not exist and wp_count_posts() returns zeros.
 	$elphmcp_snip_active = 0;
 	$elphmcp_snip_draft  = 0;
@@ -218,12 +203,7 @@ $elphmcp_videos = array(
 			<a class="elphmcp-dash-ucard" href="<?php echo esc_url( $elphmcp_url_prompts ); ?>">
 				<span class="elphmcp-dash-ucard-head">
 					<span class="elphmcp-dash-ucard-ico elphmcp-dash-ucard-ico--usage"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span></span>
-					<span class="elphmcp-dash-ucard-title">
-						<?php esc_html_e( 'Usage', 'elphmcp' ); ?>
-						<?php if ( ! $elphmcp_has_usage ) : ?>
-							<span class="elphmcp-dash-badge elphmcp-dash-badge--pro"><?php esc_html_e( 'Pro', 'elphmcp' ); ?></span>
-						<?php endif; ?>
-					</span>
+					<span class="elphmcp-dash-ucard-title"><?php esc_html_e( 'Usage', 'elphmcp' ); ?></span>
 				</span>
 				<span class="elphmcp-dash-ucard-kpis">
 					<span class="elphmcp-dash-ucard-kpi">
@@ -310,7 +290,7 @@ $elphmcp_videos = array(
 	</section>
 
 	<!-- Feature sneak peek -->
-	<!-- Explore your toolkit + ELPHMCP Cloud banner, side by side (75/25) -->
+	<!-- Explore your toolkit + local-first card, side by side (75/25) -->
 	<div class="elphmcp-dash-row elphmcp-dash-row--toolkit">
 	<section class="elphmcp-dash-section elphmcp-dash-section--toolkit" aria-labelledby="elphmcp-dash-features-h">
 		<div class="elphmcp-dash-section-head">
@@ -323,17 +303,11 @@ $elphmcp_videos = array(
 				if ( empty( $elphmcp_feature['show'] ) ) {
 					continue;
 				}
-				$elphmcp_is_pro_feature = ! empty( $elphmcp_feature['pro'] );
 				?>
 				<a class="elphmcp-dash-card" href="<?php echo esc_url( $elphmcp_feature['href'] ); ?>">
 					<span class="elphmcp-dash-card-icon"><span class="dashicons <?php echo esc_attr( $elphmcp_feature['icon'] ); ?>" aria-hidden="true"></span></span>
 					<span class="elphmcp-dash-card-body">
-						<span class="elphmcp-dash-card-title">
-							<?php echo esc_html( $elphmcp_feature['title'] ); ?>
-							<?php if ( $elphmcp_is_pro_feature && $elphmcp_is_free ) : ?>
-								<span class="elphmcp-dash-badge elphmcp-dash-badge--pro"><?php esc_html_e( 'Pro', 'elphmcp' ); ?></span>
-							<?php endif; ?>
-						</span>
+						<span class="elphmcp-dash-card-title"><?php echo esc_html( $elphmcp_feature['title'] ); ?></span>
 						<span class="elphmcp-dash-card-desc"><?php echo esc_html( $elphmcp_feature['desc'] ); ?></span>
 					</span>
 					<span class="elphmcp-dash-card-arrow dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
@@ -355,67 +329,17 @@ $elphmcp_videos = array(
 					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Offline-ready execution', 'elphmcp' ); ?></li>
 				</ul>
 			</div>
-			<!-- ELPHMCP Pro -->
-			<div class="elphmcp-dash-promo elphmcp-dash-promo--pro">
-				<span class="elphmcp-dash-promo-badge"><?php esc_html_e( 'ELPHMCP Pro', 'elphmcp' ); ?></span>
-				<?php if ( $elphmcp_is_free ) : ?>
-					<span class="elphmcp-dash-promo-icon dashicons dashicons-star-filled" aria-hidden="true"></span>
-					<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'Unlock the full toolkit', 'elphmcp' ); ?></h3>
-					<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'Widget & block builder, AI Chat, SEO & accessibility, Themer, Templates, and more.', 'elphmcp' ); ?></p>
-					<a class="elphmcp-dash-promo-cta" href="<?php echo esc_url( function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : 'https://github.com/paulopegasif/elphmcp' ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Upgrade to Pro', 'elphmcp' ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
-					</a>
-				<?php else : ?>
-					<span class="elphmcp-dash-promo-icon dashicons dashicons-yes-alt" aria-hidden="true"></span>
-					<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'All features unlocked', 'elphmcp' ); ?></h3>
-					<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'This fork is fully free and open-source. Every premium feature is unlocked.', 'elphmcp' ); ?></p>
-					<span class="elphmcp-dash-promo-note"><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Active', 'elphmcp' ); ?></span>
-				<?php endif; ?>
-			</div>
 		</aside>
 	</div><!-- .elphmcp-dash-row--toolkit -->
 
-	<!-- Video guides + help, side by side (70/30) -->
-	<div class="elphmcp-dash-row">
-
-	<!-- Featured video guides -->
-	<section class="elphmcp-dash-section elphmcp-dash-section--videos" aria-labelledby="elphmcp-dash-videos-h">
-		<div class="elphmcp-dash-section-head">
-			<h2 id="elphmcp-dash-videos-h" class="elphmcp-dash-section-title"><?php esc_html_e( 'Featured video guides', 'elphmcp' ); ?></h2>
-			<p class="elphmcp-dash-section-sub"><?php esc_html_e( 'Watch and learn, from first connection to full-page builds.', 'elphmcp' ); ?></p>
-		</div>
-		<div class="elphmcp-dash-videos">
-			<?php
-			foreach ( $elphmcp_videos as $elphmcp_video ) :
-				$elphmcp_video_url = 'https://www.youtube.com/watch?v=' . rawurlencode( $elphmcp_video['id'] );
-				$elphmcp_video_img = 'https://i.ytimg.com/vi/' . rawurlencode( $elphmcp_video['id'] ) . '/hqdefault.jpg';
-				?>
-				<a class="elphmcp-dash-video" href="<?php echo esc_url( $elphmcp_video_url ); ?>" target="_blank" rel="noopener noreferrer">
-					<span class="elphmcp-dash-video-thumb">
-						<img class="elphmcp-dash-video-img" src="<?php echo esc_url( $elphmcp_video_img ); ?>" alt="" loading="lazy" />
-						<span class="elphmcp-dash-video-play" aria-hidden="true"><span class="dashicons dashicons-controls-play"></span></span>
-					</span>
-					<span class="elphmcp-dash-video-meta">
-						<span class="elphmcp-dash-video-title"><?php echo esc_html( $elphmcp_video['title'] ); ?></span>
-						<span class="elphmcp-dash-video-channel"><span class="dashicons dashicons-video-alt3" aria-hidden="true"></span><?php echo esc_html( $elphmcp_video['channel'] ); ?></span>
-					</span>
-				</a>
-			<?php endforeach; ?>
-			<a class="elphmcp-dash-video elphmcp-dash-video--more" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer">
-				<span class="elphmcp-dash-more-inner">
-					<span class="elphmcp-dash-more-icon"><span class="dashicons dashicons-playlist-video" aria-hidden="true"></span></span>
-					<span class="elphmcp-dash-more-title"><?php esc_html_e( 'Watch More', 'elphmcp' ); ?></span>
-					<span class="elphmcp-dash-more-sub"><?php esc_html_e( 'See all tutorials', 'elphmcp' ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></span>
-				</span>
-			</a>
-		</div>
-	</section>
+	<!-- Help & resources (full width) -->
+	<div class="elphmcp-dash-row elphmcp-dash-row--help">
 
 	<!-- Help & resources -->
 	<section class="elphmcp-dash-section elphmcp-dash-section--help" aria-labelledby="elphmcp-dash-help-h">
 		<div class="elphmcp-dash-section-head">
 			<h2 id="elphmcp-dash-help-h" class="elphmcp-dash-section-title"><?php esc_html_e( 'Help &amp; resources', 'elphmcp' ); ?></h2>
-			<p class="elphmcp-dash-section-sub"><?php esc_html_e( 'Quick links to the free and premium support channels.', 'elphmcp' ); ?></p>
+			<p class="elphmcp-dash-section-sub"><?php esc_html_e( 'Documentation, issue tracker, source code and release notes.', 'elphmcp' ); ?></p>
 		</div>
 		<?php
 		$elphmcp_ver = class_exists( 'ELPHMCP_GitHub_Updater' )
@@ -462,7 +386,7 @@ $elphmcp_videos = array(
 				<span class="dashicons dashicons-book" aria-hidden="true"></span>
 				<span>
 					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></span>
-					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Guides and reference for every feature.', 'elphmcp' ); ?></span>
+					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'The README: setup, connection and feature reference.', 'elphmcp' ); ?></span>
 				</span>
 			</a>
 			<a class="elphmcp-dash-help-link" href="https://github.com/paulopegasif/elphmcp/issues" target="_blank" rel="noopener noreferrer">
@@ -476,7 +400,7 @@ $elphmcp_videos = array(
 				<span class="dashicons dashicons-groups" aria-hidden="true"></span>
 				<span>
 					<span class="elphmcp-dash-help-title"><?php esc_html_e( 'Repository', 'elphmcp' ); ?></span>
-					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Contribute or star the repository.', 'elphmcp' ); ?></span>
+					<span class="elphmcp-dash-help-desc"><?php esc_html_e( 'Browse the source, contribute or star the project.', 'elphmcp' ); ?></span>
 				</span>
 			</a>
 			<a class="elphmcp-dash-help-link" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $elphmcp_page . '-changelog' ) ); ?>">

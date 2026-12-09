@@ -29,7 +29,6 @@ $modules  = $registry ? $registry->all() : array();
 			foreach ( $modules as $module ) :
 				$active    = $module->is_active();
 				$available = $module->is_available();
-				$is_pro    = 'pro' === $module->tier();
 				// NOTE: deliberately no is-enabled/is-disabled here. Those classes
 				// drive the Tools-grid toggle visuals via JS; on this page there's
 				// no such JS, so a stale is-enabled would pin the switch "on" even
@@ -50,9 +49,6 @@ $modules  = $registry ? $registry->all() : array();
 						<span class="elementor-mcp-tool-info">
 							<span class="elementor-mcp-tool-name">
 								<?php echo esc_html( $module->title() ); ?>
-								<span class="elementor-mcp-badge elementor-mcp-badge--<?php echo $is_pro ? 'pro' : 'free'; ?>">
-									<?php echo $is_pro ? esc_html__( 'Pro', 'elphmcp' ) : esc_html__( 'Free', 'elphmcp' ); ?>
-								</span>
 							</span>
 							<span class="elementor-mcp-tool-desc"><?php echo esc_html( $module->description() ); ?></span>
 						</span>
@@ -64,7 +60,7 @@ $modules  = $registry ? $registry->all() : array();
 							if ( ELPHMCP_Image_Optimization_Module::ID === $module->id() ) {
 								esc_html_e( 'Not available on this server (WebP support is missing in the image editor).', 'elphmcp' );
 							} else {
-								esc_html_e( 'Not available, requires an active Pro license.', 'elphmcp' );
+								esc_html_e( 'Not available on this site yet.', 'elphmcp' );
 							}
 							?>
 						</p>
