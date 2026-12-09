@@ -64,6 +64,24 @@ class ELPHMCP_GitHub_Updater {
 		add_filter( 'plugins_api', array( $this, 'plugin_info' ), 10, 3 );
 		add_filter( 'upgrader_source_selection', array( $this, 'rename_source_dir' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( $this, 'clear_cache_after_update' ), 10, 2 );
+		add_action( 'load-update-core.php', array( $this, 'flush_on_force_check' ) );
+	}
+
+	/**
+	 * Dashboard -> Updates -> "Check again" (`?force-check=1`) makes WordPress
+	 * re-query every update source right away. Drop the cached GitHub release
+	 * first, or that check would keep serving it for up to CACHE_TTL and a
+	 * freshly published release would not show up.
+	 *
+	 * @since 0.1.4
+	 * @return void
+	 */
+	public function flush_on_force_check(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core's own link carries no nonce; this only drops a cache.
+		if ( empty( $_GET['force-check'] ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+		delete_transient( self::TRANSIENT );
 	}
 
 	/**
