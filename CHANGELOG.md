@@ -2,6 +2,14 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Removed the remaining paid-plan copy from Marketplace (Pro filter, Pro badge,
+  "Pro member" tooltip, upgrade notice) and Connection → Settings sync (billing
+  upgrade button, "paid Cloud feature" wording); Prompts and Brand Kits render
+  only the bundled set.
+
 ## [0.1.4] - 2026-12-09
 
 ### Fixed
