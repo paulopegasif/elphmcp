@@ -3435,12 +3435,9 @@ body.elphmcp-modal-open { overflow: hidden; }
 .elphmcp-help-dropdown .dashicons { font-size: 18px; width: 18px; height: 18px; color: var(--mcp-gray-500, #787c82); }
 .elphmcp-help-dropdown a:hover .dashicons { color: var(--mcp-primary); }
 
-.elphmcp-appbar-upgrade { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: var(--mcp-primary); color: var(--mcp-white); border: 1px solid var(--mcp-primary); border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; }
-.elphmcp-appbar-upgrade:hover { background: var(--mcp-primary-hover); border-color: var(--mcp-primary-hover); color: var(--mcp-white); }
-.elphmcp-appbar-upgrade .dashicons { font-size: 15px; width: 15px; height: 15px; }
 
 .elphmcp-appnav { display: flex; align-items: stretch; gap: 0px; background: var(--mcp-white); border-bottom: 1px solid var(--mcp-gray-200); padding: 0 14px; overflow-x: auto; overflow-y: hidden; margin: 0; }
-.elphmcp-appnav-item { display: inline-flex; align-items: center; gap: 7px; padding: 14px 16px; margin-bottom: -1px; white-space: nowrap; color: var(--mcp-gray-600, #50575e); text-decoration: none; font-size: 14px; font-weight: 600; border-bottom: 2px solid transparent; flex: 1; justify-content: center; text-align: center; border-right: 1px solid var(--mcp-gray-200); }
+.elphmcp-appnav-item { display: inline-flex; align-items: center; gap: 7px; padding: 14px 14px; margin-bottom: -1px; white-space: nowrap; color: var(--mcp-gray-600, #50575e); text-decoration: none; font-size: 14px; font-weight: 600; border-bottom: 2px solid transparent; flex: 1 0 auto; justify-content: center; text-align: center; border-right: 1px solid var(--mcp-gray-200); }
 .elphmcp-appnav-item:hover { color: var(--mcp-gray-800, #1d2327); background: var(--mcp-gray-50); }
 .elphmcp-appnav-item.is-active { color: var(--mcp-primary); border-bottom-color: var(--mcp-primary); }
 .elphmcp-appnav-item .dashicons { font-size: 16px; width: 16px; height: 16px; }
@@ -3488,18 +3485,14 @@ body.elphmcp-modal-open { overflow: hidden; }
 .elphmcp-appnav-arrow .dashicons { font-size: 22px; width: 22px; height: 22px; }
 .elphmcp-appnav-arrow--prev { left: 0; box-shadow: 8px 0 10px -6px rgba(0,0,0,.18); }
 .elphmcp-appnav-arrow--next { right: 0; box-shadow: -8px 0 10px -6px rgba(0,0,0,.18); }
+/* When the tabs overflow, keep the last/first tab clear of the overlaid arrows. */
+.elphmcp-appnav-wrap.is-overflowing .elphmcp-appnav { padding: 0 44px; scroll-padding: 0 44px; }
+@media screen and (max-width: 1500px) { .elphmcp-appnav-item { padding: 13px 11px; font-size: 13px; } }
 
 @media (max-width: 900px) {
 	.elphmcp-appbar-brand {
 		width: 30%;
 	}
-}
-/* Compact header title on small screens: show "MCP Tools" instead of the full
-   name wrapping to multiple lines. */
-.elphmcp-appbar-title--short { display: none; }
-@media screen and (max-width: 900px) {
-	.elphmcp-appbar-title--full { display: none; }
-	.elphmcp-appbar-title--short { display: inline; white-space: nowrap; }
 }
 
 /* =========================================================================
@@ -4550,30 +4543,24 @@ body[data-elphmcp-auth="app-password"] [data-authfor="oauth"] { display: none; }
 .elphmcp-sb-actions .button-primary:hover .dashicons,
 .elphmcp-sb-actions .button-primary:focus .dashicons { color: var(--mcp-white); }
 
-/* ── Rotating announcement / promo bar ─────────────────────────────────── */
-/* Full-width edge-to-edge permanent top strip, matching the app-bar breakout. */
-.elphmcp-annc { position: relative; margin: -10px -20px 0 -22px; overflow: hidden; }
-.elphmcp-annc-slides { position: relative; }
-.elphmcp-annc-slide { display: none; align-items: center; gap: 12px; min-height: 44px; padding: 10px 56px 10px 20px; text-decoration: none; box-sizing: border-box; }
-.elphmcp-annc-slide.is-active { display: flex; }
-.elphmcp-annc-slide--cloud { background: var(--mcp-primary); }
-.elphmcp-annc-slide--ltd { background: #c2410c; }
-.elphmcp-annc-badge { flex: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: rgba(255,255,255,.22); color: #fff; padding: 2px 8px; border-radius: 999px; }
-.elphmcp-annc-icon { flex: none; color: rgba(255,255,255,.85); font-size: 18px; width: 18px; height: 18px; }
-.elphmcp-annc-text { flex: 1 1 auto; min-width: 0; font-size: 13px; color: rgba(255,255,255,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.elphmcp-annc-text strong { color: #fff; font-weight: 700; }
-.elphmcp-annc-cta { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.4); padding: 5px 12px; border-radius: 999px; transition: background .15s; }
-.elphmcp-annc-slide:hover .elphmcp-annc-cta { background: rgba(255,255,255,.28); }
+/* ── Local-first notice bar ─────────────────────────────────────────────── */
+/* Full-width edge-to-edge top strip, matching the app-bar breakout. Flat, light
+   surface with dark text (WCAG AA: #374151 on #f9fafb ≈ 10:1). Dismissible. */
+.elphmcp-annc { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; margin: -10px -20px 0 -22px; padding: 8px 52px 8px 20px; box-sizing: border-box; background: var(--mcp-gray-50); border-top: 1px solid var(--mcp-gray-200); }
+.elphmcp-annc[hidden] { display: none; }
+.elphmcp-annc-badge { flex: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--mcp-primary); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.elphmcp-annc-icon { flex: none; color: var(--mcp-gray-700, #374151); font-size: 18px; width: 18px; height: 18px; }
+.elphmcp-annc-text { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--mcp-gray-700, #374151); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elphmcp-annc-text strong { color: var(--mcp-gray-900, #111827); font-weight: 700; }
+.elphmcp-annc-cta { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--mcp-gray-900, #111827); background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); padding: 5px 12px; border-radius: 999px; text-decoration: none; transition: border-color .15s; }
+.elphmcp-annc-cta:hover { border-color: var(--mcp-primary); color: var(--mcp-primary); }
 .elphmcp-annc-cta .dashicons { font-size: 15px; width: 15px; height: 15px; }
-.elphmcp-annc-dots { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; gap: 5px; z-index: 2; }
-.elphmcp-annc-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; transition: background .15s; }
-.elphmcp-annc-dot.is-active { background: #fff; }
-.elphmcp-annc-close { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: rgba(255,255,255,.7); cursor: pointer; padding: 3px; line-height: 0; z-index: 2; }
-.elphmcp-annc-close:hover { color: #fff; }
+.elphmcp-annc-close { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--mcp-gray-600, #4b5563); cursor: pointer; padding: 4px; line-height: 0; border-radius: 4px; }
+.elphmcp-annc-close:hover { color: var(--mcp-gray-900, #111827); background: var(--mcp-gray-200); }
 .elphmcp-annc-close .dashicons { font-size: 18px; width: 18px; height: 18px; }
 @media screen and (max-width: 782px) {
-	.elphmcp-annc-slide { padding-right: 66px; gap: 8px; }
-	.elphmcp-annc-badge, .elphmcp-annc-icon, .elphmcp-annc-dots { display: none; }
+	.elphmcp-annc { gap: 8px; }
+	.elphmcp-annc-badge, .elphmcp-annc-icon { display: none; }
 	.elphmcp-annc-text { white-space: normal; font-size: 12px; }
 }
 

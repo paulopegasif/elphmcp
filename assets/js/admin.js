@@ -1637,6 +1637,17 @@
 		next.addEventListener( 'click', function () { step( 1 ); } );
 		nav.addEventListener( 'scroll', update, { passive: true } );
 		window.addEventListener( 'resize', update );
+		// Tab widths change once the webfont (Geist) finishes loading, and the
+		// container can resize without a window resize (admin menu fold, etc.),
+		// so re-measure on those too. Otherwise the last tab can sit clipped
+		// with no arrow showing.
+		window.addEventListener( 'load', update );
+		if ( document.fonts && document.fonts.ready ) {
+			document.fonts.ready.then( update );
+		}
+		if ( 'undefined' !== typeof window.ResizeObserver ) {
+			new window.ResizeObserver( update ).observe( nav );
+		}
 
 		// Bring the active tab into view (in case it's off-screen on a narrow window).
 		var active = nav.querySelector( '.elphmcp-appnav-item.is-active' );
