@@ -3,8 +3,8 @@
  * Turnkey ELPHMCP settings sync.
  *
  * Collect a curated allowlist of ELPHMCP's own settings, push them to ELPHMCP Cloud,
- * and pull + apply them on another connected site. Paid-Cloud gated
- * (`syncSettings` entitlement). Never touches secrets or site-specific keys.
+ * and pull + apply them on another connected site. Gated on the
+ * Cloud account's `syncSettings` entitlement. Never touches secrets or site-specific keys.
  *
  * @package ELPHMCP
  */
@@ -73,7 +73,7 @@ class ELPHMCP_Settings_Sync {
 	}
 
 	/**
-	 * Paid-Cloud gate: the connected account's `syncSettings` entitlement.
+	 * Cloud gate: the connected account's `syncSettings` entitlement.
 	 *
 	 * @return bool
 	 */
@@ -132,7 +132,7 @@ class ELPHMCP_Settings_Sync {
 			return new \WP_Error( 'not_connected', __( 'Connect to ELPHMCP Cloud first.', 'elphmcp' ) );
 		}
 		if ( ! self::entitled() ) {
-			return new \WP_Error( 'not_entitled', __( 'Settings sync requires a paid ELPHMCP Cloud plan.', 'elphmcp' ) );
+			return new \WP_Error( 'not_entitled', __( 'Settings sync is not enabled for this Cloud account.', 'elphmcp' ) );
 		}
 		return true;
 	}
