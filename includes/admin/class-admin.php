@@ -424,7 +424,7 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Push the local ELPHMCP settings to ELPHMCP Cloud (paid Cloud feature).
+	 * Push the local ELPHMCP settings to ELPHMCP Cloud (Cloud feature, entitlement-gated).
 	 */
 	public function handle_settings_push(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -436,7 +436,7 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Pull the ELPHMCP settings from ELPHMCP Cloud and apply them (paid Cloud feature).
+	 * Pull the ELPHMCP settings from ELPHMCP Cloud and apply them (Cloud feature, entitlement-gated).
 	 */
 	public function handle_settings_pull(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -761,6 +761,8 @@ class ELPHMCP_Admin {
 		if ( is_wp_error( $res ) ) {
 			$data   = $res->get_error_data();
 			$status = is_array( $data ) ? (int) ( $data['status'] ?? 0 ) : 0;
+			// The remote Cloud answers 402 / `pro_required` when the account
+			// cannot install the item; `mk=pro` maps to a neutral notice.
 			$q      = ( 402 === $status || 'pro_required' === $res->get_error_message() ) ? 'pro' : 'err';
 			wp_safe_redirect( add_query_arg( 'mk', $q, $back ) );
 			exit;

@@ -23,13 +23,12 @@ $elphmcp_mk_id    = isset( $_GET['mk_id'] ) ? absint( wp_unslash( $_GET['mk_id']
 $elphmcp_category = isset( $_GET['mk_cat'] ) ? sanitize_text_field( wp_unslash( $_GET['mk_cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $elphmcp_q        = isset( $_GET['mk_q'] ) ? sanitize_text_field( wp_unslash( $_GET['mk_q'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $elphmcp_f_kind   = isset( $_GET['mk_kind'] ) ? sanitize_key( wp_unslash( $_GET['mk_kind'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$elphmcp_f_access = isset( $_GET['mk_access'] ) ? sanitize_key( wp_unslash( $_GET['mk_access'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET['mk_sort'] ) ) : 'newest'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
 <div class="elementor-mcp-section">
 	<h2><?php esc_html_e( 'Marketplace', 'elphmcp' ); ?></h2>
 	<p class="elementor-mcp-activate-note">
-		<?php esc_html_e( 'Browse community and Pro blocks, widgets, snippets, and templates from ELPHMCP Cloud and install them into this site. Installs land as a draft for you to review before publishing.', 'elphmcp' ); ?>
+		<?php esc_html_e( 'Browse community blocks, widgets, snippets, and templates from ELPHMCP Cloud and install them into this site. Installs land as a draft for you to review before publishing.', 'elphmcp' ); ?>
 	</p>
 
 	<?php if ( 'installed' === $elphmcp_mk ) : ?>
@@ -40,7 +39,7 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 			<?php endif; ?>
 		</p></div>
 	<?php elseif ( 'pro' === $elphmcp_mk ) : ?>
-		<div class="notice notice-warning inline"><p><?php esc_html_e( 'That item requires a paid ELPHMCP Cloud plan. Upgrade your Cloud plan to install Pro items.', 'elphmcp' ); ?></p></div>
+		<div class="notice notice-warning inline"><p><?php esc_html_e( 'That item is not available for this site\'s Cloud account.', 'elphmcp' ); ?></p></div>
 	<?php elseif ( 'err' === $elphmcp_mk ) : ?>
 		<div class="notice notice-error inline"><p><?php esc_html_e( 'Could not install that item. Please try again.', 'elphmcp' ); ?></p></div>
 	<?php endif; ?>
@@ -82,14 +81,11 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 	$elphmcp_listings = array_values(
 		array_filter(
 			$elphmcp_all,
-			static function ( $row ) use ( $elphmcp_f_kind, $elphmcp_category, $elphmcp_f_access, $elphmcp_q_lc ) {
+			static function ( $row ) use ( $elphmcp_f_kind, $elphmcp_category, $elphmcp_q_lc ) {
 				if ( '' !== $elphmcp_f_kind && (string) ( $row['kind'] ?? '' ) !== $elphmcp_f_kind ) {
 					return false;
 				}
 				if ( '' !== $elphmcp_category && (string) ( $row['category'] ?? '' ) !== $elphmcp_category ) {
-					return false;
-				}
-				if ( '' !== $elphmcp_f_access && (string) ( $row['access'] ?? 'community' ) !== $elphmcp_f_access ) {
 					return false;
 				}
 				if ( '' !== $elphmcp_q_lc ) {
@@ -112,7 +108,7 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 		);
 	}
 
-	$elphmcp_active_filters = ( '' !== $elphmcp_q ) + ( '' !== $elphmcp_f_kind ) + ( '' !== $elphmcp_category ) + ( '' !== $elphmcp_f_access );
+	$elphmcp_active_filters = ( '' !== $elphmcp_q ) + ( '' !== $elphmcp_f_kind ) + ( '' !== $elphmcp_category );
 	?>
 
 	<?php if ( is_wp_error( $elphmcp_res ) ) : ?>
@@ -138,11 +134,6 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 					<?php endforeach; ?>
 				</select>
 			<?php endif; ?>
-			<select name="mk_access">
-				<option value=""><?php esc_html_e( 'All access', 'elphmcp' ); ?></option>
-				<option value="community" <?php selected( $elphmcp_f_access, 'community' ); ?>><?php esc_html_e( 'Community', 'elphmcp' ); ?></option>
-				<option value="pro" <?php selected( $elphmcp_f_access, 'pro' ); ?>><?php esc_html_e( 'Pro', 'elphmcp' ); ?></option>
-			</select>
 			<select name="mk_sort">
 				<option value="newest" <?php selected( $elphmcp_sort, 'newest' ); ?>><?php esc_html_e( 'Newest', 'elphmcp' ); ?></option>
 				<option value="popular" <?php selected( $elphmcp_sort, 'popular' ); ?>><?php esc_html_e( 'Most installed', 'elphmcp' ); ?></option>
@@ -170,7 +161,6 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 				$elphmcp_title  = (string) ( $elphmcp_l['title'] ?? $elphmcp_slug );
 				$elphmcp_kind   = (string) ( $elphmcp_l['kind'] ?? '' );
 				$elphmcp_klabel = $elphmcp_kind_label[ $elphmcp_kind ] ?? $elphmcp_kind;
-				$elphmcp_is_pro = ( 'pro' === ( $elphmcp_l['access'] ?? 'community' ) );
 				$elphmcp_shot   = ( isset( $elphmcp_l['screenshots'] ) && is_array( $elphmcp_l['screenshots'] ) && ! empty( $elphmcp_l['screenshots'][0] ) ) ? (string) $elphmcp_l['screenshots'][0] : '';
 				$elphmcp_prev   = (string) ( $elphmcp_l['preview_url'] ?? '' );
 				$elphmcp_ins    = (int) ( $elphmcp_l['install_count'] ?? 0 );
@@ -189,7 +179,6 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 					<div class="elphmcp-mk-card__body">
 						<div class="elphmcp-mk-card__k">
 							<span><?php echo esc_html( $elphmcp_klabel ); ?><?php echo ! empty( $elphmcp_l['category'] ) ? ' · ' . esc_html( $elphmcp_l['category'] ) : ''; ?></span>
-							<?php if ( $elphmcp_is_pro ) : ?><span class="elphmcp-mk-card__pro">Pro</span><?php endif; ?>
 						</div>
 						<h3 class="elphmcp-mk-card__title"><?php echo esc_html( $elphmcp_title ); ?></h3>
 						<?php if ( ! empty( $elphmcp_l['summary'] ) ) : ?>
@@ -208,7 +197,7 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 									<span class="elphmcp-mk-card__aname"><?php echo esc_html( $elphmcp_a_name ); ?></span>
 								<?php endif; ?>
 								<?php if ( $elphmcp_a_ver ) : ?>
-									<img class="elphmcp-mk-card__ver" src="<?php echo esc_url( ELPHMCP_URL . 'assets/img/logo.svg' ); ?>" alt="<?php esc_attr_e( 'Verified', 'elphmcp' ); ?>" title="<?php esc_attr_e( 'Verified ELPHMCP Pro member', 'elphmcp' ); ?>" width="15" height="15" />
+									<img class="elphmcp-mk-card__ver" src="<?php echo esc_url( ELPHMCP_URL . 'assets/img/logo.svg' ); ?>" alt="<?php esc_attr_e( 'Verified', 'elphmcp' ); ?>" title="<?php esc_attr_e( 'Verified author', 'elphmcp' ); ?>" width="15" height="15" />
 								<?php endif; ?>
 							</div>
 						<?php endif; ?>
@@ -242,7 +231,6 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 	.elphmcp-mk-card__shot--empty { display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #c3c4c7; }
 	.elphmcp-mk-card__body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 	.elphmcp-mk-card__k { display: flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #787c82; }
-	.elphmcp-mk-card__pro { font-weight: 700; color: #4338ca; background: #eef0ff; padding: 1px 7px; border-radius: 999px; }
 	.elphmcp-mk-card__title { font-size: 15px; margin: 2px 0 0; }
 	.elphmcp-mk-card__sum { font-size: 13px; color: #50575e; margin: 0; flex: 1; }
 	.elphmcp-mk-card__author { display: flex; align-items: center; gap: 7px; margin-top: 8px; }

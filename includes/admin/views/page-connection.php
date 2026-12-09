@@ -526,7 +526,7 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</pre>
 						<?php endif; ?>
 					</div>
 
-					<?php // ===== Settings sync (paid Cloud feature) ===== ?>
+					<?php // ===== Settings sync (Cloud feature) ===== ?>
 					<?php if ( $elphmcp_cloud_status['connected'] ) : ?>
 						<?php
 						$elphmcp_sync_entitled = class_exists( 'ELPHMCP_Settings_Sync' ) && ELPHMCP_Settings_Sync::entitled();
@@ -539,7 +539,7 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</pre>
 							<?php elseif ( 'pull' === $elphmcp_synced ) : ?>
 								<div class="notice notice-success inline"><p><?php esc_html_e( 'Settings pulled from the cloud and applied.', 'elphmcp' ); ?></p></div>
 							<?php elseif ( 'err' === $elphmcp_synced ) : ?>
-								<div class="notice notice-error inline"><p><?php esc_html_e( 'Settings sync failed. Make sure your Cloud plan includes settings sync.', 'elphmcp' ); ?></p></div>
+								<div class="notice notice-error inline"><p><?php esc_html_e( 'Settings sync failed. Make sure settings sync is enabled for this Cloud account.', 'elphmcp' ); ?></p></div>
 							<?php endif; ?>
 
 							<?php if ( $elphmcp_sync_entitled ) : ?>
@@ -557,8 +557,7 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</pre>
 									</form>
 								</p>
 							<?php else : ?>
-								<p class="elementor-mcp-activate-note"><?php esc_html_e( 'Sync your ELPHMCP settings across all your sites. This is a paid ELPHMCP Cloud feature.', 'elphmcp' ); ?></p>
-								<p><a href="<?php echo esc_url( trailingslashit( ELPHMCP_Cloud::base_url() ) . 'account/billing' ); ?>" class="button" target="_blank" rel="noopener"><?php esc_html_e( 'Upgrade your Cloud plan', 'elphmcp' ); ?></a></p>
+								<p class="elementor-mcp-activate-note"><?php esc_html_e( 'Settings sync is not enabled for this Cloud account.', 'elphmcp' ); ?></p>
 							<?php endif; ?>
 						</div>
 					<?php endif; ?>
