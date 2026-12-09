@@ -2,7 +2,7 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
-## [Unreleased]
+## [0.1.5] - 2026-12-09
 
 ### Changed
 - Removed the remaining paid-plan copy from Marketplace (Pro filter, Pro badge,

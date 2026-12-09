@@ -19,7 +19,7 @@ It is a GPL fork of EMCP Tools / "MCP Tools for Elementor"
 3. **Visual verification loop** (screenshot / responsive audit / visual diff),
    which upstream does not have.
 
-Version: `0.1.4` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
+Version: `0.1.5` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
 open items: `TODO.md`. Detailed specs for the Pro-parity work live in
 `openspec/` (git-ignored, local only).
 
