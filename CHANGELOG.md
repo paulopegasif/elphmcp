@@ -2,6 +2,30 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.2] - 2026-12-09
+
+### Fixed
+- **`update-page-settings` no longer wipes the other page settings.** Elementor's
+  document save replaces the whole settings set, so sending only the changed keys
+  erased everything else (on a live site, setting only `z_index` on a popup removed
+  its width, position, background and animations). Settings are now merged into the
+  stored ones (nested values key by key; `null` removes a key), and each change is
+  recorded in the change ledger so `rollback-change` can undo it.
+- **REST API 500 on sites where Elementor bundles a newer MCP Adapter.** ELPHMCP now
+  steps aside for a newer copy instead of forcing its own.
+- **Admin:** removed the remaining Pro/upsell UI and upstream content (Dashboard,
+  Tools, Modules, Sandbox); the Prompts, Brand Kits and Templates tabs no longer call
+  an undefined function; cleaner header (single title, readable notice, tab overflow,
+  new logo).
+- **`update-settings`** returned `updated: []` when every key was skipped, which MCP
+  clients rejected against the declared object schema; it now returns `{}`.
+- The updater, proxy and contact links point at the fork, not upstream.
+
+### Added
+- **Automated releases.** Pushing a `vX.Y.Z` tag builds the zip and publishes a
+  stable GitHub release, which the built-in updater offers to every site.
+- CI: `php -l` + PHPUnit on PHP 8.1–8.4 and the proxy tests.
+
 ## [0.1.1-dev] - 2026-10-05
 
 ### Added

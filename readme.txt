@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1.2
 Elementor tested up to: 4.3.3
 Elementor Pro tested up to: 4.3.3
-Stable tag: 0.1.1-dev
+Stable tag: 0.1.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -177,6 +177,12 @@ On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/bu
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 0.1.2 =
+* Fixed: update-page-settings merged the new settings into the stored ones instead of replacing them all; changes are recorded in the change ledger and can be rolled back.
+* Fixed: REST API 500 on sites where Elementor bundles a newer MCP Adapter.
+* Fixed: admin cleanup (no more Pro/upsell UI, broken tabs, header overflow).
+* Added: automated releases from version tags, offered by the built-in updater.
 
 = 3.8.0 =
 ELPHMCP Cloud — back up, sync, and share your work — plus OAuth/connector reliability fixes and Forminator support.
