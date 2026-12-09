@@ -881,6 +881,31 @@ if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
 	}
 }
 
+if ( ! defined( 'ELPHMCP_URL' ) ) {
+	define( 'ELPHMCP_URL', 'https://example.test/wp-content/plugins/elphmcp/' );
+}
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+	// A nonce is valid when it equals "nonce:<action>".
+	function wp_verify_nonce( $nonce, $action = -1 ) {
+		return ( 'nonce:' . $action ) === $nonce ? 1 : false;
+	}
+}
+if ( ! function_exists( 'wp_unslash' ) ) {
+	function wp_unslash( $value ) {
+		return $value;
+	}
+}
+if ( ! function_exists( 'sanitize_hex_color' ) ) {
+	function sanitize_hex_color( $color ) {
+		return preg_match( '/^#([A-Fa-f0-9]{3}){1,2}$/', (string) $color ) ? $color : null;
+	}
+}
+if ( ! function_exists( 'current_time' ) ) {
+	function current_time( $type, $gmt = 0 ) {
+		return gmdate( 'Y-m-d H:i:s' );
+	}
+}
+
 require_once ELPHMCP_DIR . 'includes/abilities/forms/class-form-integration.php';
 require_once ELPHMCP_DIR . 'includes/abilities/forms/class-cf7-integration.php';
 require_once ELPHMCP_DIR . 'includes/abilities/forms/class-wpforms-integration.php';
@@ -941,3 +966,7 @@ require_once ELPHMCP_DIR . 'includes/class-skill-catalog.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-skill-abilities.php';
 require_once ELPHMCP_DIR . 'includes/admin/class-pro-skills.php';
 require_once ELPHMCP_DIR . 'includes/modules/class-agent-skills-module.php';
+require_once ELPHMCP_DIR . 'includes/class-system-kit-writer.php';
+require_once ELPHMCP_DIR . 'includes/class-kit-backup-store.php';
+require_once ELPHMCP_DIR . 'includes/class-free-brand-kits.php';
+require_once ELPHMCP_DIR . 'includes/admin/class-brand-kits-ajax.php';

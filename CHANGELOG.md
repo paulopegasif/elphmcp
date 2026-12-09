@@ -2,6 +2,17 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Brand Kits tab: the Apply and Restore buttons failed because no admin-ajax
+  handler answered them. New `ELPHMCP_Brand_Kits_Ajax` handles both
+  (`manage_options` + nonce). Apply can back up the current kit globals first,
+  then applies the bundled kit through `ELPHMCP_System_Kit_Writer`. Restore
+  writes the chosen backup back. Both return a clear error when Elementor is
+  not active. The actions are renamed `elphmcp_apply_brand_kit` /
+  `elphmcp_restore_brand_kit` (the `_pro_` names were dropped).
+
 ## [0.1.5] - 2026-12-09
 
 ### Changed

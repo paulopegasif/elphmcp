@@ -87,7 +87,7 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 
 			<div
 				class="elementor-mcp-brand-kit-grid"
-				data-apply-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_apply_pro_brand_kit' ) ); ?>"
+				data-apply-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_apply_brand_kit' ) ); ?>"
 			>
 				<?php foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) :
 					$elphmcp_cat_slug  = isset( $elphmcp_bk_cat['slug'] ) ? sanitize_key( $elphmcp_bk_cat['slug'] ) : '';
@@ -164,7 +164,7 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 			</div>
 
 			<!-- Restore from backup -->
-			<div class="elementor-mcp-brand-kit-restore" data-restore-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_restore_pro_brand_kit' ) ); ?>">
+			<div class="elementor-mcp-brand-kit-restore" data-restore-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_restore_brand_kit' ) ); ?>">
 				<h3><?php esc_html_e( 'Restore from backup', 'elphmcp' ); ?></h3>
 				<?php if ( ! empty( $elphmcp_bk_backups ) ) : ?>
 					<p class="description"><?php esc_html_e( 'Roll your global colors and typography back to a saved point. By default only kit-applied tokens are restored; tick the box to clobber your custom colors/typography exactly as they were.', 'elphmcp' ); ?></p>
