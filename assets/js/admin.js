@@ -939,7 +939,7 @@
 				confirmBtn.textContent = elphmcpToolsAdmin.applying || 'Applying…';
 
 				var body = new URLSearchParams();
-				body.append( 'action', 'elphmcp_apply_pro_brand_kit' );
+				body.append( 'action', 'elphmcp_apply_brand_kit' );
 				body.append( 'nonce', grid.getAttribute( 'data-apply-nonce' ) || '' );
 				body.append( 'kit_slug', pending.slug );
 				body.append( 'category_slug', pending.cat );
@@ -991,7 +991,7 @@
 					restoreBtn.textContent = elphmcpToolsAdmin.restoring || 'Restoring…';
 
 					var body = new URLSearchParams();
-					body.append( 'action', 'elphmcp_restore_pro_brand_kit' );
+					body.append( 'action', 'elphmcp_restore_brand_kit' );
 					body.append( 'nonce', restore.getAttribute( 'data-restore-nonce' ) || '' );
 					body.append( 'backup_id', select.value );
 					body.append( 'full_clobber', ( clobber && clobber.checked ) ? '1' : '0' );

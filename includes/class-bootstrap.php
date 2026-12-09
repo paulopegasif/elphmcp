@@ -394,6 +394,10 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/admin/class-admin.php';
 		require_once ELPHMCP_DIR . 'includes/admin/class-mcpb-builder.php';
 
+		// Brand Kits tab: Apply + Restore admin-ajax handlers.
+		require_once ELPHMCP_DIR . 'includes/admin/class-brand-kits-ajax.php';
+		ELPHMCP_Brand_Kits_Ajax::register();
+
 		// Pro admin units (AI Chat page assets + Pro prompts/templates/skills +
 		// Pro-library ajax). Loaded from the private Pro overlay when present;
 		// no-op in the free build. wire_admin_hooks() replicates the previous
