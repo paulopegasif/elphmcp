@@ -19,7 +19,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $elphmcp_bb_pro = class_exists( 'ELPHMCP_Block_Store' ) && ELPHMCP_Block_Store::user_has_access();
-$elphmcp_bb_url = function_exists( 'elphmcp_upgrade_url' ) ? elphmcp_upgrade_url() : '#';
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice render after a redirect, no state change.
 $elphmcp_bb_imported = isset( $_GET['imported'] ) ? sanitize_text_field( wp_unslash( $_GET['imported'] ) ) : '';
@@ -47,7 +46,6 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 			<div class="elementor-mcp-pro-prompts-heading">
 				<h2>
 					<?php esc_html_e( 'Blocks', 'elphmcp' ); ?>
-					<span class="elementor-mcp-badge elementor-mcp-badge--pro">PRO</span>
 				</h2>
 				<p class="description">
 					<?php esc_html_e( 'Custom Gutenberg blocks your AI agent generated through the MCP tools, starting from a structured spec. Everything lives in an isolated sandbox under wp-content/elphmcp-sandbox, never in your theme, core, or other plugins. Active blocks appear in the block editor inserter under "ELPHMCP Custom".', 'elphmcp' ); ?>
@@ -57,13 +55,8 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 
 		<?php if ( ! $elphmcp_bb_pro ) : ?>
 
-			<div class="elementor-mcp-pro-cta">
-				<p>
-					<?php esc_html_e( 'Custom Blocks is a Pro feature. Upgrade to let AI agents design and ship custom Gutenberg blocks in an isolated sandbox.', 'elphmcp' ); ?>
-				</p>
-				<a class="button button-primary" href="<?php echo esc_url( $elphmcp_bb_url ); ?>" target="_blank" rel="noopener">
-					<?php esc_html_e( 'Upgrade to Pro', 'elphmcp' ); ?>
-				</a>
+			<div class="notice notice-info inline">
+				<p><?php esc_html_e( 'Managing custom blocks requires administrator access (the manage_options capability).', 'elphmcp' ); ?></p>
 			</div>
 
 		<?php else : ?>
