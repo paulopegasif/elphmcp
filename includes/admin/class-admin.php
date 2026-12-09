@@ -199,6 +199,12 @@ class ELPHMCP_Admin {
 					unset( $this->submenus[ self::PAGE_SLUG . '-' . $elphmcp_mod_id ] );
 				}
 			}
+			// The templates library needs a provider (ELPHMCP_Pro_Templates) that
+			// this distribution does not ship yet; without it the tab would only
+			// show a placeholder, so keep it out of the nav.
+			if ( ! self::templates_library_available() ) {
+				unset( $this->submenus[ self::PAGE_SLUG . '-templates' ] );
+			}
 		}
 		return $this->submenus;
 	}
@@ -2359,7 +2365,7 @@ class ELPHMCP_Admin {
 
 		$artifact = ( new ELPHMCP_Sandbox_Cloud_Abilities() )->resolve_artifact( $kind );
 		if ( null === $artifact ) {
-			wp_die( esc_html__( 'That artifact kind is unavailable on this site (it may require ELPHMCP Pro).', 'elphmcp' ), '', array( 'response' => 400 ) );
+			wp_die( esc_html__( 'That artifact kind is unavailable on this site.', 'elphmcp' ), '', array( 'response' => 400 ) );
 		}
 
 		$bundle = $artifact->to_bundle( $id );
@@ -2453,7 +2459,7 @@ class ELPHMCP_Admin {
 					rawurlencode(
 						sprintf(
 							/* translators: %s: artifact kind (e.g. "block") */
-							__( 'The "%s" artifact kind requires ELPHMCP Pro.', 'elphmcp' ),
+							__( 'The "%s" artifact kind is not available on this site.', 'elphmcp' ),
 							$kind
 						)
 					),
@@ -3286,18 +3292,18 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Whether Freemius's Affiliation page actually exists right now.
+	 * Whether a templates-library provider is loaded (the Templates tab has
+	 * something real to show).
 	 *
-	 * We hide the Affiliation submenu (see the `is_submenu_visible` filter in
-	 * the bootstrap) and link to it from the header instead. Hiding keeps the
-	 * page URL-reachable, BUT Freemius only *registers* its submenu pages when
-	 * `should_add_submenu_or_action_links()` passes — which is false in
-	 * **activation mode**. A fresh install (free especially) sits in activation
-	 * mode until the user opts in or skips, so the page doesn't exist yet and
-	 * linking to it yields "Sorry, you are not allowed to access this page."
-	 * Mirror Freemius's own condition so the link only shows when it works.
+	 * @return bool
+	 */
+	public static function templates_library_available(): bool {
+		return class_exists( 'ELPHMCP_Pro_Templates' );
+	}
+
+	/**
+	 * Whether the (upstream Freemius) affiliation page exists. Always false here.
 	 *
-	 * @since 3.4.2
 	 * @return bool
 	 */
 	public static function affiliation_page_available(): bool {

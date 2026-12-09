@@ -102,7 +102,7 @@ $elphmcp_features = array(
 		'title' => __( 'Templates', 'elphmcp' ),
 		'desc'  => __( 'Import professionally designed Elementor templates straight into your pages.', 'elphmcp' ),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-templates' ),
-		'show'  => $this->module_tab_visible( 'templates' ),
+		'show'  => $this->module_tab_visible( 'templates' ) && ELPHMCP_Admin::templates_library_available(),
 	),
 	array(
 		'icon'  => 'dashicons-superhero',
