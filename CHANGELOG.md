@@ -17,6 +17,8 @@ All notable changes to ELPHMCP are documented in this file.
   Tools, Modules, Sandbox); the Prompts, Brand Kits and Templates tabs no longer call
   an undefined function; cleaner header (single title, readable notice, tab overflow,
   new logo).
+- **`update-settings`** returned `updated: []` when every key was skipped, which MCP
+  clients rejected against the declared object schema; it now returns `{}`.
 - The updater, proxy and contact links point at the fork, not upstream.
 
 ### Added

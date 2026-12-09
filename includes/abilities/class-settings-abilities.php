@@ -285,7 +285,10 @@ class ELPHMCP_Settings_Abilities {
 		}
 
 		return array(
-			'updated'         => $updated,
+			// Cast: an empty PHP array encodes as JSON `[]`, which MCP clients
+			// reject against the declared `object` output schema when every key
+			// was skipped.
+			'updated'         => (object) $updated,
 			'skipped'         => $skipped,
 			'rewrite_flushed' => $rewrite_flushed,
 		);
