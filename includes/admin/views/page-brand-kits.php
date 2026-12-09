@@ -2,20 +2,12 @@
 /**
  * Brand Kits tab view.
  *
- * Free users: a curated set of 10 bundled brand kits (coordinated colors +
- * typography) they can apply, with backup-before-apply + restore.
- * Pro users: the full categorized library fetched from the server (50+), a
- * "Sync Library" refresh, apply confirmation modal, and restore.
+ * Renders the curated set of bundled brand kits (coordinated colors +
+ * typography) that can be applied, with backup-before-apply + restore.
  *
- * A single rendering path is fed by `$elphmcp_render` — the Pro bundle
- * when the site has Pro AND it loaded, otherwise the bundled free set (which
- * also serves as a graceful fallback if the Pro fetch errors). Applying and
- * backup/restore are free features as of 1.9.0; the Pro value is the bigger
- * library + the MCP brand-kit tools.
- *
- * Previews use pre-rendered, font-outlined SVGs (thumbnail_url) — bundled in the
- * plugin for the free set, served from the bundle for Pro. When absent we fall
- * back to a CSS swatch strip; no Google Fonts are ever loaded in wp-admin.
+ * Previews use pre-rendered, font-outlined SVGs (thumbnail_url) bundled in
+ * the plugin. When absent we fall back to a CSS swatch strip; no Google Fonts
+ * are ever loaded in wp-admin.
  *
  * @package ELPHMCP
  * @since   1.8.0
@@ -25,29 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$elphmcp_has_pro    = class_exists( 'ELPHMCP_Pro_Brand_Kits' ) && ELPHMCP_Pro_Brand_Kits::user_has_access();
-$elphmcp_pro_bundle = null;
-$elphmcp_pro_error  = null;
-if ( $elphmcp_has_pro ) {
-	$elphmcp_pro_result = ELPHMCP_Pro_Brand_Kits::get_bundle();
-	if ( is_wp_error( $elphmcp_pro_result ) ) {
-		$elphmcp_pro_error = $elphmcp_pro_result->get_error_message();
-	} else {
-		$elphmcp_pro_bundle = $elphmcp_pro_result;
-	}
-}
-
-$elphmcp_free_bundle = class_exists( 'ELPHMCP_Free_Brand_Kits' )
+$elphmcp_render     = class_exists( 'ELPHMCP_Free_Brand_Kits' )
 	? ELPHMCP_Free_Brand_Kits::get_bundle()
 	: array( 'categories' => array() );
-
-// Pick what to render: the Pro library when present, else the free set (which
-// also covers a Pro fetch error as a graceful fallback).
-$elphmcp_render      = ( $elphmcp_has_pro && is_array( $elphmcp_pro_bundle ) )
-	? $elphmcp_pro_bundle
-	: $elphmcp_free_bundle;
-$elphmcp_is_free_set = ! ( $elphmcp_has_pro && is_array( $elphmcp_pro_bundle ) );
-$elphmcp_bk_backups  = class_exists( 'ELPHMCP_Kit_Backup_Store' )
+$elphmcp_bk_backups = class_exists( 'ELPHMCP_Kit_Backup_Store' )
 	? ELPHMCP_Kit_Backup_Store::list_backups()
 	: array();
 
@@ -79,59 +52,16 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 						<?php esc_html_e( 'Brand Kits Library', 'elphmcp' ); ?>
 					</h2>
 					<p class="description">
-						<?php if ( $elphmcp_is_free_set ) : ?>
-							<?php
-							printf(
-								/* translators: %d: number of free brand kits */
-								esc_html__( '%d coordinated color + typography kits, free to apply. One click replaces your site\'s global palette and fonts, back up first and restore any time.', 'elphmcp' ),
-								(int) $elphmcp_bk_total
-							);
-							?>
-						<?php else : ?>
-							<?php
-							printf(
-								/* translators: %1$d: kits, %2$d: categories */
-								esc_html__( '%1$d coordinated color + typography kits across %2$d categories. One click replaces your site\'s global palette and fonts.', 'elphmcp' ),
-								(int) $elphmcp_bk_total,
-								(int) count( $elphmcp_render['categories'] )
-							);
-							?>
-							<?php if ( ! empty( $elphmcp_render['fetched_at'] ) ) : ?>
-								<span class="elementor-mcp-pro-prompts-meta">
-									<?php
-									printf(
-										/* translators: %s: human-readable time since last sync */
-										esc_html__( 'Last synced %s ago.', 'elphmcp' ),
-										esc_html( human_time_diff( (int) $elphmcp_render['fetched_at'], time() ) )
-									);
-									?>
-								</span>
-							<?php endif; ?>
-						<?php endif; ?>
+						<?php
+						printf(
+							/* translators: %d: number of free brand kits */
+							esc_html__( '%d coordinated color + typography kits, free to apply. One click replaces your site\'s global palette and fonts, back up first and restore any time.', 'elphmcp' ),
+							(int) $elphmcp_bk_total
+						);
+						?>
 					</p>
 				</div>
-				<?php if ( ! $elphmcp_is_free_set ) : ?>
-					<button
-						type="button"
-						class="button elementor-mcp-pro-sync-btn"
-						data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_sync_pro_brand_kits' ) ); ?>"
-						data-sync-action="elphmcp_sync_pro_brand_kits"
-					>
-						<span class="dashicons dashicons-update" aria-hidden="true"></span>
-						<?php esc_html_e( 'Sync Library', 'elphmcp' ); ?>
-					</button>
-				<?php endif; ?>
 			</div>
-
-			<?php if ( $elphmcp_has_pro && $elphmcp_pro_error ) : ?>
-				<div class="notice notice-warning inline">
-					<p>
-						<?php echo esc_html( $elphmcp_pro_error ); ?>
-						<?php esc_html_e( 'Showing the bundled starter kits in the meantime.', 'elphmcp' ); ?>
-					</p>
-				</div>
-			<?php endif; ?>
-
 
 			<?php if ( count( $elphmcp_render['categories'] ) > 1 ) : ?>
 				<div class="elementor-mcp-pro-filters" role="tablist" aria-label="<?php esc_attr_e( 'Filter by category', 'elphmcp' ); ?>">

@@ -2,8 +2,7 @@
 /**
  * Prompts tab view for the MCP Tools for Elementor admin settings page.
  *
- * Bundled sample prompts. The remote prompt-library section only renders when
- * a library provider class (ELPHMCP_Pro_Prompts) is loaded.
+ * Renders the bundled sample prompts from prompts/*.md.
  *
  * @package ELPHMCP
  * @since   1.3.0
@@ -45,25 +44,6 @@ $elphmcp_prompt_meta = array(
 );
 
 $elphmcp_prompts_dir = ELPHMCP_DIR . 'prompts/';
-
-$elphmcp_has_pro    = class_exists( 'ELPHMCP_Pro_Prompts' ) && ELPHMCP_Pro_Prompts::user_has_access();
-$elphmcp_pro_bundle = null;
-$elphmcp_pro_error  = null;
-if ( $elphmcp_has_pro ) {
-	$elphmcp_pro_result = ELPHMCP_Pro_Prompts::get_bundle();
-	if ( is_wp_error( $elphmcp_pro_result ) ) {
-		$elphmcp_pro_error = $elphmcp_pro_result->get_error_message();
-	} else {
-		$elphmcp_pro_bundle = $elphmcp_pro_result;
-	}
-}
-
-// Legacy (v1) prompt archive: bundled with premium builds only, and streamed
-// through a capability + nonce + license gated admin-post handler.
-$elphmcp_v1_available = class_exists( 'ELPHMCP_Pro_Prompts' )
-	&& method_exists( 'ELPHMCP_Pro_Prompts', 'v1_zip_available' )
-	&& ELPHMCP_Pro_Prompts::v1_zip_available();
-$elphmcp_v1_url       = $elphmcp_v1_available ? ELPHMCP_Pro_Prompts::v1_download_url() : '';
 ?>
 
 <div class="elementor-mcp-prompts">
@@ -82,9 +62,6 @@ $elphmcp_v1_url       = $elphmcp_v1_available ? ELPHMCP_Pro_Prompts::v1_download
 				</p>
 				<p>
 					<?php esc_html_e( 'They also work with any page builder: change the first line of a prompt from Elementor to Gutenberg, Bricks, or plain HTML/CSS, and the rest still applies.', 'elphmcp' ); ?>
-					<?php if ( $elphmcp_v1_available ) : ?>
-						<?php esc_html_e( 'Prefer the originals? Download the v1 prompts using the button below.', 'elphmcp' ); ?>
-					<?php endif; ?>
 				</p>
 			</div>
 			<a
@@ -97,191 +74,38 @@ $elphmcp_v1_url       = $elphmcp_v1_available ? ELPHMCP_Pro_Prompts::v1_download
 		</div>
 	<?php endif; ?>
 
-	<?php
-	// Hide the bundled sample-prompts section when the user has Pro AND the
-	// premium bundle loaded successfully — the 5 samples are a subset of the
-	// 50+ premium prompts, so showing both is duplication. Free users (and
-	// Pro users hitting a fetch error) still get the samples.
-	$elphmcp_show_samples = ! ( $elphmcp_has_pro && is_array( $elphmcp_pro_bundle ) );
-	?>
+	<div class="elementor-mcp-prompts-intro">
+		<h2><?php esc_html_e( 'Sample Prompts', 'elphmcp' ); ?></h2>
+		<p class="description">
+			<?php esc_html_e( 'Ready-to-use landing page blueprints for AI agents. Copy any prompt below and paste it into your AI client (Claude, Cursor, etc.), it will automatically build a complete Elementor page using MCP tools.', 'elphmcp' ); ?>
+		</p>
+	</div>
 
-	<?php if ( $elphmcp_show_samples ) : ?>
-		<div class="elementor-mcp-prompts-intro">
-			<h2><?php esc_html_e( 'Sample Prompts', 'elphmcp' ); ?></h2>
-			<p class="description">
-				<?php esc_html_e( 'Ready-to-use landing page blueprints for AI agents. Copy any prompt below and paste it into your AI client (Claude, Cursor, etc.), it will automatically build a complete Elementor page using MCP tools.', 'elphmcp' ); ?>
-			</p>
-		</div>
-
-		<div class="elementor-mcp-prompts-grid">
-			<?php foreach ( $elphmcp_prompt_meta as $elphmcp_slug => $elphmcp_meta ) :
-				$elphmcp_file_path = $elphmcp_prompts_dir . $elphmcp_slug . '.md';
-				if ( ! file_exists( $elphmcp_file_path ) ) {
-					continue;
-				}
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local plugin file.
-				$elphmcp_content = file_get_contents( $elphmcp_file_path );
-				$elphmcp_copy_id = 'elementor-mcp-prompt-' . sanitize_title( $elphmcp_slug );
-			?>
-				<div class="elementor-mcp-prompt-card">
-					<div class="elementor-mcp-prompt-header">
-						<h3 class="elementor-mcp-prompt-title"><?php echo esc_html( $elphmcp_meta['title'] ); ?></h3>
-						<span class="elementor-mcp-prompt-tag"><?php echo esc_html( $elphmcp_meta['industry'] ); ?></span>
-					</div>
-					<p class="elementor-mcp-prompt-desc"><?php echo esc_html( $elphmcp_meta['description'] ); ?></p>
-					<div class="elementor-mcp-prompt-actions">
-						<button type="button" class="button elementor-mcp-copy-btn" data-target="<?php echo esc_attr( $elphmcp_copy_id ); ?>">
-							<svg viewBox="0 0 20 20" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>
-						<?php esc_html_e( 'Copy Prompt', 'elphmcp' ); ?>
-						</button>
-					</div>
-					<textarea id="<?php echo esc_attr( $elphmcp_copy_id ); ?>" class="elementor-mcp-copy-source"><?php echo esc_textarea( $elphmcp_content ); ?></textarea>
+	<div class="elementor-mcp-prompts-grid">
+		<?php foreach ( $elphmcp_prompt_meta as $elphmcp_slug => $elphmcp_meta ) :
+			$elphmcp_file_path = $elphmcp_prompts_dir . $elphmcp_slug . '.md';
+			if ( ! file_exists( $elphmcp_file_path ) ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local plugin file.
+			$elphmcp_content = file_get_contents( $elphmcp_file_path );
+			$elphmcp_copy_id = 'elementor-mcp-prompt-' . sanitize_title( $elphmcp_slug );
+		?>
+			<div class="elementor-mcp-prompt-card">
+				<div class="elementor-mcp-prompt-header">
+					<h3 class="elementor-mcp-prompt-title"><?php echo esc_html( $elphmcp_meta['title'] ); ?></h3>
+					<span class="elementor-mcp-prompt-tag"><?php echo esc_html( $elphmcp_meta['industry'] ); ?></span>
 				</div>
-			<?php endforeach; ?>
-		</div>
-	<?php endif; ?>
-
-	<?php // -------------------------------------------------------------------
-	// Premium prompts library.
-	// ------------------------------------------------------------------- ?>
-
-	<?php if ( $elphmcp_has_pro && is_array( $elphmcp_pro_bundle ) ) : ?>
-
-		<div class="elementor-mcp-pro-prompts">
-			<div class="elementor-mcp-pro-prompts-header">
-				<div class="elementor-mcp-pro-prompts-heading">
-					<h2>
-						<?php esc_html_e( 'Prompts Library', 'elphmcp' ); ?>
-					</h2>
-					<p class="description">
-						<?php
-						$elphmcp_total = 0;
-						foreach ( $elphmcp_pro_bundle['categories'] as $elphmcp_cat ) {
-							$elphmcp_total += is_array( $elphmcp_cat['prompts'] ?? null ) ? count( $elphmcp_cat['prompts'] ) : 0;
-						}
-						printf(
-							/* translators: %1$d: prompts, %2$d: categories */
-							esc_html__( '%1$d prompts across %2$d categories. Updated automatically.', 'elphmcp' ),
-							(int) $elphmcp_total,
-							(int) count( $elphmcp_pro_bundle['categories'] )
-						);
-						?>
-						<?php if ( ! empty( $elphmcp_pro_bundle['fetched_at'] ) ) : ?>
-							<span class="elementor-mcp-pro-prompts-meta">
-								<?php
-								printf(
-									/* translators: %s: human-readable time since last sync */
-									esc_html__( 'Last synced %s ago.', 'elphmcp' ),
-									esc_html( human_time_diff( (int) $elphmcp_pro_bundle['fetched_at'], time() ) )
-								);
-								?>
-							</span>
-						<?php endif; ?>
-					</p>
-				</div>
-				<div class="elementor-mcp-pro-prompts-actions">
-					<?php if ( $elphmcp_v1_available ) : ?>
-						<a
-							href="<?php echo esc_url( $elphmcp_v1_url ); ?>"
-							class="button elementor-mcp-legacy-btn"
-							title="<?php esc_attr_e( 'The original prompts, which prescribe an explicit section-by-section Elementor layout.', 'elphmcp' ); ?>"
-						>
-							<span class="dashicons dashicons-download" aria-hidden="true"></span>
-							<?php esc_html_e( 'Download v1 Prompts', 'elphmcp' ); ?>
-						</a>
-					<?php endif; ?>
-					<button
-						type="button"
-						class="button elementor-mcp-pro-sync-btn"
-						data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_sync_pro_prompts' ) ); ?>"
-					>
-						<span class="dashicons dashicons-update" aria-hidden="true"></span>
-						<?php esc_html_e( 'Sync Library', 'elphmcp' ); ?>
+				<p class="elementor-mcp-prompt-desc"><?php echo esc_html( $elphmcp_meta['description'] ); ?></p>
+				<div class="elementor-mcp-prompt-actions">
+					<button type="button" class="button elementor-mcp-copy-btn" data-target="<?php echo esc_attr( $elphmcp_copy_id ); ?>">
+						<svg viewBox="0 0 20 20" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>
+					<?php esc_html_e( 'Copy Prompt', 'elphmcp' ); ?>
 					</button>
 				</div>
+				<textarea id="<?php echo esc_attr( $elphmcp_copy_id ); ?>" class="elementor-mcp-copy-source"><?php echo esc_textarea( $elphmcp_content ); ?></textarea>
 			</div>
-
-			<div class="elementor-mcp-pro-filters" role="tablist" aria-label="<?php esc_attr_e( 'Filter by category', 'elphmcp' ); ?>">
-				<button type="button" class="elementor-mcp-pro-filter is-active" data-category="all">
-					<?php esc_html_e( 'All', 'elphmcp' ); ?>
-					<span class="elementor-mcp-pro-filter-count"><?php echo (int) $elphmcp_total; ?></span>
-				</button>
-				<?php foreach ( $elphmcp_pro_bundle['categories'] as $elphmcp_cat ) :
-					$elphmcp_cat_slug  = isset( $elphmcp_cat['slug'] ) ? sanitize_key( $elphmcp_cat['slug'] ) : '';
-					$elphmcp_cat_label = isset( $elphmcp_cat['label'] ) ? (string) $elphmcp_cat['label'] : '';
-					$elphmcp_cat_count = is_array( $elphmcp_cat['prompts'] ?? null ) ? count( $elphmcp_cat['prompts'] ) : 0;
-					if ( '' === $elphmcp_cat_slug || '' === $elphmcp_cat_label ) {
-						continue;
-					}
-				?>
-					<button type="button" class="elementor-mcp-pro-filter" data-category="<?php echo esc_attr( $elphmcp_cat_slug ); ?>">
-						<?php echo esc_html( $elphmcp_cat_label ); ?>
-						<span class="elementor-mcp-pro-filter-count"><?php echo (int) $elphmcp_cat_count; ?></span>
-					</button>
-				<?php endforeach; ?>
-			</div>
-
-			<div class="elementor-mcp-prompts-grid elementor-mcp-pro-prompts-grid">
-				<?php foreach ( $elphmcp_pro_bundle['categories'] as $elphmcp_cat ) :
-					$elphmcp_cat_slug  = isset( $elphmcp_cat['slug'] ) ? sanitize_key( $elphmcp_cat['slug'] ) : '';
-					$elphmcp_cat_label = isset( $elphmcp_cat['label'] ) ? (string) $elphmcp_cat['label'] : '';
-					if ( '' === $elphmcp_cat_slug || empty( $elphmcp_cat['prompts'] ) ) {
-						continue;
-					}
-					foreach ( $elphmcp_cat['prompts'] as $elphmcp_prompt ) :
-						$elphmcp_p_slug    = isset( $elphmcp_prompt['slug'] ) ? sanitize_key( $elphmcp_prompt['slug'] ) : '';
-						$elphmcp_p_title   = isset( $elphmcp_prompt['title'] ) ? (string) $elphmcp_prompt['title'] : '';
-						$elphmcp_p_desc    = isset( $elphmcp_prompt['description'] ) ? (string) $elphmcp_prompt['description'] : '';
-						$elphmcp_p_content = isset( $elphmcp_prompt['content'] ) ? (string) $elphmcp_prompt['content'] : '';
-						if ( '' === $elphmcp_p_slug || '' === $elphmcp_p_content ) {
-							continue;
-						}
-						$elphmcp_copy_id = 'elementor-mcp-pro-prompt-' . $elphmcp_cat_slug . '-' . $elphmcp_p_slug;
-					?>
-						<div class="elementor-mcp-prompt-card elementor-mcp-pro-prompt-card" data-category="<?php echo esc_attr( $elphmcp_cat_slug ); ?>" data-prompt-slug="<?php echo esc_attr( $elphmcp_p_slug ); ?>">
-							<div class="elementor-mcp-prompt-header">
-								<h3 class="elementor-mcp-prompt-title"><?php echo esc_html( $elphmcp_p_title ); ?></h3>
-								<span class="elementor-mcp-prompt-tag"><?php echo esc_html( $elphmcp_cat_label ); ?></span>
-							</div>
-							<p class="elementor-mcp-prompt-desc"><?php echo esc_html( $elphmcp_p_desc ); ?></p>
-							<div class="elementor-mcp-prompt-actions">
-								<button type="button" class="button elementor-mcp-copy-btn" data-target="<?php echo esc_attr( $elphmcp_copy_id ); ?>">
-									<svg viewBox="0 0 20 20" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>
-									<?php esc_html_e( 'Copy Prompt', 'elphmcp' ); ?>
-								</button>
-							</div>
-							<textarea id="<?php echo esc_attr( $elphmcp_copy_id ); ?>" class="elementor-mcp-copy-source"><?php echo esc_textarea( $elphmcp_p_content ); ?></textarea>
-						</div>
-					<?php endforeach; ?>
-				<?php endforeach; ?>
-			</div>
-		</div>
-
-	<?php elseif ( $elphmcp_has_pro && $elphmcp_pro_error ) : ?>
-
-		<div class="elementor-mcp-pro-prompts">
-			<div class="notice notice-warning inline">
-				<p>
-					<?php echo esc_html( $elphmcp_pro_error ); ?>
-				</p>
-				<p class="elementor-mcp-pro-prompts-actions">
-					<button
-						type="button"
-						class="button elementor-mcp-pro-sync-btn"
-						data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_sync_pro_prompts' ) ); ?>"
-					>
-						<?php esc_html_e( 'Retry Sync', 'elphmcp' ); ?>
-					</button>
-					<?php if ( $elphmcp_v1_available ) : ?>
-						<a href="<?php echo esc_url( $elphmcp_v1_url ); ?>" class="button elementor-mcp-legacy-btn">
-							<span class="dashicons dashicons-download" aria-hidden="true"></span>
-							<?php esc_html_e( 'Download v1 Prompts', 'elphmcp' ); ?>
-						</a>
-					<?php endif; ?>
-				</p>
-			</div>
-		</div>
-
-	<?php endif; ?>
+		<?php endforeach; ?>
+	</div>
 
 </div>
