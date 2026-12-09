@@ -381,6 +381,49 @@ $elphmcp_features = array(
 				</span>
 			</div>
 		<?php endif; ?>
+		<?php if ( class_exists( 'ELPHMCP_Self_Updater' ) && current_user_can( 'update_plugins' ) ) : ?>
+			<?php
+			$elphmcp_su_on   = ELPHMCP_Self_Updater::is_enabled();
+			$elphmcp_su_last = ELPHMCP_Self_Updater::last_run();
+			?>
+			<form class="elphmcp-dash-selfupdate" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="<?php echo esc_attr( ELPHMCP_Self_Updater::ACTION_TOGGLE ); ?>" />
+				<input type="hidden" name="enable" value="<?php echo $elphmcp_su_on ? '0' : '1'; ?>" />
+				<?php wp_nonce_field( ELPHMCP_Self_Updater::ACTION_TOGGLE ); ?>
+				<p>
+					<strong><?php esc_html_e( 'Automatic updates:', 'elphmcp' ); ?></strong>
+					<?php echo $elphmcp_su_on ? esc_html__( 'on', 'elphmcp' ) : esc_html__( 'off', 'elphmcp' ); ?>
+					<?php if ( ELPHMCP_Self_Updater::is_locked_off() ) : ?>
+						<span class="description"><?php esc_html_e( '(disabled by ELPHMCP_DISABLE_SELF_UPDATE in wp-config.php)', 'elphmcp' ); ?></span>
+					<?php else : ?>
+						<button type="submit" class="button button-small"><?php echo $elphmcp_su_on ? esc_html__( 'Turn off', 'elphmcp' ) : esc_html__( 'Turn on', 'elphmcp' ); ?></button>
+					<?php endif; ?>
+				</p>
+				<p class="description">
+					<?php esc_html_e( 'Checks twice a day and installs new stable releases of ELPHMCP on its own, even where the host disables WordPress auto-updates.', 'elphmcp' ); ?>
+					<?php
+					if ( $elphmcp_su_last ) {
+						echo ' ';
+						if ( ! empty( $elphmcp_su_last['ok'] ) ) {
+							printf(
+								/* translators: 1: version, 2: human time difference */
+								esc_html__( 'Last update: v%1$s, %2$s ago.', 'elphmcp' ),
+								esc_html( $elphmcp_su_last['to'] ),
+								esc_html( human_time_diff( (int) $elphmcp_su_last['time'] ) )
+							);
+						} else {
+							printf(
+								/* translators: 1: version, 2: error message */
+								esc_html__( 'Last attempt to install v%1$s failed: %2$s', 'elphmcp' ),
+								esc_html( $elphmcp_su_last['to'] ),
+								esc_html( $elphmcp_su_last['message'] )
+							);
+						}
+					}
+					?>
+				</p>
+			</form>
+		<?php endif; ?>
 		<div class="elphmcp-dash-help">
 			<a class="elphmcp-dash-help-link" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer">
 				<span class="dashicons dashicons-book" aria-hidden="true"></span>

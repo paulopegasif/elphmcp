@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1.2
 Elementor tested up to: 4.3.3
 Elementor Pro tested up to: 4.3.3
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -177,6 +177,9 @@ On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/bu
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 0.1.3 =
+* Added: ELPHMCP updates itself twice a day from stable GitHub releases, even where the host disables WordPress auto-updates. Toggle on the Dashboard tab, or define ELPHMCP_DISABLE_SELF_UPDATE.
 
 = 0.1.2 =
 * Fixed: update-page-settings merged the new settings into the stored ones instead of replacing them all; changes are recorded in the change ledger and can be rolled back.
