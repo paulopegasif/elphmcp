@@ -336,6 +336,9 @@ class ELPHMCP_Plugin {
 			}
 		}
 
+		// A server-registration failure must degrade to "no ELPHMCP endpoint",
+		// never to a fatal on every REST request.
+		try {
 		$mcp_adapter->create_server(
 			'elphmcp-server',                                   // server_id
 			'mcp',                                                    // route_namespace
@@ -354,6 +357,9 @@ class ELPHMCP_Plugin {
 				? array( 'ELPHMCP_OAuth_Bearer', 'permission_callback' )
 				: null                                                // transport_permission_callback
 		);
+		} catch ( \Throwable $e ) {
+			error_log( 'ELPHMCP: MCP server registration failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
 	}
 
 	/**

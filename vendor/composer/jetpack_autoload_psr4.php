@@ -11,15 +11,15 @@ return array(
 		'path'    => array( $vendorDir . '/enshrined/svg-sanitize/src' )
 	),
 	'WP\\McpSchema\\' => array(
-		'version' => '0.1.2.0',
+		'version' => '0.2.0.0',
 		'path'    => array( $vendorDir . '/wordpress/php-mcp-schema/src' )
 	),
 	'WP\\MCP\\' => array(
-		'version' => '0.5.0.0',
+		'version' => '0.7.2.0',
 		'path'    => array( $vendorDir . '/wordpress/mcp-adapter/includes' )
 	),
 	'Automattic\\Jetpack\\Autoloader\\' => array(
-		'version' => '5.0.20',
+		'version' => '6.0.4',
 		'path'    => array( $vendorDir . '/automattic/jetpack-autoloader/src' )
 	),
 );

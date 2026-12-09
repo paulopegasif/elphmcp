@@ -32,7 +32,16 @@
  * from our bundled copy. Registered at plugin-file load — before any other
  * plugin can reference an adapter class — it makes one version authoritative
  * for the whole request. Consistency beats version-maximisation here: a
- * coherent v0.5.0 works, a sheared 0.4.1/0.5.0 mix cannot.
+ * coherent copy works, a sheared mix of two versions cannot.
+ *
+ * BUT the resolver must never force our copy over a NEWER one. Elementor 4.4+
+ * bundles the adapter (0.7.1) through the Jetpack Autoloader; when this plugin
+ * shipped 0.5.0 and prepended it unconditionally, Elementor's code pulled the
+ * 0.7-only classes from its own copy and the rest from ours, and every REST
+ * request fataled (the whole /wp-json/ API returned 500). So before claiming
+ * the namespace we ask the shared Jetpack Autoloader which copy it would pick
+ * (find_class_file(), which loads nothing) and step aside when that copy is
+ * newer than ours, or when another copy's McpAdapter is already declared.
  *
  * Define ELPHMCP_NO_ADAPTER_PRELOAD in wp-config.php to opt out.
  *
@@ -60,7 +69,7 @@ final class ELPHMCP_Adapter_Bootstrap {
 	/**
 	 * Version of the bundled adapter (keep in sync with the copied source).
 	 */
-	const BUNDLED_VERSION = '0.5.0';
+	const BUNDLED_VERSION = '0.7.2';
 
 	/**
 	 * Root namespace of the MCP Adapter, with trailing separator.
@@ -111,11 +120,23 @@ final class ELPHMCP_Adapter_Bootstrap {
 		// instantiated (e.g. WooCommerce with its MCP feature flag off). Booting
 		// only fires the init action; it does not register any other plugin's
 		// tools — those are added on that hook by each plugin's own gated code.
-		if ( class_exists( '\WP\MCP\Plugin' ) ) {
-			\WP\MCP\Plugin::instance();
-		} elseif ( method_exists( '\WP\MCP\Core\McpAdapter', 'instance' ) ) {
-			// Fallback: a copy that exposes McpAdapter but not the Plugin wrapper.
-			\WP\MCP\Core\McpAdapter::instance();
+		// Never let an adapter boot failure take the REST API down with it.
+		try {
+			if ( class_exists( '\WP\MCP\Plugin' ) ) {
+				// The canonical Plugin wrapper defines WP_MCP_VERSION unconditionally,
+				// so it must not run twice (another plugin may have booted it).
+				if ( ! defined( 'WP_MCP_VERSION' ) ) {
+					\WP\MCP\Plugin::instance();
+				} elseif ( method_exists( '\WP\MCP\Core\McpAdapter', 'instance' ) ) {
+					\WP\MCP\Core\McpAdapter::instance();
+				}
+			} elseif ( method_exists( '\WP\MCP\Core\McpAdapter', 'instance' ) ) {
+				// Fallback: a copy that exposes McpAdapter but not the Plugin wrapper.
+				\WP\MCP\Core\McpAdapter::instance();
+			}
+		} catch ( \Throwable $e ) {
+			self::$source = 'none';
+			error_log( 'ELPHMCP: MCP Adapter boot failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 
@@ -179,7 +200,90 @@ final class ELPHMCP_Adapter_Bootstrap {
 
 		$callback = array( __CLASS__, 'autoload_bundled' );
 		spl_autoload_unregister( $callback );
+
+		if ( ! self::should_claim_namespace() ) {
+			return; // Another, newer (or already-loaded) copy owns WP\MCP.
+		}
+
 		spl_autoload_register( $callback, true, true ); // throw, prepend.
+	}
+
+	/**
+	 * Whether our bundled copy may be made authoritative for `WP\MCP\`.
+	 *
+	 * Steps aside when (a) another copy's McpAdapter is already declared —
+	 * claiming now would shear the namespace — or (b) the shared Jetpack
+	 * Autoloader would resolve a NEWER adapter from another plugin.
+	 *
+	 * @return bool
+	 */
+	private static function should_claim_namespace(): bool {
+		$core = 'WP\\MCP\\Core\\McpAdapter';
+
+		if ( class_exists( $core, false ) ) {
+			try {
+				$file = ( new \ReflectionClass( $core ) )->getFileName();
+			} catch ( \Throwable $e ) {
+				$file = '';
+			}
+			return is_string( $file ) && self::is_bundled_file( $file );
+		}
+
+		$competing = self::jetpack_selected_version();
+		return '' === $competing || version_compare( $competing, self::BUNDLED_VERSION, '<=' );
+	}
+
+	/**
+	 * The adapter version the shared Jetpack Autoloader would load, or '' when
+	 * it is not present or would load our own copy. Loads no adapter class.
+	 *
+	 * @return string
+	 */
+	private static function jetpack_selected_version(): string {
+		global $jetpack_autoloader_loader;
+
+		if ( ! is_object( $jetpack_autoloader_loader ) || ! method_exists( $jetpack_autoloader_loader, 'find_class_file' ) ) {
+			return '';
+		}
+
+		try {
+			$file = $jetpack_autoloader_loader->find_class_file( 'WP\\MCP\\Core\\McpAdapter' );
+		} catch ( \Throwable $e ) {
+			return '';
+		}
+
+		if ( ! is_string( $file ) || '' === $file || self::is_bundled_file( $file ) ) {
+			return '';
+		}
+
+		return self::read_adapter_version( $file );
+	}
+
+	/**
+	 * Reads `const VERSION = '…'` from an McpAdapter.php without loading it.
+	 *
+	 * @param string $file Path to McpAdapter.php.
+	 * @return string Version, or '' when unreadable.
+	 */
+	public static function read_adapter_version( string $file ): string {
+		if ( ! is_readable( $file ) ) {
+			return '';
+		}
+		$src = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		return preg_match( "/const\\s+VERSION\\s*=\\s*'([^']+)'/", $src, $m ) ? $m[1] : '';
+	}
+
+	/**
+	 * Whether a path lies inside our bundled adapter copy.
+	 *
+	 * @param string $file Absolute path.
+	 * @return bool
+	 */
+	private static function is_bundled_file( string $file ): bool {
+		$norm = static function ( string $p ): string {
+			return str_replace( '\\', '/', $p );
+		};
+		return 0 === strpos( $norm( $file ), $norm( self::bundled_dir() ) );
 	}
 
 	/**

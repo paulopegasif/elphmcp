@@ -116,6 +116,14 @@ sidecar and return an install hint.
 - The committed Jetpack autoloader manifests must not reference dev packages —
   that fataled wp-admin once. After `composer install` (dev), don't commit
   changes under `vendor/composer/` or `vendor/jetpack-autoloader/`.
+- **Keep the bundled MCP Adapter at least as new as the one Elementor ships.**
+  Elementor 4.4+ bundles `wordpress/mcp-adapter` (0.7.1) via the Jetpack
+  Autoloader. ELPHMCP once forced its older 0.5.0 copy over it and the whole
+  `/wp-json/` API returned 500 on a production site. `ELPHMCP_Adapter_Bootstrap`
+  now steps aside for a newer copy (`should_claim_namespace()`), but bump the
+  bundle whenever Elementor does. Regenerate vendor with
+  `composer install --no-dev` before committing: the Jetpack manifests list
+  every installed package, dev ones included.
 - UAE: the free plugin (slug `header-footer-elementor`) and UAE Pro
   (`ultimate-elementor`) are independent plugins; detect each separately.
 
