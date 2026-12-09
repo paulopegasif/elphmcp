@@ -2,7 +2,7 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
-## [Unreleased]
+## [0.1.6] - 2026-12-09
 
 ### Fixed
 - Brand Kits tab: the Apply and Restore buttons failed because no admin-ajax

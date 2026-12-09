@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1.2
 Elementor tested up to: 4.3.3
 Elementor Pro tested up to: 4.3.3
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -177,6 +177,9 @@ On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/bu
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 0.1.6 =
+* Fixed: the Apply and Restore buttons on the Brand Kits tab now work (they had no server-side handler).
 
 = 0.1.5 =
 * Changed: removed the remaining paid-plan copy from Marketplace and Settings sync; Prompts and Brand Kits show only the bundled set.
