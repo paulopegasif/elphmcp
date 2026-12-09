@@ -460,6 +460,26 @@ function update_post_meta( $post_id, $key, $value ) {
 	return true;
 }
 
+if ( ! function_exists( 'get_transient' ) ) {
+	function get_transient( $name ) {
+		return $GLOBALS['elphmcp_test']['options'][ '_transient_' . $name ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'set_transient' ) ) {
+	function set_transient( $name, $value, $expiration = 0 ) {
+		$GLOBALS['elphmcp_test']['options'][ '_transient_' . $name ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_transient' ) ) {
+	function delete_transient( $name ) {
+		unset( $GLOBALS['elphmcp_test']['options'][ '_transient_' . $name ] );
+		return true;
+	}
+}
+
 function delete_post_meta( $post_id, $key, $value = '' ) {
 	$existed = isset( $GLOBALS['elphmcp_test']['post_meta'][ (int) $post_id ][ $key ] );
 	unset( $GLOBALS['elphmcp_test']['post_meta'][ (int) $post_id ][ $key ] );

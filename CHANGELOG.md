@@ -2,6 +2,13 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.4] - 2026-12-09
+
+### Fixed
+- **"Check again" on Dashboard → Updates now sees a release published minutes ago.**
+  The GitHub release lookup is cached for 6 hours; a forced check now drops that
+  cache first instead of answering from it.
+
 ## [0.1.3] - 2026-12-09
 
 ### Added
