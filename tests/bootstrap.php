@@ -460,6 +460,12 @@ function update_post_meta( $post_id, $key, $value ) {
 	return true;
 }
 
+function delete_post_meta( $post_id, $key, $value = '' ) {
+	$existed = isset( $GLOBALS['elphmcp_test']['post_meta'][ (int) $post_id ][ $key ] );
+	unset( $GLOBALS['elphmcp_test']['post_meta'][ (int) $post_id ][ $key ] );
+	return $existed;
+}
+
 function get_post_type( $post = null ) {
 	$id = is_object( $post ) ? (int) $post->ID : (int) $post;
 	$p  = $GLOBALS['elphmcp_test']['posts'][ $id ] ?? null;

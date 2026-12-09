@@ -265,7 +265,7 @@ class ELPHMCP_Page_Abilities {
 			'elphmcp/update-page-settings',
 			array(
 				'label'               => __( 'Update Page Settings', 'elphmcp' ),
-				'description'         => __( 'Updates page-level Elementor settings such as background, padding, custom CSS, and layout options.', 'elphmcp' ),
+				'description'         => __( 'Updates page-level Elementor settings such as background, padding, custom CSS, and layout options. Partial update: only the keys you send change, the rest are kept. Set a key to null to remove it. Recorded in the change ledger, so it can be rolled back.', 'elphmcp' ),
 				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_update_page_settings' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
@@ -278,7 +278,7 @@ class ELPHMCP_Page_Abilities {
 						),
 						'settings' => array(
 							'type'        => 'object',
-							'description' => __( 'Page settings object.', 'elphmcp' ),
+							'description' => __( 'The settings to change, merged into the current ones. A null value removes that key.', 'elphmcp' ),
 						),
 					),
 					'required'   => array( 'post_id', 'settings' ),

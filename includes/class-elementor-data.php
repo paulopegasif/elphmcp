@@ -317,7 +317,14 @@ class ELPHMCP_Data {
 	}
 
 	/**
-	 * Saves page-level settings.
+	 * Saves page-level settings as a partial update.
+	 *
+	 * The incoming settings are merged into the stored ones before saving:
+	 * Elementor's document save() REPLACES the whole settings set, so passing
+	 * only the changed keys used to wipe every other page setting (a popup lost
+	 * its width, position, background and animations when only `z_index` was
+	 * sent). A key set to null is removed. The change is recorded in the ledger
+	 * with the previous settings as its before-image, so it can be rolled back.
 	 *
 	 * Tries native Elementor save first, falls back to direct meta for
 	 * non-browser contexts (WP-CLI, REST API proxy).
@@ -325,7 +332,7 @@ class ELPHMCP_Data {
 	 * @since 1.0.0
 	 *
 	 * @param int   $post_id  The post ID.
-	 * @param array $settings The page settings array.
+	 * @param array $settings The settings to change (partial).
 	 * @return bool|\WP_Error True on success, WP_Error on failure.
 	 */
 	public function save_page_settings( int $post_id, array $settings ) {
@@ -335,23 +342,76 @@ class ELPHMCP_Data {
 			return $document;
 		}
 
-		$result = $document->save( array( 'settings' => $settings ) );
+		$existing = get_post_meta( $post_id, '_elementor_page_settings', true );
+		if ( ! is_array( $existing ) ) {
+			$existing = array();
+		}
+
+		$merged = self::merge_page_settings( $existing, $settings );
+
+		$result = $document->save( array( 'settings' => $merged ) );
 
 		if ( ! $result ) {
-			// Fallback: merge settings into existing page settings meta.
-			$existing = get_post_meta( $post_id, '_elementor_page_settings', true );
-			if ( ! is_array( $existing ) ) {
-				$existing = array();
-			}
-
-			$merged = array_merge( $existing, $settings );
 			update_post_meta( $post_id, '_elementor_page_settings', $merged );
 
 			// Invalidate CSS cache.
 			delete_post_meta( $post_id, '_elementor_css' );
 		}
 
+		if ( class_exists( 'ELPHMCP_Change_Log' ) && ! ELPHMCP_Change_Log::$suppress ) {
+			$elphmcp_title = function_exists( 'get_the_title' ) ? (string) get_the_title( $post_id ) : '';
+			ELPHMCP_Change_Log::record( array(
+				'domain'   => 'elementor',
+				'action'   => 'page-settings',
+				'target'   => trim( $elphmcp_title . ' (#' . $post_id . ')' ),
+				'summary'  => sprintf( 'Updated page settings of #%d (%s)', $post_id, implode( ', ', array_keys( $settings ) ) ),
+				// An empty before-value deletes the meta on rollback; clearing
+				// _elementor_css makes Elementor regenerate the page CSS.
+				'rollback' => array(
+					'type'   => 'meta-before-image',
+					'object' => 'post',
+					'id'     => $post_id,
+					'before' => array(
+						'_elementor_page_settings' => $existing,
+						'_elementor_css'           => '',
+					),
+				),
+			) );
+		}
+
 		return true;
+	}
+
+	/**
+	 * Merges a partial page-settings update into the stored settings.
+	 *
+	 * Nested associative values (e.g. `__globals__`, dimension controls) are
+	 * merged key by key; a top-level key whose incoming value is null is
+	 * removed.
+	 *
+	 * @since 0.1.1
+	 *
+	 * @param array $existing The stored page settings.
+	 * @param array $incoming The partial update.
+	 * @return array The settings to save.
+	 */
+	public static function merge_page_settings( array $existing, array $incoming ): array {
+		$removed = array_keys(
+			array_filter(
+				$incoming,
+				static function ( $value ) {
+					return null === $value;
+				}
+			)
+		);
+
+		$merged = self::deep_merge( $existing, array_diff_key( $incoming, array_flip( $removed ) ) );
+
+		foreach ( $removed as $key ) {
+			unset( $merged[ $key ] );
+		}
+
+		return $merged;
 	}
 
 	/**
