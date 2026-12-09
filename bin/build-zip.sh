@@ -129,6 +129,9 @@ MANIFEST_ERRORS="$(
 }
 
 mkdir -p "$OUT_DIR"
+# Absolute: the zip is written from inside the staging dir, so a relative
+# OUT_DIR (e.g. `bin/build-zip.sh dist` in CI) would resolve against it.
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 ZIP="$OUT_DIR/$SLUG-$VERSION.zip"
 rm -f "$ZIP"
 ( cd "$STAGE" && zip -qr "$ZIP" "$SLUG" )
