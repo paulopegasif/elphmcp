@@ -1,0 +1,79 @@
+name: Release
+
+# Pushing a version tag publishes the installable zip as a GitHub release.
+# The built-in updater (includes/class-github-updater.php) reads the latest
+# STABLE release of this repo and offers it in every site's Dashboard ->
+# Updates, so this is the whole "ship a fix to all sites" path:
+#
+#   1. bump Version in elphmcp.php, ELPHMCP_VERSION, Stable tag in readme.txt,
+#      and add a CHANGELOG.md entry
+#   2. git tag v0.1.3 && git push origin v0.1.3
+#
+# A tag with a suffix (v0.2.0-beta.1) becomes a pre-release, which the updater
+# deliberately never offers.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, mbstring, json
+          coverage: none
+          tools: composer:v2
+
+      - name: Tag must match the plugin version
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          header="$(sed -n 's/^ \* Version: *//p' elphmcp.php | head -1 | tr -d '[:space:]')"
+          constant="$(sed -n "s/^define( 'ELPHMCP_VERSION', '\(.*\)' );/\1/p" elphmcp.php)"
+          stable="$(sed -n 's/^Stable tag: *//p' readme.txt | tr -d '[:space:]')"
+          echo "tag=$tag header=$header constant=$constant stable=$stable"
+          if [ "$tag" != "$header" ] || [ "$tag" != "$constant" ] || [ "$tag" != "$stable" ]; then
+            echo "::error::Tag v$tag does not match Version ($header), ELPHMCP_VERSION ($constant) and Stable tag ($stable)"
+            exit 1
+          fi
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          vendor/bin/phpunit --fail-on-warning
+          # The zip is built from `git archive HEAD`, so dev packages never ship;
+          # make sure the checkout itself is untouched before building.
+          git checkout -- .
+
+      - name: Build zip
+        run: bin/build-zip.sh dist
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${{ steps.version.outputs.version }}" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "See CHANGELOG.md." > notes.md
+          fi
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          flags=()
+          case "$version" in *-*) flags+=(--prerelease) ;; *) flags+=(--latest) ;; esac
+          gh release create "$GITHUB_REF_NAME" "dist/elphmcp-$version.zip" \
+            --title "v$version" --notes-file notes.md "${flags[@]}"

@@ -19,7 +19,7 @@ It is a GPL fork of EMCP Tools / "MCP Tools for Elementor"
 3. **Visual verification loop** (screenshot / responsive audit / visual diff),
    which upstream does not have.
 
-Version: `0.1.1-dev` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
+Version: `0.1.2` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
 open items: `TODO.md`. Detailed specs for the Pro-parity work live in
 `openspec/` (git-ignored, local only).
 
@@ -139,6 +139,13 @@ a higher version, so pointing it upstream would replace the fork.
 
 1. Bump `Version` in `elphmcp.php`, `ELPHMCP_VERSION`, `Stable tag` in
    `readme.txt`; add a `CHANGELOG.md` entry.
-2. `bin/build-zip.sh` and attach `dist/elphmcp-<version>.zip` to a GitHub
-   release. The updater only offers **non-pre-release** releases.
-3. If `bin/` changed, bump `bin/package.json` and `npm publish --access public`.
+2. Commit, then `git tag v<version> && git push origin main v<version>`.
+   `.github/workflows/release.yml` checks the tag matches all three version
+   strings, runs PHPUnit, builds the zip and publishes the GitHub release with
+   the CHANGELOG section as notes. Sites pick it up through the updater
+   (cached ~6 h, plus WordPress's 12 h update check; auto-updates if enabled
+   on the Plugins screen).
+3. The updater only offers **stable** releases: a tag with a suffix
+   (`v0.2.0-beta.1`) becomes a pre-release and is never offered. It reads the
+   GitHub API unauthenticated, so the repo must stay **public**.
+4. If `bin/` changed, bump `bin/package.json` and `npm publish --access public`.
