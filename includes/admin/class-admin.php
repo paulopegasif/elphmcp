@@ -111,9 +111,16 @@ class ELPHMCP_Admin {
 	/**
 	 * Whether the AI Chat submenu tab should show.
 	 *
+	 * AI Chat is not implemented in this distribution yet (see TODO.md, 1g):
+	 * without its admin view the tab would only open a placeholder, so it is
+	 * hidden from the tab nav and the Dashboard until the view exists.
+	 *
 	 * @return bool
 	 */
 	private function ai_chat_tab_visible(): bool {
+		if ( '' === ELPHMCP_Pro_Loader::path( 'includes/admin/views/page-ai-chat.php' ) ) {
+			return false;
+		}
 		return $this->module_tab_visible( 'ai-chat' );
 	}
 
@@ -146,7 +153,7 @@ class ELPHMCP_Admin {
 			'context'    => 'dashicons-info-outline',
 			'memory'     => 'dashicons-database',
 			'prompts'    => 'dashicons-lightbulb',
-			'templates'  => 'dashicons-layout',
+			'templates'  => 'dashicons-admin-page',
 			'brand-kits' => 'dashicons-art',
 			'skills'     => 'dashicons-superhero',
 			'widgets'    => 'dashicons-editor-code',
@@ -2484,7 +2491,7 @@ class ELPHMCP_Admin {
 	/**
 	 * Build the headline stat cards shown on the Dashboard.
 	 *
-	 * Always includes Total Tools, Active, and Pro Tools. Prompts, Brand Kits,
+	 * Always includes Total Tools, Active, and Disabled. Prompts, Brand Kits,
 	 * and Templates are appended only when their module is active (and, for the
 	 * Pro-gated counts, when a value is available) — mirroring the module-tab
 	 * visibility rules. Each entry is `key`/`value`/`label`; the view maps `key`
@@ -2499,16 +2506,9 @@ class ELPHMCP_Admin {
 			array( 'key' => 'active', 'value' => (int) $this->get_enabled_tool_count(), 'label' => __( 'Active', 'elphmcp' ) ),
 		);
 
-		// Count Pro tools.
-		$pro_count = 0;
-		foreach ( $this->get_all_tools() as $category ) {
-			foreach ( $category['tools'] as $tool ) {
-				if ( in_array( 'pro', $tool['badges'], true ) || in_array( 'elementor-pro', $tool['badges'], true ) ) {
-					$pro_count++;
-				}
-			}
-		}
-		$stats[] = array( 'key' => 'pro', 'value' => $pro_count, 'label' => __( 'Pro Tools', 'elphmcp' ) );
+		// Tools currently switched off (opt-in tools ship disabled by default;
+		// the admin enables them on the Tools tab).
+		$stats[] = array( 'key' => 'disabled', 'value' => max( 0, $stats[0]['value'] - $stats[1]['value'] ), 'label' => __( 'Disabled', 'elphmcp' ) );
 
 		// Count prompts. For Pro sites with a synced bundle, use the actual
 		// premium-library count (matches the Prompts tab). Otherwise count the
