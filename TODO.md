@@ -1,81 +1,60 @@
 # ELPHMCP roadmap
 
-Status after the fork commit: the plugin boots, 205 PHP files lint clean, 110
-PHPUnit tests and 11 proxy tests pass, and nothing is license-gated.
+Status (2026-12-09): the plugin boots, every PHP file lints clean, 326 PHPUnit
+tests and 34 proxy tests pass with no warnings or deprecations, and nothing is
+license-gated. CI (`.github/workflows/ci.yml`) runs lint + PHPUnit on PHP
+8.1–8.4 plus the proxy tests.
 
-Everything below is work ELPHMCP has to do itself. Items in **Reimplement** are
-features upstream keeps in its private `pro/` overlay — they must be written
-from scratch under the GPL, **not** copied, since that code is not public.
-
-**Section 1 (Reimplement) is tracked in detail as an OpenSpec change:**
-`openspec/changes/pro-parity-reimplementation/` (`proposal.md`, `design.md`,
-`tasks.md`, `specs/`). That's the resumable source of truth for what's done,
-what's in progress, and the exact file paths/class names/method signatures
-already fixed by the free-tree code — read it before picking this back up.
+The Pro-parity reimplementation was tracked as an OpenSpec change, now archived
+under `openspec/changes/archive/2026-08-06-pro-parity-reimplementation/`
+(93/96 tasks done). Note `openspec/` is git-ignored — it lives only in local
+checkouts.
 
 ---
 
-## 0. Inherited debt (do first — it blocks everything else)
+## 0. Inherited debt
 
-- [ ] **Test coverage.** Upstream kept its full suite in the private submodule;
-      this fork inherited 7 test files / 110 tests for ~121k lines. Every item
-      below lands with tests, and the existing untested subsystems (OAuth,
-      guards, change ledger, dispatcher) need retroactive coverage.
-- [ ] **CI.** No workflow runs lint or tests today. Add PHP 8.1/8.2/8.3 matrix
-      running `phpunit` + `php -l` + PHPCS (WordPress standard).
-- [x] **Project name settled: ELPHMCP.** (The earlier working name collided with
-      the WAI-ARIA attribute prefix, which was untenable for a plugin that will
-      ship accessibility tooling.)
-- [ ] Audit `CLAUDE.md` (105 KB of upstream dev notes) for stale guidance.
+- [ ] **Test coverage.** 326 tests now, but OAuth, the guards, the change
+      ledger and the dispatcher still have little or no direct coverage.
+- [x] **CI.** Lint + PHPUnit matrix (PHP 8.1–8.4) + proxy tests.
+- [ ] **PHPCS.** No ruleset in the repo yet; add a `phpcs.xml.dist` (WordPress
+      standard, scoped to `includes/`) and a baseline before wiring it into CI.
+- [x] **Project name settled: ELPHMCP.**
+- [x] `CLAUDE.md` rewritten for the fork (the upstream dev notes were stale).
+- [x] Updater points at this fork (`paulopegasif/elphmcp`), not upstream.
+- [ ] **Publish the proxy** as `@paulopegasif/elphmcp-proxy` (`cd bin && npm
+      publish --access public`). The admin Connection tab, `bin/README.md` and
+      `mcp-config-examples.json` already reference that name, so the npx
+      snippets do not work until it is published.
+- [ ] Publish a stable (non-pre-release) GitHub release with the
+      `elphmcp-X.Y.Z.zip` asset — the updater ignores pre-releases.
+- [ ] `readme.txt` / `CHANGELOG.md` still carry upstream's v3.x history mixed
+      with the fork's 0.x versions; split into "fork" and "inherited" sections.
 
 ## 1. Reimplement — parity with the upstream Pro tier
 
-Grouped roughly by dependency order. Source of truth for the list is upstream's
-`class-pro-loader.php` as of v3.8.0.
+Written from scratch under the GPL (upstream's `pro/` code is not public).
 
-### 1a. Content intelligence
-- [ ] `class-content-extractor` — readable-text extraction from a page tree
-- [ ] `class-seo-meta` + `class-seo-abilities` — `audit-page-seo`,
-      `generate-meta-tags`, `generate-schema-markup`, `extract-keywords`,
-      `set-social-image`
-- [ ] SEO plugin adapters: Yoast, RankMath, AIOSEO, SEOPress, SEO Framework,
-      SureRank (Slim SEO adapter is already public and shows the interface)
-- [ ] `class-color-contrast` + `class-a11y-abilities` — `audit-page-a11y`,
-      `fix-color-contrast`
-- [ ] `class-page-snapshot-pro` — a11y + deep SEO sections on the free seam
-
-### 1b. Generators
-- [ ] `class-widget-generator` + `class-widget-builder-abilities` — compile a
-      validated spec into an Elementor `Widget_Base` subclass in the sandbox
-- [ ] `class-block-generator` / `-store` / `-loader` + `class-block-builder-abilities`
-- [ ] `class-sandbox-template-compiler`
-- [ ] `class-system-kit-abilities`
-
-### 1c. Form builders
-- [ ] WPForms, Gravity Forms, Fluent Forms, Ninja Forms, Formidable, MetForm,
-      SureForms, Forminator. The CF7 adapter is public — mirror its interface.
-
-### 1d. Elementor addon packs
-- [ ] `class-addon-pack-integration` base + Essential Addons, Premium Addons, UAE
-
-### 1e. Project Memory
-- [ ] `memory/` store, digest, injector, summarizer
-- [ ] `class-memory-abilities` — `remember`, `recall`, `save-session-summary`
-- [ ] Admin page
-
-### 1f. Themer Pro
-- [ ] `class-themer-pro`, `-matchers`, `-conditions`
-
-### 1g. AI Chat in WordPress (largest single piece)
-- [ ] `ai-chat/` — providers, key crypto, store, tool groups, settings, prompt,
-      web fetch, image reader, controller
-- [ ] Admin panel + in-editor panels for Elementor and Gutenberg
-- [ ] Prefer routing providers through a gateway rather than hardcoding SDKs
-
-### 1h. Catalogs and libraries
-- [ ] `class-skill-catalog` + `class-skill-abilities`
-- [ ] Brand kits (the free set is public; Pro adds the rest)
-- [ ] Prompt library — write originals, do not lift upstream's 50+
+- [x] 1a. Content intelligence — content extractor, SEO meta + abilities
+      (`audit-page-seo`, `generate-meta-tags`, `generate-schema-markup`,
+      `extract-keywords`, `set-social-image`), SEO adapters (Yoast, Rank Math,
+      AIOSEO, SEOPress, SEO Framework, SureRank, Slim SEO), color contrast +
+      a11y abilities, page snapshot a11y/SEO sections
+  - [ ] Verify SureRank's field names against a live install (OpenSpec 2.4)
+- [x] 1b. Generators — widget generator/builder, block generator/store/loader/
+      builder, sandbox template compiler, system kit
+- [x] 1c. Form builders — CF7, WPForms, Gravity Forms, Fluent Forms, Ninja
+      Forms, Formidable, MetForm, SureForms, Forminator
+- [x] 1d. Elementor addon packs — base + Essential Addons, Premium Addons, UAE
+- [x] 1e. Project Memory — store, digest, injector, summarizer, abilities,
+      admin page
+- [x] 1f. Themer Pro — matchers, conditions
+- [ ] **1g. AI Chat in WordPress** (largest remaining piece) — providers, key
+      crypto, store, tool groups, settings, prompt, web fetch, image reader,
+      controller; admin panel + Elementor/Gutenberg editor panels. Prefer
+      routing providers through a gateway rather than hardcoding SDKs.
+- [x] 1h. Catalogs and libraries — skill catalog + abilities, brand kits,
+      original prompt library
 
 ## 2. Visual verification loop (the actual differentiator)
 
