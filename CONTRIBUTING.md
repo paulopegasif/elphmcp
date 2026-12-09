@@ -2,10 +2,10 @@
 
 Thanks for being here. Bug reports, docs fixes, prompts, and new tools are all genuinely useful, and you don't need to write PHP to help.
 
-- **Found a bug?** [Open a bug report](https://github.com/msrbuilds/elementor-mcp/issues/new?template=bug_report.yml)
-- **Want a tool that doesn't exist?** [Request a feature](https://github.com/msrbuilds/elementor-mcp/issues/new?template=feature_request.yml)
-- **Want a plugin supported?** [Request an integration](https://github.com/msrbuilds/elementor-mcp/issues/new?template=integration_request.yml)
-- **Just an idea or a question?** [Start a discussion](https://github.com/msrbuilds/elementor-mcp/issues/new?template=idea.yml)
+- **Found a bug?** [Open a bug report](https://github.com/paulopegasif/elphmcp/issues/new?template=bug_report.yml)
+- **Want a tool that doesn't exist?** [Request a feature](https://github.com/paulopegasif/elphmcp/issues/new?template=feature_request.yml)
+- **Want a plugin supported?** [Request an integration](https://github.com/paulopegasif/elphmcp/issues/new?template=integration_request.yml)
+- **Just an idea or a question?** [Start a discussion](https://github.com/paulopegasif/elphmcp/issues/new?template=idea.yml)
 
 User documentation lives at **[github.com/paulopegasif/elphmcp](https://github.com/paulopegasif/elphmcp#readme)**. This file is about working on the plugin itself.
 
@@ -25,7 +25,7 @@ User documentation lives at **[github.com/paulopegasif/elphmcp](https://github.c
 
 ```bash
 cd /path/to/wordpress/wp-content/plugins
-git clone https://github.com/msrbuilds/elementor-mcp.git elphmcp
+git clone https://github.com/paulopegasif/elphmcp.git elphmcp
 cd elphmcp
 composer install
 ```
@@ -129,7 +129,7 @@ Rules that matter:
 - **Reads on by default, writes off.** Anything destructive needs `confirm: true`.
 - **Never guess a field or control name.** Read it from the plugin. Many systems (Elementor and Spectra especially) accept any key you send without complaining, so a wrong name looks like it worked and silently does nothing.
 
-Please open an [integration request](https://github.com/msrbuilds/elementor-mcp/issues/new?template=integration_request.yml) before starting a large one, so we can agree the operation list first.
+Please open an [integration request](https://github.com/paulopegasif/elphmcp/issues/new?template=integration_request.yml) before starting a large one, so we can agree the operation list first.
 
 ## Contributing prompts
 
@@ -177,7 +177,7 @@ Put new tests in `tests/`, named `SomethingTest.php`. Test the pure logic, valid
 
 ## Reporting bugs
 
-Use the [bug report template](https://github.com/msrbuilds/elementor-mcp/issues/new?template=bug_report.yml). The details that actually speed up a fix:
+Use the [bug report template](https://github.com/paulopegasif/elphmcp/issues/new?template=bug_report.yml). The details that actually speed up a fix:
 
 - Plugin, WordPress, and PHP versions (and Elementor, if relevant)
 - Which **MCP client** you're using
@@ -185,7 +185,7 @@ Use the [bug report template](https://github.com/msrbuilds/elementor-mcp/issues/
 - What you expected versus what happened
 - Anything from `wp-content/debug.log`
 
-For anything security-sensitive, please **don't** open a public issue. Email **hello@msrbuilds.com** instead.
+For anything security-sensitive, please **don't** open a public issue. Report it privately through a [GitHub security advisory](https://github.com/paulopegasif/elphmcp/security/advisories/new) instead.
 
 ---
 

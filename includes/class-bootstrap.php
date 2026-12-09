@@ -377,8 +377,7 @@ class ELPHMCP_Bootstrap {
 		// self-gates on capability + is_admin_bar_showing()).
 		( new ELPHMCP_Admin_Bar() )->init();
 
-		// Free-tier updates from GitHub releases (self-disables on premium builds,
-		// where Freemius owns updates).
+		// Updates from this fork's stable GitHub releases.
 		( new ELPHMCP_GitHub_Updater() )->init();
 	}
 

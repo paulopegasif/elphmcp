@@ -1,4 +1,4 @@
-# @msrbuilds/elphmcp-proxy
+# @paulopegasif/elphmcp-proxy
 
 stdio↔HTTP proxy that connects MCP clients (Claude Desktop, Claude Code, Cursor, etc.) to a **remote** WordPress site running the [MCP Tools for Elementor (ELPHMCP)](https://github.com/paulopegasif/elphmcp) plugin.
 
@@ -15,7 +15,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "elphmcp": {
       "command": "npx",
-      "args": ["-y", "@msrbuilds/elphmcp-proxy@latest"],
+      "args": ["-y", "@paulopegasif/elphmcp-proxy@latest"],
       "env": {
         "WP_URL": "https://your-site.com",
         "WP_USERNAME": "admin",
@@ -38,7 +38,7 @@ Instead of the single `WP_URL` set, provide a **site registry** and drive severa
   "mcpServers": {
     "elphmcp": {
       "command": "npx",
-      "args": ["-y", "@msrbuilds/elphmcp-proxy@latest"],
+      "args": ["-y", "@paulopegasif/elphmcp-proxy@latest"],
       "env": {
         "ELPHMCP_SITES": "{\"acme\":{\"url\":\"https://acme.com\",\"username\":\"admin\",\"appPassword\":\"xxxx xxxx xxxx xxxx\"},\"globex\":{\"url\":\"https://globex.com\",\"username\":\"admin\",\"appPassword\":\"yyyy yyyy yyyy yyyy\"}}",
         "ELPHMCP_DEFAULT_SITE": "acme"

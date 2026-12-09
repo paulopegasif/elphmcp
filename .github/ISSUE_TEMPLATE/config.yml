@@ -4,14 +4,8 @@ contact_links:
     url: https://github.com/paulopegasif/elphmcp#readme
     about: Setup, connecting your AI client, the full tool reference, and troubleshooting.
   - name: 🔌 Connection or "no tools appearing" problems
-    url: https://github.com/paulopegasif/elphmcp#readmetroubleshooting/no-tools-appearing/
+    url: https://github.com/paulopegasif/elphmcp#install
     about: Most connection problems are covered here. Worth a look before opening an issue.
-  - name: 💬 Community
-    url: https://discord.gg/vJfksd3S9j
-    about: Questions, help, and general chat with other users.
   - name: 🔒 Report a security vulnerability
-    url: mailto:hello@msrbuilds.com
-    about: Please report security issues privately by email, not as a public issue.
-  - name: 🛟 Pro support
-    url: mailto:hello@msrbuilds.com
-    about: Have an ELPHMCP Pro license? Email us for priority support.
+    url: https://github.com/paulopegasif/elphmcp/security/advisories/new
+    about: Please report security issues privately via a GitHub security advisory, not as a public issue.

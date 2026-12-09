@@ -51,7 +51,7 @@ class ELPHMCP_Mcpb_Builder {
 			'display_name'     => sprintf( 'ELPHMCP - %s', $host ),
 			'version'          => $version,
 			'description'      => sprintf( 'Connect Claude Desktop to %s for Elementor and WordPress management via MCP.', $host ),
-			'author'           => array( 'name' => 'MSR Builds' ),
+			'author'           => array( 'name' => 'ELPHMCP' ),
 			'server'           => array(
 				'type'        => 'node',
 				'entry_point' => self::ENTRY_POINT,

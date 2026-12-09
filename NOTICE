@@ -1,7 +1,7 @@
-Aria
-====
+ELPHMCP
+=======
 
-Aria is a WordPress plugin that exposes a site as an MCP server for AI agents.
+ELPHMCP is a WordPress plugin that exposes a site as an MCP server for AI agents.
 
 Licensed under the GNU General Public License v2.0 or later. See LICENSE.
 
@@ -9,7 +9,7 @@ Licensed under the GNU General Public License v2.0 or later. See LICENSE.
 Attribution
 -----------
 
-Aria is a fork of **EMCP Tools** (also distributed as "MCP Tools for Elementor"),
+ELPHMCP is a fork of **EMCP Tools** (also distributed as "MCP Tools for Elementor"),
 copyright (c) Mian Shahzad Raza, licensed GPL-2.0-or-later.
 
   Upstream: https://github.com/msrbuilds/elementor-mcp
@@ -17,7 +17,7 @@ copyright (c) Mian Shahzad Raza, licensed GPL-2.0-or-later.
 
 The substantial majority of the code in this repository originates from that
 project, and its full commit history is preserved in this repository's git
-history. Aria would not exist without it. If you want the upstream product,
+history. ELPHMCP would not exist without it. If you want the upstream product,
 including its commercially supported Pro tier, go to https://emcptools.com.
 
 "EMCP", "EMCP Tools", and the associated logos are the trademarks of the
@@ -25,12 +25,12 @@ upstream author. Trademarks are **not** licensed by the GPL, so this fork does
 not use them: all branding, naming, and artwork have been replaced.
 
 
-How Aria diverges
+How ELPHMCP diverges
 -----------------
 
 1. **No paid tier.** The upstream project is open-core: a free plugin plus a
    proprietary `pro/` overlay distributed as a private git submodule and gated
-   at runtime by the Freemius licensing SDK. Aria removes the Freemius SDK and
+   at runtime by the Freemius licensing SDK. ELPHMCP removes the Freemius SDK and
    every license gate; there is no premium build and no upgrade path to sell.
 
 2. **Pro features reimplemented in the open.** The functionality upstream keeps
@@ -38,7 +38,7 @@ How Aria diverges
    is NOT copied from the upstream Pro code, which is not public and which the
    authors of this fork have not seen.
 
-3. **New capability: visual verification.** Aria adds a render/screenshot/diff
+3. **New capability: visual verification.** ELPHMCP adds a render/screenshot/diff
    loop so an agent can see what it built and correct itself. This has no
    upstream equivalent.
 

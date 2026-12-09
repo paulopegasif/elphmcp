@@ -1,5 +1,5 @@
 {
-  "name": "@msrbuilds/elphmcp-proxy",
+  "name": "@paulopegasif/elphmcp-proxy",
   "version": "1.9.2",
   "description": "stdio↔HTTP proxy that connects MCP clients (Claude Desktop, Claude Code, etc.) to one or many remote WordPress sites running the MCP Tools for Elementor (ELPHMCP) plugin.",
   "type": "module",
@@ -15,15 +15,15 @@
     "node": ">=18"
   },
   "license": "GPL-2.0-or-later",
-  "author": "MSR Builds",
-  "homepage": "https://github.com/paulopegasif/elphmcp#readmeconnecting/claude-desktop/",
+  "author": "ELPHMCP contributors",
+  "homepage": "https://github.com/paulopegasif/elphmcp/tree/main/bin#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/msrbuilds/elementor-mcp.git",
+    "url": "git+https://github.com/paulopegasif/elphmcp.git",
     "directory": "bin"
   },
   "bugs": {
-    "url": "https://github.com/msrbuilds/elementor-mcp/issues"
+    "url": "https://github.com/paulopegasif/elphmcp/issues"
   },
   "keywords": [
     "mcp",

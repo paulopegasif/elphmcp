@@ -1,16 +1,12 @@
 <?php
 /**
- * GitHub-release updater for the FREE build.
+ * GitHub-release updater.
  *
- * The free plugin is distributed via GitHub releases (not wordpress.org and not
- * Freemius — the auto-generated Freemius free build is kept unreleased). Without
- * this, free users would never see an in-dashboard "update available" prompt.
- * This class bridges GitHub releases into WordPress's native plugin-update flow
- * so free users update straight from Dashboard → Updates / the Plugins screen,
- * exactly like a wordpress.org plugin.
- *
- * Premium builds ship the `.elphmcp-pro` marker and let Freemius handle updates —
- * this updater self-disables there (see init()).
+ * ELPHMCP is distributed via GitHub releases (not wordpress.org). Without this,
+ * installs would never see an in-dashboard "update available" prompt. This class
+ * bridges GitHub releases into WordPress's native plugin-update flow so sites
+ * update straight from Dashboard → Updates / the Plugins screen, exactly like a
+ * wordpress.org plugin. Drafts and pre-releases are never offered.
  *
  * @package ELPHMCP
  * @since   3.1.0
@@ -21,14 +17,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Serves free-tier updates from the public GitHub repo's latest release.
+ * Serves updates from the fork's latest stable GitHub release.
  *
  * @since 3.1.0
  */
 class ELPHMCP_GitHub_Updater {
 
-	/** GitHub `owner/repo` the free releases live on. */
-	const REPO = 'msrbuilds/elementor-mcp';
+	/**
+	 * GitHub `owner/repo` the releases live on. Must be THIS fork, never upstream:
+	 * upstream also publishes an `elphmcp-*.zip` asset at a higher version number,
+	 * so pointing here at upstream would "update" the fork into upstream's build.
+	 */
+	const REPO = 'paulopegasif/elphmcp';
 
 	/** Transient caching the parsed latest-release payload (limits API hits). */
 	const TRANSIENT = 'elphmcp_github_release';
@@ -39,7 +39,7 @@ class ELPHMCP_GitHub_Updater {
 	/** Shorter cache after a failed/empty lookup so we recover quickly. */
 	const CACHE_TTL_FAIL = 2 * HOUR_IN_SECONDS;
 
-	/** Matches the free release ZIP asset (never the Pro zip, which isn't on GitHub). */
+	/** Matches the release ZIP asset built by bin/build-zip.sh. */
 	const ASSET_PATTERN = '/^elphmcp-[0-9].*\.zip$/i';
 
 	/**
@@ -55,17 +55,11 @@ class ELPHMCP_GitHub_Updater {
 	}
 
 	/**
-	 * Register the update hooks — but only for the FREE build. On premium builds
-	 * (the `.elphmcp-pro` marker is present and Freemius reports is_premium) Freemius
-	 * owns updates, so we stay out of the way to avoid a double-updater conflict.
+	 * Register the update hooks.
 	 *
 	 * @return void
 	 */
 	public function init(): void {
-		if ( $this->is_premium_build() ) {
-			return;
-		}
-
 		add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'inject_update' ) );
 		add_filter( 'plugins_api', array( $this, 'plugin_info' ), 10, 3 );
 		add_filter( 'upgrader_source_selection', array( $this, 'rename_source_dir' ), 10, 4 );
@@ -74,9 +68,8 @@ class ELPHMCP_GitHub_Updater {
 
 	/**
 	 * The current version/update status for the plugin, read from WordPress's own
-	 * `update_plugins` transient. Build-agnostic: on free installs that transient
-	 * is populated by this updater, on premium installs by Freemius — so the same
-	 * call powers the Dashboard indicator either way. Does NOT hit the network.
+	 * `update_plugins` transient, which this updater populates — so this powers
+	 * the Dashboard indicator. Does NOT hit the network.
 	 *
 	 * @since 3.1.0
 	 * @return array{current:string,latest:string,update_available:bool,update_url:string}
@@ -101,18 +94,6 @@ class ELPHMCP_GitHub_Updater {
 			'update_available' => $update,
 			'update_url'       => self_admin_url( 'plugins.php' ),
 		);
-	}
-
-	/**
-	 * Whether this is the premium build (Freemius handles those updates).
-	 *
-	 * @return bool
-	 */
-	private function is_premium_build(): bool {
-		if ( file_exists( ELPHMCP_DIR . '.elphmcp-pro' ) ) {
-			return true;
-		}
-		return true;
 	}
 
 	/**
@@ -205,7 +186,7 @@ class ELPHMCP_GitHub_Updater {
 		$info->name          = 'ELPHMCP';
 		$info->slug          = $this->slug;
 		$info->version       = $release['version'];
-		$info->author        = '<a href="https://msrbuilds.com">Mian Shahzad Raza</a>';
+		$info->author        = '<a href="https://github.com/paulopegasif/elphmcp">ELPHMCP</a>';
 		$info->homepage      = 'https://github.com/' . self::REPO;
 		$info->download_link = $release['package'];
 		$info->trunk         = $release['package'];
