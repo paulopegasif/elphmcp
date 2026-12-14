@@ -100,7 +100,7 @@ $elphmcp_features = array(
 	array(
 		'icon'  => 'dashicons-admin-page',
 		'title' => __( 'Templates', 'elphmcp' ),
-		'desc'  => __( 'Import professionally designed Elementor templates straight into your pages.', 'elphmcp' ),
+		'desc'  => __( 'Import bundled Elementor templates into a page.', 'elphmcp' ),
 		'href'  => admin_url( 'admin.php?page=' . $elphmcp_page . '-templates' ),
 		'show'  => $this->module_tab_visible( 'templates' ) && ELPHMCP_Admin::templates_library_available(),
 	),
@@ -290,12 +290,12 @@ $elphmcp_features = array(
 	</section>
 
 	<!-- Feature sneak peek -->
-	<!-- Explore your toolkit + local-first card, side by side (75/25) -->
+	<!-- Sections + "runs on your server" card, side by side (75/25) -->
 	<div class="elphmcp-dash-row elphmcp-dash-row--toolkit">
 	<section class="elphmcp-dash-section elphmcp-dash-section--toolkit" aria-labelledby="elphmcp-dash-features-h">
 		<div class="elphmcp-dash-section-head">
-			<h2 id="elphmcp-dash-features-h" class="elphmcp-dash-section-title"><?php esc_html_e( 'Explore your toolkit', 'elphmcp' ); ?></h2>
-			<p class="elphmcp-dash-section-sub"><?php esc_html_e( 'Everything this plugin can do, jump straight in.', 'elphmcp' ); ?></p>
+			<h2 id="elphmcp-dash-features-h" class="elphmcp-dash-section-title"><?php esc_html_e( 'Sections', 'elphmcp' ); ?></h2>
+			<p class="elphmcp-dash-section-sub"><?php esc_html_e( 'Where each part of ELPHMCP lives.', 'elphmcp' ); ?></p>
 		</div>
 		<div class="elphmcp-dash-grid">
 			<?php
@@ -317,16 +317,16 @@ $elphmcp_features = array(
 	</section>
 
 		<aside class="elphmcp-dash-side">
-			<!-- ELPHMCP Local-First -->
+			<!-- Runs on your server -->
 			<div class="elphmcp-dash-promo elphmcp-dash-promo--cloud">
-				<span class="elphmcp-dash-promo-badge"><?php esc_html_e( 'Local-First', 'elphmcp' ); ?></span>
+				<span class="elphmcp-dash-promo-badge"><?php esc_html_e( 'Self-hosted', 'elphmcp' ); ?></span>
 				<span class="elphmcp-dash-promo-icon dashicons dashicons-shield" aria-hidden="true"></span>
-				<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( '100% Private & Local', 'elphmcp' ); ?></h3>
-				<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'Every capability runs fully inside your WordPress server. No external cloud queries, no tracking, and no data leaks.', 'elphmcp' ); ?></p>
+				<h3 class="elphmcp-dash-promo-title"><?php esc_html_e( 'Runs on your server', 'elphmcp' ); ?></h3>
+				<p class="elphmcp-dash-promo-desc"><?php esc_html_e( 'ELPHMCP runs inside your WordPress. Tool calls go from your AI client to this site; nothing passes through a third-party service. The site contacts outside services only for update checks on GitHub and for features you use that need them, such as stock image search.', 'elphmcp' ); ?></p>
 				<ul class="elphmcp-dash-promo-list">
-					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Local change ledger', 'elphmcp' ); ?></li>
-					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Local agent memory', 'elphmcp' ); ?></li>
-					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Offline-ready execution', 'elphmcp' ); ?></li>
+					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Change ledger stored in this site', 'elphmcp' ); ?></li>
+					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Project memory stored in this site', 'elphmcp' ); ?></li>
+					<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><?php esc_html_e( 'Cloud sync is off by default', 'elphmcp' ); ?></li>
 				</ul>
 			</div>
 		</aside>

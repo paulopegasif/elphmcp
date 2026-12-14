@@ -2,7 +2,7 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
-## [Unreleased]
+## [0.1.7] - 2026-12-14
 
 ### Fixed
 - **`set-element-label` now renames classic elements.** It only wrote
@@ -17,6 +17,21 @@ All notable changes to ELPHMCP are documented in this file.
   resets an element to its default name. The response reports `stored_in`.
 - `get-page-structure` returns each renamed element's Navigator name as
   `label`, in summary mode too.
+
+### Changed
+- New visual identity, phase 1 (no markup or selector changes). The admin
+  color tokens move to the Petróleo palette (brand `#0C4A52`) with new neutrals
+  and semantic colors; purple leaves the system. Headings use a Schibsted
+  Grotesk stack and code uses a JetBrains Mono stack (the font files are not
+  bundled yet, so both fall back to system fonts). New logo, and the wp-admin
+  menu icon is now a single-color SVG that WordPress recolors on hover and
+  when current.
+- Admin copy: the page title is "ELPHMCP"; "Marketplace" is now "Community
+  library" and "MCP Log" is "Call log" (URLs unchanged); leftover "Pro",
+  "premium" and "Free" labels are gone; the Help menu drops the duplicate
+  Tutorials link; the dashboard card states plainly where the plugin runs and
+  which outside services the site contacts. The MCP server description now
+  covers the whole product, not only Elementor.
 
 ## [0.1.6] - 2026-12-09
 

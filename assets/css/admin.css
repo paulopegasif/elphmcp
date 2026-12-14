@@ -1,54 +1,54 @@
 /**
- * MCP Tools for Elementor — Admin Settings Styles
+ * ELPHMCP — admin styles
  *
- * @package Elementor_MCP
+ * @package ELPHMCP
  * @since   1.0.0
  */
 
 /* =========================================================================
- * Fonts — Geist (self-hosted, SIL OFL). Used for headings + accents to match
- * the marketing site; body text stays on the WP system stack. Variable font,
- * one file covers all weights.
+ * Fonts — headings use Schibsted Grotesk, identifiers and code use JetBrains
+ * Mono (both SIL OFL 1.1); body text stays on the WP system stack. The two
+ * families are not bundled yet: until their woff2 files land under
+ * assets/fonts/ (follow-up) the stacks below fall back to system fonts unless
+ * the visitor has them installed.
  * ========================================================================= */
-
-@font-face {
-	font-family: "Geist";
-	src: url("../fonts/Geist-Variable.woff2") format("woff2");
-	font-weight: 100 900;
-	font-style: normal;
-	font-display: swap;
-}
 
 /* =========================================================================
  * CSS Custom Properties
  * ========================================================================= */
 
 .elementor-mcp-admin {
-	--mcp-font-heading: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-	--mcp-primary: #000000;
-	--mcp-primary-hover: #333333;
-	--mcp-primary-light: #f3f4f6;
-	--mcp-success: #10b981;
-	--mcp-success-light: #ecfdf5;
-	--mcp-danger: #ef4444;
-	--mcp-danger-light: #fef2f2;
-	--mcp-warning: #f59e0b;
-	--mcp-pro: #8b5cf6;
-	--mcp-pro-light: #f5f3ff;
-	--mcp-gray-50: #f9fafb;
-	--mcp-gray-100: #f3f4f6;
-	--mcp-gray-200: #e5e7eb;
-	--mcp-gray-300: #d1d5db;
-	--mcp-gray-400: #9ca3af;
-	--mcp-gray-500: #6b7280;
-	--mcp-gray-600: #4b5563;
-	--mcp-gray-700: #374151;
-	--mcp-gray-800: #1f2937;
-	--mcp-gray-900: #111827;
+	--mcp-font-heading: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	--mcp-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+	--mcp-primary: #0C4A52;
+	--mcp-primary-hover: #072E34;
+	--mcp-primary-light: #E3F0EF;
+	--mcp-accent: #C8F169; /* Lima: dark surfaces only. */
+	--mcp-success: #1B7A43;
+	--mcp-success-light: #E4F4EA;
+	--mcp-danger: #B42318;
+	--mcp-danger-light: #FDECEA;
+	--mcp-warning: #8A5300;
+	--mcp-warning-light: #FFF1CC;
+	--mcp-info: #1F5FA8;
+	--mcp-info-light: #E7F0FA;
+	/* Purple left the system: the former "pro" tokens are neutral now. */
+	--mcp-pro: var(--mcp-gray-700);
+	--mcp-pro-light: var(--mcp-gray-100);
+	--mcp-gray-50: #F6F8F7;
+	--mcp-gray-100: #EEF2F1;
+	--mcp-gray-200: #DDE4E3;
+	--mcp-gray-300: #C5CFCE;
+	--mcp-gray-400: #7E8F91;
+	--mcp-gray-500: #586B6E;
+	--mcp-gray-600: #34484B;
+	--mcp-gray-700: #34484B;
+	--mcp-gray-800: #0F2023;
+	--mcp-gray-900: #0F2023;
 	--mcp-white: #ffffff;
-	--mcp-radius: 10px;
-	--mcp-radius-sm: 6px;
-	--mcp-radius-lg: 14px;
+	--mcp-radius: 8px;
+	--mcp-radius-sm: 4px;
+	--mcp-radius-lg: 12px;
 	--mcp-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
 	--mcp-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
 	--mcp-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
@@ -56,8 +56,8 @@
 	--mcp-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Geist on headings + accent text (matches the marketing site); body copy
-   stays on the WP system stack for legibility. */
+/* Display face on headings + accent text; body copy stays on the WP system
+   stack for legibility. */
 .elementor-mcp-admin h1,
 .elementor-mcp-admin h2,
 .elementor-mcp-admin h3,
@@ -768,7 +768,7 @@
 	padding: 2px 7px;
 	border-radius: 4px;
 	display: inline-block;
-	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-family: var(--mcp-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 	max-width: 100%;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -837,7 +837,7 @@
 .elementor-mcp-op-pill {
 	font-size: 11px;
 	line-height: 1.4;
-	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-family: var(--mcp-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 	color: var(--mcp-gray-600);
 	background: var(--mcp-gray-100);
 	border: 1px solid var(--mcp-gray-200);
@@ -1294,7 +1294,7 @@
 	background: none;
 	color: inherit;
 	font-size: inherit;
-	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-family: var(--mcp-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 }
 
 /* Legacy code block style — kept for backward compat */
@@ -2438,7 +2438,7 @@
 	background: var(--mcp-gray-50);
 	border: 1px solid var(--mcp-gray-200);
 	border-radius: 4px;
-	font-family: Menlo, Consolas, monospace;
+	font-family: var(--mcp-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 	color: var(--mcp-gray-800);
 }
 
@@ -3070,7 +3070,7 @@
 
 .elphmcp-code-overlay__body code {
 	display: block;
-	font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+	font-family: var(--mcp-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 	font-size: 13px;
 	line-height: 1.6;
 	color: #d4d4d4;
