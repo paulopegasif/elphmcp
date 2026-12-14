@@ -19,7 +19,7 @@ It is a GPL fork of EMCP Tools / "MCP Tools for Elementor"
 3. **Visual verification loop** (screenshot / responsive audit / visual diff),
    which upstream does not have.
 
-Version: `0.1.5` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
+Version: `0.1.8` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
 open items: `TODO.md`. Detailed specs for the Pro-parity work live in
 `openspec/` (git-ignored, local only).
 
@@ -63,7 +63,7 @@ Remote: `npx -y @paulopegasif/elphmcp-proxy@latest` with `WP_URL`,
 - `includes/class-pro-loader.php` — loads the reimplemented "Pro" units. They now
   live directly under `includes/`; there is no license check.
 - `includes/admin/class-admin.php` — admin menu/tabs, tool catalog, per-tool
-  toggles. `DEFAULTS_VERSION` (currently 26) seeds disabled-by-default tools
+  toggles. `DEFAULTS_VERSION` (currently 27) seeds disabled-by-default tools
   incrementally into the `elphmcp_disabled_tools` option. Bump it and add a step
   when a new tool must ship disabled.
 - `ELPHMCP_Plugin::filter_disabled_tools()` honors the per-tool grid at runtime.

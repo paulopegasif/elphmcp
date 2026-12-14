@@ -2,7 +2,7 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
-## [Unreleased]
+## [0.1.8] - 2026-12-14
 
 ### Security
 - Saving the Tools tab while a module was off forgot which of its tools were
@@ -16,6 +16,10 @@ All notable changes to ELPHMCP are documented in this file.
 - Saving the Tools tab no longer turns off tools that are enabled but
   currently unavailable (for example, with Elementor inactive).
 - Uninstall stopped with a fatal error and left generated PHP files behind.
+- The System Kit tools (`get-system-kit`, `inspect-system-kit`,
+  `apply-system-kit-preset`) were never registered. They now work and ship off.
+- Uninstall also removes the stock-image API keys, the change history, the call
+  log and the update cron event. Project Memory and Themer templates are kept.
 - Connection: "Test authentication" called a wrong URL on sites with plain
   permalinks.
 
