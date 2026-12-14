@@ -50,7 +50,7 @@ class ELPHMCP_Visual_Runner {
 			return __( 'Playwright is not installed. Run: npm install --prefix bin/visual', 'elphmcp' );
 		}
 		if ( '' === self::node_binary() ) {
-			return __( 'No Node.js binary was found. Set the path in ELPHMCP settings if Node is installed elsewhere.', 'elphmcp' );
+			return __( 'No Node.js binary was found. Set the path in the ELPHMCP Tools tab if Node is installed elsewhere.', 'elphmcp' );
 		}
 		return '';
 	}

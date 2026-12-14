@@ -2,6 +2,15 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Brazilian Portuguese (pt_BR) translation of the admin. Tool names, and the
+  descriptions and errors that only agents read, stay in English.
+
+### Fixed
+- Garbled "Auto", "None" and "Choose a template type" options in the Themer.
+
 ## [0.1.8] - 2026-12-14
 
 ### Security
