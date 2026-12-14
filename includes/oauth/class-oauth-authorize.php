@@ -175,6 +175,9 @@ class ELPHMCP_OAuth_Authorize {
 		if ( '' === $challenge ) {
 			self::redirect_error( $redirect_uri, 'invalid_request', $state );
 		}
+		if ( ! ELPHMCP_OAuth_Metadata::is_own_resource( (string) ( $p['resource'] ?? '' ) ) ) {
+			self::redirect_error( $redirect_uri, 'invalid_target', $state );
+		}
 
 		$code = ELPHMCP_OAuth_Store::issue_code(
 			array(
@@ -183,6 +186,7 @@ class ELPHMCP_OAuth_Authorize {
 				'redirect_uri'   => $redirect_uri,
 				'code_challenge' => $challenge,
 				'scopes'         => (string) ( $p['scope'] ?? ELPHMCP_OAuth_Server::SCOPE ),
+				'resource'       => ELPHMCP_OAuth_Metadata::resource(),
 			)
 		);
 
@@ -212,12 +216,16 @@ class ELPHMCP_OAuth_Authorize {
 		if ( 'S256' !== ( $params['code_challenge_method'] ?? '' ) || '' === (string) ( $params['code_challenge'] ?? '' ) ) {
 			return new WP_Error( 'invalid_request', 'PKCE with S256 is required.' );
 		}
+		if ( ! ELPHMCP_OAuth_Metadata::is_own_resource( (string) ( $params['resource'] ?? '' ) ) ) {
+			return new WP_Error( 'invalid_target', 'The requested resource is not this MCP server.' );
+		}
 		return array(
 			'client_id'      => (string) ( $params['client_id'] ?? '' ),
 			'redirect_uri'   => (string) ( $params['redirect_uri'] ?? '' ),
 			'code_challenge' => (string) $params['code_challenge'],
 			'state'          => (string) ( $params['state'] ?? '' ),
 			'scope'          => (string) ( $params['scope'] ?? ELPHMCP_OAuth_Server::SCOPE ),
+			'resource'       => (string) ( $params['resource'] ?? '' ),
 		);
 	}
 
@@ -261,7 +269,7 @@ class ELPHMCP_OAuth_Authorize {
 	/**
 	 * Render the consent screen HTML.
 	 *
-	 * @param array $ctx { client_id, client_name, redirect_uri, code_challenge, state, scope }.
+	 * @param array $ctx { client_id, client_name, redirect_uri, code_challenge, state, scope, resource }.
 	 * @return string
 	 */
 	public static function render_consent( array $ctx ): string {
@@ -272,7 +280,7 @@ class ELPHMCP_OAuth_Authorize {
 		$deny_label = __( 'Deny', 'elphmcp' );
 
 		$hidden = '';
-		foreach ( array( 'client_id', 'redirect_uri', 'code_challenge', 'state', 'scope' ) as $k ) {
+		foreach ( array( 'client_id', 'redirect_uri', 'code_challenge', 'state', 'scope', 'resource' ) as $k ) {
 			$hidden .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( (string) ( $ctx[ $k ] ?? '' ) ) . '" />';
 		}
 		$hidden .= '<input type="hidden" name="_elphmcp_oauth_nonce" value="' . esc_attr( $nonce ) . '" />';

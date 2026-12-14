@@ -6372,3 +6372,121 @@ msgstr "O Playwright não está instalado. Execute: npm install --prefix bin/vis
 #: includes/visual/class-visual-runner.php:53
 msgid "No Node.js binary was found. Set the path in the ELPHMCP Tools tab if Node is installed elsewhere."
 msgstr "O Node.js não foi encontrado. Se ele estiver instalado em outro local, informe o caminho na aba Ferramentas do ELPHMCP."
+
+#: includes/admin/class-admin.php:801
+msgid "This app is still connected: its access could not be removed right now. Go back and try again."
+msgstr "Este aplicativo continua conectado: não foi possível remover o acesso dele agora. Volte e tente de novo."
+
+#: includes/oauth/class-oauth-authorize.php:129
+msgid "This connection request is incomplete or uses options this site does not support. Remove the connector in your AI app and add it again."
+msgstr "Este pedido de conexão está incompleto ou usa opções que este site não aceita. Remova o conector no seu aplicativo de IA e adicione de novo."
+
+#. translators: %s: link scheme such as cursor:
+#: includes/oauth/class-oauth-authorize.php:402
+#, php-format
+msgid "After you approve, the sign-in code goes to the app on your device that opens %s links."
+msgstr "Depois que você aprovar, o código de acesso vai para o aplicativo do seu dispositivo que abre links %s."
+
+#. translators: %s: local address such as 127.0.0.1:33418
+#: includes/oauth/class-oauth-authorize.php:406
+#, php-format
+msgid "After you approve, the sign-in code goes to an app on this computer (%s)."
+msgstr "Depois que você aprovar, o código de acesso vai para um aplicativo neste computador (%s)."
+
+#. translators: %s: web address host
+#: includes/oauth/class-oauth-authorize.php:410
+#, php-format
+msgid "After you approve, the sign-in code goes to %s."
+msgstr "Depois que você aprovar, o código de acesso vai para %s."
+
+#: includes/oauth/class-oauth-authorize.php:414
+msgid "The app chose its own name, so check that this address belongs to the AI client you are connecting."
+msgstr "O próprio aplicativo escolheu o nome que aparece aqui. Confira se este endereço é mesmo do cliente de IA que você está conectando."
+
+#: includes/oauth/class-oauth-authorize.php:416
+msgid "This app registered a few minutes ago. If you did not just start connecting an AI client yourself, choose Deny."
+msgstr "Este aplicativo se registrou há poucos minutos. Se não foi você quem começou a conectar um cliente de IA agora, escolha Negar."
+
+#: includes/class-php-snippet-validator.php:205
+msgid "The snippet is empty."
+msgstr "O snippet está vazio."
+
+#: includes/class-php-snippet-validator.php:213
+msgid "Remove the closing tag ( ?> ). A snippet is a block of PHP, so it never needs one, and it would let code escape into raw output. To print HTML, use echo or a heredoc."
+msgstr "Remova a tag de fechamento ( ?> ). Um snippet é um bloco de PHP e nunca precisa dela, e ela deixaria o código sair como texto puro. Para imprimir HTML, use echo ou um heredoc."
+
+#. translators: 1: blocked function name, 2: function given the callback.
+#: includes/class-php-snippet-validator.php:428
+#, php-format
+msgid "Passes %1$s to %2$s() as a callback, which runs it like a direct call. %1$s is blocked."
+msgstr "Passa %1$s para %2$s() como callback, o que equivale a uma chamada direta. %1$s é bloqueada."
+
+#: includes/class-php-snippet-validator.php:619
+msgid "Shell execution via the backtick operator."
+msgstr "Executa um comando do sistema pelo operador de crase."
+
+#: includes/class-php-snippet-validator.php:625
+msgid "Loads and runs another PHP file (include/require)."
+msgstr "Carrega e executa outro arquivo PHP (include/require)."
+
+#: includes/class-php-snippet-validator.php:631
+msgid "Executes arbitrary code (eval)."
+msgstr "Executa código arbitrário (eval)."
+
+#: includes/class-php-snippet-validator.php:637
+msgid "Calls a function named by a variable (bypasses static checks)."
+msgstr "Chama uma função cujo nome vem de uma variável (escapa da verificação estática)."
+
+#: includes/class-php-snippet-validator.php:643
+msgid "Instantiates a class named by a variable (bypasses static checks)."
+msgstr "Cria um objeto de uma classe cujo nome vem de uma variável (escapa da verificação estática)."
+
+#. translators: %s: class name
+#: includes/class-php-snippet-validator.php:652
+#, php-format
+msgid "Uses %s, which can invoke functions/methods chosen at runtime."
+msgstr "Usa %s, que pode chamar funções ou métodos escolhidos durante a execução."
+
+#: includes/class-php-snippet-validator.php:660
+msgid "Stops the request here. Expected directly after a redirect."
+msgstr "Encerra a requisição aqui. É esperado logo depois de um redirecionamento."
+
+#: includes/class-php-snippet-validator.php:666
+msgid "Uses a variable variable ($$x)."
+msgstr "Usa uma variável variável ($$x)."
+
+#: includes/class-php-snippet-validator.php:672
+msgid "Hides errors with @. The failure still happens, you just will not see it. Handle it instead where you can."
+msgstr "Esconde erros com @. A falha continua acontecendo, só que você não a vê. Sempre que possível, trate o erro."
+
+#. translators: %s: superglobal name
+#: includes/class-php-snippet-validator.php:683
+#, php-format
+msgid "Reads request input from %s. Normal, as long as the value is sanitized before use and the surrounding code checks capability and nonce."
+msgstr "Lê dados da requisição em %s. É normal, desde que o valor seja sanitizado antes do uso e o código em volta verifique a permissão e o nonce."
+
+#: includes/class-php-snippet-validator.php:694
+msgid "Contains destructive SQL (DROP/TRUNCATE/ALTER/DELETE)."
+msgstr "Contém SQL destrutivo (DROP/TRUNCATE/ALTER/DELETE)."
+
+#. translators: %s: namespaced function name.
+#: includes/class-php-snippet-validator.php:724
+#, php-format
+msgid "Calls %s(), a namespaced function that shares its name with a function this validator blocks. Check what it does before activating."
+msgstr "Chama %s(), uma função com namespace que tem o mesmo nome de uma função bloqueada por este validador. Confira o que ela faz antes de ativar."
+
+#: includes/class-php-snippet-validator.php:736
+msgid "Calls a function chosen at runtime from an expression (bypasses static checks)."
+msgstr "Chama uma função escolhida durante a execução a partir de uma expressão (escapa da verificação estática)."
+
+#. translators: %s: method name.
+#: includes/class-php-snippet-validator.php:765
+#, php-format
+msgid "Calls ->%s() on an object. The same name as a function this validator blocks outright, so check what the object is and what the call does before activating."
+msgstr "Chama ->%s() em um objeto. O nome é igual ao de uma função que este validador bloqueia. Confira qual é o objeto e o que a chamada faz antes de ativar."
+
+#. translators: %s: declared name
+#: includes/class-php-snippet-validator.php:818
+#, php-format
+msgid "Declares the name %s. A snippet body runs again every time its hook fires, and a second run cannot redeclare the same name, so this fatals on any hook that fires more than once per request. Use an inline function, or guard it with function_exists()."
+msgstr "Declara o nome %s. O snippet roda de novo sempre que o hook dispara, e a segunda execução não pode declarar o mesmo nome. Isso causa um erro fatal em qualquer hook que dispare mais de uma vez por requisição. Use uma função anônima ou proteja com function_exists()."

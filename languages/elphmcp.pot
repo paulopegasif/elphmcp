@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T17:19:29+00:00\n"
-"Project-Id-Version: ELPHMCP 0.1.11\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/src\n"
+"POT-Creation-Date: 2026-12-14T21:16:34+00:00\n"
+"Project-Id-Version: ELPHMCP 0.1.13\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/elphmcp\n"
 "X-Domain: elphmcp\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -348,18 +348,18 @@ msgid "Pass either \"post_id\" or \"options_page\", not both."
 msgstr ""
 
 #: includes/abilities/class-acf-abilities.php:822
-#: includes/abilities/class-content-abilities.php:557
-#: includes/abilities/class-content-abilities.php:687
-#: includes/abilities/class-content-abilities.php:793
-#: includes/abilities/class-content-abilities.php:975
+#: includes/abilities/class-content-abilities.php:584
+#: includes/abilities/class-content-abilities.php:714
+#: includes/abilities/class-content-abilities.php:827
+#: includes/abilities/class-content-abilities.php:1009
 #: includes/abilities/class-gutenberg-abilities.php:223
 #: includes/abilities/class-gutenberg-abilities.php:295
 #: includes/abilities/class-metabox-abilities.php:379
 #: includes/abilities/class-query-abilities.php:535
-#: includes/abilities/class-snapshot-abilities.php:113
+#: includes/abilities/class-snapshot-abilities.php:117
 #: includes/abilities/class-spectra-integration.php:116
 #: includes/class-content-mirror.php:97
-#: includes/class-content-mirror.php:150
+#: includes/class-content-mirror.php:152
 msgid "Post not found."
 msgstr ""
 
@@ -555,10 +555,10 @@ msgstr ""
 #: includes/abilities/class-layout-abilities.php:878
 #: includes/abilities/class-layout-abilities.php:985
 #: includes/abilities/class-layout-abilities.php:1067
-#: includes/abilities/class-page-abilities.php:277
-#: includes/abilities/class-page-abilities.php:343
-#: includes/abilities/class-page-abilities.php:400
-#: includes/abilities/class-page-abilities.php:495
+#: includes/abilities/class-page-abilities.php:284
+#: includes/abilities/class-page-abilities.php:350
+#: includes/abilities/class-page-abilities.php:407
+#: includes/abilities/class-page-abilities.php:502
 #: includes/abilities/class-stock-image-abilities.php:547
 #: includes/abilities/class-widget-abilities.php:136
 #: includes/abilities/class-widget-abilities.php:357
@@ -574,7 +574,7 @@ msgstr ""
 #: includes/abilities/class-atomic-layout-abilities.php:210
 #: includes/abilities/class-atomic-widget-abilities.php:111
 #: includes/abilities/class-atomic-widget-abilities.php:258
-#: includes/abilities/class-page-abilities.php:411
+#: includes/abilities/class-page-abilities.php:418
 #: includes/abilities/class-template-abilities.php:264
 #: includes/abilities/class-widget-abilities.php:138
 msgid "Insert position. -1 = append."
@@ -1007,286 +1007,276 @@ msgstr ""
 msgid "Install a marketplace listing by slug. It is imported into this site as a new inactive draft."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:108
+#: includes/abilities/class-composite-abilities.php:110
 #: includes/admin/class-admin.php:4638
 msgid "Build Page"
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:109
+#: includes/abilities/class-composite-abilities.php:111
 msgid "Creates a complete Elementor page from a declarative structure in a single call. Supports nested containers and any widget types. IMPORTANT LAYOUT RULES: (1) For side-by-side columns, use a parent container with flex_direction=row, children are auto-set to content_width=full with equal percentage widths (e.g. 2 children = 50%, 3 = 33.33%). (2) NEVER set flex_wrap or _flex_size in settings, these cause layout overflow. The tool handles layout automatically. (3) Background colors: set background_background=classic and background_color=#hex on containers. (4) Background images: set background_background=classic, background_image={url,id}, background_size=cover. (5) Background overlay: background_overlay_background=classic, background_overlay_color=#hex, background_overlay_opacity={size:0.7,unit:px}. (6) Text alignment: text_align on text/heading widgets. (7) Use search-images and sideload-image tools to get real images before building."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:118
-#: includes/abilities/class-page-abilities.php:152
+#: includes/abilities/class-composite-abilities.php:120
+#: includes/abilities/class-page-abilities.php:154
 msgid "Page title."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:123
-#: includes/abilities/class-page-abilities.php:157
+#: includes/abilities/class-composite-abilities.php:125
+#: includes/abilities/class-page-abilities.php:159
 msgid "Post status. Default: draft."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:128
-#: includes/abilities/class-page-abilities.php:162
+#: includes/abilities/class-composite-abilities.php:130
+#: includes/abilities/class-page-abilities.php:164
 msgid "Post type. Default: page."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:132
+#: includes/abilities/class-composite-abilities.php:134
 msgid "Page-level Elementor settings (background, padding, etc.)."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:136
+#: includes/abilities/class-composite-abilities.php:138
 msgid "Validate the structure and report the element count + any coercion/skip warnings WITHOUT creating a page. Use to check a large payload before committing (build-page can time out over a remote connector past ~150 elements)."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:140
+#: includes/abilities/class-composite-abilities.php:142
 msgid "Declarative element tree. Each item is type:\"container\" (with children) or type:\"widget\" (with widget_type + settings). Shorthand is accepted and coerced: type:\"heading\" is read as a heading widget, and any node with children is treated as a container, but the response lists these coercions under \"warnings\", so prefer the explicit shape. Every widget needs a widget_type; a widget with none is skipped and reported."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:146
+#: includes/abilities/class-composite-abilities.php:148
 msgid "Preferably \"container\" or \"widget\". A widget name (e.g. \"heading\") is accepted as shorthand and coerced, with a note in \"warnings\"."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:168
+#: includes/abilities/class-composite-abilities.php:170
 msgid "Non-fatal notes: nodes that were coerced from shorthand or skipped. If present, some elements did not land exactly as written, fix and rebuild or patch with the layout/widget tools."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:201
-#: includes/abilities/class-page-abilities.php:211
+#: includes/abilities/class-composite-abilities.php:203
+#: includes/abilities/class-page-abilities.php:213
 msgid "The title parameter is required."
 msgstr ""
 
-#: includes/abilities/class-composite-abilities.php:205
+#: includes/abilities/class-composite-abilities.php:212
 msgid "The structure parameter is required and must be an array."
 msgstr ""
 
 #. translators: %d: number of elements
-#: includes/abilities/class-composite-abilities.php:218
+#: includes/abilities/class-composite-abilities.php:225
 #, php-format
 msgid "Large page (%d elements). If build-page times out over a remote connector, split it into multiple calls or run dry_run first."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:131
+#: includes/abilities/class-content-abilities.php:133
 #: includes/admin/class-admin.php:3574
 msgid "List Post Types"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:132
+#: includes/abilities/class-content-abilities.php:134
 msgid "Lists registered WordPress post types (posts, pages, and any custom post type) so you can target the right one with create-post / list-posts. Returns name, label, whether it is hierarchical, and its taxonomies."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:139
+#: includes/abilities/class-content-abilities.php:141
 msgid "Only public, non-internal types. Default: true."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:192
+#: includes/abilities/class-content-abilities.php:194
 #: includes/admin/class-admin.php:3579
 msgid "List Taxonomies"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:193
+#: includes/abilities/class-content-abilities.php:195
 msgid "Lists registered taxonomies (categories, tags, custom taxonomies) and optionally their terms, so you can categorize content with set-post-terms or the create-post \"terms\" param."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:200
+#: includes/abilities/class-content-abilities.php:202
 msgid "Only taxonomies attached to this post type."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:201
+#: includes/abilities/class-content-abilities.php:203
 msgid "Embed each taxonomy's terms (capped). Default: false."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:202
+#: includes/abilities/class-content-abilities.php:204
 msgid "Max terms per taxonomy when include_terms. Default: 100."
 msgstr ""
 
 #. translators: %s: meta key
-#: includes/abilities/class-content-abilities.php:291
+#: includes/abilities/class-content-abilities.php:293
 #, php-format
 msgid "Refusing to write protected meta key \"%s\". Use the featured_image param for thumbnails; Elementor data is never writable here."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:384
+#: includes/abilities/class-content-abilities.php:405
 #: includes/admin/class-admin.php:3584
 msgid "Create Post"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:385
+#: includes/abilities/class-content-abilities.php:406
 msgid "Creates a post, page, or any custom post type. Sets title, content (classic HTML or Gutenberg block markup), excerpt, status, slug, author, date, parent/menu_order, plus optional taxonomy terms, custom-field meta, and a featured image, in one call. This writes post_content; to build an Elementor page use the Elementor tools instead."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:392
+#: includes/abilities/class-content-abilities.php:413
 msgid "Target type (post, page, or a CPT from list-post-types). Default: post."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:393
+#: includes/abilities/class-content-abilities.php:414
 msgid "Post title."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:394
+#: includes/abilities/class-content-abilities.php:415
 msgid "post_content, classic HTML or Gutenberg block markup, stored verbatim."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:396
+#: includes/abilities/class-content-abilities.php:417
 msgid "Default: draft."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:398
+#: includes/abilities/class-content-abilities.php:419
 msgid "User ID. Default: current user."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:399
+#: includes/abilities/class-content-abilities.php:420
 msgid "Y-m-d H:i:s. Required for status=future."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:400
+#: includes/abilities/class-content-abilities.php:421
 msgid "Parent ID (hierarchical types)."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:403
+#: includes/abilities/class-content-abilities.php:424
 msgid "Map of taxonomy → array of term IDs or names. Names are created if missing."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:404
+#: includes/abilities/class-content-abilities.php:425
 msgid "Custom fields. Protected/underscore-prefixed keys are rejected."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:405
+#: includes/abilities/class-content-abilities.php:426
 msgid "Featured image: { id } (attachment) or { url } (sideloaded). null clears."
 msgstr ""
 
 #. translators: %s: type
-#: includes/abilities/class-content-abilities.php:436
+#: includes/abilities/class-content-abilities.php:457
 #, php-format
 msgid "\"%s\" is not a writable post type."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:441
-#: includes/abilities/class-content-abilities.php:713
+#: includes/abilities/class-content-abilities.php:462
+#: includes/abilities/class-content-abilities.php:745
 msgid "Invalid status."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:444
-#: includes/abilities/class-content-abilities.php:716
-msgid "You do not have permission to publish."
-msgstr ""
-
-#: includes/abilities/class-content-abilities.php:456
-#: includes/abilities/class-content-abilities.php:723
-msgid "You cannot assign another author."
-msgstr ""
-
-#: includes/abilities/class-content-abilities.php:515
+#: includes/abilities/class-content-abilities.php:542
 #: includes/admin/class-admin.php:3589
 msgid "Get Post"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:516
+#: includes/abilities/class-content-abilities.php:543
 msgid "Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor (edit those with the Elementor tools, not update-post)."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:522
-#: includes/abilities/class-content-abilities.php:645
-#: includes/abilities/class-content-abilities.php:765
-#: includes/abilities/class-content-abilities.php:942
+#: includes/abilities/class-content-abilities.php:549
+#: includes/abilities/class-content-abilities.php:672
+#: includes/abilities/class-content-abilities.php:799
+#: includes/abilities/class-content-abilities.php:976
 msgid "The post ID."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:553
-#: includes/abilities/class-content-abilities.php:683
-#: includes/abilities/class-content-abilities.php:789
-#: includes/abilities/class-template-abilities.php:850
+#: includes/abilities/class-content-abilities.php:580
+#: includes/abilities/class-content-abilities.php:710
+#: includes/abilities/class-content-abilities.php:823
+#: includes/abilities/class-template-abilities.php:854
 msgid "post_id is required."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:637
+#: includes/abilities/class-content-abilities.php:664
 #: includes/admin/class-admin.php:3594
 msgid "Update Post"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:638
+#: includes/abilities/class-content-abilities.php:665
 msgid "Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data, use the Elementor tools for builder pages."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:647
+#: includes/abilities/class-content-abilities.php:674
 msgid "post_content, classic HTML or block markup."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:657
-#: includes/abilities/class-content-abilities.php:945
+#: includes/abilities/class-content-abilities.php:684
+#: includes/abilities/class-content-abilities.php:979
 msgid "Default: replace."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:690
+#: includes/abilities/class-content-abilities.php:717
 msgid "That post type is not writable here."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:757
+#: includes/abilities/class-content-abilities.php:791
 #: includes/admin/class-admin.php:3604
 msgid "Delete Post"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:758
+#: includes/abilities/class-content-abilities.php:792
 msgid "Deletes a post/page/CPT. By default it is moved to Trash (recoverable); pass force:true to permanently delete. Destructive."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:766
+#: includes/abilities/class-content-abilities.php:800
 msgid "Permanently delete instead of trashing. Default: false."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:813
+#: includes/abilities/class-content-abilities.php:847
 #: includes/admin/class-admin.php:3599
 msgid "List Posts"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:814
+#: includes/abilities/class-content-abilities.php:848
 msgid "Lists/searches posts, pages, or any CPT. Filter by type, status, search text, taxonomy term, author, or parent; paginated. Returns compact rows (no content body), call get-post for the full content. The is_elementor flag flags builder pages."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:821
+#: includes/abilities/class-content-abilities.php:855
 msgid "Type(s) to query. Default: post."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:822
+#: includes/abilities/class-content-abilities.php:856
 msgid "Status(es). Default: any."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:824
+#: includes/abilities/class-content-abilities.php:858
 msgid "Map of taxonomy → array of term IDs or slugs (AND)."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:827
+#: includes/abilities/class-content-abilities.php:861
 #: includes/abilities/class-user-abilities.php:119
 msgid "1-100. Default: 20."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:828
+#: includes/abilities/class-content-abilities.php:862
 #: includes/abilities/class-user-abilities.php:120
 msgid "Default: 1."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:934
+#: includes/abilities/class-content-abilities.php:968
 #: includes/admin/class-admin.php:3609
 msgid "Set Post Terms"
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:935
+#: includes/abilities/class-content-abilities.php:969
 msgid "Assigns taxonomy terms (categories, tags, custom) to a post. mode controls replace (default), append, or remove. Terms may be IDs or names; missing names are created when create_missing is true and you can manage that taxonomy."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:943
+#: includes/abilities/class-content-abilities.php:977
 msgid "Taxonomy name (e.g. category, post_tag)."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:944
+#: includes/abilities/class-content-abilities.php:978
 msgid "Term IDs or names."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:946
+#: includes/abilities/class-content-abilities.php:980
 msgid "Create term names that do not exist. Default: true."
 msgstr ""
 
-#: includes/abilities/class-content-abilities.php:971
+#: includes/abilities/class-content-abilities.php:1005
 msgid "post_id and taxonomy are required."
 msgstr ""
 
@@ -1325,11 +1315,24 @@ msgstr ""
 msgid "Lists the mirror files currently on disk (id, type, title, exported time) so you can see what is versioned and pick something to restore. Read-only."
 msgstr ""
 
-#: includes/abilities/class-content-mirror-abilities.php:120
-#: includes/abilities/class-snapshot-abilities.php:109
+#: includes/abilities/class-content-mirror-abilities.php:104
+msgid "You are not allowed to export this post."
+msgstr ""
+
+#: includes/abilities/class-content-mirror-abilities.php:113
+msgid "Exporting every page needs permission to edit other users' pages and posts. Pass a post_id to export one of yours."
+msgstr ""
+
+#: includes/abilities/class-content-mirror-abilities.php:127
+#: includes/abilities/class-snapshot-abilities.php:113
 #: includes/abilities/class-visual-abilities.php:435
 #: includes/visual/class-visual-preview.php:56
 msgid "A valid post_id is required."
+msgstr ""
+
+#: includes/abilities/class-content-mirror-abilities.php:130
+#: includes/class-post-read-access.php:140
+msgid "You are not allowed to edit this post."
 msgstr ""
 
 #: includes/abilities/class-custom-code-abilities.php:160
@@ -1364,14 +1367,14 @@ msgstr ""
 #: includes/abilities/class-layout-abilities.php:1037
 #: includes/abilities/class-layout-abilities.php:1119
 #: includes/abilities/class-template-abilities.php:193
-#: includes/abilities/class-template-abilities.php:701
+#: includes/abilities/class-template-abilities.php:705
 #: includes/abilities/class-widget-abilities.php:416
 msgid "Element not found."
 msgstr ""
 
 #: includes/abilities/class-custom-code-abilities.php:267
 #: includes/abilities/class-layout-abilities.php:432
-#: includes/abilities/class-template-abilities.php:715
+#: includes/abilities/class-template-abilities.php:719
 msgid "Failed to update element settings."
 msgstr ""
 
@@ -1404,7 +1407,7 @@ msgstr ""
 #. translators: %s: parent element ID
 #: includes/abilities/class-custom-code-abilities.php:418
 #: includes/abilities/class-layout-abilities.php:221
-#: includes/abilities/class-template-abilities.php:340
+#: includes/abilities/class-template-abilities.php:344
 #, php-format
 msgid "Parent element \"%s\" not found."
 msgstr ""
@@ -1490,70 +1493,80 @@ msgstr ""
 msgid "Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:108
+#: includes/abilities/class-database-abilities.php:106
+#: includes/sql/class-sql-policy.php:290
+msgid "Reading the server system schemas (mysql, information_schema, performance_schema, sys) is not allowed."
+msgstr ""
+
+#: includes/abilities/class-database-abilities.php:109
+#: includes/sql/class-sql-policy.php:299
+msgid "Reading the user tables (passwords, session tokens, activation keys) via raw SQL is not allowed. Use the list-users / get-user tools instead."
+msgstr ""
+
+#: includes/abilities/class-database-abilities.php:127
 msgid "Query failed."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:120
+#: includes/abilities/class-database-abilities.php:139
 #: includes/admin/class-admin.php:3694
 msgid "Insert Row"
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:120
+#: includes/abilities/class-database-abilities.php:139
 msgid "Insert a row into a table (parameterized). Refuses protected tables. Disabled by default."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:125
-#: includes/abilities/class-database-abilities.php:159
+#: includes/abilities/class-database-abilities.php:144
+#: includes/abilities/class-database-abilities.php:182
 msgid "A non-empty data object is required."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:132
-#: includes/abilities/class-database-abilities.php:169
-#: includes/abilities/class-database-abilities.php:206
+#: includes/abilities/class-database-abilities.php:151
+#: includes/abilities/class-database-abilities.php:192
+#: includes/abilities/class-database-abilities.php:233
 msgid "Writes to this table are not allowed."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:137
+#: includes/abilities/class-database-abilities.php:160
 msgid "Insert failed."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:153
+#: includes/abilities/class-database-abilities.php:176
 #: includes/admin/class-admin.php:3695
 msgid "Update Rows"
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:153
+#: includes/abilities/class-database-abilities.php:176
 msgid "Update rows matching an equality WHERE (required, non-empty). Parameterized; before-image snapshot; refuses protected tables. Disabled by default."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:162
+#: includes/abilities/class-database-abilities.php:185
 msgid "A non-empty where object is required for update."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:175
+#: includes/abilities/class-database-abilities.php:202
 msgid "Update failed."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:191
+#: includes/abilities/class-database-abilities.php:218
 #: includes/admin/class-admin.php:3696
 msgid "Delete Rows"
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:191
+#: includes/abilities/class-database-abilities.php:218
 msgid "Delete rows matching an equality WHERE (required). Needs confirm:true; before-image snapshot; refuses protected tables. Disabled by default."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:195
+#: includes/abilities/class-database-abilities.php:222
 msgid "Deleting rows requires confirm:true."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:199
+#: includes/abilities/class-database-abilities.php:226
 msgid "A non-empty where object is required for delete."
 msgstr ""
 
-#: includes/abilities/class-database-abilities.php:212
-#: includes/abilities/class-themer-abilities.php:523
+#: includes/abilities/class-database-abilities.php:243
+#: includes/abilities/class-themer-abilities.php:526
 msgid "Delete failed."
 msgstr ""
 
@@ -1635,144 +1648,148 @@ msgid "Number of lines to return from offset."
 msgstr ""
 
 #: includes/abilities/class-filesystem-abilities.php:79
-#: includes/abilities/class-filesystem-abilities.php:374
-#: includes/abilities/class-filesystem-abilities.php:462
+#: includes/abilities/class-filesystem-abilities.php:382
+#: includes/abilities/class-filesystem-abilities.php:470
 msgid "File not found."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:83
+#: includes/abilities/class-filesystem-abilities.php:82
+msgid "This file holds site secrets and cannot be read through MCP."
+msgstr ""
+
+#: includes/abilities/class-filesystem-abilities.php:86
 msgid "File exceeds the maximum readable size."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:88
+#: includes/abilities/class-filesystem-abilities.php:91
 msgid "Binary file, not returned as text."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:112
+#: includes/abilities/class-filesystem-abilities.php:115
 #: includes/admin/class-admin.php:3679
 msgid "List Directory"
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:113
+#: includes/abilities/class-filesystem-abilities.php:116
 msgid "List entries (files/dirs with size + mtime) of a directory inside the WordPress install. Optional recursive (bounded) listing."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:120
+#: includes/abilities/class-filesystem-abilities.php:123
 msgid "Directory path relative to the WP root. Defaults to the root."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:121
+#: includes/abilities/class-filesystem-abilities.php:124
 msgid "Recurse up to 5 levels."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:140
-#: includes/abilities/class-filesystem-abilities.php:219
+#: includes/abilities/class-filesystem-abilities.php:143
+#: includes/abilities/class-filesystem-abilities.php:222
 msgid "Not a directory."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:184
+#: includes/abilities/class-filesystem-abilities.php:187
 #: includes/admin/class-admin.php:3680
 msgid "Search Files"
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:185
+#: includes/abilities/class-filesystem-abilities.php:188
 msgid "Search file contents for a string across a directory tree inside the WordPress install. Returns file:line matches. Filter by extensions; results are bounded."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:192
+#: includes/abilities/class-filesystem-abilities.php:195
 msgid "Substring to search for (case-sensitive)."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:193
+#: includes/abilities/class-filesystem-abilities.php:196
 msgid "Directory root, relative to the WP root. Defaults to the root."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:194
+#: includes/abilities/class-filesystem-abilities.php:197
 msgid "Limit to these extensions, e.g. [\"php\",\"js\"]."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:195
+#: includes/abilities/class-filesystem-abilities.php:198
 msgid "Cap on matches (default 200, max 500)."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:212
+#: includes/abilities/class-filesystem-abilities.php:215
 msgid "A search query is required."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:267
+#: includes/abilities/class-filesystem-abilities.php:275
 #: includes/admin/class-admin.php:3681
 msgid "Write File"
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:268
+#: includes/abilities/class-filesystem-abilities.php:276
 msgid "Create or overwrite a file inside the WordPress install. Backs up an existing file first. Refuses wp-config.php/.htaccess. Disabled by default; requires file-editing to be allowed."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:300
-#: includes/abilities/class-filesystem-abilities.php:371
+#: includes/abilities/class-filesystem-abilities.php:308
+#: includes/abilities/class-filesystem-abilities.php:379
 msgid "This file is protected from writes."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:304
+#: includes/abilities/class-filesystem-abilities.php:312
 msgid "Content exceeds the maximum writable size."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:312
+#: includes/abilities/class-filesystem-abilities.php:320
 msgid "Could not create the parent directory."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:316
-#: includes/abilities/class-filesystem-abilities.php:404
+#: includes/abilities/class-filesystem-abilities.php:324
+#: includes/abilities/class-filesystem-abilities.php:412
 msgid "Could not write the file (check permissions)."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:336
+#: includes/abilities/class-filesystem-abilities.php:344
 #: includes/admin/class-admin.php:3682
 msgid "Edit File"
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:337
+#: includes/abilities/class-filesystem-abilities.php:345
 msgid "Replace an exact string in a file (must match once unless replace_all). Backs up first. Refuses wp-config.php/.htaccess. Disabled by default."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:378
+#: includes/abilities/class-filesystem-abilities.php:386
 msgid "Cannot edit a binary file."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:383
+#: includes/abilities/class-filesystem-abilities.php:391
 msgid "old_string must not be empty."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:387
+#: includes/abilities/class-filesystem-abilities.php:395
 msgid "old_string was not found in the file."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:391
+#: includes/abilities/class-filesystem-abilities.php:399
 msgid "old_string matched multiple times; pass replace_all or make it unique."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:423
+#: includes/abilities/class-filesystem-abilities.php:431
 #: includes/admin/class-admin.php:3683
 msgid "Delete File"
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:424
+#: includes/abilities/class-filesystem-abilities.php:432
 msgid "Delete a file inside the WordPress install. Backs up first. Requires confirm:true. Refuses wp-config.php/.htaccess. Disabled by default."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:432
+#: includes/abilities/class-filesystem-abilities.php:440
 msgid "Must be true to delete."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:448
+#: includes/abilities/class-filesystem-abilities.php:456
 msgid "Deleting a file requires confirm:true."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:459
+#: includes/abilities/class-filesystem-abilities.php:467
 msgid "This file is protected from deletion."
 msgstr ""
 
-#: includes/abilities/class-filesystem-abilities.php:469
+#: includes/abilities/class-filesystem-abilities.php:477
 msgid "Could not delete the file (check permissions)."
 msgstr ""
 
@@ -2120,10 +2137,10 @@ msgid "When true, seed an edge-to-edge full-bleed container (full content width,
 msgstr ""
 
 #: includes/abilities/class-layout-abilities.php:199
-#: includes/abilities/class-page-abilities.php:310
-#: includes/abilities/class-page-abilities.php:370
-#: includes/abilities/class-page-abilities.php:441
-#: includes/abilities/class-page-abilities.php:522
+#: includes/abilities/class-page-abilities.php:317
+#: includes/abilities/class-page-abilities.php:377
+#: includes/abilities/class-page-abilities.php:448
+#: includes/abilities/class-page-abilities.php:529
 #: includes/abilities/class-query-abilities.php:530
 #: includes/abilities/class-query-abilities.php:711
 #: includes/abilities/class-query-abilities.php:828
@@ -2401,42 +2418,46 @@ msgid "Returns full detail for one Media Library attachment: title, URL, every r
 msgstr ""
 
 #: includes/abilities/class-media-library-abilities.php:326
-#: includes/abilities/class-media-library-abilities.php:411
-#: includes/abilities/class-media-library-abilities.php:496
+#: includes/abilities/class-media-library-abilities.php:415
+#: includes/abilities/class-media-library-abilities.php:500
 msgid "Attachment ID."
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:403
+#: includes/abilities/class-media-library-abilities.php:356
+msgid "You are not allowed to read this attachment."
+msgstr ""
+
+#: includes/abilities/class-media-library-abilities.php:407
 #: includes/admin/class-admin.php:4659
 msgid "Update Media"
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:404
+#: includes/abilities/class-media-library-abilities.php:408
 msgid "Updates an existing attachment's metadata: title, alt text, caption, and/or description. Only the fields you pass change. Great for fixing missing alt text (accessibility/SEO) on images already in the library."
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:413
+#: includes/abilities/class-media-library-abilities.php:417
 msgid "Alt text (accessibility)."
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:488
+#: includes/abilities/class-media-library-abilities.php:492
 #: includes/admin/class-admin.php:4669
 msgid "Delete Media"
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:489
+#: includes/abilities/class-media-library-abilities.php:493
 msgid "Deletes a Media Library attachment. DESTRUCTIVE and effectively permanent, WordPress bypasses Trash for media unless MEDIA_TRASH is defined. Requires confirm:true. Pass force:true to skip Trash even when MEDIA_TRASH is on."
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:497
+#: includes/abilities/class-media-library-abilities.php:501
 msgid "Must be true to proceed (acknowledges permanent deletion)."
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:498
+#: includes/abilities/class-media-library-abilities.php:502
 msgid "Skip Trash even when MEDIA_TRASH is defined. Default: false."
 msgstr ""
 
-#: includes/abilities/class-media-library-abilities.php:521
+#: includes/abilities/class-media-library-abilities.php:525
 msgid "Deleting media is permanent on most sites (WordPress bypasses Trash unless MEDIA_TRASH is defined). Pass confirm:true to proceed."
 msgstr ""
 
@@ -2751,67 +2772,67 @@ msgstr ""
 msgid "The \"items\" argument must be a non-empty array of { id, parent?, position }."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:142
+#: includes/abilities/class-page-abilities.php:144
 msgid "Create Elementor Page"
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:143
+#: includes/abilities/class-page-abilities.php:145
 msgid "Creates a new WordPress page with Elementor enabled. Optionally provide initial element content."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:166
+#: includes/abilities/class-page-abilities.php:168
 msgid "Elementor template slug."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:171
+#: includes/abilities/class-page-abilities.php:173
 msgid "Initial element tree."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:267
+#: includes/abilities/class-page-abilities.php:274
 #: includes/admin/class-admin.php:4453
 msgid "Update Page Settings"
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:268
+#: includes/abilities/class-page-abilities.php:275
 msgid "Updates page-level Elementor settings such as background, padding, custom CSS, and layout options. Partial update: only the keys you send change, the rest are kept. Set a key to null to remove it. Recorded in the change ledger, so it can be rolled back."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:281
+#: includes/abilities/class-page-abilities.php:288
 msgid "The settings to change, merged into the current ones. A null value removes that key."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:333
+#: includes/abilities/class-page-abilities.php:340
 #: includes/admin/class-admin.php:4458
 msgid "Delete Page Content"
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:334
+#: includes/abilities/class-page-abilities.php:341
 msgid "Clears all Elementor content from a page, resetting it to blank while keeping the page itself."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:390
+#: includes/abilities/class-page-abilities.php:397
 #: includes/admin/class-admin.php:4463
 msgid "Import Template"
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:391
+#: includes/abilities/class-page-abilities.php:398
 msgid "Imports a JSON template structure into a page at an optional position."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:404
+#: includes/abilities/class-page-abilities.php:411
 msgid "Elementor JSON element structure to import."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:445
+#: includes/abilities/class-page-abilities.php:452
 msgid "The template_json parameter is required."
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:485
+#: includes/abilities/class-page-abilities.php:492
 #: includes/admin/class-admin.php:4468
 msgid "Export Page"
 msgstr ""
 
-#: includes/abilities/class-page-abilities.php:486
+#: includes/abilities/class-page-abilities.php:493
 msgid "Exports a page's full Elementor data as a JSON structure that can be imported elsewhere."
 msgstr ""
 
@@ -3993,7 +4014,7 @@ msgid "Specific element ID to save. Omit to save the entire page."
 msgstr ""
 
 #: includes/abilities/class-template-abilities.php:136
-#: includes/abilities/class-template-abilities.php:383
+#: includes/abilities/class-template-abilities.php:387
 msgid "Template title."
 msgstr ""
 
@@ -4030,141 +4051,146 @@ msgstr ""
 msgid "post_id and template_id are required."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:314
+#: includes/abilities/class-template-abilities.php:307
+#: includes/abilities/class-themer-abilities.php:190
+msgid "You are not allowed to read this template."
+msgstr ""
+
+#: includes/abilities/class-template-abilities.php:318
 msgid "Template has no elements."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:373
-#: includes/abilities/class-themer-abilities.php:242
+#: includes/abilities/class-template-abilities.php:377
+#: includes/abilities/class-themer-abilities.php:245
 msgid "Create Theme Template"
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:374
+#: includes/abilities/class-template-abilities.php:378
 msgid "Creates a new Elementor Pro theme builder template (header, footer, single, archive, 404, etc.)."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:388
+#: includes/abilities/class-template-abilities.php:392
 msgid "Theme template type."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:414
+#: includes/abilities/class-template-abilities.php:418
 msgid "title and template_type are required."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:451
-#: includes/abilities/class-themer-abilities.php:293
+#: includes/abilities/class-template-abilities.php:455
+#: includes/abilities/class-themer-abilities.php:296
 msgid "Set Template Conditions"
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:452
+#: includes/abilities/class-template-abilities.php:456
 msgid "Sets display conditions for a theme builder template (e.g., Entire Site, specific pages, post types)."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:461
+#: includes/abilities/class-template-abilities.php:465
 msgid "The template post ID."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:465
+#: includes/abilities/class-template-abilities.php:469
 msgid "Array of condition rules. Each is an array like [\"include\", \"general\"] for Entire Site, or [\"include\", \"singular\", \"post\"] for all posts."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:493
+#: includes/abilities/class-template-abilities.php:497
 msgid "post_id and conditions are required."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:544
+#: includes/abilities/class-template-abilities.php:548
 msgid "Elementor could not save those conditions. Make sure post_id is an Elementor template."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:567
+#: includes/abilities/class-template-abilities.php:571
 #: includes/admin/class-admin.php:4581
 msgid "List Dynamic Tags"
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:568
+#: includes/abilities/class-template-abilities.php:572
 msgid "Lists all available Elementor Pro dynamic tags with their names, groups, and categories."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:577
+#: includes/abilities/class-template-abilities.php:581
 msgid "Filter by tag group (e.g., \"post\", \"site\", \"author\", \"media\", \"action\", \"woocommerce\"). Omit for all."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:601
+#: includes/abilities/class-template-abilities.php:605
 msgid "Dynamic tags manager not available."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:637
+#: includes/abilities/class-template-abilities.php:641
 #: includes/admin/class-admin.php:4586
 msgid "Set Dynamic Tag"
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:638
+#: includes/abilities/class-template-abilities.php:642
 msgid "Sets a dynamic tag on a specific setting of an element. This makes the setting value dynamic (e.g., title becomes post title)."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:647
+#: includes/abilities/class-template-abilities.php:651
 msgid "The page/post ID."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:651
+#: includes/abilities/class-template-abilities.php:655
 msgid "The element ID to modify."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:655
+#: includes/abilities/class-template-abilities.php:659
 msgid "The setting key to make dynamic (e.g., \"title\", \"url\", \"image\")."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:659
+#: includes/abilities/class-template-abilities.php:663
 msgid "The dynamic tag name (e.g., \"post-title\", \"site-title\", \"post-featured-image\")."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:663
+#: includes/abilities/class-template-abilities.php:667
 msgid "Optional settings for the dynamic tag."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:690
+#: includes/abilities/class-template-abilities.php:694
 msgid "post_id, element_id, setting_key, and tag_name are required."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:732
+#: includes/abilities/class-template-abilities.php:736
 #: includes/admin/class-admin.php:4591
 msgid "Create Popup"
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:733
+#: includes/abilities/class-template-abilities.php:737
 msgid "Creates a new Elementor Pro popup template."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:742
+#: includes/abilities/class-template-abilities.php:746
 msgid "Popup title."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:767
+#: includes/abilities/class-template-abilities.php:771
 msgid "title is required."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:801
+#: includes/abilities/class-template-abilities.php:805
 #: includes/admin/class-admin.php:4596
 msgid "Set Popup Settings"
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:802
+#: includes/abilities/class-template-abilities.php:806
 msgid "Configures popup triggers, timing, and display conditions for an Elementor Pro popup."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:811
+#: includes/abilities/class-template-abilities.php:815
 msgid "The popup post ID."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:815
+#: includes/abilities/class-template-abilities.php:819
 msgid "Trigger settings: { \"on_page_load\": {\"enabled\": true, \"delay\": 3}, \"on_scroll\": {\"enabled\": true, \"direction\": \"down\", \"offset\": 50}, \"on_click\": {\"enabled\": true, \"times\": 1}, \"on_exit_intent\": {\"enabled\": true}, \"on_inactivity\": {\"enabled\": true, \"time\": 30} }."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:819
+#: includes/abilities/class-template-abilities.php:823
 msgid "Display conditions, same format as set-elementor-template-conditions."
 msgstr ""
 
-#: includes/abilities/class-template-abilities.php:824
+#: includes/abilities/class-template-abilities.php:828
 msgid "Timing rules: { \"devices\": [\"desktop\",\"tablet\",\"mobile\"], \"show_after_x_page_views\": 0, \"show_after_x_sessions\": 0, \"show_up_to_x_times\": 0, \"url_contains\": \"\", \"url_not_contains\": \"\" }."
 msgstr ""
 
@@ -4315,9 +4341,9 @@ msgid "Returns one Themer template: type, display conditions, builder, and conte
 msgstr ""
 
 #: includes/abilities/class-themer-abilities.php:187
-#: includes/abilities/class-themer-abilities.php:447
-#: includes/abilities/class-themer-abilities.php:467
-#: includes/abilities/class-themer-abilities.php:518
+#: includes/abilities/class-themer-abilities.php:450
+#: includes/abilities/class-themer-abilities.php:470
+#: includes/abilities/class-themer-abilities.php:521
 #: includes/themer/php/class-themer-php-store.php:159
 #: includes/themer/php/class-themer-php-store.php:220
 #: includes/themer/php/class-themer-php-store.php:286
@@ -4325,79 +4351,79 @@ msgstr ""
 msgid "Template not found."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:206
+#: includes/abilities/class-themer-abilities.php:209
 msgid "List Condition Targets"
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:207
+#: includes/abilities/class-themer-abilities.php:210
 msgid "Discovery for set-template-conditions: available selector keys, public post types, and taxonomies to target."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:243
+#: includes/abilities/class-themer-abilities.php:246
 msgid "Creates a Themer template of a type (header|footer|single|archive|search|404) with optional initial content + scope. Enforces the free 1-per-type quota. Build its content afterward with the Gutenberg/Elementor tools using the returned template_id."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:252
+#: includes/abilities/class-themer-abilities.php:255
 msgid "Optional initial content (block or classic markup)."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:253
+#: includes/abilities/class-themer-abilities.php:256
 msgid "A broad selector key (e.g. entire-site, all-singular, post-type:page)."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:268
+#: includes/abilities/class-themer-abilities.php:271
 msgid "Update Theme Template"
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:269
+#: includes/abilities/class-themer-abilities.php:272
 msgid "Updates a Themer template's title and/or content."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:294
+#: includes/abilities/class-themer-abilities.php:297
 msgid "Sets a template's include/exclude display rules + priority. Granular selectors (per-ID/per-term/per-author/exclude/priority) require ELPHMCP Pro; free accepts broad scope selectors. Use list-condition-targets for valid selectors."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:319
+#: includes/abilities/class-themer-abilities.php:322
 msgid "Delete Theme Template"
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:320
+#: includes/abilities/class-themer-abilities.php:323
 msgid "Deletes a Themer template (trashes by default; force:true permanently deletes). Destructive."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:343
+#: includes/abilities/class-themer-abilities.php:346
 msgid "Resolve Template"
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:344
+#: includes/abilities/class-themer-abilities.php:347
 msgid "Given a post_id (single) or a query descriptor, returns which templates fill the header/body/footer slots, so you can verify your conditions wired correctly."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:351
+#: includes/abilities/class-themer-abilities.php:354
 msgid "Resolve as if viewing this singular post."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:352
+#: includes/abilities/class-themer-abilities.php:355
 msgid "Resolve a non-singular context."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:367
+#: includes/abilities/class-themer-abilities.php:370
 msgid "Invalid template type."
 msgstr ""
 
 #. translators: %s: template type
-#: includes/abilities/class-themer-abilities.php:374
+#: includes/abilities/class-themer-abilities.php:377
 #, php-format
 msgid "Free quota reached: only one %s template is allowed. Upgrade to ELPHMCP Pro for unlimited templates per type."
 msgstr ""
 
 #. translators: %s: selector key
-#: includes/abilities/class-themer-abilities.php:433
+#: includes/abilities/class-themer-abilities.php:436
 #, php-format
 msgid "Selector \"%s\" is not available. Granular selectors require ELPHMCP Pro; see list-condition-targets for valid keys."
 msgstr ""
 
-#: includes/abilities/class-themer-abilities.php:475
+#: includes/abilities/class-themer-abilities.php:478
 msgid "Exclude rules require ELPHMCP Pro."
 msgstr ""
 
@@ -4745,7 +4771,7 @@ msgstr ""
 
 #. translators: %s: widget type name
 #: includes/abilities/class-widget-abilities.php:299
-#: includes/class-elementor-data.php:148
+#: includes/class-elementor-data.php:150
 #: includes/schemas/class-schema-generator.php:37
 #, php-format
 msgid "Widget type \"%s\" not found."
@@ -5261,6 +5287,10 @@ msgstr ""
 
 #: includes/admin/class-admin.php:742
 msgid "Cloud status refreshed."
+msgstr ""
+
+#: includes/admin/class-admin.php:801
+msgid "This app is still connected: its access could not be removed right now. Go back and try again."
 msgstr ""
 
 #: includes/admin/class-admin.php:1822
@@ -8749,7 +8779,7 @@ msgid "Rejected"
 msgstr ""
 
 #: includes/admin/views/page-memory.php:87
-#: includes/oauth/class-oauth-authorize.php:310
+#: includes/oauth/class-oauth-authorize.php:328
 msgid "Approve"
 msgstr ""
 
@@ -9752,13 +9782,13 @@ msgid "Bundle is not a block."
 msgstr ""
 
 #. translators: %s: current PHP version
-#: includes/class-bootstrap.php:448
+#: includes/class-bootstrap.php:454
 #, php-format
 msgid "ELPHMCP requires PHP 8.1 or higher. Your server is running PHP %s, please upgrade PHP to avoid silent Elementor write failures."
 msgstr ""
 
 #. translators: %s: comma-separated list of missing dependencies
-#: includes/class-bootstrap.php:481
+#: includes/class-bootstrap.php:487
 #, php-format
 msgid "MCP Tools for Elementor requires the following to be installed and active: %s"
 msgstr ""
@@ -9819,73 +9849,55 @@ msgstr ""
 msgid "Could not create the mirror directory."
 msgstr ""
 
-#: includes/class-content-mirror.php:136
+#: includes/class-content-mirror.php:138
 msgid "Could not write the mirror file."
 msgstr ""
 
-#: includes/class-content-mirror.php:155
+#: includes/class-content-mirror.php:157
 msgid "No mirror file exists for this post."
 msgstr ""
 
-#: includes/class-content-mirror.php:159
+#: includes/class-content-mirror.php:161
 msgid "The mirror file is invalid."
 msgstr ""
 
-#: includes/class-content-mirror.php:162
+#: includes/class-content-mirror.php:164
 msgid "The Elementor data layer is unavailable."
 msgstr ""
 
-#: includes/class-database-guard.php:92
-msgid "MySQL executable comments (/*! ... */) are not allowed."
-msgstr ""
-
-#: includes/class-database-guard.php:96
-msgid "Empty query."
-msgstr ""
-
-#: includes/class-database-guard.php:101
-msgid "Multiple SQL statements are not allowed."
-msgstr ""
-
-#: includes/class-database-guard.php:108
-msgid "File-access SQL (OUTFILE/DUMPFILE/LOAD_FILE/LOAD DATA) is not allowed."
-msgstr ""
-
-#: includes/class-database-guard.php:112
-msgid "Only read-only queries are allowed."
-msgstr ""
-
-#. translators: %s: SQL keyword
-#: includes/class-database-guard.php:120
+#. translators: 1: requested LIMIT, 2: maximum allowed.
+#: includes/class-database-guard.php:201
 #, php-format
-msgid "Only read-only queries are allowed (got %s)."
+msgid "The query asks for %1$d rows, above the %2$d row cap. Lower the LIMIT."
 msgstr ""
 
-#: includes/class-database-guard.php:126
-msgid "The query contains a write or unsafe keyword."
-msgstr ""
-
-#: includes/class-database-guard.php:142
+#: includes/class-database-guard.php:239
 msgid "A table name is required."
 msgstr ""
 
-#: includes/class-database-guard.php:150
+#: includes/class-database-guard.php:247
 msgid "Unknown table."
 msgstr ""
 
+#. translators: %s: column name
+#: includes/class-database-guard.php:327
+#, php-format
+msgid "Unknown column: %s. Read describe-table for the real column names."
+msgstr ""
+
 #. translators: %d: post ID
-#: includes/class-elementor-data.php:39
+#: includes/class-elementor-data.php:41
 #, php-format
 msgid "Elementor document not found for post ID %d."
 msgstr ""
 
 #. translators: %s: error message from Elementor
-#: includes/class-elementor-data.php:243
+#: includes/class-elementor-data.php:249
 #, php-format
 msgid "Elementor rejected the element data: %s"
 msgstr ""
 
-#: includes/class-elementor-data.php:274
+#: includes/class-elementor-data.php:280
 msgid "Failed to encode element data as JSON."
 msgstr ""
 
@@ -9905,23 +9917,19 @@ msgstr ""
 msgid "Path is outside the WordPress installation."
 msgstr ""
 
-#: includes/class-filesystem-guard.php:120
+#: includes/class-filesystem-guard.php:248
 msgid "File editing is disabled on this site (DISALLOW_FILE_EDIT)."
 msgstr ""
 
-#: includes/class-filesystem-guard.php:123
+#: includes/class-filesystem-guard.php:251
 msgid "You do not have permission to edit files."
 msgstr ""
 
-#: includes/class-filesystem-guard.php:169
-msgid "Uploads directory is unavailable for backups."
-msgstr ""
-
-#: includes/class-filesystem-guard.php:173
+#: includes/class-filesystem-guard.php:301
 msgid "Could not create the backup directory."
 msgstr ""
 
-#: includes/class-filesystem-guard.php:183
+#: includes/class-filesystem-guard.php:307
 msgid "Could not back up the file before writing."
 msgstr ""
 
@@ -10079,64 +10087,174 @@ msgstr ""
 msgid "You do not have permission to delete PHP snippets."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:183
+#: includes/class-php-snippet-validator.php:205
 msgid "The snippet is empty."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:191
-msgid "A PHP closing tag ( ?> ) is not allowed in a snippet."
+#: includes/class-php-snippet-validator.php:213
+msgid "Remove the closing tag ( ?> ). A snippet is a block of PHP, so it never needs one, and it would let code escape into raw output. To print HTML, use echo or a heredoc."
 msgstr ""
 
 #: includes/class-php-snippet-validator.php:274
-msgid "Shell execution via the backtick operator."
+msgid "Will not run"
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:280
-msgid "Loads and runs another PHP file (include/require)."
+#: includes/class-php-snippet-validator.php:277
+#, php-format
+msgid "This is not valid PHP: %s"
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:278
+msgid "This is not valid PHP."
 msgstr ""
 
 #: includes/class-php-snippet-validator.php:286
+msgid "Cannot be activated"
+msgstr ""
+
+#. translators: %d: number of blocking findings
+#: includes/class-php-snippet-validator.php:289
+#, php-format
+msgid "%d thing has to change before this can run. It is listed below."
+msgid_plural "%d things have to change before this can run. They are listed below."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of findings worth reviewing
+#: includes/class-php-snippet-validator.php:304
+#, php-format
+msgid "%d thing worth reading first"
+msgid_plural "%d things worth reading first"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of informational notes
+#: includes/class-php-snippet-validator.php:311
+#, php-format
+msgid "%d note"
+msgid_plural "%d notes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-php-snippet-validator.php:317
+msgid "Nothing flagged."
+msgstr ""
+
+#. translators: %d: number of informational notes
+#: includes/class-php-snippet-validator.php:321
+#, php-format
+msgid "%d note, which is ordinary in working code."
+msgid_plural "%d notes, all ordinary in working code."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-php-snippet-validator.php:330
+msgid ", plus "
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:336
+msgid "Safe to activate"
+msgstr ""
+
+#. translators: 1: blocked function name, 2: function given the callback.
+#: includes/class-php-snippet-validator.php:428
+#, php-format
+msgid "Passes %1$s to %2$s() as a callback, which runs it like a direct call. %1$s is blocked."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:619
+msgid "Shell execution via the backtick operator."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:625
+msgid "Loads and runs another PHP file (include/require)."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:631
 msgid "Executes arbitrary code (eval)."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:292
+#: includes/class-php-snippet-validator.php:637
 msgid "Calls a function named by a variable (bypasses static checks)."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:298
+#: includes/class-php-snippet-validator.php:643
 msgid "Instantiates a class named by a variable (bypasses static checks)."
 msgstr ""
 
 #. translators: %s: class name
-#: includes/class-php-snippet-validator.php:307
+#: includes/class-php-snippet-validator.php:652
 #, php-format
 msgid "Uses %s, which can invoke functions/methods chosen at runtime."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:315
-msgid "Terminates the request (die/exit)."
+#: includes/class-php-snippet-validator.php:660
+msgid "Stops the request here. Expected directly after a redirect."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:321
+#: includes/class-php-snippet-validator.php:666
 msgid "Uses a variable variable ($$x)."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:327
-msgid "Suppresses errors with @ (can hide failures)."
+#: includes/class-php-snippet-validator.php:672
+msgid "Hides errors with @. The failure still happens, you just will not see it. Handle it instead where you can."
 msgstr ""
 
 #. translators: %s: superglobal name
-#: includes/class-php-snippet-validator.php:338
+#: includes/class-php-snippet-validator.php:683
 #, php-format
-msgid "Reads request/server input (%s)."
+msgid "Reads request input from %s. Normal, as long as the value is sanitized before use and the surrounding code checks capability and nonce."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:349
+#: includes/class-php-snippet-validator.php:694
 msgid "Contains destructive SQL (DROP/TRUNCATE/ALTER/DELETE)."
 msgstr ""
 
-#: includes/class-php-snippet-validator.php:380
-msgid "Defines a function/class (re-runs may redeclare and fatal)."
+#. translators: %s: namespaced function name.
+#: includes/class-php-snippet-validator.php:724
+#, php-format
+msgid "Calls %s(), a namespaced function that shares its name with a function this validator blocks. Check what it does before activating."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:736
+msgid "Calls a function chosen at runtime from an expression (bypasses static checks)."
+msgstr ""
+
+#. translators: %s: method name.
+#: includes/class-php-snippet-validator.php:765
+#, php-format
+msgid "Calls ->%s() on an object. The same name as a function this validator blocks outright, so check what the object is and what the call does before activating."
+msgstr ""
+
+#. translators: %s: declared name
+#: includes/class-php-snippet-validator.php:818
+#, php-format
+msgid "Declares the name %s. A snippet body runs again every time its hook fires, and a second run cannot redeclare the same name, so this fatals on any hook that fires more than once per request. Use an inline function, or guard it with function_exists()."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:824
+#, php-format
+msgid "Wrap it in if ( ! function_exists( '%s' ) ) { ... }, or pass a closure straight to add_action() or add_filter()."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:825
+msgid "Guard it with class_exists() (or interface_exists(), trait_exists()), or move it into a plugin."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:860
+msgid "Pass the closure straight to add_action() or add_filter(), or inline its body in a foreach over the inputs, instead of calling it through a variable."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:862
+msgid "Delete the ?> and print HTML with echo or a heredoc."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:864
+msgid "Put the code from that file in the snippet itself."
+msgstr ""
+
+#: includes/class-php-snippet-validator.php:866
+msgid "Name the class directly: new My_Class()."
 msgstr ""
 
 #: includes/class-pixabay-client.php:64
@@ -10167,16 +10285,60 @@ msgstr ""
 msgid "Failed to parse the Pixabay API response."
 msgstr ""
 
-#: includes/class-plugin.php:264
+#: includes/class-plugin.php:258
+msgid "ELPHMCP is switched off on this site. An administrator can turn it on under ELPHMCP, Connection."
+msgstr ""
+
+#: includes/class-plugin.php:317
 msgid "MCP Tools for Elementor"
 msgstr ""
 
-#: includes/class-plugin.php:265
+#: includes/class-plugin.php:318
 msgid "Tools for reading and manipulating Elementor page designs via MCP."
 msgstr ""
 
-#: includes/class-plugin.php:346
+#: includes/class-plugin.php:399
 msgid "MCP Tools for Elementor Server"
+msgstr ""
+
+#: includes/class-post-authorization.php:40
+msgid "Invalid taxonomy."
+msgstr ""
+
+#: includes/class-post-authorization.php:43
+msgid "You are not allowed to assign terms in this taxonomy."
+msgstr ""
+
+#: includes/class-post-authorization.php:56
+msgid "You are not allowed to create terms in this taxonomy."
+msgstr ""
+
+#: includes/class-post-authorization.php:131
+msgid "That post type is not registered."
+msgstr ""
+
+#: includes/class-post-authorization.php:136
+msgid "You do not have permission to create that post type."
+msgstr ""
+
+#: includes/class-post-authorization.php:157
+msgid "You do not have permission to publish that post type."
+msgstr ""
+
+#: includes/class-post-authorization.php:177
+msgid "You cannot assign another author for that post type."
+msgstr ""
+
+#: includes/class-post-read-access.php:81
+msgid "You are not allowed to read this post."
+msgstr ""
+
+#: includes/class-post-read-access.php:145
+msgid "You are not allowed to edit this term."
+msgstr ""
+
+#: includes/class-schema-compat.php:110
+msgid "This tool is switched off. An administrator can turn it on under ELPHMCP, Tools."
 msgstr ""
 
 #: includes/class-seo-meta.php:99
@@ -10298,68 +10460,88 @@ msgstr ""
 msgid "No Unsplash Access Key is configured. Add one on ELPHMCP → Connection (get a free key at https://unsplash.com/developers)."
 msgstr ""
 
-#: includes/class-unsplash-client.php:155
+#: includes/class-unsplash-client.php:173
 msgid "Not an Unsplash API URL."
 msgstr ""
 
-#: includes/class-unsplash-client.php:158
+#: includes/class-unsplash-client.php:176
 msgid "The Unsplash download API needs an access key (ELPHMCP → Connection). Use the direct image URL from search-images instead."
 msgstr ""
 
-#: includes/class-unsplash-client.php:173
+#: includes/class-unsplash-client.php:192
 msgid "Unsplash did not return a downloadable URL."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/class-unsplash-client.php:259
+#: includes/class-unsplash-client.php:278
 #, php-format
 msgid "Unsplash API request failed: %s"
 msgstr ""
 
-#: includes/class-unsplash-client.php:268
+#: includes/class-unsplash-client.php:287
 msgid "Unsplash rejected the Access Key. Check it on ELPHMCP → Connection."
 msgstr ""
 
-#: includes/class-unsplash-client.php:271
+#: includes/class-unsplash-client.php:290
 msgid "Unsplash rate limit reached (demo apps allow 50 requests/hour). Try again later or request production access."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-unsplash-client.php:278
+#: includes/class-unsplash-client.php:297
 #, php-format
 msgid "Unsplash API returned HTTP %d."
 msgstr ""
 
-#: includes/class-unsplash-client.php:286
+#: includes/class-unsplash-client.php:305
 msgid "Failed to parse the Unsplash API response."
 msgstr ""
 
-#: includes/class-url-guard.php:83
-msgid "The URL is not allowed (must be a public http or https address)."
+#: includes/class-url-guard.php:131
+msgid "The URL is not allowed. It must be a public http or https address that resolves."
 msgstr ""
 
-#: includes/class-url-guard.php:173
-#: includes/class-url-guard.php:178
+#: includes/class-url-guard.php:137
+msgid "Could not create a temporary file for the download."
+msgstr ""
+
+#: includes/class-url-guard.php:166
+msgid "The URL redirected too many times."
+msgstr ""
+
+#: includes/class-url-guard.php:174
+msgid "The URL redirected somewhere that is not allowed (redirects must stay on public http or https addresses)."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/class-url-guard.php:188
+#, php-format
+msgid "The server returned HTTP %d."
+msgstr ""
+
+#: includes/class-url-guard.php:306
+#: includes/class-url-guard.php:311
 msgid "Only absolute http:// or https:// URLs can be fetched."
 msgstr ""
 
-#: includes/class-url-guard.php:182
+#: includes/class-url-guard.php:315
 msgid "URLs containing credentials cannot be fetched."
 msgstr ""
 
-#: includes/class-url-guard.php:186
+#: includes/class-url-guard.php:319
 msgid "Only ports 80 and 443 can be fetched."
 msgstr ""
 
-#: includes/class-url-guard.php:194
+#: includes/class-url-guard.php:327
 msgid "That address is on a private, loopback, or link-local network and cannot be fetched."
 msgstr ""
 
-#: includes/class-url-guard.php:202
+#: includes/class-url-guard.php:335
+#: includes/class-url-guard.php:381
 msgid "That host could not be resolved."
 msgstr ""
 
-#: includes/class-url-guard.php:209
+#: includes/class-url-guard.php:342
+#: includes/class-url-guard.php:387
 msgid "That host resolves to a private, loopback, or link-local address and cannot be fetched."
 msgstr ""
 
@@ -10638,62 +10820,92 @@ msgstr ""
 msgid "Restrict SVG uploads to administrators only"
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:69
+#: includes/oauth/class-oauth-authorize.php:74
 msgid "OAuth sign-in is not enabled on this site."
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:117
-#: includes/oauth/class-oauth-authorize.php:157
+#: includes/oauth/class-oauth-authorize.php:122
+#: includes/oauth/class-oauth-authorize.php:166
 msgid "Invalid client or redirect URI for this connection request."
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:131
+#: includes/oauth/class-oauth-authorize.php:129
+msgid "This connection request is incomplete or uses options this site does not support. Remove the connector in your AI app and add it again."
+msgstr ""
+
+#: includes/oauth/class-oauth-authorize.php:137
 msgid "Only administrators can authorize an MCP connection on this site."
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:144
+#: includes/oauth/class-oauth-authorize.php:153
 msgid "You are not allowed to authorize this connection."
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:150
+#: includes/oauth/class-oauth-authorize.php:159
 msgid "Security check failed. Please start the connection again."
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:263
+#: includes/oauth/class-oauth-authorize.php:280
 msgid "Deny"
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:276
+#: includes/oauth/class-oauth-authorize.php:293
 msgid "Authorize connection"
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:292
+#: includes/oauth/class-oauth-authorize.php:309
 msgid "Authorize MCP connection"
 msgstr ""
 
 #. translators: 1: client name, 2: site name
-#: includes/oauth/class-oauth-authorize.php:295
+#: includes/oauth/class-oauth-authorize.php:312
 #, php-format
 msgid "%1$s wants to connect to %2$s"
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:299
+#: includes/oauth/class-oauth-authorize.php:316
 msgid "It will connect as your WordPress account and can do anything you can through the MCP tools you have enabled."
 msgstr ""
 
 #. translators: 1: display name, 2: user login
-#: includes/oauth/class-oauth-authorize.php:302
+#: includes/oauth/class-oauth-authorize.php:320
 #, php-format
 msgid "Signed in as %1$s (%2$s)"
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:306
+#: includes/oauth/class-oauth-authorize.php:324
 msgid "Only approve connections you started yourself. You can revoke access anytime from ELPHMCP → Connection."
 msgstr ""
 
-#: includes/oauth/class-oauth-authorize.php:349
-#: includes/oauth/class-oauth-authorize.php:351
+#: includes/oauth/class-oauth-authorize.php:367
+#: includes/oauth/class-oauth-authorize.php:369
 msgid "Connection error"
+msgstr ""
+
+#. translators: %s: link scheme such as cursor:
+#: includes/oauth/class-oauth-authorize.php:402
+#, php-format
+msgid "After you approve, the sign-in code goes to the app on your device that opens %s links."
+msgstr ""
+
+#. translators: %s: local address such as 127.0.0.1:33418
+#: includes/oauth/class-oauth-authorize.php:406
+#, php-format
+msgid "After you approve, the sign-in code goes to an app on this computer (%s)."
+msgstr ""
+
+#. translators: %s: web address host
+#: includes/oauth/class-oauth-authorize.php:410
+#, php-format
+msgid "After you approve, the sign-in code goes to %s."
+msgstr ""
+
+#: includes/oauth/class-oauth-authorize.php:414
+msgid "The app chose its own name, so check that this address belongs to the AI client you are connecting."
+msgstr ""
+
+#: includes/oauth/class-oauth-authorize.php:416
+msgid "This app registered a few minutes ago. If you did not just start connecting an AI client yourself, choose Deny."
 msgstr ""
 
 #: includes/performance/class-performance-analyzer.php:85
@@ -10750,6 +10962,66 @@ msgstr ""
 #: includes/schemas/class-schema-generator.php:65
 #, php-format
 msgid "Settings for the %s widget."
+msgstr ""
+
+#: includes/sql/class-sql-lexer.php:92
+msgid "The query is not valid UTF-8 text."
+msgstr ""
+
+#: includes/sql/class-sql-lexer.php:132
+msgid "MySQL executable comments and optimizer hints are not allowed."
+msgstr ""
+
+#: includes/sql/class-sql-lexer.php:136
+msgid "The query has an unterminated comment."
+msgstr ""
+
+#. translators: 1: byte offset, 2: the character.
+#: includes/sql/class-sql-lexer.php:266
+#, php-format
+msgid "The query contains something this guard cannot interpret at position %1$d (%2$s), so it was refused."
+msgstr ""
+
+#: includes/sql/class-sql-lexer.php:317
+msgid "The query has an unterminated quoted string or identifier."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:131
+#: includes/sql/class-sql-policy.php:146
+msgid "Empty query."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:138
+msgid "Multiple SQL statements are not allowed."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:163
+#, php-format
+msgid "Only read-only queries are allowed (got %s)."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:164
+msgid "Only read-only queries are allowed."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:175
+msgid "Variable assignment is not allowed in a read-only query."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:191
+msgid "File-access SQL (OUTFILE/DUMPFILE/LOAD_FILE/LOAD DATA) is not allowed."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:194
+msgid "The query contains a write or unsafe keyword."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:197
+msgid "Delay, lock, and other resource-consuming SQL functions are not allowed."
+msgstr ""
+
+#: includes/sql/class-sql-policy.php:260
+msgid "The query could not be interpreted."
 msgstr ""
 
 #: includes/themer/blocks/class-themer-blocks.php:102

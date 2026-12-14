@@ -35,11 +35,11 @@ class ELPHMCP_OAuth_Bearer {
 
 		if ( '' !== $token ) {
 			$row = ELPHMCP_OAuth_Store::find_token( $token, 'access' );
-			if ( null !== $row ) {
+			if ( null !== $row && ELPHMCP_OAuth_Metadata::is_own_resource( (string) ( $row['resource'] ?? '' ) ) ) {
 				wp_set_current_user( (int) $row['user_id'] );
 				return true;
 			}
-			return false; // Bearer present but invalid/expired → 401.
+			return false; // Bearer present but invalid, expired or for another server → 401.
 		}
 
 		// No Bearer token: preserve the adapter's default behaviour so

@@ -48,6 +48,52 @@ class ELPHMCP_OAuth_Metadata {
 	}
 
 	/**
+	 * Normalize an absolute resource URI for comparison: lowercase scheme and
+	 * host, no default port, no trailing slash.
+	 *
+	 * @since 0.1.13
+	 * @param string $uri Candidate.
+	 * @return string '' when it is not a plain absolute http(s) URI.
+	 */
+	public static function normalize_resource( string $uri ): string {
+		$p = wp_parse_url( trim( $uri ) );
+		if ( ! is_array( $p ) || empty( $p['scheme'] ) || empty( $p['host'] ) || isset( $p['fragment'] ) || isset( $p['user'] ) || isset( $p['pass'] ) ) {
+			return '';
+		}
+		$scheme = strtolower( (string) $p['scheme'] );
+		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+			return '';
+		}
+		$out  = $scheme . '://' . strtolower( (string) $p['host'] );
+		$port = (int) ( $p['port'] ?? 0 );
+		if ( $port && ( 'https' === $scheme ? 443 : 80 ) !== $port ) {
+			$out .= ':' . $port;
+		}
+		$out .= rtrim( (string) ( $p['path'] ?? '' ), '/' );
+		if ( '' !== (string) ( $p['query'] ?? '' ) ) {
+			$out .= '?' . $p['query']; // Plain permalinks: /?rest_route=/mcp/...
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether a resource (RFC 8707) names this MCP server. An empty one does:
+	 * older clients do not send it, and tokens issued before 0.1.13 do not
+	 * carry it (those expire within 30 days).
+	 *
+	 * @since 0.1.13
+	 * @param string $resource Presented or stored resource.
+	 * @return bool
+	 */
+	public static function is_own_resource( string $resource ): bool {
+		if ( '' === $resource ) {
+			return true;
+		}
+		$given = self::normalize_resource( $resource );
+		return '' !== $given && hash_equals( self::normalize_resource( self::resource() ), $given );
+	}
+
+	/**
 	 * Protected Resource Metadata document (RFC 9728).
 	 *
 	 * @return array
