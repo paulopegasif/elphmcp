@@ -199,7 +199,7 @@
 
 /* ---- Add condition ------------------------------------------------------- */
 
-.elphmcp-cond-add.button {
+body.wp-core-ui .elphmcp-cond-add.button {
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
@@ -213,8 +213,8 @@
 	box-shadow: none;
 }
 
-.elphmcp-cond-add.button:hover,
-.elphmcp-cond-add.button:focus {
+body.wp-core-ui .elphmcp-cond-add.button:hover,
+body.wp-core-ui .elphmcp-cond-add.button:focus {
 	color: var(--mcp-white);
 	background: var(--mcp-primary);
 	border-style: solid;

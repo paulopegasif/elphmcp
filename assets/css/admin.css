@@ -132,14 +132,18 @@
 /* WordPress controls inside the plugin ------------------------------------- */
 /* :where() keeps the specificity of a plain .button rule, so .elph-btn and the
    more specific rules below still win. */
-.elementor-mcp-admin .button:where(:not([class*="elph-btn"])) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; background: var(--mcp-white); border: 1px solid var(--mcp-gray-300); border-radius: var(--mcp-radius-sm); box-shadow: none; color: var(--mcp-gray-900); font-size: 13px; font-weight: 600; line-height: 1.3; text-shadow: none; }
-.elementor-mcp-admin .button:where(:not([class*="elph-btn"])):hover,
-.elementor-mcp-admin .button:where(:not([class*="elph-btn"])):focus { background: var(--mcp-white); border-color: var(--mcp-primary); color: var(--mcp-primary); }
-.elementor-mcp-admin .button-primary:where(:not([class*="elph-btn"])) { background: var(--mcp-primary); border-color: var(--mcp-primary); color: var(--mcp-white); }
-.elementor-mcp-admin .button-primary:where(:not([class*="elph-btn"])):hover,
-.elementor-mcp-admin .button-primary:where(:not([class*="elph-btn"])):focus { background: var(--mcp-primary-hover); border-color: var(--mcp-primary-hover); color: var(--mcp-white); }
-.elementor-mcp-admin .button.button-link-delete { border-color: #E3B4AE; color: var(--mcp-danger); }
-.elementor-mcp-admin .button.button-link-delete:hover { background: var(--mcp-danger-light); border-color: var(--mcp-danger); color: var(--mcp-danger-ink); }
+.elementor-mcp-admin .button:where(:not([class*="elph-btn"])) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 1px solid; border-radius: var(--mcp-radius-sm); box-shadow: none; font-size: 13px; font-weight: 600; line-height: 1.3; text-shadow: none; }
+/* Button colors carry body.wp-core-ui, here and below, to beat admin theming
+   plugins: Admin Menu Editor Pro prints ".wp-core-ui .button:not(.button-primary)".
+   Keep the prefix on every rule that colors a .button, so their order holds. */
+body.wp-core-ui .elementor-mcp-admin .button:where(:not([class*="elph-btn"])) { background: var(--mcp-white); border-color: var(--mcp-gray-300); color: var(--mcp-gray-900); }
+body.wp-core-ui .elementor-mcp-admin .button:where(:not([class*="elph-btn"])):hover,
+body.wp-core-ui .elementor-mcp-admin .button:where(:not([class*="elph-btn"])):focus { background: var(--mcp-white); border-color: var(--mcp-primary); color: var(--mcp-primary); }
+body.wp-core-ui .elementor-mcp-admin .button-primary:where(:not([class*="elph-btn"])) { background: var(--mcp-primary); border-color: var(--mcp-primary); color: var(--mcp-white); }
+body.wp-core-ui .elementor-mcp-admin .button-primary:where(:not([class*="elph-btn"])):hover,
+body.wp-core-ui .elementor-mcp-admin .button-primary:where(:not([class*="elph-btn"])):focus { background: var(--mcp-primary-hover); border-color: var(--mcp-primary-hover); color: var(--mcp-white); }
+body.wp-core-ui .elementor-mcp-admin .button.button-link-delete { border-color: #E3B4AE; color: var(--mcp-danger); }
+body.wp-core-ui .elementor-mcp-admin .button.button-link-delete:hover { background: var(--mcp-danger-light); border-color: var(--mcp-danger); color: var(--mcp-danger-ink); }
 .elementor-mcp-admin .button[disabled] { background: var(--mcp-gray-100) !important; border-color: var(--mcp-gray-200) !important; color: var(--mcp-gray-500) !important; }
 .elementor-mcp-admin .button .dashicons { width: 16px; height: 16px; font-size: 16px; line-height: 1; }
 .elementor-mcp-admin a:where(:not([class])) { color: var(--mcp-primary); }
@@ -649,10 +653,9 @@
 
 /* The element this targets is a <button class="button elementor-mcp-pro-sync-btn">.
  * WP's core admin button rules are namespaced under `.wp-core-ui .button`
- * (specificity 0,2,0), so we match that prefix to win the cascade without
- * needing !important. .wp-core-ui is always present on the admin body. */
-.wp-core-ui button.elementor-mcp-pro-sync-btn,
-.wp-core-ui .elementor-mcp-pro-sync-btn {
+ * and admin theming plugins add :not(.button-primary), so we use the same
+ * body.wp-core-ui prefix as the base button colors above. */
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
@@ -671,18 +674,15 @@
 	transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
 }
 
-.wp-core-ui button.elementor-mcp-pro-sync-btn:hover,
-.wp-core-ui button.elementor-mcp-pro-sync-btn:focus,
-.wp-core-ui .elementor-mcp-pro-sync-btn:hover,
-.wp-core-ui .elementor-mcp-pro-sync-btn:focus {
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:hover,
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:focus {
 	background: var(--mcp-primary-hover);
 	border-color: var(--mcp-primary-hover);
 	color: var(--mcp-white);
 	box-shadow: none;
 }
 
-.wp-core-ui button.elementor-mcp-pro-sync-btn:active,
-.wp-core-ui .elementor-mcp-pro-sync-btn:active {
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:active {
 	transform: translateY(1px);
 	background: var(--mcp-primary-hover);
 	border-color: var(--mcp-primary-hover);
@@ -690,15 +690,12 @@
 	box-shadow: none;
 }
 
-.wp-core-ui button.elementor-mcp-pro-sync-btn:focus-visible,
-.wp-core-ui .elementor-mcp-pro-sync-btn:focus-visible {
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:focus-visible {
 	outline: 2px solid var(--mcp-primary);
 	outline-offset: 2px;
 }
 
-.wp-core-ui button.elementor-mcp-pro-sync-btn:disabled,
-.wp-core-ui button.elementor-mcp-pro-sync-btn[disabled],
-.wp-core-ui .elementor-mcp-pro-sync-btn:disabled {
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:disabled {
 	opacity: 0.7;
 	cursor: progress;
 	background: var(--mcp-primary);
@@ -706,10 +703,10 @@
 	color: var(--mcp-white);
 }
 
-.wp-core-ui .elementor-mcp-pro-sync-btn .dashicons,
-.wp-core-ui .elementor-mcp-pro-sync-btn:hover .dashicons,
-.wp-core-ui .elementor-mcp-pro-sync-btn:focus .dashicons,
-.wp-core-ui .elementor-mcp-pro-sync-btn:active .dashicons {
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn .dashicons,
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:hover .dashicons,
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:focus .dashicons,
+body.wp-core-ui .button.elementor-mcp-pro-sync-btn:active .dashicons {
 	font-size: 16px;
 	line-height: 1;
 	width: 16px;
@@ -1817,9 +1814,9 @@
 body.elphmcp-modal-open { overflow: hidden; }
 .elphmcp-modules-unsaved { margin-left: 12px; font-size: 12px; font-weight: 600; color: var(--mcp-warning-ink); }
 /* Module card buttons (Show Settings / Configure) — match the theme primary. */
-.elementor-mcp-admin .button.elphmcp-module-settings-btn { border: 1px solid var(--mcp-primary); color: var(--mcp-primary); background: var(--mcp-white); box-shadow: none; font-weight: 600; text-decoration: none; }
-.elementor-mcp-admin .button.elphmcp-module-settings-btn:hover, .elementor-mcp-admin .button.elphmcp-module-settings-btn:focus { background: var(--mcp-primary); color: var(--mcp-white); border-color: var(--mcp-primary); box-shadow: none; }
-.elementor-mcp-admin .button.elphmcp-module-settings-btn:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
+body.wp-core-ui .elementor-mcp-admin .button.elphmcp-module-settings-btn { border: 1px solid var(--mcp-primary); color: var(--mcp-primary); background: var(--mcp-white); box-shadow: none; font-weight: 600; text-decoration: none; }
+body.wp-core-ui .elementor-mcp-admin .button.elphmcp-module-settings-btn:hover, body.wp-core-ui .elementor-mcp-admin .button.elphmcp-module-settings-btn:focus { background: var(--mcp-primary); color: var(--mcp-white); border-color: var(--mcp-primary); box-shadow: none; }
+body.wp-core-ui .elementor-mcp-admin .button.elphmcp-module-settings-btn:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
 /* Full-width admin header (app bar + tab nav + Help dropdown) ---------------- */
 /* Match the Changelog / Affiliate Program pill buttons (.elphmcp-appbar-changelog). */
 /* =========================================================================
@@ -2079,8 +2076,8 @@ body[data-elphmcp-auth="app-password"] [data-authfor="oauth"] { display: none; }
 /* ── Sandbox action buttons: plugin styling over WP .button + dashicons ── */
 .elphmcp-sb-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .elphmcp-sb-actions .elphmcp-sb-cloud { display: contents; }
-.elphmcp-sb-actions .button,
-.elphmcp-sb-actions .button:visited {
+body.wp-core-ui .elphmcp-sb-actions .button,
+body.wp-core-ui .elphmcp-sb-actions .button:visited {
 	display: inline-flex; align-items: center; gap: 5px;
 	min-height: 30px; padding: 4px 12px; margin: 0;
 	font-size: 12.5px; font-weight: 500; line-height: 1.4;
@@ -2089,15 +2086,15 @@ body[data-elphmcp-auth="app-password"] [data-authfor="oauth"] { display: none; }
 	border: 1px solid var(--mcp-gray-300); box-shadow: none;
 	transition: all var(--mcp-transition);
 }
-.elphmcp-sb-actions .button:hover { background: var(--mcp-gray-50); border-color: var(--mcp-gray-400); color: var(--mcp-gray-800); }
-.elphmcp-sb-actions .button:focus { outline: none; border-color: var(--mcp-primary); box-shadow: 0 0 0 2px var(--mcp-primary-light); }
+body.wp-core-ui .elphmcp-sb-actions .button:hover { background: var(--mcp-gray-50); border-color: var(--mcp-gray-400); color: var(--mcp-gray-800); }
+body.wp-core-ui .elphmcp-sb-actions .button:focus { outline: none; border-color: var(--mcp-primary); box-shadow: 0 0 0 2px var(--mcp-primary-light); }
 .elphmcp-sb-actions .button .dashicons { font-size: 15px; width: 15px; height: 15px; line-height: 1; margin: 0; }
-.elphmcp-sb-actions .button-primary,
-.elphmcp-sb-actions .button-primary:visited { background: var(--mcp-primary); color: var(--mcp-white); border-color: var(--mcp-primary); }
-.elphmcp-sb-actions .button-primary:hover { background: var(--mcp-primary-hover); border-color: var(--mcp-primary-hover); color: var(--mcp-white); }
-.elphmcp-sb-actions .elphmcp-sb-danger,
-.elphmcp-sb-actions .elphmcp-sb-danger:visited { color: var(--mcp-danger); border-color: #E3B4AE; }
-.elphmcp-sb-actions .elphmcp-sb-danger:hover { background: var(--mcp-danger-light); border-color: var(--mcp-danger); color: var(--mcp-danger); }
+body.wp-core-ui .elphmcp-sb-actions .button-primary,
+body.wp-core-ui .elphmcp-sb-actions .button-primary:visited { background: var(--mcp-primary); color: var(--mcp-white); border-color: var(--mcp-primary); }
+body.wp-core-ui .elphmcp-sb-actions .button-primary:hover { background: var(--mcp-primary-hover); border-color: var(--mcp-primary-hover); color: var(--mcp-white); }
+body.wp-core-ui .elphmcp-sb-actions .elphmcp-sb-danger,
+body.wp-core-ui .elphmcp-sb-actions .elphmcp-sb-danger:visited { color: var(--mcp-danger); border-color: #E3B4AE; }
+body.wp-core-ui .elphmcp-sb-actions .elphmcp-sb-danger:hover { background: var(--mcp-danger-light); border-color: var(--mcp-danger); color: var(--mcp-danger); }
 .elphmcp-sb-actions .button[disabled], .elphmcp-sb-actions .button:disabled { opacity: .55; cursor: default; }
 .elphmcp-sb-tag { display: inline-block; margin-left: 2px; font-size: 11px; font-weight: 600; color: var(--mcp-warning-ink); background: var(--mcp-warning-light); padding: 2px 9px; border-radius: var(--mcp-radius-sm); }
 .elphmcp-sb-msg { font-size: 12px; color: var(--mcp-gray-500); }
