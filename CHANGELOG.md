@@ -2,6 +2,12 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.10] - 2026-12-14
+
+### Added
+- Dashboard: "Check now" asks GitHub for the latest release right away instead
+  of waiting for the 6-hour cache.
+
 ## [0.1.9] - 2026-12-14
 
 ### Added

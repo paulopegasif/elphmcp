@@ -61,3 +61,12 @@
 	.elementor-mcp-admin .elph-dash .elph-card-head,
 	.elementor-mcp-admin .elph-dash-split { flex-wrap: wrap; }
 }
+
+/* Update card: two buttons need a column of their own, or the text is squeezed. */
+.elementor-mcp-admin .elph-dash-split > .elph-actions {
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+}
+.elementor-mcp-admin .elph-dash-split > .elph-actions .elph-btn { width: 100%; box-sizing: border-box; }

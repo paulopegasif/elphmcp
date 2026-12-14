@@ -360,6 +360,15 @@ $elphmcp_features = array(
 					?>
 				</p>
 				<?php
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only result flag set by the redirect.
+				$elphmcp_check = isset( $_GET['elphmcp_update_check'] ) ? sanitize_key( wp_unslash( $_GET['elphmcp_update_check'] ) ) : '';
+				if ( 'ok' === $elphmcp_check ) :
+					?>
+					<p class="elph-muted" role="status"><?php esc_html_e( 'Checked just now.', 'elphmcp' ); ?></p>
+				<?php elseif ( 'failed' === $elphmcp_check ) : ?>
+					<p class="elph-muted" role="status"><?php esc_html_e( 'GitHub did not answer, so the version could not be checked. Try again in a few minutes.', 'elphmcp' ); ?></p>
+				<?php endif; ?>
+				<?php
 				$elphmcp_su_last = current_user_can( 'update_plugins' ) ? ELPHMCP_Self_Updater::last_run() : null;
 				if ( $elphmcp_su_last ) :
 					?>
@@ -389,13 +398,18 @@ $elphmcp_features = array(
 					<?php if ( $elphmcp_ver['update_available'] ) : ?>
 						<a class="elph-btn elph-btn--primary elph-btn--sm" href="<?php echo esc_url( $elphmcp_ver['update_url'] ); ?>"><?php esc_html_e( 'Update now', 'elphmcp' ); ?></a>
 					<?php endif; ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="<?php echo esc_attr( ELPHMCP_GitHub_Updater::ACTION_CHECK ); ?>" />
+						<?php wp_nonce_field( ELPHMCP_GitHub_Updater::ACTION_CHECK ); ?>
+						<button type="submit" class="elph-btn elph-btn--secondary elph-btn--sm"><?php esc_html_e( 'Check now', 'elphmcp' ); ?></button>
+					</form>
 					<?php if ( ! ELPHMCP_Self_Updater::is_locked_off() ) : ?>
 						<?php $elphmcp_su_on = ELPHMCP_Self_Updater::is_enabled(); ?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 							<input type="hidden" name="action" value="<?php echo esc_attr( ELPHMCP_Self_Updater::ACTION_TOGGLE ); ?>" />
 							<input type="hidden" name="enable" value="<?php echo $elphmcp_su_on ? '0' : '1'; ?>" />
 							<?php wp_nonce_field( ELPHMCP_Self_Updater::ACTION_TOGGLE ); ?>
-							<button type="submit" class="elph-btn elph-btn--secondary elph-btn--sm" aria-label="<?php echo $elphmcp_su_on ? esc_attr__( 'Turn off automatic updates', 'elphmcp' ) : esc_attr__( 'Turn on automatic updates', 'elphmcp' ); ?>"><?php echo $elphmcp_su_on ? esc_html__( 'Turn off', 'elphmcp' ) : esc_html__( 'Turn on', 'elphmcp' ); ?></button>
+							<button type="submit" class="elph-btn elph-btn--secondary elph-btn--sm"><?php echo $elphmcp_su_on ? esc_html__( 'Turn off automatic updates', 'elphmcp' ) : esc_html__( 'Turn on automatic updates', 'elphmcp' ); ?></button>
 						</form>
 					<?php endif; ?>
 				</div>
