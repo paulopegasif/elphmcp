@@ -25,9 +25,11 @@ checkouts.
 - [x] Proxy published as `@paulopegasif/elphmcp-proxy`.
 - [x] Stable GitHub releases with the zip asset.
 - [x] Upstream security fixes up to 3.23.1 reviewed and ported (0.1.12).
-- [ ] OAuth: port upstream's per-client token locks and resource binding.
-- [ ] `sync-upstream.yml` fails at `gh pr create` (Actions may not open PRs);
-      stale `sync/upstream-*` branches pile up. Fix, then delete them.
+- [x] OAuth: per-client token locks and resource binding.
+- [x] `sync-upstream.yml` reports unreviewed upstream commits in one issue
+      instead of pushing a branch and a PR; stale branches deleted.
+- [ ] PHP snippet validator: the per-function reasons are plain English strings,
+      not translatable.
 - [ ] `readme.txt` / `CHANGELOG.md` still carry upstream's v3.x history mixed
       with the fork's 0.x versions; split into "fork" and "inherited" sections.
 

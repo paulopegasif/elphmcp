@@ -19,7 +19,7 @@ It is a GPL fork of EMCP Tools / "MCP Tools for Elementor"
 3. **Visual verification loop** (screenshot / responsive audit / visual diff),
    which upstream does not have.
 
-Version: `0.1.12` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
+Version: `0.1.13` (header in `elphmcp.php` + `ELPHMCP_VERSION`). Roadmap and
 open items: `TODO.md`. Detailed specs for the Pro-parity work live in
 `openspec/` (git-ignored, local only).
 
@@ -129,9 +129,10 @@ sidecar and return an install hint.
 
 ## Upstream sync
 
-`.github/workflows/sync-upstream.yml` checks upstream weekly and opens a PR,
-never auto-merges: upstream re-introduces EMCP branding, Freemius and license
-gates. Resolve by hand. The updater (`class-github-updater.php`) must keep
+`.github/workflows/sync-upstream.yml` checks upstream weekly and lists new
+commits in one GitHub issue. It never merges: upstream re-introduces EMCP
+branding, Freemius and license gates. Port by hand, then put the last reviewed
+commit in `.github/upstream-reviewed`. The updater (`class-github-updater.php`) must keep
 pointing at `paulopegasif/elphmcp` — upstream ships an `elphmcp-*.zip` asset at
 a higher version, so pointing it upstream would replace the fork.
 

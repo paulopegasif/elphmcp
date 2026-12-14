@@ -24,6 +24,9 @@ class ELPHMCP_OAuth_Token {
 	const ACCESS_TTL  = 3600;    // 1 hour (default; see access_ttl()).
 	const REFRESH_TTL = 2592000; // 30 days
 
+	/** Seconds a replaced refresh token stays usable (see rotate_out_refresh()). */
+	const REFRESH_GRACE = 120;
+
 	/**
 	 * Effective access-token lifetime, in seconds.
 	 *
@@ -74,13 +77,17 @@ class ELPHMCP_OAuth_Token {
 		$p          = $request->get_body_params();
 		$grant_type = (string) ( $p['grant_type'] ?? '' );
 
-		if ( 'authorization_code' === $grant_type ) {
-			return self::exchange_code( $p );
+		if ( ! in_array( $grant_type, array( 'authorization_code', 'refresh_token' ), true ) ) {
+			return self::error( 'unsupported_grant_type', 'Unsupported grant_type.' );
 		}
-		if ( 'refresh_token' === $grant_type ) {
-			return self::refresh( $p );
-		}
-		return self::error( 'unsupported_grant_type', 'Unsupported grant_type.' );
+		$p        = array_filter( $p, 'is_string' );
+		$response = ELPHMCP_OAuth_Store::with_client_lock(
+			(string) ( $p['client_id'] ?? '' ),
+			static function () use ( $p, $grant_type ) {
+				return 'refresh_token' === $grant_type ? self::refresh( $p ) : self::exchange_code( $p );
+			}
+		);
+		return $response ?? self::error( 'temporarily_unavailable', 'Another token request for this client is running. Please retry.', 503 );
 	}
 
 	/**
@@ -96,12 +103,15 @@ class ELPHMCP_OAuth_Token {
 		$verifier     = (string) ( $p['code_verifier'] ?? '' );
 
 		$payload = ( '' === $code ) ? null : ELPHMCP_OAuth_Store::consume_code( $code );
-		$check   = self::validate_code_exchange( $payload, $client_id, $redirect_uri, $verifier );
+		$check   = self::validate_code_exchange( $payload, $client_id, $redirect_uri, $verifier, (string) ( $p['resource'] ?? '' ) );
 		if ( is_wp_error( $check ) ) {
 			return self::error( $check->get_error_code(), $check->get_error_message() );
 		}
 
 		$pair = self::issue_pair( $client_id, (int) $payload['user_id'], (string) $payload['scopes'] );
+		if ( null === $pair ) {
+			return self::error( 'server_error', 'The token could not be saved. Please try again.', 500 );
+		}
 		return new WP_REST_Response(
 			self::token_response( $pair['access'], $pair['refresh'], self::access_ttl(), (string) $payload['scopes'] ),
 			200
@@ -124,10 +134,20 @@ class ELPHMCP_OAuth_Token {
 			return self::error( 'invalid_grant', 'Refresh token is invalid or expired.' );
 		}
 
+		if (
+			! ELPHMCP_OAuth_Metadata::is_own_resource( (string) ( $row['resource'] ?? '' ) )
+			|| ! ELPHMCP_OAuth_Metadata::is_own_resource( (string) ( $p['resource'] ?? '' ) )
+		) {
+			return self::error( 'invalid_target', 'The refresh token is not for this MCP server.' );
+		}
+
+		$pair = self::issue_pair( $client_id, (int) $row['user_id'], (string) $row['scopes'] );
+		if ( null === $pair ) {
+			return self::error( 'server_error', 'The token could not be saved. Please try again.', 500 );
+		}
 		// Rotate: retire the old refresh token, but leave its bound access token
 		// to expire on its own TTL so in-flight requests aren't 401'd mid-chat.
-		ELPHMCP_OAuth_Store::rotate_out_refresh( (int) $row['id'] );
-		$pair = self::issue_pair( $client_id, (int) $row['user_id'], (string) $row['scopes'] );
+		ELPHMCP_OAuth_Store::rotate_out_refresh( (int) $row['id'], $pair['refresh_id'], self::REFRESH_GRACE );
 
 		return new WP_REST_Response(
 			self::token_response( $pair['access'], $pair['refresh'], self::access_ttl(), (string) $row['scopes'] ),
@@ -136,7 +156,8 @@ class ELPHMCP_OAuth_Token {
 	}
 
 	/**
-	 * Revoke a token (RFC 7009). Always returns 200, even for unknown tokens.
+	 * Revoke a token (RFC 7009). Returns 200 even for unknown tokens, and 503
+	 * when the client's tokens are busy, so the app knows to try again.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
@@ -146,10 +167,20 @@ class ELPHMCP_OAuth_Token {
 		if ( '' !== $token ) {
 			foreach ( array( 'access', 'refresh' ) as $type ) {
 				$row = ELPHMCP_OAuth_Store::find_token( $token, $type );
-				if ( null !== $row ) {
-					ELPHMCP_OAuth_Store::revoke_token( (int) $row['id'] );
-					break;
+				if ( null === $row ) {
+					continue;
 				}
+				$done = ELPHMCP_OAuth_Store::with_client_lock(
+					(string) $row['client_id'],
+					static function () use ( $row ): bool {
+						ELPHMCP_OAuth_Store::revoke_token( (int) $row['id'] );
+						return true;
+					}
+				);
+				if ( null === $done ) {
+					return self::error( 'temporarily_unavailable', 'Token revocation is busy. Please retry.', 503 );
+				}
+				break;
 			}
 		}
 		return new WP_REST_Response( array( 'revoked' => true ), 200 );
@@ -166,9 +197,10 @@ class ELPHMCP_OAuth_Token {
 	 * @param string     $client_id    Presented client id.
 	 * @param string     $redirect_uri Presented redirect URI.
 	 * @param string     $verifier     PKCE code_verifier.
+	 * @param string     $resource     Presented resource ('' when the client sends none).
 	 * @return true|WP_Error
 	 */
-	public static function validate_code_exchange( ?array $payload, string $client_id, string $redirect_uri, string $verifier ) {
+	public static function validate_code_exchange( ?array $payload, string $client_id, string $redirect_uri, string $verifier, string $resource = '' ) {
 		if ( null === $payload ) {
 			return new WP_Error( 'invalid_grant', 'Authorization code is invalid or expired.' );
 		}
@@ -180,6 +212,12 @@ class ELPHMCP_OAuth_Token {
 		}
 		if ( ! ELPHMCP_OAuth_Util::verify_pkce( $verifier, (string) ( $payload['code_challenge'] ?? '' ), 'S256' ) ) {
 			return new WP_Error( 'invalid_grant', 'PKCE verification failed.' );
+		}
+		if (
+			! ELPHMCP_OAuth_Metadata::is_own_resource( (string) ( $payload['resource'] ?? '' ) )
+			|| ! ELPHMCP_OAuth_Metadata::is_own_resource( $resource )
+		) {
+			return new WP_Error( 'invalid_target', 'The authorization code is not for this MCP server.' );
 		}
 		return true;
 	}
@@ -213,12 +251,22 @@ class ELPHMCP_OAuth_Token {
 	 * @param string $client_id Client id.
 	 * @param int    $user_id   User the tokens act as.
 	 * @param string $scope     Granted scope.
-	 * @return array{access:string,refresh:string}
+	 * @return array{access:string,refresh:string,refresh_id:int}|null Null when a token could not be saved.
 	 */
-	private static function issue_pair( string $client_id, int $user_id, string $scope ): array {
+	private static function issue_pair( string $client_id, int $user_id, string $scope ): ?array {
 		$refresh = ELPHMCP_OAuth_Store::issue_token( 'refresh', $client_id, $user_id, $scope, self::REFRESH_TTL );
+		if ( '' === $refresh['token'] ) {
+			return null;
+		}
 		$access  = ELPHMCP_OAuth_Store::issue_token( 'access', $client_id, $user_id, $scope, self::access_ttl(), (int) $refresh['id'] );
-		return array( 'access' => $access['token'], 'refresh' => $refresh['token'] );
+		if ( '' === $access['token'] ) {
+			return null;
+		}
+		return array(
+			'access'     => $access['token'],
+			'refresh'    => $refresh['token'],
+			'refresh_id' => (int) $refresh['id'],
+		);
 	}
 
 	/**

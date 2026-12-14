@@ -2,6 +2,20 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.13] - 2026-12-14
+
+### Security
+- OAuth: access is tied to this site's MCP server. A sign-in, code or token made
+  for another server is refused. Existing connections keep working.
+- OAuth: issuing, renewing and revoking one app's tokens no longer overlap, so a
+  code cannot be used twice and a revoked app cannot renew at the same moment.
+
+### Changed
+- OAuth: a replaced refresh token still works for 2 minutes, so an app that lost
+  the response or renewed twice at once stays connected.
+- Connection: the screen says so when an app's access could not be removed.
+- Brazilian Portuguese: OAuth consent screen and PHP snippet findings.
+
 ## [0.1.12] - 2026-12-14
 
 ### Security

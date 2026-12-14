@@ -797,8 +797,8 @@ class ELPHMCP_Admin {
 		$client_id = isset( $_GET['client'] ) ? sanitize_text_field( wp_unslash( $_GET['client'] ) ) : '';
 		check_admin_referer( self::ACTION_REVOKE_OAUTH . '_' . $client_id );
 
-		if ( '' !== $client_id && class_exists( 'ELPHMCP_OAuth_Store' ) ) {
-			ELPHMCP_OAuth_Store::revoke_client( $client_id );
+		if ( '' !== $client_id && class_exists( 'ELPHMCP_OAuth_Store' ) && ! ELPHMCP_OAuth_Store::revoke_client( $client_id ) ) {
+			wp_die( esc_html__( 'This app is still connected: its access could not be removed right now. Go back and try again.', 'elphmcp' ), '', array( 'response' => 503, 'back_link' => true ) );
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-connection&oauth_revoked=1#elphmcp-conn-main' ) );
