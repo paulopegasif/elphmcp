@@ -328,6 +328,12 @@ class ELPHMCP_Page_Snapshot {
 	 * @return string Short label, or '' when none derivable.
 	 */
 	public static function element_label( array $el ): string {
+		if ( class_exists( 'ELPHMCP_Element_Label' ) ) {
+			$named = trim( ELPHMCP_Element_Label::read( $el ) );
+			if ( '' !== $named ) {
+				return self::snippet( $named, 60 );
+			}
+		}
 		$s = ( isset( $el['settings'] ) && is_array( $el['settings'] ) ) ? $el['settings'] : array();
 		foreach ( array( '_title', 'title', 'text', 'editor', 'heading_title' ) as $k ) {
 			if ( ! empty( $s[ $k ] ) && is_string( $s[ $k ] ) ) {

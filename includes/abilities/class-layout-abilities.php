@@ -556,7 +556,7 @@ class ELPHMCP_Layout_Abilities {
 	}
 
 	// -------------------------------------------------------------------------
-	// set-element-label (Navigator label — editor_settings.title)
+	// set-element-label (Navigator label)
 	// -------------------------------------------------------------------------
 
 	private function register_set_element_label(): void {
@@ -564,7 +564,7 @@ class ELPHMCP_Layout_Abilities {
 			'elphmcp/set-element-label',
 			array(
 				'label'               => __( 'Set Element Label', 'elphmcp' ),
-				'description'         => __( 'Sets an element\'s Navigator label (stored in editor_settings.title). Works for any element; especially useful on v4 atomic elements to keep the layout readable. A convenience wrapper, the same result can be had via update-element with editor_settings.', 'elphmcp' ),
+				'description'         => __( 'Renames elements in the Elementor Navigator so the layout stays readable (e.g. "Hero", "Card - Price"). Works on classic elements (stored in settings._title) and v4 atomic elements (editor_settings.title); the right location is chosen per element. Rename one element with element_id + title, or many in one save with labels: [{element_id, title}]. An empty title resets the element to its default name. Labels are editor-only: they do not change the rendered page.', 'elphmcp' ),
 				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_set_element_label' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
@@ -577,14 +577,26 @@ class ELPHMCP_Layout_Abilities {
 						),
 						'element_id' => array(
 							'type'        => 'string',
-							'description' => __( 'The element ID to label.', 'elphmcp' ),
+							'description' => __( 'The element ID to rename (single mode).', 'elphmcp' ),
 						),
 						'title'      => array(
 							'type'        => 'string',
-							'description' => __( 'The Navigator label to set.', 'elphmcp' ),
+							'description' => __( 'The Navigator label to set (single mode). Empty resets to the default name.', 'elphmcp' ),
+						),
+						'labels'     => array(
+							'type'        => 'array',
+							'description' => __( 'Batch mode: several renames applied in one save. Nothing is saved if any element_id is not found.', 'elphmcp' ),
+							'items'       => array(
+								'type'       => 'object',
+								'properties' => array(
+									'element_id' => array( 'type' => 'string' ),
+									'title'      => array( 'type' => 'string' ),
+								),
+								'required'   => array( 'element_id', 'title' ),
+							),
 						),
 					),
-					'required'   => array( 'post_id', 'element_id', 'title' ),
+					'required'   => array( 'post_id' ),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
@@ -592,6 +604,8 @@ class ELPHMCP_Layout_Abilities {
 						'success'    => array( 'type' => 'boolean' ),
 						'element_id' => array( 'type' => 'string' ),
 						'title'      => array( 'type' => 'string' ),
+						'stored_in'  => array( 'type' => 'string' ),
+						'updated'    => array( 'type' => 'array' ),
 					),
 				),
 				'meta'                => array(
@@ -607,12 +621,34 @@ class ELPHMCP_Layout_Abilities {
 	}
 
 	public function execute_set_element_label( $input ) {
-		$post_id    = absint( $input['post_id'] ?? 0 );
-		$element_id = sanitize_text_field( $input['element_id'] ?? '' );
-		$title      = sanitize_text_field( $input['title'] ?? '' );
+		$post_id = absint( $input['post_id'] ?? 0 );
+		$batch   = isset( $input['labels'] ) && is_array( $input['labels'] );
 
-		if ( ! $post_id || empty( $element_id ) || '' === $title ) {
-			return new \WP_Error( 'missing_params', __( 'post_id, element_id, and title are required.', 'elphmcp' ) );
+		if ( $batch ) {
+			$pairs = array();
+			foreach ( $input['labels'] as $row ) {
+				if ( ! is_array( $row ) || ! isset( $row['element_id'], $row['title'] ) ) {
+					return new \WP_Error( 'invalid_labels', __( 'Each labels item needs element_id and title.', 'elphmcp' ) );
+				}
+				$pairs[] = array(
+					'element_id' => sanitize_text_field( (string) $row['element_id'] ),
+					'title'      => sanitize_text_field( (string) $row['title'] ),
+				);
+			}
+		} else {
+			if ( ! array_key_exists( 'title', $input ) ) {
+				return new \WP_Error( 'missing_params', __( 'post_id plus element_id and title (or labels) are required.', 'elphmcp' ) );
+			}
+			$pairs = array(
+				array(
+					'element_id' => sanitize_text_field( (string) ( $input['element_id'] ?? '' ) ),
+					'title'      => sanitize_text_field( (string) $input['title'] ),
+				),
+			);
+		}
+
+		if ( ! $post_id || empty( $pairs ) ) {
+			return new \WP_Error( 'missing_params', __( 'post_id plus element_id and title (or labels) are required.', 'elphmcp' ) );
 		}
 
 		$page_data = $this->data->get_page_data( $post_id );
@@ -621,20 +657,42 @@ class ELPHMCP_Layout_Abilities {
 			return $page_data;
 		}
 
-		if ( null === $this->data->find_element_by_id( $page_data, $element_id ) ) {
-			return new \WP_Error( 'element_not_found', __( 'Element not found.', 'elphmcp' ) );
+		// Resolve every element first: a batch is all-or-nothing.
+		$missing = array();
+		$targets = array();
+		foreach ( $pairs as $i => $pair ) {
+			$el = '' === $pair['element_id'] ? null : $this->data->find_element_by_id( $page_data, $pair['element_id'] );
+			if ( null === $el ) {
+				$missing[] = $pair['element_id'];
+				continue;
+			}
+			$targets[ $i ] = $el;
 		}
 
-		// editor_settings is a sibling-root key; update_element_settings() hoists
-		// it out of the settings payload and deep-merges it into the element root.
-		$updated = $this->data->update_element_settings(
-			$page_data,
-			$element_id,
-			array( 'editor_settings' => array( 'title' => $title ) )
-		);
+		if ( $missing ) {
+			return new \WP_Error(
+				'element_not_found',
+				/* translators: %s: comma-separated element IDs. */
+				sprintf( __( 'Element not found: %s. Nothing was renamed.', 'elphmcp' ), implode( ', ', $missing ) )
+			);
+		}
 
-		if ( ! $updated ) {
-			return new \WP_Error( 'update_failed', __( 'Failed to set element label.', 'elphmcp' ) );
+		$updated = array();
+		foreach ( $pairs as $i => $pair ) {
+			$el = $targets[ $i ];
+			$ok = $this->data->update_element_settings(
+				$page_data,
+				$pair['element_id'],
+				ELPHMCP_Element_Label::payload( $el, $pair['title'] )
+			);
+			if ( ! $ok ) {
+				return new \WP_Error( 'update_failed', __( 'Failed to set element label.', 'elphmcp' ) );
+			}
+			$updated[] = array(
+				'element_id' => $pair['element_id'],
+				'title'      => $pair['title'],
+				'stored_in'  => ELPHMCP_Element_Label::storage_key( $el ),
+			);
 		}
 
 		$result = $this->data->save_page_data( $post_id, $page_data );
@@ -643,11 +701,14 @@ class ELPHMCP_Layout_Abilities {
 			return $result;
 		}
 
-		return array(
-			'success'    => true,
-			'element_id' => $element_id,
-			'title'      => $title,
-		);
+		if ( $batch ) {
+			return array(
+				'success' => true,
+				'updated' => $updated,
+			);
+		}
+
+		return array_merge( array( 'success' => true ), $updated[0] );
 	}
 
 	// -------------------------------------------------------------------------
