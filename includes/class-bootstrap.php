@@ -89,6 +89,7 @@ class ELPHMCP_Bootstrap {
 	private static function load_classes(): void {
 		// Schema compatibility + the elphmcp_register_ability() entry point
 		// must load before any ability group registers.
+		require_once ELPHMCP_DIR . 'includes/class-post-authorization.php';
 		require_once ELPHMCP_DIR . 'includes/class-schema-compat.php';
 		require_once ELPHMCP_DIR . 'includes/class-id-generator.php';
 		require_once ELPHMCP_DIR . 'includes/class-url-guard.php';
@@ -195,6 +196,8 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/class-filesystem-guard.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-filesystem-abilities.php';
 		// Database tools (read-only query + structured writes; writes off by default).
+		require_once ELPHMCP_DIR . 'includes/sql/class-sql-lexer.php';
+		require_once ELPHMCP_DIR . 'includes/sql/class-sql-policy.php';
 		require_once ELPHMCP_DIR . 'includes/class-database-guard.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-database-abilities.php';
 		// WP-CLI tools (run + background jobs; disabled-by-default, manage_options).
@@ -328,6 +331,9 @@ class ELPHMCP_Bootstrap {
 			array( 'ELPHMCP_Schema_Compat', 'normalize_result' ),
 			99
 		);
+
+		// Sitewide Elementor templates (headers, footers, popups…) need theme rights.
+		ELPHMCP_Post_Authorization::register();
 
 		// Content search index: install-on-init + incremental re-index on save/delete.
 		ELPHMCP_Search_Index::init();

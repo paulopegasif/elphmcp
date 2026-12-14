@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-post-read-access.php';
+
 /**
  * Schema normalization + ability registration.
  *
@@ -31,6 +33,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ELPHMCP_Schema_Compat {
 
 	const STRICT_OPTION = 'elphmcp_strict_schemas';
+
+	/** Compact-mode tools whose `arguments` belong to another tool, checked by that tool's own wrapper. */
+	const META_TOOLS = array( 'elphmcp/call-tool', 'elphmcp/get-tool-schema', 'elphmcp/list-tools' );
 
 	/**
 	 * Registers an ability with normalized (and optionally strict) schemas.
@@ -55,7 +60,11 @@ class ELPHMCP_Schema_Compat {
 		}
 
 		if ( isset( $args['execute_callback'] ) && is_callable( $args['execute_callback'] ) ) {
-			$args['execute_callback'] = self::wrap_execute_callback( $args['execute_callback'] );
+			$args['execute_callback'] = self::wrap_execute_callback(
+				$args['execute_callback'],
+				$name,
+				! empty( $args['meta']['annotations']['readonly'] )
+			);
 		}
 
 		return wp_register_ability( $name, $args );
@@ -82,13 +91,46 @@ class ELPHMCP_Schema_Compat {
 	 *
 	 * @since 3.6.1
 	 *
+	 * It is also the one place every tool call passes through, whatever the route
+	 * (MCP server, call-tool, core Abilities REST endpoint), so the two checks that
+	 * must never depend on the route live here:
+	 *   - a tool switched off on the Tools screen does not run;
+	 *   - a tool given a `post_id` / `term_id` needs read access (read-only tools)
+	 *     or edit access (the rest) to that object.
+	 *
 	 * @param callable $callback The ability's execute callback.
+	 * @param string   $name     Ability name.
+	 * @param bool     $readonly Whether the ability is annotated read-only.
 	 * @return callable
 	 */
-	protected static function wrap_execute_callback( callable $callback ): callable {
-		return static function () use ( $callback ) {
-			return self::normalize_result( $callback( ...func_get_args() ) );
+	protected static function wrap_execute_callback( callable $callback, string $name = '', bool $readonly = false ): callable {
+		return static function () use ( $callback, $name, $readonly ) {
+			$call_args = func_get_args();
+			if ( '' !== $name && self::is_disabled( $name ) ) {
+				return new WP_Error( 'tool_disabled', __( 'This tool is switched off. An administrator can turn it on under ELPHMCP, Tools.', 'elphmcp' ), array( 'status' => 403 ) );
+			}
+			// call-tool's inner tool runs through its own wrapper, which checks it.
+			if ( isset( $call_args[0] ) && ! in_array( $name, self::META_TOOLS, true ) ) {
+				$denied = $readonly
+					? ELPHMCP_Post_Read_Access::refusal( $call_args[0] )
+					: ELPHMCP_Post_Read_Access::write_refusal( $call_args[0] );
+				if ( $denied ) {
+					return $denied;
+				}
+			}
+			return self::normalize_result( $callback( ...$call_args ) );
 		};
+	}
+
+	/**
+	 * Whether a tool is on the Tools screen's disabled list.
+	 *
+	 * @param string $name Ability name.
+	 * @return bool
+	 */
+	public static function is_disabled( string $name ): bool {
+		$disabled = get_option( 'elphmcp_disabled_tools', array() );
+		return is_array( $disabled ) && in_array( $name, $disabled, true );
 	}
 
 	/**

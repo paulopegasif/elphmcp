@@ -125,6 +125,8 @@ class ELPHMCP_Content_Mirror {
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return new WP_Error( 'mkdir_failed', __( 'Could not create the mirror directory.', 'elphmcp' ) );
 		}
+		// The mirror can hold private and draft pages.
+		ELPHMCP_Filesystem_Guard::deny_web_access( $dir );
 		if ( ! is_file( $dir . '/.gitignore' ) ) {
 			// Do NOT ignore json — this dir is meant to be committed. Keep a README hint.
 			@file_put_contents( $dir . '/README.txt', "ELPHMCP content mirror, commit the .json files to version your page designs.\n" ); // phpcs:ignore

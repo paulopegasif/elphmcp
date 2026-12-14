@@ -136,6 +136,11 @@ class ELPHMCP_Plugin {
 		// expose every registered tool regardless of what the user disabled.
 		add_filter( 'elphmcp_ability_names', array( $this, 'filter_disabled_tools' ) );
 
+		// With the server switched off, our tools answer no remote call at all.
+		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'refuse_core_route_when_off' ), 10, 3 );
+		// Tools that ship switched off are off before any of them can run.
+		add_action( 'init', array( __CLASS__, 'ensure_tool_defaults' ), 1 );
+
 		// Refuse MCP requests whose Host header no longer matches this site's
 		// home host (connector left pointed at an old/temporary domain).
 		require_once ELPHMCP_DIR . 'includes/class-mcp-host-guard.php';
@@ -228,6 +233,54 @@ class ELPHMCP_Plugin {
 	 */
 	public static function is_server_enabled(): bool {
 		return '1' === (string) get_option( self::OPTION_SERVER_ENABLED, '1' );
+	}
+
+	/**
+	 * Refuse the core Abilities REST routes for our tools while the server is
+	 * switched off: they ran the tools anyway. Hooked on
+	 * `rest_request_before_callbacks`.
+	 *
+	 * @since 0.1.12
+	 * @param mixed $response Response so far.
+	 * @param mixed $handler  Route handler (unused).
+	 * @param mixed $request  WP_REST_Request.
+	 * @return mixed
+	 */
+	public static function refuse_core_route_when_off( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! is_object( $request ) || ! method_exists( $request, 'get_route' ) ) {
+			return $response;
+		}
+		// WordPress matches routes without regard to case.
+		$route = strtolower( rawurldecode( (string) $request->get_route() ) );
+		if ( 0 !== strpos( $route, '/wp-abilities/' ) || false === strpos( $route, '/elphmcp/' ) || self::is_server_enabled() ) {
+			return $response;
+		}
+		return new WP_Error( 'elphmcp_server_off', __( 'ELPHMCP is switched off on this site. An administrator can turn it on under ELPHMCP, Connection.', 'elphmcp' ), array( 'status' => 403 ) );
+	}
+
+	/** Plugin version whose one-time update steps already ran. */
+	const OPTION_DEFAULTS_CHECKED = 'elphmcp_defaults_checked';
+
+	/**
+	 * Apply the tool defaults (tools that ship switched off) before any tool can
+	 * run. On `admin_init` alone, a new tool that ships off would answer MCP calls
+	 * between an update and the next wp-admin visit. Runs once per version.
+	 *
+	 * @since 0.1.12
+	 */
+	public static function ensure_tool_defaults(): void {
+		if ( ELPHMCP_VERSION === (string) get_option( self::OPTION_DEFAULTS_CHECKED, '' ) ) {
+			return;
+		}
+		try {
+			require_once ELPHMCP_DIR . 'includes/admin/class-admin.php';
+			( new ELPHMCP_Admin() )->maybe_apply_default_disabled_tools();
+			ELPHMCP_Filesystem_Guard::migrate_legacy_backups();
+		} catch ( \Throwable $e ) {
+			error_log( 'ELPHMCP: applying tool defaults failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			return;
+		}
+		update_option( self::OPTION_DEFAULTS_CHECKED, ELPHMCP_VERSION, true );
 	}
 
 	/**

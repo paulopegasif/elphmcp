@@ -19,64 +19,198 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ELPHMCP_Database_Guard {
 
 	const MAX_ROWS         = 1000;
+	/** Server-side statement timeout for read-only queries, in seconds. */
+	const MAX_QUERY_SECONDS = 10;
 	const BEFORE_IMAGE_CAP = 500;
 	const AUDIT_OPTION     = 'elphmcp_db_audit_log';
 	const AUDIT_MAX        = 100;
 
 	/**
-	 * Pure: normalize SQL for safe keyword scanning — replace every comment with
-	 * a space and every string / backtick-identifier literal with an empty
-	 * placeholder, so keywords cannot hide inside comments, strings, or quoted
-	 * identifiers. Does NOT special-case /*! (the caller rejects those first).
+	 * Legacy text normalizer.
 	 *
-	 * @param string $sql
-	 * @return string
+	 * Superseded in 3.13.0 by ELPHMCP_SQL_Lexer. Nothing in the security path
+	 * calls this any more: the guard inspects a typed token stream now, because a
+	 * normalizer that quietly mis-reads a byte still produces a plausible-looking
+	 * string, and that is precisely how four separate bypasses happened. Kept so
+	 * a third-party caller does not fatal, and deliberately not used for policy.
+	 *
+	 * @deprecated 3.13.0 Use ELPHMCP_SQL_Lexer::tokenize().
+	 * @param string $sql               SQL.
+	 * @param bool   $backslash_escapes Mode flag.
+	 * @param bool   $keep_identifiers  Emit identifier names rather than blanking them.
+	 * @param bool   $ansi_quotes       Mode flag.
+	 * @return string Empty string when the statement cannot be tokenized.
 	 */
-	public static function normalize_sql( string $sql ): string {
+	public static function normalize_sql( string $sql, bool $backslash_escapes = true, bool $keep_identifiers = false, bool $ansi_quotes = false ): string {
+		$tokens = ELPHMCP_SQL_Lexer::tokenize( $sql, $backslash_escapes, $ansi_quotes );
+		if ( is_wp_error( $tokens ) ) {
+			return '';
+		}
 		$out = '';
-		$len = strlen( $sql );
-		$i   = 0;
-		while ( $i < $len ) {
-			$c   = $sql[ $i ];
-			$two = substr( $sql, $i, 2 );
-			if ( '--' === $two || '#' === $c ) {
-				$nl  = strpos( $sql, "\n", $i );
-				$i   = ( false === $nl ) ? $len : $nl + 1;
-				$out .= ' ';
-				continue;
+		foreach ( $tokens as $t ) {
+			switch ( $t['t'] ) {
+				case ELPHMCP_SQL_Lexer::T_COMMENT:
+					$out .= ' ';
+					break;
+				case ELPHMCP_SQL_Lexer::T_STRING:
+					$out .= "''";
+					break;
+				case ELPHMCP_SQL_Lexer::T_IDENT:
+					$out .= $t['quoted'] ? ( $keep_identifiers ? ' ' . $t['name'] . ' ' : '``' ) : $t['v'];
+					break;
+				default:
+					$out .= $t['v'];
 			}
-			if ( '/*' === $two ) {
-				$end = strpos( $sql, '*/', $i + 2 );
-				$i   = ( false === $end ) ? $len : $end + 2;
-				$out .= ' ';
-				continue;
-			}
-			if ( "'" === $c || '"' === $c ) {
-				$q = $c;
-				$i++;
-				while ( $i < $len ) {
-					if ( '\\' === $sql[ $i ] ) { $i += 2; continue; }
-					if ( $sql[ $i ] === $q ) {
-						if ( $i + 1 < $len && $sql[ $i + 1 ] === $q ) { $i += 2; continue; }
-						$i++;
-						break;
-					}
-					$i++;
-				}
-				$out .= "''";
-				continue;
-			}
-			if ( '`' === $c ) {
-				$i++;
-				while ( $i < $len && '`' !== $sql[ $i ] ) { $i++; }
-				$i++;
-				$out .= '``';
-				continue;
-			}
-			$out .= $c;
-			$i++;
 		}
 		return $out;
+	}
+
+	/**
+	 * Every reading of $sql the server could take.
+	 *
+	 * @deprecated 3.13.0 Use ELPHMCP_SQL_Policy::analyze().
+	 * @param string $sql              Raw SQL.
+	 * @param bool   $keep_identifiers Emit identifier names.
+	 * @return string[]
+	 */
+	public static function normalize_variants( string $sql, bool $keep_identifiers = false ): array {
+		$out = array();
+		foreach ( ELPHMCP_SQL_Policy::MODE_FLAGS as $flags ) {
+			$out[] = self::normalize_sql( $sql, $flags[0], $keep_identifiers, $flags[1] );
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/** Schemas that are never a legitimate target of this tool. */
+	const SYSTEM_SCHEMAS = ELPHMCP_SQL_Policy::SYSTEM_SCHEMAS;
+
+	/**
+	 * Does $sql reference a server system schema?
+	 *
+	 * @param string $sql Raw SQL.
+	 * @return bool True also when the statement cannot be parsed (fail closed).
+	 */
+	public static function references_system_schema( string $sql ): bool {
+		return ELPHMCP_SQL_Policy::references_system_schema( $sql );
+	}
+
+	/**
+	 * Apply a server-side statement timeout for the next query, and return a
+	 * callable that restores the previous session value.
+	 *
+	 * MySQL 5.7.8+ uses `max_execution_time` (milliseconds, SELECT only);
+	 * MariaDB 10.1.1+ uses `max_statement_time` (seconds, as a double). We try
+	 * the matching one and simply do nothing on a server that has neither, so
+	 * this can never break a query on an unsupported database.
+	 *
+	 * @param object $wpdb WordPress database handle.
+	 * @return callable Restores the prior session setting.
+	 */
+	public static function apply_statement_timeout( $wpdb ): callable {
+		$noop = static function () {};
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'query' ) || ! method_exists( $wpdb, 'get_var' ) ) {
+			return $noop;
+		}
+		$seconds = (int) apply_filters( 'elphmcp_db_query_max_seconds', self::MAX_QUERY_SECONDS );
+		$seconds = max( 1, $seconds );
+		$suppress = method_exists( $wpdb, 'suppress_errors' ) ? $wpdb->suppress_errors( true ) : null;
+		$restore  = $noop;
+
+		// MariaDB first: it also exposes max_statement_time, and asking for the
+		// MySQL-only variable there just returns null.
+		//
+		// `SHOW SESSION VARIABLES LIKE` rather than `SELECT @@SESSION.x`: the
+		// latter throws "Unknown system variable" on a server that lacks the
+		// variable (real MySQL has no max_statement_time), which lands in
+		// $EZSQL_ERROR and gets reported to Sentry even though suppress_errors()
+		// is on — suppress_errors only skips wpdb's own error_log() call, not
+		// the $EZSQL_ERROR append. SHOW VARIABLES just returns no rows instead.
+		$maria = $wpdb->get_var( "SHOW SESSION VARIABLES LIKE 'max_statement_time'", 1 );
+		if ( null !== $maria ) {
+			$prev = (float) $maria;
+			$wpdb->query( $wpdb->prepare( 'SET SESSION max_statement_time = %f', (float) $seconds ) );
+			$restore = static function () use ( $wpdb, $prev ) {
+				$wpdb->query( $wpdb->prepare( 'SET SESSION max_statement_time = %f', $prev ) );
+			};
+		} else {
+			$mysql = $wpdb->get_var( "SHOW SESSION VARIABLES LIKE 'max_execution_time'", 1 );
+			if ( null !== $mysql ) {
+				$prev = (int) $mysql;
+				$wpdb->query( $wpdb->prepare( 'SET SESSION max_execution_time = %d', $seconds * 1000 ) );
+				$restore = static function () use ( $wpdb, $prev ) {
+					$wpdb->query( $wpdb->prepare( 'SET SESSION max_execution_time = %d', $prev ) );
+				};
+			}
+		}
+		if ( null !== $suppress && method_exists( $wpdb, 'suppress_errors' ) ) {
+			$wpdb->suppress_errors( $suppress );
+		}
+		return $restore;
+	}
+
+	/**
+	 * Is $sql a row-returning statement we may append a bound to?
+	 *
+	 * @param string $sql Raw SQL.
+	 * @return bool
+	 */
+	public static function can_append_limit( string $sql ): bool {
+		$a = ELPHMCP_SQL_Policy::analyze( $sql );
+		if ( is_wp_error( $a ) ) {
+			return false;
+		}
+		return in_array( $a['first'], array( 'select', 'with', 'table', 'values' ), true );
+	}
+
+	/**
+	 * Row count of a TOP-LEVEL trailing LIMIT, or null when there is none.
+	 *
+	 * Depth-aware via the token stream, so a LIMIT inside a subquery does not
+	 * count as bounding the outer result.
+	 *
+	 * @param string $sql Raw SQL.
+	 * @return int|null
+	 */
+	public static function trailing_limit( string $sql ): ?int {
+		$a = ELPHMCP_SQL_Policy::analyze( $sql );
+		return is_wp_error( $a ) ? null : $a['limit'];
+	}
+
+	/**
+	 * Return $sql guaranteed to fetch at most $max rows, or a WP_Error.
+	 *
+	 * An oversized caller LIMIT is REFUSED rather than rewritten. Editing raw SQL
+	 * around literals is the very class of trick this guard exists to stop.
+	 *
+	 * @param string $sql Raw SQL.
+	 * @param int    $max Maximum rows.
+	 * @return string|\WP_Error
+	 */
+	public static function bound_sql( string $sql, int $max ) {
+		$a = ELPHMCP_SQL_Policy::analyze( $sql );
+		if ( is_wp_error( $a ) ) {
+			return $a;
+		}
+		$trimmed = rtrim( trim( $sql ), "; \t\r\n" );
+		if ( null !== $a['limit'] ) {
+			if ( $a['limit'] > $max ) {
+				return new \WP_Error(
+					'limit_too_large',
+					sprintf(
+						/* translators: 1: requested LIMIT, 2: maximum allowed. */
+						__( 'The query asks for %1$d rows, above the %2$d row cap. Lower the LIMIT.', 'elphmcp' ),
+						$a['limit'],
+						$max
+					)
+				);
+			}
+			return $trimmed;
+		}
+		if ( ! in_array( $a['first'], array( 'select', 'with', 'table', 'values' ), true ) ) {
+			return $trimmed; // SHOW / DESCRIBE / EXPLAIN: inherently small.
+		}
+		// Newline first: a trailing line comment would otherwise swallow the clause.
+		return $trimmed . "\n LIMIT " . (int) $max;
 	}
 
 	/**
@@ -86,46 +220,9 @@ class ELPHMCP_Database_Guard {
 	 * @return true|\WP_Error
 	 */
 	public static function is_read_only_sql( string $sql ) {
-		// MySQL executes the body of /*! ... */ executable comments, so we cannot
-		// safely strip-and-trust. Refuse any SQL containing the marker.
-		if ( false !== strpos( $sql, '/*!' ) ) {
-			return new \WP_Error( 'executable_comment', __( 'MySQL executable comments (/*! ... */) are not allowed.', 'elphmcp' ) );
-		}
-		$norm = trim( self::normalize_sql( $sql ) );
-		if ( '' === $norm ) {
-			return new \WP_Error( 'empty_sql', __( 'Empty query.', 'elphmcp' ) );
-		}
-		// Multi-statement: any ';' that isn't the sole trailing character.
-		$no_trailing = rtrim( $norm, "; \t\r\n" );
-		if ( false !== strpos( $no_trailing, ';' ) ) {
-			return new \WP_Error( 'multi_statement', __( 'Multiple SQL statements are not allowed.', 'elphmcp' ) );
-		}
-		// File-access vectors (comments already normalized to spaces). Note: no
-		// trailing \b — the load_file(...) branch ends in '(', and '(' followed
-		// by another non-word char has no word boundary, so a trailing \b would
-		// (incorrectly) let LOAD_FILE through.
-		if ( preg_match( '/\b(into\s+outfile|into\s+dumpfile|load_file\s*\(|load\s+data\b)/i', $norm ) ) {
-			return new \WP_Error( 'file_access_blocked', __( 'File-access SQL (OUTFILE/DUMPFILE/LOAD_FILE/LOAD DATA) is not allowed.', 'elphmcp' ) );
-		}
-		// First keyword must be read-only.
-		if ( ! preg_match( '/^([a-z]+)/i', $norm, $m ) ) {
-			return new \WP_Error( 'not_read_only', __( 'Only read-only queries are allowed.', 'elphmcp' ) );
-		}
-		$kw      = strtoupper( $m[1] );
-		$allowed = array( 'SELECT', 'SHOW', 'DESCRIBE', 'DESC', 'EXPLAIN', 'WITH' );
-		if ( ! in_array( $kw, $allowed, true ) ) {
-			return new \WP_Error(
-				'not_read_only',
-				/* translators: %s: SQL keyword */
-				sprintf( __( 'Only read-only queries are allowed (got %s).', 'elphmcp' ), $kw )
-			);
-		}
-		// Whole-statement write/DDL denylist (literals/comments already stripped,
-		// so these match only real keyword tokens, not strings or identifiers).
-		if ( preg_match( '/\b(INSERT|UPDATE|DELETE|REPLACE|MERGE|DROP|TRUNCATE|ALTER|CREATE|RENAME|GRANT|REVOKE|HANDLER|CALL|LOCK|UNLOCK|PREPARE|EXECUTE|INTO)\b/i', $norm ) ) {
-			return new \WP_Error( 'not_read_only', __( 'The query contains a write or unsafe keyword.', 'elphmcp' ) );
-		}
-		return true;
+		return ELPHMCP_SQL_Policy::analyze( $sql ) instanceof \WP_Error
+			? ELPHMCP_SQL_Policy::analyze( $sql )
+			: true;
 	}
 
 	/**
@@ -180,6 +277,60 @@ class ELPHMCP_Database_Guard {
 	}
 
 	/**
+	 * Pure: does a read-only $sql reference any of $tables as a real identifier?
+	 *
+	 * Comments and string literals are stripped (so `'wp_users'` in a literal is
+	 * not a reference), backticks are removed (so `` `wp_users` `` still matches),
+	 * and each table is matched on word boundaries (so `wp_users_backup` does not
+	 * match `wp_users`). This is the read-path counterpart to is_protected() —
+	 * the `query` tool refuses any read that touches the protected user tables.
+	 *
+	 * @param string   $sql
+	 * @param string[] $tables Real table names (e.g. {$wpdb->users}).
+	 * @return bool
+	 */
+	public static function query_touches_tables( string $sql, array $tables ): bool {
+		return ELPHMCP_SQL_Policy::touches_tables( $sql, $tables );
+	}
+
+	/**
+	 * Whether a read-only $sql touches a protected table (users/usermeta by
+	 * default; filter via elphmcp_db_protected_tables).
+	 *
+	 * @param string $sql
+	 * @return bool
+	 */
+	public static function query_touches_protected( string $sql ): bool {
+		global $wpdb;
+		$protected = apply_filters( 'elphmcp_db_protected_tables', array( $wpdb->users, $wpdb->usermeta ) );
+		return self::query_touches_tables( $sql, (array) $protected );
+	}
+
+	/**
+	 * Refuse any key that is not a column of the table. wpdb puts field names into
+	 * its SQL inside backticks without escaping them, so an unchecked key (one
+	 * containing a backtick, say) would let a caller write arbitrary SQL.
+	 *
+	 * @param string $table A validated real table name.
+	 * @param array  $keys  Column names from data and where.
+	 * @return \WP_Error|null
+	 */
+	public static function unknown_column( string $table, array $keys ) {
+		global $wpdb;
+		$columns = array();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- $table is a validated real table name.
+		foreach ( (array) $wpdb->get_results( 'DESCRIBE `' . str_replace( '`', '', $table ) . '`', ARRAY_A ) as $row ) {
+			$columns[ strtolower( (string) ( $row['Field'] ?? '' ) ) ] = true;
+		}
+		foreach ( $keys as $key ) {
+			if ( ! isset( $columns[ strtolower( (string) $key ) ] ) ) {
+				return new \WP_Error( 'unknown_column', sprintf( /* translators: %s: column name */ __( 'Unknown column: %s. Read describe-table for the real column names.', 'elphmcp' ), sanitize_text_field( (string) $key ) ) );
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Capture the rows an equality-AND WHERE will affect, before update/delete.
 	 *
 	 * @param string $table A validated real table name.
@@ -194,11 +345,17 @@ class ELPHMCP_Database_Guard {
 		$cond = array();
 		$vals = array();
 		foreach ( $where as $col => $val ) {
-			$cond[] = '`' . str_replace( '`', '', (string) $col ) . '` = %s';
+			$name = '`' . str_replace( '`', '', (string) $col ) . '`';
+			// wpdb matches a null value with IS NULL, so the snapshot must too.
+			if ( null === $val ) {
+				$cond[] = $name . ' IS NULL';
+				continue;
+			}
+			$cond[] = $name . ' = %s';
 			$vals[] = $val;
 		}
 		$sql  = "SELECT * FROM `" . str_replace( '`', '', $table ) . "` WHERE " . implode( ' AND ', $cond ) . ' LIMIT ' . (int) self::BEFORE_IMAGE_CAP;
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $vals ), ARRAY_A );
+		$rows = $wpdb->get_results( $vals ? $wpdb->prepare( $sql, $vals ) : $sql, ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}
 

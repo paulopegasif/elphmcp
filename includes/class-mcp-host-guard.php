@@ -51,7 +51,7 @@ class ELPHMCP_MCP_Host_Guard {
 
 	/** Whether a REST route is (under) the ELPHMCP MCP server route. */
 	public static function is_mcp_route( string $route ): bool {
-		return 0 === strpos( $route, '/mcp/elphmcp-server' );
+		return 0 === stripos( $route, '/mcp/elphmcp-server' ); // REST routes match without regard to case.
 	}
 
 	/**

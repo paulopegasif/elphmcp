@@ -100,12 +100,31 @@ class ELPHMCP_Database_Abilities {
 		if ( is_wp_error( $ro ) ) {
 			return $ro;
 		}
+		// mysql.* holds the server's own account hashes; the user tables hold password
+		// hashes, session tokens and activation keys. The user tools redact those.
+		if ( ELPHMCP_Database_Guard::references_system_schema( $sql ) ) {
+			return new \WP_Error( 'protected_read', __( 'Reading the server system schemas (mysql, information_schema, performance_schema, sys) is not allowed.', 'elphmcp' ) );
+		}
+		if ( ELPHMCP_Database_Guard::query_touches_protected( $sql ) ) {
+			return new \WP_Error( 'protected_read', __( 'Reading the user tables (passwords, session tokens, activation keys) via raw SQL is not allowed. Use the list-users / get-user tools instead.', 'elphmcp' ) );
+		}
 		global $wpdb;
 		$limit = isset( $input['limit'] ) ? (int) $input['limit'] : ELPHMCP_Database_Guard::MAX_ROWS;
 		$limit = min( ELPHMCP_Database_Guard::MAX_ROWS, max( 1, $limit ) );
-		$rows  = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB -- validated read-only; admin-authored.
-		if ( null === $rows ) {
-			return new \WP_Error( 'query_failed', $wpdb->last_error ? $wpdb->last_error : __( 'Query failed.', 'elphmcp' ) );
+		// Bound the work in the database; +1 detects truncation.
+		$bounded = ELPHMCP_Database_Guard::bound_sql( $sql, $limit + 1 );
+		if ( is_wp_error( $bounded ) ) {
+			return $bounded;
+		}
+		$restore_timeout = ELPHMCP_Database_Guard::apply_statement_timeout( $wpdb );
+		try {
+			$rows  = $wpdb->get_results( $bounded, ARRAY_A ); // phpcs:ignore WordPress.DB -- validated read-only; admin-authored.
+			$error = (string) $wpdb->last_error; // Before the restore query clears it.
+		} finally {
+			$restore_timeout();
+		}
+		if ( null === $rows || '' !== $error ) {
+			return new \WP_Error( 'query_failed', '' !== $error ? $error : __( 'Query failed.', 'elphmcp' ) );
 		}
 		$truncated = count( $rows ) > $limit;
 		if ( $truncated ) {
@@ -130,6 +149,10 @@ class ELPHMCP_Database_Abilities {
 		}
 		if ( ELPHMCP_Database_Guard::is_protected( $table ) ) {
 			return new \WP_Error( 'protected_table', __( 'Writes to this table are not allowed.', 'elphmcp' ) );
+		}
+		$unknown = ELPHMCP_Database_Guard::unknown_column( $table, array_keys( $data ) );
+		if ( $unknown ) {
+			return $unknown;
 		}
 		global $wpdb;
 		$ok = $wpdb->insert( $table, $data );
@@ -168,6 +191,10 @@ class ELPHMCP_Database_Abilities {
 		if ( ELPHMCP_Database_Guard::is_protected( $table ) ) {
 			return new \WP_Error( 'protected_table', __( 'Writes to this table are not allowed.', 'elphmcp' ) );
 		}
+		$unknown = ELPHMCP_Database_Guard::unknown_column( $table, array_merge( array_keys( $data ), array_keys( $where ) ) );
+		if ( $unknown ) {
+			return $unknown;
+		}
 		$before = ELPHMCP_Database_Guard::before_image( $table, $where );
 		global $wpdb;
 		$affected = $wpdb->update( $table, $data, $where );
@@ -204,6 +231,10 @@ class ELPHMCP_Database_Abilities {
 		}
 		if ( ELPHMCP_Database_Guard::is_protected( $table ) ) {
 			return new \WP_Error( 'protected_table', __( 'Writes to this table are not allowed.', 'elphmcp' ) );
+		}
+		$unknown = ELPHMCP_Database_Guard::unknown_column( $table, array_keys( $where ) );
+		if ( $unknown ) {
+			return $unknown;
 		}
 		$before = ELPHMCP_Database_Guard::before_image( $table, $where );
 		global $wpdb;

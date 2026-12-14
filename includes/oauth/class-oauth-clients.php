@@ -41,6 +41,12 @@ class ELPHMCP_OAuth_Clients {
 	 * @return WP_REST_Response
 	 */
 	public static function handle_register( $request ) {
+		if ( self::register_rate_limited() ) {
+			return new WP_REST_Response(
+				array( 'error' => 'temporarily_unavailable', 'error_description' => 'Too many registration requests. Try again later.' ),
+				429
+			);
+		}
 		$body = $request->get_json_params();
 		if ( ! is_array( $body ) ) {
 			$body = $request->get_params();
@@ -77,6 +83,35 @@ class ELPHMCP_OAuth_Clients {
 		);
 	}
 
+	/** Bounds on a public (unauthenticated) registration. */
+	const MAX_CLIENT_NAME      = 191; // The stored column width.
+	const MAX_REDIRECT_URIS    = 10;
+	const MAX_REDIRECT_URI_LEN = 512;
+	const REGISTER_MAX         = 20;  // Per address, inside REGISTER_WINDOW.
+	const REGISTER_WINDOW      = 900;
+
+	/**
+	 * Count a registration against the caller's address. Anyone can register an
+	 * app, so without a limit a script could fill the clients table.
+	 *
+	 * @since 0.1.12
+	 * @return bool True when the caller is over the limit.
+	 */
+	private static function register_rate_limited(): bool {
+		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$key   = 'elphmcp_oauth_reg_' . md5( $ip );
+		$state = get_transient( $key );
+		if ( ! is_array( $state ) || (int) ( $state['until'] ?? 0 ) <= time() ) {
+			$state = array( 'count' => 0, 'until' => time() + self::REGISTER_WINDOW );
+		}
+		if ( $state['count'] >= self::REGISTER_MAX ) {
+			return true;
+		}
+		++$state['count'];
+		set_transient( $key, $state, max( 1, $state['until'] - time() ) );
+		return false;
+	}
+
 	/**
 	 * Validate + normalize a registration body.
 	 *
@@ -89,9 +124,13 @@ class ELPHMCP_OAuth_Clients {
 			return new WP_Error( 'invalid_redirect_uri', 'redirect_uris is required and must be a non-empty array.' );
 		}
 
+		if ( count( $uris ) > self::MAX_REDIRECT_URIS ) {
+			return new WP_Error( 'invalid_redirect_uri', 'Too many redirect_uris.' );
+		}
+
 		$clean = array();
 		foreach ( $uris as $uri ) {
-			if ( ! is_string( $uri ) || ! self::is_allowed_redirect_uri( $uri ) ) {
+			if ( ! is_string( $uri ) || strlen( $uri ) > self::MAX_REDIRECT_URI_LEN || ! self::is_allowed_redirect_uri( $uri ) ) {
 				return new WP_Error( 'invalid_redirect_uri', 'Each redirect_uri must be an absolute https URL (or an http loopback address).' );
 			}
 			$clean[] = $uri;
@@ -102,7 +141,7 @@ class ELPHMCP_OAuth_Clients {
 			: 'MCP Client';
 
 		return array(
-			'client_name'   => $name,
+			'client_name'   => function_exists( 'mb_substr' ) ? mb_substr( $name, 0, self::MAX_CLIENT_NAME ) : substr( $name, 0, self::MAX_CLIENT_NAME ),
 			'redirect_uris' => array_values( array_unique( $clean ) ),
 		);
 	}

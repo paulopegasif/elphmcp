@@ -1006,7 +1006,7 @@ class ELPHMCP_Query_Abilities {
 			'order'          => 'DESC',
 		);
 
-		$query = new \WP_Query( $query_args );
+		$query = new \WP_Query( ELPHMCP_Post_Read_Access::restrict( $query_args ) );
 		$pages = array();
 
 		foreach ( $query->posts as $post ) {
@@ -1104,7 +1104,7 @@ class ELPHMCP_Query_Abilities {
 			);
 		}
 
-		$query     = new \WP_Query( $query_args );
+		$query     = new \WP_Query( ELPHMCP_Post_Read_Access::restrict( $query_args ) );
 		$templates = array();
 
 		foreach ( $query->posts as $post ) {

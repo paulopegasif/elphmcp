@@ -124,16 +124,34 @@ class ELPHMCP_Unsplash_Client {
 	 */
 	public function trigger_download( string $download_location ): void {
 		$download_location = esc_url_raw( $download_location );
-		if ( '' === $download_location || 0 !== strpos( $download_location, self::API_BASE ) ) {
+		if ( ! self::is_api_url( $download_location ) ) {
 			return; // Only ever call Unsplash's own endpoint.
 		}
 		wp_remote_get(
 			$download_location,
 			array(
-				'timeout' => self::TIMEOUT,
+				'timeout'     => self::TIMEOUT,
+				'redirection' => 0, // Never carry the key to another host.
 				'headers' => array( 'Authorization' => 'Client-ID ' . self::access_key() ),
 			)
 		);
+	}
+
+	/**
+	 * Whether a URL is on Unsplash's exact API origin. Requests to it carry the
+	 * access key, and a prefix match also accepted `api.unsplash.com.evil.tld`.
+	 *
+	 * @param string $url Candidate URL.
+	 * @return bool
+	 */
+	private static function is_api_url( string $url ): bool {
+		$parts = wp_parse_url( $url );
+		return is_array( $parts )
+			&& 'https' === strtolower( $parts['scheme'] ?? '' )
+			&& 'api.unsplash.com' === strtolower( $parts['host'] ?? '' )
+			&& ! isset( $parts['user'] )
+			&& ! isset( $parts['pass'] )
+			&& ( ! isset( $parts['port'] ) || 443 === $parts['port'] );
 	}
 
 	/**
@@ -151,7 +169,7 @@ class ELPHMCP_Unsplash_Client {
 	 */
 	public static function resolve_download( string $url ) {
 		$url = esc_url_raw( $url );
-		if ( 0 !== strpos( $url, self::API_BASE ) ) {
+		if ( ! self::is_api_url( $url ) ) {
 			return new \WP_Error( 'not_unsplash_api', __( 'Not an Unsplash API URL.', 'elphmcp' ) );
 		}
 		if ( ! self::has_key() ) {
@@ -161,7 +179,8 @@ class ELPHMCP_Unsplash_Client {
 		$response = wp_remote_get(
 			$url,
 			array(
-				'timeout' => self::TIMEOUT,
+				'timeout'     => self::TIMEOUT,
+				'redirection' => 0, // Never carry the key to another host.
 				'headers' => array( 'Authorization' => 'Client-ID ' . self::access_key() ),
 			)
 		);

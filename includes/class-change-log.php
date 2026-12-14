@@ -310,7 +310,7 @@ class ELPHMCP_Change_Log {
 	 */
 	private static function rollback_file_restore( array $rb ) {
 		$target = (string) ( $rb['target_path'] ?? '' );
-		$backup = (string) ( $rb['backup_path'] ?? '' );
+		$backup = ELPHMCP_Filesystem_Guard::locate_backup( (string) ( $rb['backup_path'] ?? '' ) );
 		if ( '' === $target || '' === $backup || ! is_file( $backup ) ) {
 			return new WP_Error( 'rollback_failed', __( 'Backup is unavailable.', 'elphmcp' ) );
 		}

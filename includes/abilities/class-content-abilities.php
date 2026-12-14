@@ -76,7 +76,7 @@ class ELPHMCP_Content_Abilities {
 	}
 
 	/**
-	 * Create permission: creating a (draft) post only needs `edit_posts`.
+	 * Create permission: the post type's own create (and publish) capability.
 	 *
 	 * Mirrors WordPress core, where `edit_posts` is the meta-cap floor for
 	 * authoring new posts; publishing is gated separately at save time. The
@@ -85,8 +85,10 @@ class ELPHMCP_Content_Abilities {
 	 * @since 3.0.0
 	 * @return bool
 	 */
-	public function check_create_permission(): bool {
-		return current_user_can( 'edit_posts' );
+	public function check_create_permission( $input = null ): bool {
+		$post_type = is_array( $input ) ? sanitize_key( $input['post_type'] ?? '' ) : '';
+		$status    = is_array( $input ) ? sanitize_key( $input['status'] ?? '' ) : '';
+		return true === ELPHMCP_Post_Authorization::authorize_create( $post_type ? $post_type : 'post', $status ? $status : 'draft' );
 	}
 
 	/**
@@ -295,6 +297,25 @@ class ELPHMCP_Content_Abilities {
 	}
 
 	/**
+	 * Refuses a create/update `terms` map the user may not apply.
+	 *
+	 * @param array $input Tool input.
+	 * @return \WP_Error|null
+	 */
+	private function authorize_input_terms( array $input ): ?\WP_Error {
+		if ( ! isset( $input['terms'] ) || ! is_array( $input['terms'] ) ) {
+			return null;
+		}
+		foreach ( $input['terms'] as $taxonomy => $terms ) {
+			$denied = ELPHMCP_Post_Authorization::authorize_terms( sanitize_key( (string) $taxonomy ), array_values( (array) $terms ), true );
+			if ( $denied ) {
+				return $denied;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Apply terms / meta / featured image to a post after create/update.
 	 *
 	 * @param int   $post_id
@@ -440,8 +461,13 @@ class ELPHMCP_Content_Abilities {
 		if ( ! in_array( $status, $this->valid_statuses(), true ) ) {
 			return new \WP_Error( 'invalid_status', __( 'Invalid status.', 'elphmcp' ) );
 		}
-		if ( 'publish' === $status && ! current_user_can( 'publish_posts' ) ) {
-			return new \WP_Error( 'cannot_publish', __( 'You do not have permission to publish.', 'elphmcp' ) );
+		$allowed = ELPHMCP_Post_Authorization::authorize_create( $post_type, $status );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		$denied = $this->authorize_input_terms( $input );
+		if ( $denied ) {
+			return $denied;
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
@@ -452,8 +478,9 @@ class ELPHMCP_Content_Abilities {
 		}
 
 		$author = absint( $input['author'] ?? 0 );
-		if ( $author && (int) $author !== get_current_user_id() && ! current_user_can( 'edit_others_posts' ) ) {
-			return new \WP_Error( 'cannot_set_author', __( 'You cannot assign another author.', 'elphmcp' ) );
+		$allowed = ELPHMCP_Post_Authorization::authorize_author( $post_type, $author );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		$postarr = array(
@@ -697,6 +724,11 @@ class ELPHMCP_Content_Abilities {
 			}
 		}
 
+		$denied = $this->authorize_input_terms( $input );
+		if ( $denied ) {
+			return $denied;
+		}
+
 		$postarr = array( 'ID' => $post_id );
 		if ( array_key_exists( 'title', $input ) )          { $postarr['post_title'] = sanitize_text_field( (string) $input['title'] ); }
 		if ( array_key_exists( 'content', $input ) )        { $postarr['post_content'] = (string) $input['content']; }
@@ -712,15 +744,17 @@ class ELPHMCP_Content_Abilities {
 			if ( ! in_array( $status, $this->valid_statuses(), true ) ) {
 				return new \WP_Error( 'invalid_status', __( 'Invalid status.', 'elphmcp' ) );
 			}
-			if ( 'publish' === $status && ! current_user_can( 'publish_posts' ) ) {
-				return new \WP_Error( 'cannot_publish', __( 'You do not have permission to publish.', 'elphmcp' ) );
+			$allowed = ELPHMCP_Post_Authorization::authorize_status( (string) $post->post_type, $status );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
 			}
 			$postarr['post_status'] = $status;
 		}
 		if ( ! empty( $input['author'] ) ) {
 			$author = absint( $input['author'] );
-			if ( (int) $author !== get_current_user_id() && ! current_user_can( 'edit_others_posts' ) ) {
-				return new \WP_Error( 'cannot_set_author', __( 'You cannot assign another author.', 'elphmcp' ) );
+			$allowed = ELPHMCP_Post_Authorization::authorize_author( (string) $post->post_type, $author );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
 			}
 			$postarr['post_author'] = $author;
 		}
@@ -898,7 +932,7 @@ class ELPHMCP_Content_Abilities {
 			$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 		}
 
-		$query = new \WP_Query( $args );
+		$query = new \WP_Query( ELPHMCP_Post_Read_Access::restrict( $args ) );
 		$rows  = array();
 		foreach ( $query->posts as $p ) {
 			$rows[] = array(
@@ -998,6 +1032,11 @@ class ELPHMCP_Content_Abilities {
 				}
 			}
 			$terms = $resolved;
+		}
+
+		$denied = ELPHMCP_Post_Authorization::authorize_terms( $taxonomy, $terms, 'remove' !== $mode && $create_missing );
+		if ( $denied ) {
+			return $denied;
 		}
 
 		if ( 'remove' === $mode ) {

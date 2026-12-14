@@ -148,6 +148,11 @@ class ELPHMCP_Search_Index {
 					$meta = $decoded;
 				}
 			}
+			// Pages and templates are posts: show only those the user may read.
+			if ( in_array( (string) ( $r['object_type'] ?? '' ), array( 'page', 'template' ), true )
+				&& true !== ELPHMCP_Post_Read_Access::can_read( (int) ( $r['object_id'] ?? 0 ) ) ) {
+				continue;
+			}
 			$docs[] = array(
 				'object_type' => (string) ( $r['object_type'] ?? '' ),
 				'object_id'   => (string) ( $r['object_id'] ?? '' ),

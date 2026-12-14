@@ -186,6 +186,9 @@ class ELPHMCP_Themer_Abilities {
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
 			return array( 'error' => __( 'Template not found.', 'elphmcp' ) );
 		}
+		if ( true !== ELPHMCP_Post_Read_Access::can_read( $id ) ) {
+			return array( 'error' => __( 'You are not allowed to read this template.', 'elphmcp' ) );
+		}
 		return array(
 			'template_id' => $id,
 			'title'       => (string) $post->post_title,

@@ -99,11 +99,18 @@ class ELPHMCP_Content_Mirror_Abilities {
 	 */
 	public function execute_export( $input ) {
 		if ( isset( $input['post_id'] ) && (int) $input['post_id'] > 0 ) {
+			// An export copies the page's data into a shared folder, so it needs edit access.
+			if ( ! current_user_can( 'edit_post', (int) $input['post_id'] ) ) {
+				return new WP_Error( 'cannot_edit_post', __( 'You are not allowed to export this post.', 'elphmcp' ), array( 'status' => 403 ) );
+			}
 			$path = ELPHMCP_Content_Mirror::export_post( (int) $input['post_id'] );
 			if ( is_wp_error( $path ) ) {
 				return $path;
 			}
 			return array( 'exported' => $path );
+		}
+		if ( ! current_user_can( 'edit_others_pages' ) || ! current_user_can( 'edit_others_posts' ) ) {
+			return new WP_Error( 'cannot_export_all', __( 'Exporting every page needs permission to edit other users\' pages and posts. Pass a post_id to export one of yours.', 'elphmcp' ), array( 'status' => 403 ) );
 		}
 		return array( 'exported_all' => ELPHMCP_Content_Mirror::export_all() );
 	}
@@ -118,6 +125,9 @@ class ELPHMCP_Content_Mirror_Abilities {
 		$post_id = isset( $input['post_id'] ) ? (int) $input['post_id'] : 0;
 		if ( $post_id <= 0 ) {
 			return new WP_Error( 'invalid_post', __( 'A valid post_id is required.', 'elphmcp' ) );
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return new WP_Error( 'cannot_edit_post', __( 'You are not allowed to edit this post.', 'elphmcp' ), array( 'status' => 403 ) );
 		}
 		$res = ELPHMCP_Content_Mirror::restore_post( $post_id );
 		if ( is_wp_error( $res ) ) {
@@ -138,6 +148,10 @@ class ELPHMCP_Content_Mirror_Abilities {
 		foreach ( (array) glob( $dir . '/*.json' ) as $file ) {
 			$decoded = json_decode( (string) file_get_contents( $file ), true );
 			if ( ! is_array( $decoded ) ) {
+				continue;
+			}
+			$id = (int) ( $decoded['id'] ?? 0 );
+			if ( $id <= 0 || ! current_user_can( 'edit_post', $id ) ) {
 				continue;
 			}
 			$exports[] = array(

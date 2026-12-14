@@ -13,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-elementor-kses.php';
+
 /**
  * Data access layer wrapping Elementor's internal APIs.
  *
@@ -209,6 +211,10 @@ class ELPHMCP_Data {
 		// values into valid ones, so it is a no-op for healthy pages.
 		$data = ELPHMCP_Atomic_Props::coerce_tree( $data );
 
+		// A user without unfiltered_html stores what Elementor's own save would
+		// store; the direct meta write below would otherwise skip its filter.
+		$data = ELPHMCP_Elementor_Kses::filter( $data );
+
 		// Capture the prior Elementor data so the change ledger can offer a rollback.
 		$elphmcp_before_raw = get_post_meta( $post_id, '_elementor_data', true );
 
@@ -347,7 +353,7 @@ class ELPHMCP_Data {
 			$existing = array();
 		}
 
-		$merged = self::merge_page_settings( $existing, $settings );
+		$merged = ELPHMCP_Elementor_Kses::filter( self::merge_page_settings( $existing, $settings ) );
 
 		$result = $document->save( array( 'settings' => $merged ) );
 

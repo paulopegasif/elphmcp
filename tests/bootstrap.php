@@ -974,3 +974,9 @@ require_once ELPHMCP_DIR . 'includes/class-system-kit-writer.php';
 require_once ELPHMCP_DIR . 'includes/class-kit-backup-store.php';
 require_once ELPHMCP_DIR . 'includes/class-free-brand-kits.php';
 require_once ELPHMCP_DIR . 'includes/admin/class-brand-kits-ajax.php';
+
+if ( ! function_exists( 'wp_salt' ) ) {
+	function wp_salt( $scheme = 'auth' ): string {
+		return 'test-salt-' . $scheme;
+	}
+}

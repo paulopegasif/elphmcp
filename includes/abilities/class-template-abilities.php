@@ -302,6 +302,10 @@ class ELPHMCP_Template_Abilities {
 		if ( ! $post_id || ! $template_id ) {
 			return new \WP_Error( 'missing_params', __( 'post_id and template_id are required.', 'elphmcp' ) );
 		}
+		// The template is copied from its own id, which the shared post_id check does not cover.
+		if ( false === ELPHMCP_Post_Read_Access::can_read( $template_id ) ) {
+			return new \WP_Error( 'cannot_read_post', __( 'You are not allowed to read this template.', 'elphmcp' ), array( 'status' => 403 ) );
+		}
 
 		// Get the template elements.
 		$template_data = $this->data->get_page_data( $template_id );
