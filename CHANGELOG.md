@@ -2,6 +2,13 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.11] - 2026-12-14
+
+### Fixed
+- Buttons in Modules, Context, Memory, Brand Kits and other tabs took the button
+  color set in Admin Menu Editor Pro instead of the plugin's own.
+- Tools: the Hostinger AI "Agent" button no longer covers "Save changes".
+
 ## [0.1.10] - 2026-12-14
 
 ### Added

@@ -111,6 +111,9 @@
 .elementor-mcp-admin .has-changes .elph-unsaved { color: var(--mcp-gray-900); font-weight: 600; }
 .elementor-mcp-admin .elph-savebar .elementor-mcp-tools-summary { margin: 0; color: var(--mcp-gray-500); font-size: inherit; }
 .elementor-mcp-admin .elph-discard[disabled] { background: transparent; border-color: transparent; }
+/* Hostinger AI pins a draggable "Agent" tab to the right edge, over Save. End
+   the bar before it. The tab is hidden while its sidebar is open. */
+body:has(.kodee-fab):not(.kodee-sidebar-active) .elementor-mcp-admin .elph-savebar { margin-right: 130px; }
 /* Keep keyboard focus from landing behind the sticky bar or the admin bar. */
 #elementor-mcp-tools-form input,
 #elementor-mcp-tools-form button { scroll-margin: 60px 0 90px; }
