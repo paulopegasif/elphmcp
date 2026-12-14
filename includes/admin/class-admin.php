@@ -867,8 +867,8 @@ class ELPHMCP_Admin {
 
 	/**
 	 * Current defaults-seeding version. Bump when a new batch of slugs should
-	 * ship disabled-by-default; add a guarded step in
-	 * maybe_apply_default_disabled_tools() for the new version.
+	 * ship disabled-by-default; add a step to
+	 * default_disabled_tool_steps() for the new version.
 	 *
 	 * @since 1.8.0
 	 */
@@ -1147,14 +1147,6 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Seeds default disabled-tools on install/upgrade so new Pro tool batches
-	 * ship off-by-default (keeping sites under client tool caps), then records
-	 * the applied version. Each version step adds ONLY its newly-introduced
-	 * slugs, so prior user enable/disable choices are preserved (union merge).
-	 *
-	 * @since 1.6.0
-	 */
-	/**
 	 * The Themes-domain dispatcher slugs (Active Theme + framework packs). Both
 	 * write dispatchers ship disabled-by-default; the per-framework packs are
 	 * env-gated (register only when that framework is active). Excluded from the
@@ -1174,6 +1166,104 @@ class ELPHMCP_Admin {
 		);
 	}
 
+	/**
+	 * The tools that ship disabled-by-default, keyed by the DEFAULTS_VERSION step
+	 * that introduced them. Single source of truth for the seeder below and for
+	 * the "off by default" badge on the Tools tab.
+	 *
+	 * @since 0.1.8
+	 *
+	 * @param array $categories Tool catalog from get_all_tools(); step 1 is derived from its badges.
+	 * @return array<int,string[]> Step version => tool slugs, in ascending order.
+	 */
+	public static function default_disabled_tool_steps( array $categories ): array {
+		// v1 — every tool badged `pro` or `elementor-pro`. The seeder only applies
+		// it on a truly fresh install; re-running on an upgrade would clobber user
+		// re-enables.
+		$badged = array();
+		foreach ( $categories as $category ) {
+			foreach ( $category['tools'] as $slug => $tool ) {
+				if ( array_intersect( array( 'pro', 'elementor-pro' ), $tool['badges'] ) ) {
+					$badged[] = $slug;
+				}
+			}
+		}
+
+		return array(
+			1  => $badged,
+			2  => self::seo_a11y_tool_slugs(),
+			3  => self::widget_builder_tool_slugs(),
+			4  => self::php_snippet_tool_slugs(),
+			// Plugins & Themes mutations (install/activate/deactivate/update/delete).
+			6  => self::package_write_tool_slugs(),
+			// Permanent media deletion.
+			7  => self::media_write_tool_slugs(),
+			// Account changes.
+			8  => self::user_write_tool_slugs(),
+			9  => self::filesystem_write_tool_slugs(),
+			10 => self::database_write_tool_slugs(),
+			// Raw PHP templates; also gated behind the Themer PHP master switch.
+			11 => self::themer_php_tool_slugs(),
+			// ACF write dispatcher (supersedes the v12/v13 per-operation seeding).
+			14 => array( 'elphmcp/acf-write' ),
+			15 => array( 'elphmcp/set-social-image' ),
+			// Themes domain: theme_mod writes, child themes, framework settings.
+			16 => array( 'elphmcp/theme-write', 'elphmcp/astra-write' ),
+			17 => array( 'elphmcp/spectra-write' ),
+			// WP-CLI: command execution surface.
+			18 => ELPHMCP_WPCLI_Abilities::slugs(),
+			// Woo write is the money/PII surface; Meta Box write edits field values.
+			19 => array( 'elphmcp/woo-write', 'elphmcp/metabox-write' ),
+			// Form plugin writes. Reads are not listed here.
+			20 => array(
+				'elphmcp/cf7-write',
+				'elphmcp/wpforms-write',
+				'elphmcp/gravityforms-write',
+				'elphmcp/fluentforms-write',
+				'elphmcp/ninjaforms-write',
+				'elphmcp/formidable-write',
+			),
+			21 => array( 'elphmcp/metform-write', 'elphmcp/sureforms-write' ),
+			// SEO plugin writes.
+			22 => array(
+				'elphmcp/slimseo-write',
+				'elphmcp/yoast-write',
+				'elphmcp/rankmath-write',
+				'elphmcp/aioseo-write',
+				'elphmcp/seopress-write',
+				'elphmcp/seoframework-write',
+				'elphmcp/surerank-write',
+			),
+			// Only UAE has a write tool; the other addon packs are discovery-only.
+			23 => array( 'elphmcp/uae-write' ),
+			// Authors executable block code.
+			24 => self::block_tool_slugs(),
+			// Project Memory. Approved-guidance injection works with these off.
+			25 => self::memory_tool_slugs(),
+			26 => array( 'elphmcp/forminator-write' ),
+		);
+	}
+
+	/**
+	 * Slugs of every tool that ships disabled-by-default on a fresh install.
+	 *
+	 * @since 0.1.8
+	 *
+	 * @param array $categories Tool catalog from get_all_tools().
+	 * @return string[]
+	 */
+	public static function default_disabled_tool_slugs( array $categories ): array {
+		return array_values( array_unique( array_merge( ...array_values( self::default_disabled_tool_steps( $categories ) ) ) ) );
+	}
+
+	/**
+	 * Seeds default disabled-tools on install/upgrade so new Pro tool batches
+	 * ship off-by-default (keeping sites under client tool caps), then records
+	 * the applied version. Each version step adds ONLY its newly-introduced
+	 * slugs, so prior user enable/disable choices are preserved (union merge).
+	 *
+	 * @since 1.6.0
+	 */
 	public function maybe_apply_default_disabled_tools(): void {
 		$applied = (int) get_option( self::OPTION_DEFAULTS_APPLIED, 0 );
 		if ( $applied >= self::DEFAULTS_VERSION ) {
@@ -1185,170 +1275,24 @@ class ELPHMCP_Admin {
 			$existing = array();
 		}
 
-		$add = array();
-
-		// v1 — every Pro-badged tool. Only seeded on a truly fresh install
-		// (applied < 1); re-running on an upgrade would clobber user re-enables.
-		if ( $applied < 1 ) {
-			foreach ( $this->get_all_tools() as $category ) {
-				foreach ( $category['tools'] as $slug => $tool ) {
-					if ( in_array( 'pro', $tool['badges'], true ) || in_array( 'elementor-pro', $tool['badges'], true ) ) {
-						$add[] = $slug;
-					}
-				}
-			}
-		}
-
-		// v2 — SEO/A11y Pro MCP tools ship disabled-by-default. Adding only the
-		// new slugs means an existing user's other choices survive the upgrade.
-		if ( $applied < 2 ) {
-			$add = array_merge( $add, self::seo_a11y_tool_slugs() );
-		}
-
-		// v3 — Widget Builder Pro MCP tools ship disabled-by-default.
-		if ( $applied < 3 ) {
-			$add = array_merge( $add, self::widget_builder_tool_slugs() );
-		}
-
-		// v4 — PHP Snippet (Sandbox) MCP tools ship disabled-by-default.
-		if ( $applied < 4 ) {
-			$add = array_merge( $add, self::php_snippet_tool_slugs() );
-		}
-
 		// v5 — Widget consolidation (3.0.0). The 62 per-widget Pro slugs seeded
 		// disabled in v1 no longer exist; strip them so they don't linger in the
-		// stored option. add-pro-widget is a single tool, left ENABLED by default
-		// (it only registers when Elementor Pro is active anyway).
+		// stored option.
 		if ( $applied < 5 ) {
 			$existing = array_values( array_diff( $existing, self::removed_widget_tool_slugs() ) );
 		}
 
-		// v6 — Plugins & Themes mutation tools ship disabled-by-default
-		// (powerful: install/activate/deactivate/update/delete). Reads stay on.
-		if ( $applied < 6 ) {
-			$add = array_merge( $add, self::package_write_tool_slugs() );
-		}
-
-		// v7 — delete-media ships disabled-by-default (permanent deletion).
-		if ( $applied < 7 ) {
-			$add = array_merge( $add, self::media_write_tool_slugs() );
-		}
-
-		// v8 — Users mutation tools ship disabled-by-default (account changes).
-		if ( $applied < 8 ) {
-			$add = array_merge( $add, self::user_write_tool_slugs() );
-		}
-
-		// v9 — Filesystem mutation tools ship disabled-by-default (write/edit/delete).
-		if ( $applied < 9 ) {
-			$add = array_merge( $add, self::filesystem_write_tool_slugs() );
-		}
-
-		// v10 — Database mutation tools ship disabled-by-default (insert/update/delete).
-		if ( $applied < 10 ) {
-			$add = array_merge( $add, self::database_write_tool_slugs() );
-		}
-
-		// v11 — Themer PHP-template tools ship disabled-by-default (raw PHP; gated
-		// behind the master switch too). The admin opts in on the Tools tab.
-		if ( $applied < 11 ) {
-			$add = array_merge( $add, self::themer_php_tool_slugs() );
-		}
-
-		// v14 — ACF is exposed as two dispatcher tools (acf-read / acf-write).
-		// The write dispatcher ships disabled-by-default; the read dispatcher
-		// stays on. Also strip any pre-release per-operation ACF slugs left in
-		// the stored option from the earlier 15-tool layout. (Supersedes the
-		// v12/v13 per-tool ACF seeding, which targeted slugs that no longer
-		// exist as individual tools.)
+		// v14 — strip any pre-release per-operation ACF slugs left in the stored
+		// option from the earlier 15-tool layout.
 		if ( $applied < 14 ) {
 			$existing = array_values( array_diff( $existing, self::legacy_acf_operation_slugs() ) );
-			$add[]    = 'elphmcp/acf-write';
 		}
 
-		// v15 — set-social-image (Pro SEO) ships disabled-by-default, consistent
-		// with the rest of the SEO/A11y toolkit.
-		if ( $applied < 15 ) {
-			$add[] = 'elphmcp/set-social-image';
-		}
-
-		// v16 — Themes-domain write dispatchers ship disabled-by-default (theme_mod
-		// writes + child-theme creation; per-framework settings writes). Reads on.
-		if ( $applied < 16 ) {
-			$add[] = 'elphmcp/theme-write';
-			$add[] = 'elphmcp/astra-write';
-		}
-
-		// v17 — Spectra Blocks write dispatcher (add-block) ships disabled-by-default.
-		if ( $applied < 17 ) {
-			$add[] = 'elphmcp/spectra-write';
-		}
-
-		// v18 — WP-CLI tools (run + background jobs) ship disabled-by-default
-		// (command execution surface). All four are off until the admin opts in.
-		if ( $applied < 18 ) {
-			$add = array_merge( $add, ELPHMCP_WPCLI_Abilities::slugs() );
-		}
-
-		// v19 — WooCommerce + Meta Box write dispatchers ship disabled-by-default.
-		// Woo write is the money/PII surface; Meta Box write edits custom-field
-		// values. Both read dispatchers stay enabled.
-		if ( $applied < 19 ) {
-			$add[] = 'elphmcp/woo-write';
-			$add[] = 'elphmcp/metabox-write';
-		}
-
-		// v20 — Forms domain writes ship disabled-by-default (all six plugins).
-		// Reads stay enabled; the five Pro reads render locked on free builds via
-		// the get_all_tools() Pro-lock post-process.
-		if ( $applied < 20 ) {
-			$add[] = 'elphmcp/cf7-write';
-			$add[] = 'elphmcp/wpforms-write';
-			$add[] = 'elphmcp/gravityforms-write';
-			$add[] = 'elphmcp/fluentforms-write';
-			$add[] = 'elphmcp/ninjaforms-write';
-			$add[] = 'elphmcp/formidable-write';
-		}
-
-		// v21 — MetForm + SureForms writes disabled-by-default.
-		if ( $applied < 21 ) {
-			$add[] = 'elphmcp/metform-write';
-			$add[] = 'elphmcp/sureforms-write';
-		}
-
-		// v22 — SEO-plugin writes disabled-by-default (all 7 plugins).
-		if ( $applied < 22 ) {
-			$add[] = 'elphmcp/slimseo-write';
-			$add[] = 'elphmcp/yoast-write';
-			$add[] = 'elphmcp/rankmath-write';
-			$add[] = 'elphmcp/aioseo-write';
-			$add[] = 'elphmcp/seopress-write';
-			$add[] = 'elphmcp/seoframework-write';
-			$add[] = 'elphmcp/surerank-write';
-		}
-
-		// v23 — Elementor addon domain. Only UAE has a write tool; Essential and
-		// Premium Addons are discovery-only (placement stays on add-free-widget),
-		// so there is nothing of theirs to disable.
-		if ( $applied < 23 ) {
-			$add[] = 'elphmcp/uae-write';
-		}
-
-		// v24 — Block Builder Pro MCP tools ship disabled-by-default (author executable
-		// block code; same posture as the Widget Builder + PHP Snippets).
-		if ( $applied < 24 ) {
-			$add = array_merge( $add, self::block_tool_slugs() );
-		}
-
-		// v25 — Project Memory Pro MCP tools ship disabled-by-default. The always-on
-		// value (approved-guidance injection) works with the tools off.
-		if ( $applied < 25 ) {
-			$add = array_merge( $add, self::memory_tool_slugs() );
-		}
-
-		// v26 — Forminator write (delete-entry) disabled-by-default.
-		if ( $applied < 26 ) {
-			$add[] = 'elphmcp/forminator-write';
+		$add = array();
+		foreach ( self::default_disabled_tool_steps( $this->get_all_tools() ) as $version => $slugs ) {
+			if ( $applied < $version ) {
+				$add = array_merge( $add, $slugs );
+			}
 		}
 
 		$merged = array_values( array_unique( array_merge( $existing, $add ) ) );
@@ -1743,17 +1687,51 @@ class ELPHMCP_Admin {
 				// phpcs:ignore WordPress.Security.NonceVerification.Missing
 				$enabled = array_map( 'sanitize_text_field', wp_unslash( $_POST[ self::OPTION_DISABLED_TOOLS ] ) );
 			}
-			// Disabled = all tools minus the ones that were checked (enabled).
-			return array_values( array_diff( $all_tools, $enabled ) );
+			// Disabled = all tools minus the ones that were checked (enabled), plus
+			// stored choices for tools this catalog does not list right now (their
+			// module or Elementor is off). The form has no row for those, so without
+			// this they would come back enabled.
+			$stored = get_option( self::OPTION_DISABLED_TOOLS, array() );
+			$stored = is_array( $stored ) ? $stored : array();
+			return array_values(
+				array_unique(
+					array_merge( array_diff( $all_tools, $enabled ), self::unlisted_tool_slugs( $stored, $all_tools ) )
+				)
+			);
 		}
 
 		// Any other context: $input is already the final disabled list (e.g. the
-		// default-disabled seeder). Clean against the known slugs and return —
-		// this is idempotent, so a second sanitize pass leaves it unchanged.
+		// default-disabled seeder). Keep the known slugs, plus well-formed ones the
+		// catalog does not list right now, so seeding a tool whose module is off
+		// still sticks. Idempotent: a second sanitize pass leaves it unchanged.
 		if ( ! is_array( $input ) ) {
 			return array();
 		}
-		return array_values( array_intersect( $all_tools, array_map( 'sanitize_text_field', $input ) ) );
+		$input = array_map( 'sanitize_text_field', $input );
+		return array_values(
+			array_unique( array_merge( array_intersect( $all_tools, $input ), self::unlisted_tool_slugs( $input, $all_tools ) ) )
+		);
+	}
+
+	/**
+	 * The slugs in a disabled list that the current catalog does not contain but
+	 * that may return with their module or plugin. Malformed slugs and those of
+	 * retired tools are left out.
+	 *
+	 * @since 0.1.8
+	 *
+	 * @param array    $disabled  Disabled tool slugs.
+	 * @param string[] $all_tools Every slug in the current catalog.
+	 * @return string[]
+	 */
+	private static function unlisted_tool_slugs( array $disabled, array $all_tools ): array {
+		$slugs = array_filter(
+			$disabled,
+			static function ( $slug ) {
+				return is_string( $slug ) && 1 === preg_match( '#^elphmcp/[a-z0-9-]+$#D', $slug );
+			}
+		);
+		return array_values( array_diff( $slugs, $all_tools, self::removed_widget_tool_slugs(), self::legacy_acf_operation_slugs() ) );
 	}
 
 	/**
@@ -1796,7 +1774,7 @@ class ELPHMCP_Admin {
 
 		// Shared components, then the stylesheet of the tab being viewed (if any).
 		// Both load after admin.css, whose tokens they use.
-		$sheets = array( 'components' );
+		$sheets = array( 'fonts', 'components' );
 		$tab    = $this->get_active_tab();
 		if ( in_array( $tab, array( 'dashboard', 'tools', 'connection' ), true ) ) {
 			$sheets[] = 'admin-' . $tab;
@@ -2516,76 +2494,65 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Build the headline stat cards shown on the Dashboard.
+	 * Figures shown at the top of the Dashboard.
 	 *
-	 * Always includes Total Tools, Active, and Disabled. Prompts, Brand Kits,
-	 * and Templates are appended only when their module is active (and, for the
-	 * Pro-gated counts, when a value is available) — mirroring the module-tab
-	 * visibility rules. Each entry is `key`/`value`/`label`; the view maps `key`
-	 * to an icon.
+	 * Reads options that are already capped in size; runs no queries of its own.
+	 * The change and call figures describe what those stores still hold, so the
+	 * view labels them accordingly.
 	 *
 	 * @since 3.1.0
-	 * @return array<int,array{key:string,value:int,label:string}>
+	 * @return array{enabled:int,total:int,calls:int,calls_at_least:bool,changes:int,reverted:int}
 	 */
 	public function get_dashboard_stats(): array {
-		$stats = array(
-			array( 'key' => 'tools', 'value' => (int) $this->get_total_tool_count(), 'label' => __( 'Total Tools', 'elphmcp' ) ),
-			array( 'key' => 'active', 'value' => (int) $this->get_enabled_tool_count(), 'label' => __( 'Active', 'elphmcp' ) ),
+		// One pass over the catalog: building it is the expensive part.
+		$tools    = $this->get_available_tool_slugs();
+		$disabled = get_option( self::OPTION_DISABLED_TOOLS, array() );
+		$calls    = ELPHMCP_MCP_Request_Log::calls_last_week();
+		$changes  = ELPHMCP_Change_Log::all();
+
+		return array(
+			'enabled'        => count( array_diff( $tools, is_array( $disabled ) ? $disabled : array() ) ),
+			'total'          => count( $tools ),
+			'calls'          => $calls['count'],
+			'calls_at_least' => $calls['at_least'],
+			'changes'        => count( $changes ),
+			'reverted'       => count( array_filter( array_column( $changes, 'rolled_back' ) ) ),
 		);
+	}
 
-		// Tools currently switched off (opt-in tools ship disabled by default;
-		// the admin enables them on the Tools tab).
-		$stats[] = array( 'key' => 'disabled', 'value' => max( 0, $stats[0]['value'] - $stats[1]['value'] ), 'label' => __( 'Disabled', 'elphmcp' ) );
-
-		// Count prompts. For Pro sites with a synced bundle, use the actual
-		// premium-library count (matches the Prompts tab). Otherwise count the
-		// bundled sample files in prompts/.
-		if ( $this->module_tab_visible( 'prompts' ) ) {
-			$prompt_count = 0;
-			if ( class_exists( 'ELPHMCP_Pro_Prompts' ) && ELPHMCP_Pro_Prompts::user_has_access() ) {
-				$prompt_count = ELPHMCP_Pro_Prompts::cached_count();
-			}
-			if ( 0 === $prompt_count ) {
-				$prompts_dir  = ELPHMCP_DIR . 'prompts/';
-				$prompt_files = is_dir( $prompts_dir ) ? glob( $prompts_dir . '*.md' ) : array();
-				$prompt_count = count( $prompt_files );
-			}
-			$stats[] = array( 'key' => 'prompts', 'value' => (int) $prompt_count, 'label' => __( 'Prompts', 'elphmcp' ) );
+	/**
+	 * Latest entries for the Dashboard's "Recent activity" card, newest first.
+	 *
+	 * Writes come from the change ledger. The last visual check joins them as a
+	 * read, since the ledger records writes only.
+	 *
+	 * @param array[]    $changes Change ledger, oldest first.
+	 * @param array|null $check   ELPHMCP_Visual_Last_Check::get().
+	 * @param int        $limit   Maximum rows.
+	 * @return array<int,array{name:string,target:string,state:string,time:int}>
+	 */
+	public static function recent_activity( array $changes, ?array $check, int $limit = 5 ): array {
+		$rows = array();
+		foreach ( array_slice( $changes, -$limit ) as $entry ) {
+			$rows[] = array(
+				'name'   => (string) ( $entry['action'] ?? '' ),
+				'target' => (string) ( $entry['target'] ?? '' ),
+				'state'  => empty( $entry['rolled_back'] ) ? 'applied' : 'reverted',
+				'time'   => (int) ( $entry['ts'] ?? 0 ),
+			);
 		}
-
-		// Brand kits: Pro shows the cached remote library count; everyone else
-		// shows the bundled free-kit count (applying is a free feature).
-		if ( $this->module_tab_visible( 'brand-kits' ) ) {
-			$brand_kit_count = 0;
-			$show_brand_kits = false;
-			if ( class_exists( 'ELPHMCP_Pro_Brand_Kits' ) && ELPHMCP_Pro_Brand_Kits::user_has_access() ) {
-				$brand_kit_count = ELPHMCP_Pro_Brand_Kits::count_cached_kits();
-				$show_brand_kits = true;
-			} elseif ( class_exists( 'ELPHMCP_Free_Brand_Kits' ) ) {
-				$brand_kit_count = ELPHMCP_Free_Brand_Kits::count_kits();
-				$show_brand_kits = $brand_kit_count > 0;
-			}
-			if ( $show_brand_kits ) {
-				$stats[] = array( 'key' => 'brand-kits', 'value' => (int) $brand_kit_count, 'label' => __( 'Brand Kits', 'elphmcp' ) );
-			}
+		// Automatic verification is not a tool call; it belongs to its change.
+		if ( null !== $check && 'auto-verify' !== $check['tool'] ) {
+			$title  = get_post( $check['post_id'] ) ? get_the_title( $check['post_id'] ) : '';
+			$rows[] = array(
+				'name'   => $check['tool'],
+				'target' => trim( $title . ' (#' . $check['post_id'] . ')' ),
+				'state'  => 'read',
+				'time'   => $check['time'],
+			);
 		}
-
-		// Templates: Pro shows the templates-library total (sum across
-		// categories). Hidden for free users and when the bundle can't be fetched.
-		if ( $this->module_tab_visible( 'templates' ) && class_exists( 'ELPHMCP_Pro_Templates' ) && ELPHMCP_Pro_Templates::user_has_access() ) {
-			$template_count  = 0;
-			$elphmcp_tpl_bundle = ELPHMCP_Pro_Templates::get_bundle();
-			if ( ! is_wp_error( $elphmcp_tpl_bundle ) && is_array( $elphmcp_tpl_bundle ) && ! empty( $elphmcp_tpl_bundle['categories'] ) ) {
-				foreach ( $elphmcp_tpl_bundle['categories'] as $elphmcp_tpl_cat ) {
-					$template_count += is_array( $elphmcp_tpl_cat['templates'] ?? null ) ? count( $elphmcp_tpl_cat['templates'] ) : 0;
-				}
-			}
-			if ( $template_count > 0 ) {
-				$stats[] = array( 'key' => 'templates', 'value' => $template_count, 'label' => __( 'Templates', 'elphmcp' ) );
-			}
-		}
-
-		return $stats;
+		usort( $rows, static fn( $a, $b ) => $b['time'] <=> $a['time'] );
+		return array_slice( $rows, 0, $limit );
 	}
 
 	/**
@@ -2610,93 +2577,84 @@ class ELPHMCP_Admin {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- options.php verifies the settings nonce before redirecting.
 			if ( isset( $_GET['settings-updated'] ) && 'true' === sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) ) ) :
 				?>
-				<div class="notice notice-success is-dismissible">
+				<div class="notice notice-success is-dismissible elph-notice">
 					<p><strong><?php esc_html_e( 'Settings saved.', 'elphmcp' ); ?></strong></p>
 				</div>
 				<?php
 			endif;
 			?>
 
-			<!-- Local-first notice (dismissible; dismissal remembered per browser) -->
-			<div class="elphmcp-annc" data-elphmcp-annc role="region" aria-label="<?php esc_attr_e( 'Project notice', 'elphmcp' ); ?>">
-				<span class="elphmcp-annc-badge"><?php esc_html_e( 'Local-first', 'elphmcp' ); ?></span>
-				<span class="elphmcp-annc-icon dashicons dashicons-shield" aria-hidden="true"></span>
-				<span class="elphmcp-annc-text"><strong><?php esc_html_e( 'ELPHMCP runs fully on your server.', 'elphmcp' ); ?></strong> <?php esc_html_e( 'Free and open source (GPL), every feature included, no account or license required.', 'elphmcp' ); ?></span>
-				<a class="elphmcp-annc-cta" href="https://github.com/paulopegasif/elphmcp" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View repository', 'elphmcp' ); ?><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></a>
-				<button type="button" class="elphmcp-annc-close" aria-label="<?php esc_attr_e( 'Dismiss this notice', 'elphmcp' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
-			</div>
-			<script>
-			( function () {
-				var b = document.querySelector( '[data-elphmcp-annc]' ), k = 'elphmcp_annc_dismissed';
-				if ( ! b ) { return; }
-				try { if ( window.localStorage.getItem( k ) === '1' ) { b.hidden = true; return; } } catch ( e ) {}
-				b.querySelector( '.elphmcp-annc-close' ).addEventListener( 'click', function () {
-					b.hidden = true;
-					try { window.localStorage.setItem( k, '1' ); } catch ( e ) {}
-				} );
-			} )();
-			</script>
+			<?php
+			// The pill mirrors what render/registration really does: the server
+			// switch (Connection tab) AND a loaded MCP Adapter to serve it.
+			$elphmcp_server_on = class_exists( 'ELPHMCP_Plugin' )
+				? ELPHMCP_Plugin::is_server_enabled()
+				: ( '1' === (string) get_option( 'elphmcp_server_enabled', '1' ) );
+			if ( ! $elphmcp_server_on ) {
+				$elphmcp_server_pill  = '';
+				$elphmcp_server_label = __( 'MCP server off', 'elphmcp' );
+			} elseif ( ! class_exists( '\\WP\\MCP\\Core\\McpAdapter' ) ) {
+				$elphmcp_server_pill  = ' elph-pill--warn';
+				$elphmcp_server_label = __( 'MCP Adapter not loaded', 'elphmcp' );
+			} else {
+				$elphmcp_server_pill  = ' elph-pill--ok';
+				$elphmcp_server_label = __( 'MCP server active', 'elphmcp' );
+			}
 
-			<!-- App bar -->
-			<div class="elphmcp-appbar">
-				<div class="elphmcp-appbar-brand">
-					<img class="elphmcp-appbar-logo" src="<?php echo esc_url( ELPHMCP_URL . 'assets/img/logo.svg' ); ?>" alt="" />
-					<span class="elphmcp-appbar-title"><?php esc_html_e( 'ELPHMCP', 'elphmcp' ); ?></span>
-					<span class="elphmcp-appbar-version">v<?php echo esc_html( ELPHMCP_VERSION ); ?></span>
-				</div>
-				<div class="elphmcp-appbar-actions">
-					<a class="elphmcp-appbar-changelog<?php echo 'mcp-log' === $active_tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-mcp-log' ) ); ?>">
-						<span class="dashicons dashicons-list-view" aria-hidden="true"></span>
-						<?php esc_html_e( 'Call log', 'elphmcp' ); ?>
-					</a>
-					<a class="elphmcp-appbar-changelog<?php echo 'history' === $active_tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-history' ) ); ?>">
-						<span class="dashicons dashicons-clock" aria-hidden="true"></span>
-						<?php esc_html_e( 'History', 'elphmcp' ); ?>
-					</a>
-					<a class="elphmcp-appbar-changelog<?php echo 'changelog' === $active_tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-changelog' ) ); ?>">
-						<span class="dashicons dashicons-backup" aria-hidden="true"></span>
-						<?php esc_html_e( 'Changelog', 'elphmcp' ); ?>
-					</a>
-					<div class="elphmcp-help-menu">
-						<button type="button" class="elphmcp-help-toggle" aria-haspopup="true">
-							<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-							<?php esc_html_e( 'Help', 'elphmcp' ); ?>
-							<span class="dashicons dashicons-arrow-down-alt2 elphmcp-help-caret" aria-hidden="true"></span>
-						</button>
-						<div class="elphmcp-help-dropdown" role="menu">
-							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp/issues" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span><?php esc_html_e( 'Report an issue', 'elphmcp' ); ?></a>
-							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></a>
-						</div>
+			$elphmcp_head_links = array(
+				'mcp-log'   => __( 'Call log', 'elphmcp' ),
+				'history'   => __( 'History', 'elphmcp' ),
+				'changelog' => __( 'Changelog', 'elphmcp' ),
+			);
+			?>
+
+			<!-- Header card: brand, server state and section tabs -->
+			<div class="elphmcp-head">
+				<div class="elphmcp-appbar">
+					<div class="elphmcp-appbar-brand">
+						<img class="elphmcp-appbar-logo" src="<?php echo esc_url( ELPHMCP_URL . 'assets/img/logo-lockup.svg' ); ?>" alt="<?php esc_attr_e( 'ELPHMCP', 'elphmcp' ); ?>" width="132" height="26" />
+						<span class="elphmcp-appbar-version"><?php echo esc_html( ELPHMCP_VERSION ); ?></span>
+					</div>
+					<div class="elphmcp-appbar-actions">
+						<a class="elph-pill elphmcp-appbar-state<?php echo esc_attr( $elphmcp_server_pill ); ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-connection' ) ); ?>"><?php echo esc_html( $elphmcp_server_label ); ?></a>
+						<?php foreach ( $elphmcp_head_links as $elphmcp_link_tab => $elphmcp_link_label ) : ?>
+							<a class="elphmcp-appbar-link<?php echo $elphmcp_link_tab === $active_tab ? ' is-active' : ''; ?>"
+								href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-' . $elphmcp_link_tab ) ); ?>"
+								<?php echo $elphmcp_link_tab === $active_tab ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $elphmcp_link_label ); ?></a>
+						<?php endforeach; ?>
+						<details class="elphmcp-help-menu">
+							<summary class="elphmcp-appbar-link elphmcp-help-toggle"><?php esc_html_e( 'Help', 'elphmcp' ); ?></summary>
+							<div class="elphmcp-help-dropdown">
+								<a href="https://github.com/paulopegasif/elphmcp/issues" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Report an issue', 'elphmcp' ); ?></a>
+								<a href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></a>
+							</div>
+						</details>
 					</div>
 				</div>
-			</div>
 
-			<!-- Tab nav -->
-						<div class="elphmcp-appnav-wrap">
-				<button type="button" class="elphmcp-appnav-arrow elphmcp-appnav-arrow--prev" aria-label="<?php esc_attr_e( 'Scroll tabs left', 'elphmcp' ); ?>" hidden><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span></button>
-<nav class="elphmcp-appnav" aria-label="<?php esc_attr_e( 'ELPHMCP sections', 'elphmcp' ); ?>">
-				<?php
-				foreach ( $this->get_submenus() as $elphmcp_slug => $elphmcp_label ) :
-					$elphmcp_tab_id = ( self::PAGE_SLUG === $elphmcp_slug ) ? 'dashboard' : substr( $elphmcp_slug, strlen( self::PAGE_SLUG . '-' ) );
-					// Changelog + History + MCP Log live in the app-bar top-right, not the tab nav.
-					if ( 'changelog' === $elphmcp_tab_id || 'history' === $elphmcp_tab_id || 'mcp-log' === $elphmcp_tab_id ) {
-						continue;
-					}
-					$elphmcp_is_on = ( $elphmcp_tab_id === $active_tab );
-					?>
-					<a class="elphmcp-appnav-item<?php echo $elphmcp_is_on ? ' is-active' : ''; ?>"
-						href="<?php echo esc_url( admin_url( 'admin.php?page=' . $elphmcp_slug ) ); ?>"
-						<?php echo $elphmcp_is_on ? 'aria-current="page"' : ''; ?>>
-						<span class="dashicons <?php echo esc_attr( self::tab_icon( $elphmcp_tab_id ) ); ?>" aria-hidden="true"></span>
-						<span class="elphmcp-appnav-label"><?php echo esc_html( $elphmcp_label ); ?></span>
-					</a>
-				<?php endforeach; ?>
-			</nav>
-				<button type="button" class="elphmcp-appnav-arrow elphmcp-appnav-arrow--next" aria-label="<?php esc_attr_e( 'Scroll tabs right', 'elphmcp' ); ?>" hidden><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></button>
+				<div class="elphmcp-appnav-wrap">
+					<button type="button" class="elphmcp-appnav-arrow elphmcp-appnav-arrow--prev" aria-label="<?php esc_attr_e( 'Scroll tabs left', 'elphmcp' ); ?>" hidden><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span></button>
+					<nav class="elphmcp-appnav" aria-label="<?php esc_attr_e( 'ELPHMCP sections', 'elphmcp' ); ?>">
+						<?php
+						foreach ( $this->get_submenus() as $elphmcp_slug => $elphmcp_label ) :
+							$elphmcp_tab_id = ( self::PAGE_SLUG === $elphmcp_slug ) ? 'dashboard' : substr( $elphmcp_slug, strlen( self::PAGE_SLUG . '-' ) );
+							// Changelog, History and the call log are links in the header, not tabs.
+							if ( isset( $elphmcp_head_links[ $elphmcp_tab_id ] ) ) {
+								continue;
+							}
+							$elphmcp_is_on = ( $elphmcp_tab_id === $active_tab );
+							?>
+							<a class="elphmcp-appnav-item<?php echo $elphmcp_is_on ? ' is-active' : ''; ?>"
+								href="<?php echo esc_url( admin_url( 'admin.php?page=' . $elphmcp_slug ) ); ?>"
+								<?php echo $elphmcp_is_on ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $elphmcp_label ); ?></a>
+						<?php endforeach; ?>
+					</nav>
+					<button type="button" class="elphmcp-appnav-arrow elphmcp-appnav-arrow--next" aria-label="<?php esc_attr_e( 'Scroll tabs right', 'elphmcp' ); ?>" hidden><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></button>
+				</div>
 			</div>
 
 			<!-- Content -->
-			<div class="tab-content<?php echo 'dashboard' === $active_tab ? ' tab-content--flush' : ''; ?>">
+			<div class="tab-content">
 				<?php
 				if ( 'dashboard' === $active_tab ) {
 					include ELPHMCP_DIR . 'includes/admin/views/page-dashboard.php';
@@ -2998,6 +2956,14 @@ class ELPHMCP_Admin {
 				'icon'    => 'admin-links',
 				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => false, 'json' => array( 'remote' ) ),
 				'oauth'   => $oauth_mcp_remote,
+			),
+			array(
+				'id'      => 'wp-cli',
+				'label'   => __( 'Local WP-CLI', 'elphmcp' ),
+				'icon'    => 'editor-code',
+				// Runs on the WordPress machine itself: same config for both auth modes.
+				'local'   => true,
+				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => false, 'json' => array( 'wpcli' ) ),
 			),
 		);
 	}

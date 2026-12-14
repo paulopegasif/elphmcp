@@ -31,7 +31,7 @@ class ELPHMCP_Brand_Kits_Module extends ELPHMCP_Module {
 	}
 
 	public function description(): string {
-		return __( 'One-click color + typography kits for your site, bundled free kits plus the premium library.', 'elphmcp' );
+		return __( 'Color and typography kits you can apply to the site, with a backup to restore.', 'elphmcp' );
 	}
 
 	public function tier(): string {

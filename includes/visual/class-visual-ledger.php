@@ -204,6 +204,8 @@ class ELPHMCP_Visual_Ledger {
 			return null;
 		}
 
+		ELPHMCP_Visual_Last_Check::record( $post_id, 'auto-verify', $result, $compared );
+
 		// Only the problems worth waking someone up for. A ledger entry is a
 		// summary, not a report; check-responsive is where the detail lives.
 		$high = array();

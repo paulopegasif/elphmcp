@@ -1,5 +1,126 @@
 /**
  * ELPHMCP — tools tab styles.
  *
+ * Loaded after admin.css and components.css. Rows keep the legacy
+ * .elementor-mcp-tool-card / .elementor-mcp-toggle classes (admin.js hooks),
+ * so part of this file resets the card look those classes carry in admin.css.
+ *
  * @package ELPHMCP
  */
+
+/* Controls that only work with JavaScript. */
+.elementor-mcp-admin #elementor-mcp-tools-form:not(.has-js) .elph-tools-js { display: none; }
+
+.elementor-mcp-admin .elph-tools-note { margin: 0 0 14px; }
+.elementor-mcp-admin .elph-tools-note a { color: inherit; font-weight: 600; }
+#elementor-mcp-tools-form code { margin: 0; padding: 1px 5px; background: var(--mcp-gray-100); border-radius: 3px; color: inherit; font: 12px var(--mcp-font-mono); }
+
+/* Switch ------------------------------------------------------------------ */
+#elementor-mcp-tools-form .elementor-mcp-toggle,
+#elementor-mcp-tools-form .elementor-mcp-toggle-track { width: 36px; height: 20px; margin: 0; border-radius: 99px; }
+#elementor-mcp-tools-form .elementor-mcp-toggle-track { background: var(--mcp-gray-400); }
+#elementor-mcp-tools-form .elementor-mcp-toggle-track::after { top: 2px; left: 2px; box-shadow: none; }
+#elementor-mcp-tools-form input:checked + .elementor-mcp-toggle .elementor-mcp-toggle-track { background: var(--mcp-primary); }
+#elementor-mcp-tools-form input:checked + .elementor-mcp-toggle .elementor-mcp-toggle-track::after { transform: translateX(16px); }
+#elementor-mcp-tools-form input:focus-visible + .elementor-mcp-toggle .elementor-mcp-toggle-track { box-shadow: 0 0 0 2px var(--mcp-white), 0 0 0 4px var(--mcp-primary); }
+#elementor-mcp-tools-form input:disabled + .elementor-mcp-toggle { opacity: 0.45; }
+
+/* Mode cards -------------------------------------------------------------- */
+.elementor-mcp-admin .elph-mode-cards { display: grid; gap: 10px; margin: 0 0 18px; }
+.elementor-mcp-admin .elph-mode-toggle { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.elementor-mcp-admin .elph-mode-toggle .elph-card-title { display: block; font-size: 14px; }
+.elementor-mcp-admin .elph-mode-toggle .elph-muted { display: block; max-width: 110ch; }
+.elementor-mcp-admin .elph-visual-setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: start; gap: 14px 24px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--mcp-gray-200); }
+.elementor-mcp-admin .elph-visual-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; color: var(--mcp-gray-700); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.elementor-mcp-admin .elph-visual-field { display: grid; gap: 5px; }
+.elementor-mcp-admin .elph-visual-field label { color: var(--mcp-gray-900); font-size: 13px; font-weight: 600; }
+.elementor-mcp-admin .elph-visual-field .elph-input { width: 100%; max-width: none; }
+.elementor-mcp-admin .elph-visual-field .elph-muted { font-size: 12px; }
+
+/* Platform tabs and search ------------------------------------------------ */
+.elementor-mcp-admin .elph-tools-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.elementor-mcp-admin .elph-tools-bar .elph-seg { margin: 0; border-bottom: 0; }
+.elementor-mcp-admin .elph-tools-bar .elementor-mcp-subtab:not(.is-active):hover { background: transparent; }
+.elementor-mcp-admin .elph-tools-search { width: 240px; }
+.elementor-mcp-admin .elph-search-status { margin: 0 0 12px; }
+.elementor-mcp-admin .elph-search-status:empty { margin: 0; }
+.elementor-mcp-admin .elph-panel-title { display: none; margin: 18px 0 10px; color: var(--mcp-gray-900); font-size: 15px; font-weight: 650; }
+
+/* While searching, every platform with a match is listed. */
+.elementor-mcp-admin .is-filtered-out { display: none !important; }
+.elementor-mcp-admin .is-searching .elementor-mcp-tabpanel,
+.elementor-mcp-admin .is-searching .elph-panel-title { display: block; }
+.elementor-mcp-admin .is-searching .elph-tab-note { display: none; }
+.elementor-mcp-admin .is-searching .elph-seg > .is-active { background: transparent; box-shadow: none; color: var(--mcp-gray-700); }
+
+/* Sections ---------------------------------------------------------------- */
+.elementor-mcp-admin .elph-tool-list,
+.elementor-mcp-admin .elph-tool-list:last-of-type { margin: 0 0 12px; }
+.elementor-mcp-admin .elph-tool-list .elph-list-head { padding: 0 14px 0 0; }
+.elementor-mcp-admin .elph-tool-list .elementor-mcp-category-toggle { gap: 8px; padding: 11px 14px; background: transparent; border-radius: 0; color: inherit; font: inherit; }
+.elementor-mcp-admin .elph-tool-list .elementor-mcp-category-toggle:not(:disabled):hover { color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-tool-list .elementor-mcp-category-toggle:disabled { cursor: default; }
+.elementor-mcp-admin .is-searching .elementor-mcp-category-chevron { display: none; }
+.elementor-mcp-admin .elph-tool-list .elementor-mcp-category-chevron { color: var(--mcp-gray-500); }
+.elementor-mcp-admin .elph-tool-list-meta { display: inline-flex; flex: none; align-items: center; color: var(--mcp-gray-500); font: 500 11.5px var(--mcp-font-mono); }
+.elementor-mcp-admin .elph-tool-list-meta .elementor-mcp-category-count { padding: 0; background: transparent; color: inherit; font: inherit; }
+.elementor-mcp-admin .elph-tool-list-bulk { display: inline-flex; }
+.elementor-mcp-admin .elph-tool-list-bulk button { margin: 0; padding: 4px 0; background: transparent; border: 0; border-radius: 2px; color: var(--mcp-primary); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.elementor-mcp-admin .elph-tool-list-bulk button::before { content: "·"; display: inline-block; margin: 0 6px; color: var(--mcp-gray-500); text-decoration: none; }
+.elementor-mcp-admin .elph-tool-list-bulk button:hover { color: var(--mcp-primary-hover); }
+.elementor-mcp-admin .elph-tool-list-bulk button:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
+.elementor-mcp-admin .elph-tool-list-note { border-radius: 0; }
+#elementor-mcp-tools-form:not(.is-searching) .is-collapsed .elph-tool-rows,
+#elementor-mcp-tools-form:not(.is-searching) .is-collapsed .elph-tool-list-note { display: none; }
+#elementor-mcp-tools-form:not(.is-searching) .is-collapsed .elph-list-head { border-bottom: 0; }
+
+.elementor-mcp-admin .elementor-mcp-plugin-group { margin: 0 0 22px; }
+.elementor-mcp-admin .elph-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; }
+.elementor-mcp-admin .elph-group-head h3 { margin: 0; color: var(--mcp-gray-900); font-size: 15px; font-weight: 650; }
+.elementor-mcp-admin .elph-group-head .elementor-mcp-plugin-group-count { padding: 0; background: transparent; }
+
+/* Rows -------------------------------------------------------------------- */
+#elementor-mcp-tools-form .elph-row { position: relative; display: grid; align-items: center; gap: 14px; padding: 12px 14px; background: var(--mcp-white); border: 0; border-bottom: 1px solid var(--mcp-gray-200); border-radius: 0; box-shadow: none; opacity: 1; transition: none; }
+#elementor-mcp-tools-form .elph-row:last-child { border-bottom: 0; }
+#elementor-mcp-tools-form .elph-row:hover { background: var(--mcp-gray-50); }
+#elementor-mcp-tools-form .elph-row-name { overflow-wrap: anywhere; }
+#elementor-mcp-tools-form .elph-row-desc { display: block; max-width: 120ch; }
+#elementor-mcp-tools-form .elph-row-desc b { font-weight: 600; }
+#elementor-mcp-tools-form .is-disabled .elph-row-name,
+#elementor-mcp-tools-form .is-disabled .elph-row-desc { color: var(--mcp-gray-500); }
+#elementor-mcp-tools-form .is-unavailable { pointer-events: auto; }
+#elementor-mcp-tools-form .elph-tool-unavailable { display: block; margin-top: 4px; color: var(--mcp-warning); font-size: 12px; font-weight: 600; }
+#elementor-mcp-tools-form .elph-tool-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
+#elementor-mcp-tools-form .elph-tool-op { padding: 3px 6px; background: var(--mcp-gray-100); border-radius: 3px; color: var(--mcp-gray-700); font: 500 11px/1.2 var(--mcp-font-mono); }
+
+/* Filesystem and database: sensitive even when only reading. */
+#elementor-mcp-tools-form .elph-tool-list.is-danger { padding: 0; background: var(--mcp-white); border: 1px solid #E3B4AE; border-radius: var(--mcp-radius); }
+#elementor-mcp-tools-form .is-danger .elph-list-head { background: var(--mcp-danger-light); border-bottom-color: #E3B4AE; color: var(--mcp-danger-ink); }
+#elementor-mcp-tools-form .is-danger .elph-tool-list-meta,
+#elementor-mcp-tools-form .is-danger .elementor-mcp-category-chevron,
+#elementor-mcp-tools-form .is-danger .elph-tool-list-bulk button,
+#elementor-mcp-tools-form .is-danger .elph-tool-list-bulk button::before { color: var(--mcp-danger-ink); }
+#elementor-mcp-tools-form .is-danger .elementor-mcp-category-toggle:hover { background: transparent; color: var(--mcp-danger-ink); }
+#elementor-mcp-tools-form .is-danger input:checked + .elementor-mcp-toggle .elementor-mcp-toggle-track { background: var(--mcp-danger); }
+
+/* Save bar ---------------------------------------------------------------- */
+.elementor-mcp-admin .elph-savebar { position: sticky; z-index: 5; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-top: 14px; padding: 10px 14px; background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); border-radius: var(--mcp-radius); color: var(--mcp-gray-700); font-size: 12.5px; }
+.elementor-mcp-admin .elph-savebar.has-changes { border-color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-savebar-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.elementor-mcp-admin .elph-unsaved { font-weight: 400; }
+.elementor-mcp-admin .has-changes .elph-unsaved { color: var(--mcp-gray-900); font-weight: 600; }
+.elementor-mcp-admin .elph-savebar .elementor-mcp-tools-summary { margin: 0; color: var(--mcp-gray-500); font-size: inherit; }
+.elementor-mcp-admin .elph-discard[disabled] { background: transparent; border-color: transparent; }
+/* Keep keyboard focus from landing behind the sticky bar or the admin bar. */
+#elementor-mcp-tools-form input,
+#elementor-mcp-tools-form button { scroll-margin: 60px 0 90px; }
+
+@media (max-width: 782px) {
+	.elementor-mcp-admin .elph-visual-setup { grid-template-columns: minmax(0, 1fr); }
+	.elementor-mcp-admin .elph-tools-search { width: 100%; }
+	.elementor-mcp-admin .elph-tool-list .elph-list-head { flex-wrap: wrap; gap: 0; padding: 0; }
+	.elementor-mcp-admin .elph-tool-list .elementor-mcp-category-toggle { flex-basis: 100%; padding-bottom: 4px; }
+	.elementor-mcp-admin .elph-tool-list-meta { padding: 0 14px 8px 36px; }
+	.elementor-mcp-admin .elph-tool-list-bulk button { padding: 6px 0; }
+	.elementor-mcp-admin .elph-savebar { bottom: 8px; }
+}

@@ -25,11 +25,13 @@ $elphmcp_q        = isset( $_GET['mk_q'] ) ? sanitize_text_field( wp_unslash( $_
 $elphmcp_f_kind   = isset( $_GET['mk_kind'] ) ? sanitize_key( wp_unslash( $_GET['mk_kind'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET['mk_sort'] ) ) : 'newest'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
-<div class="elementor-mcp-section">
-	<h2><?php esc_html_e( 'Community library', 'elphmcp' ); ?></h2>
-	<p class="elementor-mcp-activate-note">
-		<?php esc_html_e( 'Browse community blocks, widgets, snippets, and templates from ELPHMCP Cloud and install them into this site. Installs land as a draft for you to review before publishing.', 'elphmcp' ); ?>
-	</p>
+<div class="elphmcp-library">
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Community library', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Blocks, widgets, snippets and templates shared through ELPHMCP Cloud. Installs arrive as drafts for you to review.', 'elphmcp' ); ?></p>
+		</div>
+	</div>
 
 	<?php if ( 'installed' === $elphmcp_mk ) : ?>
 		<div class="notice notice-success inline"><p>
@@ -49,7 +51,7 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 		$elphmcp_connect_url = class_exists( 'ELPHMCP_Cloud_Connect' ) ? ELPHMCP_Cloud_Connect::connect_url() : admin_url( 'admin.php?page=elphmcp-connection' );
 		?>
 		<div class="notice notice-info inline" style="margin-top:12px;"><p>
-			<?php esc_html_e( 'Connect this site to ELPHMCP Cloud to browse and install marketplace items.', 'elphmcp' ); ?>
+			<?php esc_html_e( 'Connect this site to ELPHMCP Cloud to browse and install library items.', 'elphmcp' ); ?>
 			<a href="<?php echo esc_url( $elphmcp_connect_url ); ?>" class="button button-primary" style="margin-left:8px;"><?php esc_html_e( 'Connect to ELPHMCP Cloud', 'elphmcp' ); ?></a>
 		</p></div>
 		<?php
@@ -119,7 +121,7 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 
 		<form method="get" class="elphmcp-mk-filters">
 			<input type="hidden" name="page" value="elphmcp-marketplace" />
-			<input type="search" name="mk_q" value="<?php echo esc_attr( $elphmcp_q ); ?>" placeholder="<?php esc_attr_e( 'Search marketplace…', 'elphmcp' ); ?>" class="elphmcp-mk-filters__search" />
+			<input type="search" name="mk_q" value="<?php echo esc_attr( $elphmcp_q ); ?>" placeholder="<?php esc_attr_e( 'Search the library…', 'elphmcp' ); ?>" class="elphmcp-mk-filters__search" />
 			<select name="mk_kind">
 				<option value=""><?php esc_html_e( 'All types', 'elphmcp' ); ?></option>
 				<?php foreach ( $elphmcp_kinds as $elphmcp_k ) : ?>
@@ -209,7 +211,7 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 							<input type="hidden" name="action" value="elphmcp_marketplace_install" />
 							<input type="hidden" name="slug" value="<?php echo esc_attr( $elphmcp_slug ); ?>" />
 							<?php wp_nonce_field( 'elphmcp_marketplace_install' ); ?>
-							<button type="submit" class="button button-primary" style="width:100%;justify-content:center;"><?php esc_html_e( 'Install', 'elphmcp' ); ?></button>
+							<button type="submit" class="button button-primary" style="width:100%;"><?php esc_html_e( 'Install', 'elphmcp' ); ?></button>
 						</form>
 					</div>
 				</div>
@@ -222,24 +224,24 @@ $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET[
 <style>
 	.elphmcp-mk-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 4px; }
 	.elphmcp-mk-filters__search { min-width: 220px; flex: 1 1 220px; max-width: 340px; }
-	.elphmcp-mk-filters__clear { margin-left: 2px; color: #b32d2e; text-decoration: none; }
-	.elphmcp-mk-count { font-size: 12px; color: #787c82; margin: 8px 0 0; }
+	.elphmcp-mk-filters__clear { margin-left: 2px; color: var(--mcp-danger); text-decoration: none; }
+	.elphmcp-mk-count { font-size: 12px; color: var(--mcp-gray-500); margin: 8px 0 0; }
 	.elphmcp-mk-grid { display: grid; grid-template-columns: repeat( auto-fill, minmax( 240px, 1fr ) ); gap: 16px; margin-top: 12px; }
-	.elphmcp-mk-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; overflow: hidden; }
+	.elphmcp-mk-card { display: flex; flex-direction: column; background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); border-radius: var(--mcp-radius); overflow: hidden; }
 	/* Artifact screenshots are 1200x630 (1.91:1, OG ratio) — show the full image, uncropped. */
-	.elphmcp-mk-card__shot { width: 100%; aspect-ratio: 1200 / 630; object-fit: contain; display: block; border-bottom: 1px solid #f0f0f1; background: #f6f7f7; }
-	.elphmcp-mk-card__shot--empty { display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #c3c4c7; }
+	.elphmcp-mk-card__shot { width: 100%; aspect-ratio: 1200 / 630; object-fit: contain; display: block; border-bottom: 1px solid var(--mcp-gray-200); background: var(--mcp-gray-50); }
+	.elphmcp-mk-card__shot--empty { display: grid; place-items: center; font-size: 34px; font-weight: 700; color: var(--mcp-gray-400); }
 	.elphmcp-mk-card__body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-	.elphmcp-mk-card__k { display: flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #787c82; }
+	.elphmcp-mk-card__k { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--mcp-gray-500); }
 	.elphmcp-mk-card__title { font-size: 15px; margin: 2px 0 0; }
-	.elphmcp-mk-card__sum { font-size: 13px; color: #50575e; margin: 0; flex: 1; }
+	.elphmcp-mk-card__sum { font-size: 13px; color: var(--mcp-gray-700); margin: 0; flex: 1; }
 	.elphmcp-mk-card__author { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
-	.elphmcp-mk-card__av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid #e0e0e6; }
-	.elphmcp-mk-card__av--fb { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: #4338ca; }
-	.elphmcp-mk-card__aname { font-size: 12.5px; font-weight: 600; color: #3c434a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.elphmcp-mk-card__av { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid var(--mcp-gray-200); }
+	.elphmcp-mk-card__av--fb { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--mcp-white); background: var(--mcp-primary); }
+	.elphmcp-mk-card__aname { font-size: 12.5px; font-weight: 600; color: var(--mcp-gray-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	a.elphmcp-mk-card__aname--link { text-decoration: none; }
-	a.elphmcp-mk-card__aname--link:hover { color: #2271b1; text-decoration: underline; }
+	a.elphmcp-mk-card__aname--link:hover { color: var(--mcp-primary); text-decoration: underline; }
 	.elphmcp-mk-card__ver { flex: none; width: 15px; height: 15px; display: block; }
-	.elphmcp-mk-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #787c82; margin-top: 4px; }
+	.elphmcp-mk-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--mcp-gray-500); margin-top: 4px; }
 	.elphmcp-mk-card__cta { margin-top: 8px; }
 </style>

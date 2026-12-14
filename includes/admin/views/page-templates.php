@@ -2,8 +2,8 @@
 /**
  * Templates tab view.
  *
- * Pro users: categorized grid of premium Elementor templates with per-card
- * "Apply to new page" button + a "Sync Library" refresh button.
+ * With a library provider: categorized grid of Elementor templates with per-card
+ * "Apply to new page" button + a "Sync library" refresh button.
  * Without a library provider: a "not available yet" notice.
  *
  * @package ELPHMCP
@@ -52,12 +52,12 @@ if ( $elphmcp_has_pro ) {
 	?>
 
 		<div class="elementor-mcp-pro-prompts">
-			<div class="elementor-mcp-pro-prompts-header">
-				<div class="elementor-mcp-pro-prompts-heading">
+			<div class="elph-page-head">
+				<div>
 					<h2>
-						<?php esc_html_e( 'Premium Templates Library', 'elphmcp' ); ?>
+						<?php esc_html_e( 'Templates', 'elphmcp' ); ?>
 					</h2>
-					<p class="description">
+					<p>
 						<?php
 						printf(
 							/* translators: %1$d: templates, %2$d: categories */
@@ -86,18 +86,8 @@ if ( $elphmcp_has_pro ) {
 					data-sync-action="elphmcp_sync_pro_templates"
 				>
 					<span class="dashicons dashicons-update" aria-hidden="true"></span>
-					<?php esc_html_e( 'Sync Library', 'elphmcp' ); ?>
+					<?php esc_html_e( 'Sync library', 'elphmcp' ); ?>
 				</button>
-			</div>
-
-			<div class="elementor-mcp-coming-soon" role="status">
-				<span class="elementor-mcp-coming-soon__icon" aria-hidden="true">
-					<svg viewBox="0 0 20 20" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M10 2a1 1 0 011 1v1.05a6.002 6.002 0 015 5.95v3.382l1.447 2.894A1 1 0 0116.553 18H3.447a1 1 0 01-.894-1.724L4 13.382V10a6.002 6.002 0 015-5.95V3a1 1 0 011-1zm-2 17a2 2 0 104 0H8z"/></svg>
-				</span>
-				<div class="elementor-mcp-coming-soon__text">
-					<strong><?php esc_html_e( '50+ more premium templates on the way.', 'elphmcp' ); ?></strong>
-					<?php esc_html_e( 'We\'re actively expanding the library across every category. Click Sync Library above whenever you want the latest.', 'elphmcp' ); ?>
-				</div>
 			</div>
 
 			<?php if ( $elphmcp_total > 0 ) : ?>
@@ -178,7 +168,7 @@ if ( $elphmcp_has_pro ) {
 												<svg viewBox="0 0 20 20" width="14" height="14" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 													<path d="M10 4C5 4 1.7 10 1.7 10S5 16 10 16s8.3-6 8.3-6S15 4 10 4zm0 10a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z" />
 												</svg>
-												<?php esc_html_e( 'Live Preview', 'elphmcp' ); ?>
+												<?php esc_html_e( 'Live preview', 'elphmcp' ); ?>
 											</a>
 										<?php endif; ?>
 										<div class="elementor-mcp-template-actions-row">
@@ -188,7 +178,7 @@ if ( $elphmcp_has_pro ) {
 												data-category-slug="<?php echo esc_attr( $elphmcp_cat_slug ); ?>"
 												data-template-slug="<?php echo esc_attr( $elphmcp_t_slug ); ?>"
 											>
-												<?php esc_html_e( 'Create Page', 'elphmcp' ); ?>
+												<?php esc_html_e( 'Create page', 'elphmcp' ); ?>
 											</button>
 											<button
 												type="button"
@@ -197,7 +187,7 @@ if ( $elphmcp_has_pro ) {
 												data-template-slug="<?php echo esc_attr( $elphmcp_t_slug ); ?>"
 												title="<?php esc_attr_e( 'Add to Elementor\'s Saved Templates library, insertable from the editor\'s Add Template picker on any page.', 'elphmcp' ); ?>"
 											>
-												<?php esc_html_e( 'Import to Library', 'elphmcp' ); ?>
+												<?php esc_html_e( 'Import to library', 'elphmcp' ); ?>
 											</button>
 										</div>
 									</div>
@@ -209,7 +199,7 @@ if ( $elphmcp_has_pro ) {
 
 			<?php else : ?>
 				<div class="notice notice-info inline">
-					<p><?php esc_html_e( 'The Premium Templates library is empty right now. Templates added on the server will appear here on the next sync.', 'elphmcp' ); ?></p>
+					<p><?php esc_html_e( 'The templates library is empty right now. Templates added on the server will appear here on the next sync.', 'elphmcp' ); ?></p>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -226,7 +216,7 @@ if ( $elphmcp_has_pro ) {
 						data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_sync_pro_templates' ) ); ?>"
 						data-sync-action="elphmcp_sync_pro_templates"
 					>
-						<?php esc_html_e( 'Retry Sync', 'elphmcp' ); ?>
+						<?php esc_html_e( 'Retry sync', 'elphmcp' ); ?>
 					</button>
 				</p>
 			</div>

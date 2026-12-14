@@ -1,5 +1,107 @@
 /**
  * ELPHMCP — connection tab styles.
  *
+ * Only what components.css does not cover. Loaded after it, on this tab only.
+ *
  * @package ELPHMCP
  */
+
+/* Cards sit straight on the admin background, not inside the white panel. */
+.elementor-mcp-admin .tab-content { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+
+/* The hidden attribute must win over the components' display values. */
+.elementor-mcp-connection [hidden] { display: none !important; }
+
+.elementor-mcp-connection a { color: var(--mcp-primary); }
+.elementor-mcp-connection a:hover { color: var(--mcp-primary-hover); }
+.elementor-mcp-connection a.elph-btn--primary,
+.elementor-mcp-connection a.elph-btn--primary:hover { color: var(--mcp-white); }
+.elementor-mcp-connection a.elph-btn--danger { color: var(--mcp-danger); }
+.elementor-mcp-connection .elph-note a { color: inherit; font-weight: 600; }
+.elementor-mcp-connection a:focus-visible,
+.elementor-mcp-connection summary:focus-visible,
+.elementor-mcp-connection pre:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 2px; box-shadow: none; }
+
+.elphmcp-conn-gap,
+.elphmcp-conn-status { margin-bottom: 14px; }
+
+/* Numbered steps ----------------------------------------------------------- */
+.elphmcp-conn-steps { counter-reset: elphmcp-step; display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.elphmcp-conn-step { position: relative; min-width: 0; margin: 0; padding-left: 38px; }
+.elphmcp-conn-step::before { content: counter(elphmcp-step); counter-increment: elphmcp-step; position: absolute; top: 0; left: 0; width: 24px; height: 24px; background: var(--mcp-primary-light); border-radius: var(--mcp-radius-sm); color: var(--mcp-primary); font: 700 12px/24px var(--mcp-font-mono); text-align: center; }
+.elementor-mcp-connection .elphmcp-conn-step > .elph-card-title { margin: 0 0 8px; padding-top: 2px; }
+.elementor-mcp-connection .elphmcp-conn-step .elph-muted { max-width: 90ch; margin-top: 8px; }
+.elphmcp-conn-step .elph-note { margin: 10px 0 0; }
+
+/* Value + Copy on one line */
+.elphmcp-conn-copy { display: flex; align-items: stretch; gap: 10px; }
+.elphmcp-conn-copy .elph-input { flex: 1; min-width: 0; }
+.elementor-mcp-connection .elphmcp-conn-value { flex: 1; min-width: 0; box-sizing: border-box; min-height: 34px; margin: 0; padding: 7px 10px; background: var(--mcp-gray-50); border: 1px solid var(--mcp-gray-300); border-radius: var(--mcp-radius-sm); color: var(--mcp-gray-900); font: 13px/1.4 var(--mcp-font-mono); overflow-wrap: anywhere; }
+.elphmcp-conn-label { display: block; margin: 14px 0 6px; color: var(--mcp-gray-900); font-size: 13px; font-weight: 600; line-height: 1.5; }
+
+.elphmcp-conn-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The components' white background removes core's arrow: use the native one. */
+.elementor-mcp-connection select.elph-input { width: 200px; max-width: 100%; appearance: auto; }
+
+/* Authentication method: radios inside the segmented control */
+.elphmcp-conn-auth + * { margin-top: 12px; }
+.elphmcp-conn-auth label { position: relative; }
+.elphmcp-conn-auth input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; opacity: 0; cursor: pointer; }
+.elementor-mcp-connection .elphmcp-conn-auth label:has(input:checked) { background: var(--mcp-white); box-shadow: 0 0 0 1px var(--mcp-gray-200); color: var(--mcp-gray-900); }
+.elphmcp-conn-auth label:has(input:focus-visible) { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
+.elphmcp-conn-cred { margin-top: 12px; }
+.elphmcp-conn-step > .elph-card-title + .elphmcp-conn-cred { margin-top: 0; }
+
+.elphmcp-conn-fix p { margin: 8px 0; font-size: 13px; }
+.elphmcp-conn-fix code { overflow-wrap: anywhere; }
+
+/* Disclosure --------------------------------------------------------------- */
+.elphmcp-conn-details { margin-top: 12px; }
+.elphmcp-conn-details > summary { width: fit-content; border-radius: var(--mcp-radius-sm); color: var(--mcp-primary); font-size: 13px; font-weight: 600; line-height: 1.6; cursor: pointer; }
+.elphmcp-conn-details[open] > summary { margin-bottom: 10px; }
+.elphmcp-conn-details > .elph-input { width: 340px; max-width: 100%; }
+
+/* Client picker: the old card look is replaced by the segmented control */
+.elementor-mcp-connection .elphmcp-conn-clients > .elementor-mcp-client-card { flex-direction: row; transition: none; }
+#elementor-mcp-client-options { margin-top: 12px; }
+#elementor-mcp-client-options > :first-child { margin-top: 0; }
+#elementor-mcp-client-options .elph-muted + .elph-code,
+#elementor-mcp-client-options .elph-actions { margin-top: 10px; }
+.elementor-mcp-connection .elphmcp-conn-step .elph-actions .elph-muted { margin-top: 0; }
+
+/* Code --------------------------------------------------------------------- */
+.elementor-mcp-connection .elph-code code { margin: 0; padding: 0; background: none; color: inherit; font: inherit; }
+.elementor-mcp-connection .elph-code pre { white-space: pre; tab-size: 4; }
+.elementor-mcp-connection .elph-code pre.elphmcp-code-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.elementor-mcp-connection .elph-code pre:focus-visible { outline-color: var(--mcp-accent); outline-offset: -2px; }
+.elphmcp-code-key { color: #7FD4C1; }
+.elphmcp-code-str { color: var(--mcp-accent); }
+.elphmcp-code-copy { padding: 6px 9px; background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 3px; color: var(--mcp-white); font: 600 11px/1.2 var(--mcp-font-mono); cursor: pointer; }
+.elphmcp-code-copy:hover { background: rgba(255, 255, 255, 0.18); }
+.elphmcp-code-copy:focus-visible { outline: 2px solid var(--mcp-accent); outline-offset: 1px; }
+
+.elphmcp-conn-guide-box { overflow-x: auto; }
+.elphmcp-conn-guide-box .description { color: var(--mcp-gray-700); font-size: 13px; }
+.elphmcp-conn-guide-box code { overflow-wrap: anywhere; }
+
+/* Server settings, services, cloud ----------------------------------------- */
+.elphmcp-conn-setting-name { color: var(--mcp-gray-900); font-size: 13px; font-weight: 600; }
+.elementor-mcp-connection .elph-row-desc { max-width: 100ch; }
+.elphmcp-conn-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 10px 14px; background: var(--mcp-white); }
+#elphmcp-conn-server,
+#elphmcp-conn-manage-apps { scroll-margin-top: 46px; }
+.elphmcp-conn-actions { margin-top: 14px; }
+.elphmcp-conn-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+.elementor-mcp-connection .elphmcp-service-field .elph-input { width: 100%; }
+.elementor-mcp-connection .elphmcp-service-field .elph-input:disabled { background: var(--mcp-gray-50); color: var(--mcp-gray-500); }
+
+@media (max-width: 960px) {
+	.elphmcp-conn-services { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+	.elphmcp-conn-step { padding-left: 0; }
+	.elementor-mcp-connection .elphmcp-conn-step > .elph-card-title { padding-left: 34px; min-height: 24px; }
+	.elphmcp-conn-fields > * { flex: 1 1 100%; }
+	.elementor-mcp-connection select.elph-input { width: 100%; }
+}

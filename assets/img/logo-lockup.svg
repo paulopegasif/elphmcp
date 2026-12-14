@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="32" viewBox="0 0 162 32" role="img" aria-label="ELPHMCP">
+  <path fill="#0F2023" d="M5 5h22v4H9v5h10v4H9v5h12v4H5z"/>
+  <path fill="#0C4A52" d="M23 23h4v4h-4z"/>
+  <g transform="translate(48 6.08) scale(.82667)" fill="none" stroke-width="3.2">
+    <path stroke="#0F2023" d="M14 3.6H3.6v16.8H14M3.6 12H12M22.6 2v18.4H32M39.6 22V3.6h5.9a4.7 4.7 0 0 1 0 9.4h-5.9M59.6 2v20M70.4 2v20M59.6 12h10.8"/>
+    <path stroke="#0C4A52" d="M79.6 22V2M94.4 22V2M79.6 3.2 87 13.5l7.4-10.3M115.2 6.4a8.4 8.4 0 1 0 0 11.2M123.6 22V3.6h5.9a4.7 4.7 0 0 1 0 9.4h-5.9"/>
+  </g>
+</svg>

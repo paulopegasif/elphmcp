@@ -199,7 +199,7 @@ JS;
 
 		// Template type (left column, or full width when the PHP field is hidden).
 		echo '<div class="elphmcp-themer-field" style="flex:1 1 260px;min-width:240px;">';
-		echo '<p style="margin-top:0;"><label for="elphmcp-themer-type"><strong>' . esc_html__( 'Template type', 'elphmcp' ) . '</strong> <span style="color:#d63638">*</span></label><br>';
+		echo '<p style="margin-top:0;"><label for="elphmcp-themer-type"><strong>' . esc_html__( 'Template type', 'elphmcp' ) . '</strong> <span style="color:#B42318">*</span></label><br>';
 		echo '<select id="elphmcp-themer-type" name="elphmcp_themer_type" class="elphmcp-themer-type-select" required style="width:100%;max-width:340px;">';
 		printf( '<option value="" %s>%s</option>', selected( $type, '', false ), esc_html__( ', Choose a template type , ', 'elphmcp' ) );
 		foreach ( ELPHMCP_Themer_CPT::TYPES as $t ) {
@@ -283,10 +283,6 @@ JS;
 			'<input type="hidden" id="elphmcp-themer-conditions-json" name="elphmcp_themer_conditions_json" value="%s">',
 			esc_attr( (string) wp_json_encode( $cond ) )
 		);
-
-		if ( ! $this->is_pro() ) {
-			echo '<p class="description elphmcp-themer-pro-hint">' . esc_html__( 'Free templates support Include rules with broad targeting. Upgrade to ELPHMCP Pro for Exclude rules, per-page / per-category / per-author targeting, priority, and unlimited templates per type.', 'elphmcp' ) . '</p>';
-		}
 	}
 
 	/**

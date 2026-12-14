@@ -1,7 +1,7 @@
 <?php
 /**
- * Modules tab. The main form holds one simple card per module (toggle + tier
- * badge + description + a "Show Settings" button when active). Each module's
+ * Modules tab. The main form holds one simple card per module (toggle +
+ * description + a "Show settings" button when active). Each module's
  * knobs live in a separate overlay with its own form + Save button (its own
  * settings group), rendered after the main form so forms never nest.
  *
@@ -16,10 +16,12 @@ $registry = class_exists( 'ELPHMCP_Modules_Registry' ) ? ELPHMCP_Modules_Registr
 $modules  = $registry ? $registry->all() : array();
 ?>
 <div class="elphmcp-modules-tab">
-	<h2><?php esc_html_e( 'Modules', 'elphmcp' ); ?></h2>
-	<p class="description">
-		<?php esc_html_e( 'Turn substantial features on or off. Each module is self-contained; some are free and some are Pro.', 'elphmcp' ); ?>
-	</p>
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Modules', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Turn whole features on or off. A module that is off registers no tools and runs no code.', 'elphmcp' ); ?></p>
+		</div>
+	</div>
 
 	<form method="post" action="options.php">
 		<?php settings_fields( ELPHMCP_Admin::SETTINGS_GROUP_MODULES ); ?>
@@ -67,7 +69,7 @@ $modules  = $registry ? $registry->all() : array();
 					<?php elseif ( $active && $module->has_settings() ) : ?>
 						<div class="elphmcp-module-card-actions">
 							<button type="button" class="button elphmcp-module-settings-btn" data-modal="elphmcp-modal-<?php echo esc_attr( $module->id() ); ?>">
-								<?php esc_html_e( 'Show Settings', 'elphmcp' ); ?>
+								<?php esc_html_e( 'Show settings', 'elphmcp' ); ?>
 							</button>
 						</div>
 					<?php elseif ( $active && '' !== $module->settings_url() ) : ?>
@@ -84,7 +86,7 @@ $modules  = $registry ? $registry->all() : array();
 			<?php endforeach; ?>
 		</div>
 
-		<?php submit_button( __( 'Save Modules', 'elphmcp' ) ); ?>
+		<?php submit_button( __( 'Save modules', 'elphmcp' ) ); ?>
 	</form>
 
 	<?php
@@ -109,7 +111,7 @@ $modules  = $registry ? $registry->all() : array();
 					<?php settings_fields( $module->settings_group() ); ?>
 					<div class="elphmcp-modal-body"><?php $module->render_settings(); ?></div>
 					<div class="elphmcp-modal-foot">
-						<?php submit_button( __( 'Save Settings', 'elphmcp' ), 'primary', 'submit', false ); ?>
+						<?php submit_button( __( 'Save settings', 'elphmcp' ), 'primary', 'submit', false ); ?>
 					</div>
 				</form>
 

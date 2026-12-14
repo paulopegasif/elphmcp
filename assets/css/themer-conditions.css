@@ -4,6 +4,26 @@
  * @package ELPHMCP
  */
 
+/* The metabox lives on a core edit screen, outside .elementor-mcp-admin, so the
+   identity tokens it needs are declared here (same values as admin.css). */
+#elphmcp-themer-conditions {
+	--mcp-primary: #0C4A52;
+	--mcp-primary-hover: #072E34;
+	--mcp-primary-light: #E3F0EF;
+	--mcp-danger: #B42318;
+	--mcp-warning: #8A5300;
+	--mcp-warning-ink: #6B4000;
+	--mcp-warning-light: #FFF1CC;
+	--mcp-gray-50: #F6F8F7;
+	--mcp-gray-200: #DDE4E3;
+	--mcp-gray-300: #C5CFCE;
+	--mcp-gray-400: #7E8F91;
+	--mcp-gray-500: #586B6E;
+	--mcp-gray-700: #34484B;
+	--mcp-gray-900: #0F2023;
+	--mcp-white: #ffffff;
+}
+
 /* ---- Metabox shell ------------------------------------------------------- */
 
 #elphmcp-themer-conditions .inside,
@@ -33,17 +53,13 @@
 	gap: 8px;
 	flex-wrap: wrap;
 	padding: 12px 14px 12px 16px;
-	border: 1px solid #dcdcde;
-	border-left: 3px solid #2271b1;
-	border-radius: 6px;
-	background: #fff;
-	box-shadow: 0 1px 1px rgba( 0, 0, 0, 0.04 );
+	border: 1px solid var(--mcp-gray-200);
+	border-left: 3px solid var(--mcp-primary);
+	border-radius: 8px;
+	background: var(--mcp-white);
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.elphmcp-cond-row:hover {
-	box-shadow: 0 2px 6px rgba( 0, 0, 0, 0.07 );
-}
 
 .elphmcp-cond-cell {
 	display: inline-flex;
@@ -56,7 +72,7 @@
 	width: 14px;
 	height: 1px;
 	margin: 0 2px;
-	background: #c3c4c7;
+	background: var(--mcp-gray-300);
 	flex: 0 0 auto;
 }
 
@@ -66,21 +82,21 @@
 	height: 34px;
 	max-width: 240px;
 	padding: 0 26px 0 10px;
-	border: 1px solid #8c8f94;
+	border: 1px solid var(--mcp-gray-400);
 	border-radius: 4px;
-	background-color: #fff;
-	color: #1d2327;
+	background-color: var(--mcp-white);
+	color: var(--mcp-gray-900);
 	line-height: 32px;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .elphmcp-cond-row select:hover {
-	border-color: #646970;
+	border-color: var(--mcp-gray-500);
 }
 
 .elphmcp-cond-row select:focus {
-	border-color: #2271b1;
-	box-shadow: 0 0 0 1px #2271b1;
+	border-color: var(--mcp-primary);
+	box-shadow: 0 0 0 1px var(--mcp-primary);
 	outline: 2px solid transparent;
 }
 
@@ -88,9 +104,9 @@
 .elphmcp-cond-relation {
 	font-weight: 600;
 	min-width: 104px;
-	color: #0a4b78 !important;
-	background-color: #f0f6fc !important;
-	border-color: #2271b1 !important;
+	color: var(--mcp-primary) !important;
+	background-color: var(--mcp-primary-light) !important;
+	border-color: var(--mcp-primary) !important;
 }
 
 /* ---- Object (Pro) search ------------------------------------------------- */
@@ -115,8 +131,8 @@
 	right: 0;
 	z-index: 30;
 	margin-top: 2px;
-	background: #fff;
-	border: 1px solid #c3c4c7;
+	background: var(--mcp-white);
+	border: 1px solid var(--mcp-gray-300);
 	border-radius: 4px;
 	max-height: 220px;
 	overflow-y: auto;
@@ -131,8 +147,8 @@
 	display: block;
 	padding: 7px 12px;
 	text-decoration: none;
-	color: #1d2327;
-	border-bottom: 1px solid #f0f0f1;
+	color: var(--mcp-gray-900);
+	border-bottom: 1px solid var(--mcp-gray-200);
 }
 
 .elphmcp-cond-result:last-child {
@@ -141,14 +157,14 @@
 
 .elphmcp-cond-result:hover,
 .elphmcp-cond-result:focus {
-	background: #2271b1;
-	color: #fff;
+	background: var(--mcp-primary);
+	color: var(--mcp-white);
 }
 
 .elphmcp-cond-searching {
 	display: block;
 	padding: 7px 12px;
-	color: #646970;
+	color: var(--mcp-gray-500);
 }
 
 /* ---- Remove button ------------------------------------------------------- */
@@ -162,9 +178,9 @@
 	height: 28px;
 	padding: 0;
 	border: 1px solid transparent;
-	border-radius: 50%;
+	border-radius: 4px;
 	background: transparent;
-	color: #b32d2e;
+	color: var(--mcp-danger);
 	font-size: 18px;
 	line-height: 1;
 	text-decoration: none !important;
@@ -174,9 +190,9 @@
 
 .elphmcp-cond-remove:hover,
 .elphmcp-cond-remove:focus {
-	background: #b32d2e;
-	border-color: #b32d2e;
-	color: #fff;
+	background: var(--mcp-danger);
+	border-color: var(--mcp-danger);
+	color: var(--mcp-white);
 	box-shadow: none;
 	outline: none;
 }
@@ -190,19 +206,19 @@
 	height: 36px;
 	padding: 0 16px;
 	font-weight: 600;
-	color: #2271b1;
-	background: #fff;
-	border: 1px dashed #2271b1;
-	border-radius: 5px;
+	color: var(--mcp-primary);
+	background: var(--mcp-white);
+	border: 1px dashed var(--mcp-primary);
+	border-radius: 4px;
 	box-shadow: none;
 }
 
 .elphmcp-cond-add.button:hover,
 .elphmcp-cond-add.button:focus {
-	color: #fff;
-	background: #2271b1;
+	color: var(--mcp-white);
+	background: var(--mcp-primary);
 	border-style: solid;
-	border-color: #2271b1;
+	border-color: var(--mcp-primary);
 }
 
 /* ---- Priority ------------------------------------------------------------ */
@@ -212,14 +228,14 @@
 	align-items: center;
 	gap: 8px;
 	padding: 8px 12px;
-	background: #f6f7f7;
-	border: 1px solid #e0e0e0;
-	border-radius: 5px;
+	background: var(--mcp-gray-50);
+	border: 1px solid var(--mcp-gray-200);
+	border-radius: 4px;
 }
 
 .elphmcp-cond-priority label {
 	font-weight: 600;
-	color: #1d2327;
+	color: var(--mcp-gray-900);
 }
 
 .elphmcp-cond-priority-input {
@@ -228,26 +244,14 @@
 	border-radius: 4px;
 }
 
-/* ---- Pro hint ------------------------------------------------------------ */
-
-.elphmcp-themer-pro-hint {
-	margin-top: 12px;
-	padding: 10px 14px;
-	background: #fcf9e8;
-	border: 1px solid #f0e6b8;
-	border-left: 3px solid #dba617;
-	border-radius: 4px;
-	color: #674e00;
-}
-
 /* ---- Empty / note state -------------------------------------------------- */
 
 .elphmcp-themer-conditions > .description {
 	margin: 14px 0;
 	padding: 12px 14px;
-	background: #f6f7f7;
-	border-radius: 5px;
-	color: #50575e;
+	background: var(--mcp-gray-50);
+	border-radius: 4px;
+	color: var(--mcp-gray-700);
 }
 
 /* ---- Small screens ------------------------------------------------------- */

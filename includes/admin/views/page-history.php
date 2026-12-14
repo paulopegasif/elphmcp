@@ -43,9 +43,9 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 
 <div class="elphmcp-history">
 	<?php if ( 'ok' === $elphmcp_rb ) : ?>
-		<div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e( 'Change rolled back.', 'elphmcp' ); ?></strong></p></div>
+		<div class="notice notice-success is-dismissible elph-notice"><p><strong><?php esc_html_e( 'Change rolled back.', 'elphmcp' ); ?></strong></p></div>
 	<?php elseif ( 'error' === $elphmcp_rb ) : ?>
-		<div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e( 'Rollback failed.', 'elphmcp' ); ?></strong>
+		<div class="notice notice-error is-dismissible elph-notice"><p><strong><?php esc_html_e( 'Rollback failed.', 'elphmcp' ); ?></strong>
 		<?php
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message text.
 		echo isset( $_GET['msg'] ) ? ' ' . esc_html( sanitize_text_field( wp_unslash( $_GET['msg'] ) ) ) : '';
@@ -54,13 +54,13 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 	<?php endif; ?>
 
 	<?php if ( '1' === $elphmcp_del ) : ?>
-		<div class="notice notice-success is-dismissible"><p><strong><?php esc_html_e( 'History entry deleted.', 'elphmcp' ); ?></strong></p></div>
+		<div class="notice notice-success is-dismissible elph-notice"><p><strong><?php esc_html_e( 'History entry deleted.', 'elphmcp' ); ?></strong></p></div>
 	<?php elseif ( '0' === $elphmcp_del ) : ?>
-		<div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e( 'That history entry no longer exists.', 'elphmcp' ); ?></strong></p></div>
+		<div class="notice notice-error is-dismissible elph-notice"><p><strong><?php esc_html_e( 'That history entry no longer exists.', 'elphmcp' ); ?></strong></p></div>
 	<?php endif; ?>
 
 	<?php if ( $elphmcp_cleared > -1 ) : ?>
-		<div class="notice notice-success is-dismissible"><p><strong>
+		<div class="notice notice-success is-dismissible elph-notice"><p><strong>
 			<?php
 			printf(
 				/* translators: %s: number of history entries removed */
@@ -71,38 +71,33 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 		</strong></p></div>
 	<?php endif; ?>
 
-	<div class="elphmcp-history__head">
+	<div class="elph-page-head">
 		<div>
-			<h2 class="elphmcp-history__title"><?php esc_html_e( 'Change history', 'elphmcp' ); ?></h2>
-			<p class="elphmcp-history__intro">
-				<?php esc_html_e( 'Every AI-made change to Elementor pages, files, and the database is recorded here. Reversible changes can be rolled back with one click.', 'elphmcp' ); ?>
-			</p>
-			<?php if ( ! empty( $elphmcp_entries ) ) : ?>
-				<p class="elphmcp-history__clear-wrap">
-					<a class="button button-link-delete elphmcp-history__clear"
+			<h2><?php esc_html_e( 'History', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Every change an agent made to pages, files and the database. Reversible ones can be rolled back.', 'elphmcp' ); ?></p>
+		</div>
+		<?php if ( ! empty( $elphmcp_entries ) ) : ?>
+			<a class="elph-btn elph-btn--danger elph-btn--sm"
 						href="<?php echo esc_url( ELPHMCP_Admin::clear_changes_url() ); ?>"
 						onclick="return confirm('<?php echo esc_js( __( 'Clear the entire change history? This cannot be undone, and any entries that could still be rolled back will lose that ability.', 'elphmcp' ) ); ?>');">
-						<span class="dashicons dashicons-trash" aria-hidden="true"></span>
 						<?php esc_html_e( 'Clear all', 'elphmcp' ); ?>
 					</a>
-				</p>
-			<?php endif; ?>
-		</div>
-		<ul class="elphmcp-history__filters">
-			<li<?php echo '' === $elphmcp_domain ? ' class="is-active"' : ''; ?>><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . ELPHMCP_Admin::PAGE_SLUG . '-history' ) ); ?>"><?php esc_html_e( 'All', 'elphmcp' ); ?></a></li>
-			<?php foreach ( $elphmcp_domain_labels as $elphmcp_dk => $elphmcp_dl ) : ?>
-				<li<?php echo $elphmcp_domain === $elphmcp_dk ? ' class="is-active"' : ''; ?>><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . ELPHMCP_Admin::PAGE_SLUG . '-history&domain=' . $elphmcp_dk ) ); ?>"><?php echo esc_html( $elphmcp_dl ); ?></a></li>
-			<?php endforeach; ?>
-		</ul>
+		<?php endif; ?>
 	</div>
 
+	<nav class="elph-seg" style="margin-bottom:14px;" aria-label="<?php esc_attr_e( 'Filter by type', 'elphmcp' ); ?>">
+		<?php foreach ( array( '' => __( 'All', 'elphmcp' ) ) + $elphmcp_domain_labels as $elphmcp_dk => $elphmcp_dl ) : ?>
+			<a<?php echo $elphmcp_domain === (string) $elphmcp_dk ? ' class="is-active" aria-current="true"' : ''; ?> href="<?php echo esc_url( admin_url( 'admin.php?page=' . ELPHMCP_Admin::PAGE_SLUG . '-history' . ( '' !== $elphmcp_dk ? '&domain=' . $elphmcp_dk : '' ) ) ); ?>"><?php echo esc_html( $elphmcp_dl ); ?></a>
+		<?php endforeach; ?>
+	</nav>
+
 	<?php if ( empty( $elphmcp_entries ) ) : ?>
-		<div class="elphmcp-history__empty">
-			<span class="dashicons dashicons-undo" aria-hidden="true"></span>
-			<p><?php esc_html_e( 'No changes recorded yet. As soon as a connected AI edits a page, writes a file, or changes the database, it will appear here, ready to roll back.', 'elphmcp' ); ?></p>
+		<div class="elph-empty">
+			<h3><?php esc_html_e( 'No changes recorded', 'elphmcp' ); ?></h3>
+			<p><?php esc_html_e( 'When an agent writes to this site, each change appears here and can be rolled back.', 'elphmcp' ); ?></p>
 		</div>
 	<?php else : ?>
-		<table class="widefat striped elphmcp-history__table">
+		<div class="elph-table-wrap"><table class="widefat elphmcp-history__table">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'When', 'elphmcp' ); ?></th>
@@ -178,7 +173,7 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 						<td class="elphmcp-history__target"><?php echo esc_html( (string) ( $elphmcp_e['target'] ?? '' ) ); ?></td>
 						<td class="elphmcp-history__actions-col">
 							<?php if ( ! empty( $elphmcp_e['rolled_back'] ) ) : ?>
-								<span class="elphmcp-history__state elphmcp-history__state--done"><?php esc_html_e( 'Rolled back', 'elphmcp' ); ?></span>
+								<span class="elph-pill"><?php esc_html_e( 'Rolled back', 'elphmcp' ); ?></span>
 							<?php elseif ( $elphmcp_reversible ) : ?>
 								<a class="button button-secondary elphmcp-history__rollback"
 									href="<?php echo esc_url( ELPHMCP_Admin::rollback_change_url( $elphmcp_id ) ); ?>"
@@ -187,7 +182,7 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 									<?php esc_html_e( 'Roll back', 'elphmcp' ); ?>
 								</a>
 							<?php else : ?>
-								<span class="elphmcp-history__state">, </span>
+								<span class="elphmcp-history__state">&mdash;</span>
 							<?php endif; ?>
 							<a class="elphmcp-history__delete"
 								href="<?php echo esc_url( ELPHMCP_Admin::delete_change_url( $elphmcp_id ) ); ?>"
@@ -204,7 +199,7 @@ $elphmcp_cleared = isset( $_GET['cleared'] ) ? absint( wp_unslash( $_GET['cleare
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
-		</table>
+		</table></div>
 		<p class="elphmcp-history__note"><?php esc_html_e( 'The ledger keeps the most recent changes (older entries age out). Rolling a change back records its own entry.', 'elphmcp' ); ?></p>
 	<?php endif; ?>
 </div>

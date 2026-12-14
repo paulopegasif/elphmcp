@@ -147,6 +147,7 @@ class ELPHMCP_Bootstrap {
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-preview.php';
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-runner.php';
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-diff.php';
+		require_once ELPHMCP_DIR . 'includes/visual/class-visual-last-check.php';
 		require_once ELPHMCP_DIR . 'includes/abilities/class-visual-abilities.php';
 		require_once ELPHMCP_DIR . 'includes/visual/class-visual-ledger.php';
 		require_once ELPHMCP_DIR . 'includes/class-admin-bar.php';

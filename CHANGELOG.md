@@ -2,6 +2,35 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Security
+- Saving the Tools tab while a module was off forgot which of its tools were
+  disabled, so they came back enabled with the module. This affected the 5
+  Themer PHP tools, which ship off. Disabled tools now stay disabled. Sites
+  already affected are not changed: check those 5 tools in the Tools tab.
+
+### Fixed
+- Themer: the template post type name was longer than WordPress allows, so it
+  was never registered and templates could not be created.
+- Saving the Tools tab no longer turns off tools that are enabled but
+  currently unavailable (for example, with Elementor inactive).
+- Uninstall stopped with a fatal error and left generated PHP files behind.
+- Connection: "Test authentication" called a wrong URL on sites with plain
+  permalinks.
+
+### Added
+- Dashboard: "Last visual check" and "Recent activity" cards, and MCP calls in
+  the last 7 days from a daily counter.
+- Tools: search, "off by default" badge, unsaved-changes bar with Discard.
+- Connection: "Local WP-CLI" client.
+- Schibsted Grotesk and JetBrains Mono are bundled (SIL OFL 1.1); Geist is gone.
+
+### Changed
+- New visual identity, phase 2: header, tabs, cards, buttons and badges are
+  redrawn on every tab. Tools are listed as rows and Connection is three steps.
+- The dismissible "Local-first" strip and unused paid-plan code were removed.
+
 ## [0.1.7] - 2026-12-14
 
 ### Fixed

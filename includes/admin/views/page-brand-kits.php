@@ -46,16 +46,16 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 	<?php if ( $elphmcp_bk_total > 0 ) : ?>
 
 		<div class="elementor-mcp-pro-prompts">
-			<div class="elementor-mcp-pro-prompts-header">
-				<div class="elementor-mcp-pro-prompts-heading">
+			<div class="elph-page-head">
+				<div>
 					<h2>
-						<?php esc_html_e( 'Brand Kits Library', 'elphmcp' ); ?>
+						<?php esc_html_e( 'Brand kits', 'elphmcp' ); ?>
 					</h2>
-					<p class="description">
+					<p>
 						<?php
 						printf(
-							/* translators: %d: number of free brand kits */
-							esc_html__( '%d coordinated color + typography kits, free to apply. One click replaces your site\'s global palette and fonts, back up first and restore any time.', 'elphmcp' ),
+							/* translators: %d: number of brand kits */
+							esc_html__( '%d color and typography kits. Applying one replaces the site\'s global palette and fonts; a backup lets you restore the previous ones.', 'elphmcp' ),
 							(int) $elphmcp_bk_total
 						);
 						?>
@@ -154,7 +154,7 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 										data-kit-slug="<?php echo esc_attr( $elphmcp_k_slug ); ?>"
 										data-kit-title="<?php echo esc_attr( $elphmcp_k_title ); ?>"
 									>
-										<?php esc_html_e( 'Apply Kit', 'elphmcp' ); ?>
+										<?php esc_html_e( 'Apply kit', 'elphmcp' ); ?>
 									</button>
 								</div>
 							</div>
@@ -167,7 +167,7 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 			<div class="elementor-mcp-brand-kit-restore" data-restore-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_restore_brand_kit' ) ); ?>">
 				<h3><?php esc_html_e( 'Restore from backup', 'elphmcp' ); ?></h3>
 				<?php if ( ! empty( $elphmcp_bk_backups ) ) : ?>
-					<p class="description"><?php esc_html_e( 'Roll your global colors and typography back to a saved point. By default only kit-applied tokens are restored; tick the box to clobber your custom colors/typography exactly as they were.', 'elphmcp' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Roll your global colors and typography back to a saved point. By default only kit-applied tokens are restored; tick the box to also overwrite your custom colors and typography.', 'elphmcp' ); ?></p>
 					<div class="elementor-mcp-brand-kit-restore-row">
 						<select class="elementor-mcp-brand-kit-backup-select">
 							<?php foreach ( $elphmcp_bk_backups as $elphmcp_backup ) : ?>
@@ -204,7 +204,7 @@ foreach ( $elphmcp_render['categories'] as $elphmcp_bk_cat ) {
 				</label>
 				<div class="elementor-mcp-brand-kit-modal__actions">
 					<button type="button" class="button" data-modal-dismiss><?php esc_html_e( 'Cancel', 'elphmcp' ); ?></button>
-					<button type="button" class="button button-primary elementor-mcp-brand-kit-modal__confirm"><?php esc_html_e( 'Apply Brand Kit', 'elphmcp' ); ?></button>
+					<button type="button" class="button button-primary elementor-mcp-brand-kit-modal__confirm"><?php esc_html_e( 'Apply brand kit', 'elphmcp' ); ?></button>
 				</div>
 			</div>
 		</div>

@@ -275,19 +275,19 @@ class ELPHMCP_OAuth_Authorize {
 			. '<meta name="robots" content="noindex" />'
 			. '<title>' . esc_html__( 'Authorize connection', 'elphmcp' ) . '</title>'
 			. '<style>'
-			. 'body{margin:0;background:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#0a0a14}'
+			. 'body{margin:0;background:#F6F8F7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#0F2023}'
 			. '.wrap{max-width:460px;margin:8vh auto;padding:0 20px}'
-			. '.card{background:#fff;border:1px solid #0a0a141a;border-radius:16px;padding:32px}'
-			. '.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4338ca;font-weight:700;margin-bottom:14px}'
+			. '.card{background:#fff;border:1px solid #DDE4E3;border-radius:12px;padding:32px}'
+			. '.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0C4A52;font-weight:700;margin-bottom:14px}'
 			. 'h1{font-size:22px;line-height:1.25;margin:0 0 14px}'
-			. 'p{font-size:15px;line-height:1.6;color:#3a3b52;margin:0 0 14px}'
-			. '.who{background:#f5f6fa;border:1px solid #0a0a1410;border-radius:10px;padding:12px 14px;font-size:14px;margin:0 0 20px}'
-			. '.who b{color:#0a0a14}'
-			. '.warn{font-size:13px;color:#71748b;margin:0 0 22px}'
+			. 'p{font-size:15px;line-height:1.6;color:#34484B;margin:0 0 14px}'
+			. '.who{background:#F6F8F7;border:1px solid #DDE4E3;border-radius:8px;padding:12px 14px;font-size:14px;margin:0 0 20px}'
+			. '.who b{color:#0F2023}'
+			. '.warn{font-size:13px;color:#586B6E;margin:0 0 22px}'
 			. '.row{display:flex;gap:10px}'
-			. 'button{flex:1;padding:12px 16px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid transparent}'
-			. '.approve{background:#4f46e5;color:#fff}'
-			. '.deny{background:#fff;border-color:#0a0a1428;color:#3a3b52}'
+			. 'button{flex:1;padding:12px 16px;border-radius:4px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid transparent}'
+			. '.approve{background:#0C4A52;color:#fff}.approve:hover{background:#072E34}button:focus-visible{outline:2px solid #0C4A52;outline-offset:2px}'
+			. '.deny{background:#fff;border-color:#C5CFCE;color:#34484B}'
 			. '</style></head><body><div class="wrap"><div class="card">'
 			. '<div class="eyebrow">' . esc_html__( 'Authorize MCP connection', 'elphmcp' ) . '</div>'
 			. '<h1>' . sprintf(
@@ -347,9 +347,9 @@ class ELPHMCP_OAuth_Authorize {
 			header( 'Content-Type: text/html; charset=utf-8' );
 		}
 		echo '<!doctype html><meta charset="utf-8" /><title>' . esc_html__( 'Connection error', 'elphmcp' ) . '</title>'
-			. '<div style="max-width:460px;margin:12vh auto;font-family:sans-serif;text-align:center;color:#0a0a14">'
+			. '<div style="max-width:460px;margin:12vh auto;font-family:sans-serif;text-align:center;color:#0F2023">'
 			. '<h1 style="font-size:20px">' . esc_html__( 'Connection error', 'elphmcp' ) . '</h1>'
-			. '<p style="color:#3a3b52">' . esc_html( $message ) . '</p></div>';
+			. '<p style="color:#34484B">' . esc_html( $message ) . '</p></div>';
 		exit;
 	}
 
