@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin settings page for MCP Tools for Elementor.
+ * Admin settings page for ELPHMCP.
  *
  * Provides a UI to toggle individual MCP tools on/off and view
  * connection information for various MCP clients.
@@ -178,8 +178,8 @@ class ELPHMCP_Admin {
 				self::PAGE_SLUG . '-brand-kits' => __( 'Brand Kits', 'elphmcp' ),
 				self::PAGE_SLUG . '-skills'     => __( 'Skills', 'elphmcp' ),
 				self::PAGE_SLUG . '-widgets'    => __( 'Sandbox', 'elphmcp' ),
-				self::PAGE_SLUG . '-marketplace' => __( 'Marketplace', 'elphmcp' ),
-				self::PAGE_SLUG . '-mcp-log'    => __( 'MCP Log', 'elphmcp' ),
+				self::PAGE_SLUG . '-marketplace' => __( 'Community library', 'elphmcp' ),
+				self::PAGE_SLUG . '-mcp-log'    => __( 'Call log', 'elphmcp' ),
 				self::PAGE_SLUG . '-history'    => __( 'History', 'elphmcp' ),
 				self::PAGE_SLUG . '-changelog'  => __( 'Changelog', 'elphmcp' ),
 			);
@@ -1393,18 +1393,27 @@ class ELPHMCP_Admin {
 	}
 
 	/**
+	 * Sidebar menu icon: the 20px single-path ELPHMCP mark as a base64 SVG data
+	 * URI. WordPress only recolors a menu icon (rest / hover / current) when it
+	 * is passed in exactly this form, and the path fill must be a plain color.
+	 *
+	 * Source: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path fill="black" d="M3 3h14v3H6v2.5h5v3H6V14h6v3H3zM14 14h3v3h-3z"/></svg>
+	 */
+	const MENU_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIj48cGF0aCBmaWxsPSJibGFjayIgZD0iTTMgM2gxNHYzSDZ2Mi41aDV2M0g2VjE0aDZ2M0gzek0xNCAxNGgzdjNoLTN6Ii8+PC9zdmc+';
+
+	/**
 	 * Add the settings page under the Settings menu.
 	 *
 	 * @since 1.0.0
 	 */
 	public function add_settings_page(): void {
 		$this->hook_suffixes[] = add_menu_page(
-			__( 'MCP Tools for Elementor', 'elphmcp' ),
+			__( 'ELPHMCP', 'elphmcp' ),
 			__( 'ELPHMCP', 'elphmcp' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' ),
-			ELPHMCP_URL . 'assets/img/logo.svg',
+			self::MENU_ICON,
 			58
 		);
 
@@ -1429,28 +1438,18 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Print a tiny inline style on every admin page that constrains our menu
-	 * icon to native-dashicon dimensions.
+	 * Print a tiny inline style on every admin page that hides the sidebar rows
+	 * of the submenus that live in the header app-bar instead.
 	 *
-	 * WordPress renders a PNG menu icon at its natural size, which makes our
-	 * 64×64 brand icon overflow the 34px-tall sidebar row. The native dashicon
-	 * box is 20×20 with a small vertical inset — replicating that here keeps
-	 * the icon visually aligned with Posts/Pages/etc. We inject globally
-	 * (not via the ELPHMCP page enqueue) because the WP sidebar shows on every
-	 * admin screen, not just ours.
+	 * Injected globally (not via the ELPHMCP page enqueue) because the WP sidebar
+	 * shows on every admin screen, not just ours. The menu icon needs no sizing
+	 * rule: it is an SVG data URI (see MENU_ICON), which WordPress sizes and
+	 * recolors itself.
 	 *
 	 * @since 1.7.2
 	 */
 	public function print_menu_icon_style(): void {
 		echo '<style>'
-			. '#toplevel_page_' . esc_attr( self::PAGE_SLUG ) . ' .wp-menu-image img{'
-			. 'width:20px;height:20px;padding:7px 0 0;object-fit:contain;opacity:.95;'
-			. '}'
-			. '#toplevel_page_' . esc_attr( self::PAGE_SLUG ) . ':hover .wp-menu-image img,'
-			. '#toplevel_page_' . esc_attr( self::PAGE_SLUG ) . '.current .wp-menu-image img,'
-			. '#toplevel_page_' . esc_attr( self::PAGE_SLUG ) . '.wp-has-current-submenu .wp-menu-image img{'
-			. 'opacity:1;'
-			. '}'
 			// Changelog lives in the header app-bar, not the sidebar. It stays a
 			// real submenu (so it renders + is URL-accessible); we only hide its
 			// sidebar row. :has() hides the whole <li>; the anchor rule is a
@@ -2628,7 +2627,7 @@ class ELPHMCP_Admin {
 				<div class="elphmcp-appbar-actions">
 					<a class="elphmcp-appbar-changelog<?php echo 'mcp-log' === $active_tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-mcp-log' ) ); ?>">
 						<span class="dashicons dashicons-list-view" aria-hidden="true"></span>
-						<?php esc_html_e( 'MCP Log', 'elphmcp' ); ?>
+						<?php esc_html_e( 'Call log', 'elphmcp' ); ?>
 					</a>
 					<a class="elphmcp-appbar-changelog<?php echo 'history' === $active_tab ? ' is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-history' ) ); ?>">
 						<span class="dashicons dashicons-clock" aria-hidden="true"></span>
@@ -2638,22 +2637,15 @@ class ELPHMCP_Admin {
 						<span class="dashicons dashicons-backup" aria-hidden="true"></span>
 						<?php esc_html_e( 'Changelog', 'elphmcp' ); ?>
 					</a>
-					<?php if ( self::affiliation_page_available() ) : ?>
-						<a class="elphmcp-appbar-changelog" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '-affiliation' ) ); ?>">
-							<span class="dashicons dashicons-money-alt" aria-hidden="true"></span>
-							<?php esc_html_e( 'Affiliate', 'elphmcp' ); ?>
-						</a>
-					<?php endif; ?>
 					<div class="elphmcp-help-menu">
 						<button type="button" class="elphmcp-help-toggle" aria-haspopup="true">
 							<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-							<?php esc_html_e( 'Get Help', 'elphmcp' ); ?>
+							<?php esc_html_e( 'Help', 'elphmcp' ); ?>
 							<span class="dashicons dashicons-arrow-down-alt2 elphmcp-help-caret" aria-hidden="true"></span>
 						</button>
 						<div class="elphmcp-help-dropdown" role="menu">
-							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp/issues" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span><?php esc_html_e( 'Ticket Support', 'elphmcp' ); ?></a>
+							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp/issues" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span><?php esc_html_e( 'Report an issue', 'elphmcp' ); ?></a>
 							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span><?php esc_html_e( 'Documentation', 'elphmcp' ); ?></a>
-							<a role="menuitem" href="https://github.com/paulopegasif/elphmcp#readme" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-video-alt3" aria-hidden="true"></span><?php esc_html_e( 'Tutorials', 'elphmcp' ); ?></a>
 						</div>
 					</div>
 				</div>
@@ -3304,15 +3296,6 @@ class ELPHMCP_Admin {
 	}
 
 	/**
-	 * Whether the (upstream Freemius) affiliation page exists. Always false here.
-	 *
-	 * @return bool
-	 */
-	public static function affiliation_page_available(): bool {
-		return false;
-	}
-
-	/**
 	 * Whether the Spectra Blocks integration's tools are available (the Spectra
 	 * plugin — Ultimate Addons for Gutenberg — is installed and active).
 	 *
@@ -3455,7 +3438,7 @@ class ELPHMCP_Admin {
 				}
 				if ( ! $elphmcp_is_pro ) {
 					$elphmcp_pro_tool['available']        = false;
-					$elphmcp_pro_tool['unavailable_note'] = __( 'Requires ELPHMCP Pro.', 'elphmcp' );
+					$elphmcp_pro_tool['unavailable_note'] = __( 'Not available on this site.', 'elphmcp' );
 				}
 			}
 			unset( $elphmcp_pro_tool );
@@ -4843,7 +4826,7 @@ class ELPHMCP_Admin {
 				'tools' => array(
 					'elphmcp/list-brand-kits'           => array(
 						'label'       => __( 'List Brand Kits', 'elphmcp' ),
-						'description' => __( 'Lists available premium brand kits from the cached library.', 'elphmcp' ),
+						'description' => __( 'Lists the brand kits in the cached library.', 'elphmcp' ),
 						'badges'      => array( 'read-only' ),
 					),
 					'elphmcp/apply-brand-kit'           => array(
@@ -4933,7 +4916,7 @@ class ELPHMCP_Admin {
 		$tools['memory'] = array(
 			'platform' => 'wordpress',
 			'pro'      => true,
-			'label'    => __( 'Project Memory (Pro)', 'elphmcp' ),
+			'label'    => __( 'Project Memory', 'elphmcp' ),
 			'tools'    => array(
 				'elphmcp/recall' => array(
 					'label'       => __( 'Recall Project Memory', 'elphmcp' ),
@@ -5055,7 +5038,7 @@ class ELPHMCP_Admin {
 			$tools['widget_builder'] = array(
 				'platform' => 'elementor',
 				'pro'      => true,
-				'label' => __( 'Widget Builder (Pro)', 'elphmcp' ),
+				'label' => __( 'Widget Builder', 'elphmcp' ),
 				'tools' => array(
 					'elphmcp/list-control-types'   => array(
 						'label'       => __( 'List Control Types', 'elphmcp' ),
@@ -5103,7 +5086,7 @@ class ELPHMCP_Admin {
 			$tools['block_builder'] = array(
 				'platform' => 'gutenberg',
 				'pro'      => true,
-				'label' => __( 'Block Builder (Pro)', 'elphmcp' ),
+				'label' => __( 'Block Builder', 'elphmcp' ),
 				'tools' => array(
 					'elphmcp/list-block-control-types' => array(
 						'label'       => __( 'List Block Control Types', 'elphmcp' ),

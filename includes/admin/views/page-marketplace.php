@@ -26,7 +26,7 @@ $elphmcp_f_kind   = isset( $_GET['mk_kind'] ) ? sanitize_key( wp_unslash( $_GET[
 $elphmcp_sort     = isset( $_GET['mk_sort'] ) ? sanitize_key( wp_unslash( $_GET['mk_sort'] ) ) : 'newest'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
 <div class="elementor-mcp-section">
-	<h2><?php esc_html_e( 'Marketplace', 'elphmcp' ); ?></h2>
+	<h2><?php esc_html_e( 'Community library', 'elphmcp' ); ?></h2>
 	<p class="elementor-mcp-activate-note">
 		<?php esc_html_e( 'Browse community blocks, widgets, snippets, and templates from ELPHMCP Cloud and install them into this site. Installs land as a draft for you to review before publishing.', 'elphmcp' ); ?>
 	</p>

@@ -23,7 +23,7 @@ $elphmcp_log   = array_reverse( ELPHMCP_MCP_Request_Log::all() ); // newest firs
 $elphmcp_debug = ELPHMCP_MCP_Request_Log::debug_enabled();
 ?>
 <div class="elementor-mcp-section">
-	<h2><?php esc_html_e( 'MCP Log', 'elphmcp' ); ?></h2>
+	<h2><?php esc_html_e( 'Call log', 'elphmcp' ); ?></h2>
 	<p class="elementor-mcp-activate-note">
 		<?php esc_html_e( 'The last 100 MCP requests to this site, with tool, result status and duration — use this to match a connector failure to a server-side outcome.', 'elphmcp' ); ?>
 		<?php if ( ! $elphmcp_debug ) : ?>

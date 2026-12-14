@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ELPHMCP">
-  <rect width="64" height="64" rx="14" fill="#111827"/>
-  <path d="M41 19 H23 V45 H41 M23 32 H37" fill="none" stroke="#fff" stroke-width="5"
-        stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="14.4" fill="#072E34"/>
+  <g transform="translate(10.88 10.88) scale(1.32)">
+    <path fill="#fff" d="M5 5h22v4H9v5h10v4H9v5h12v4H5z"/>
+    <rect x="23" y="23" width="4" height="4" fill="#C8F169"/>
+  </g>
 </svg>

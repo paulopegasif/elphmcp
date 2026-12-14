@@ -1,6 +1,6 @@
 <?php
 /**
- * Tools tab view for the MCP Tools for Elementor admin settings page.
+ * Tools tab view for the ELPHMCP admin settings page.
  *
  * Displays all MCP tools grouped by category with toggle switches.
  *
@@ -48,12 +48,12 @@ foreach ( $elphmcp_buckets as $elphmcp_tab_id => $elphmcp_tab_cats ) {
 
 // Human-readable labels for badge slugs. "elementor-pro" means the tool needs
 // Elementor Pro (a third-party plugin). The internal "pro" badge (an upstream
-// paid-tier marker) is not rendered — everything here is free.
-$elphmcp_hidden_badges = array( 'pro' );
+// paid-tier marker) and the "free" badge are not rendered — there is no paid
+// tier, so neither says anything.
+$elphmcp_hidden_badges = array( 'pro', 'free' );
 $elphmcp_badge_labels  = array(
 	'elementor-pro' => __( 'Elementor Pro', 'elphmcp' ),
 	'read-only'     => __( 'read-only', 'elphmcp' ),
-	'free'          => __( 'Free', 'elphmcp' ),
 	'destructive'   => __( 'destructive', 'elphmcp' ),
 );
 ?>

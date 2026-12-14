@@ -37,7 +37,7 @@ class ELPHMCP_Site_Context {
 	 * @return string
 	 */
 	public static function default_base(): string {
-		return __( 'Exposes Elementor data and design tools as MCP tools for AI agents.', 'elphmcp' );
+		return __( 'Operates this WordPress site for AI agents: builds pages, runs the site and verifies the result visually.', 'elphmcp' );
 	}
 
 	/**
