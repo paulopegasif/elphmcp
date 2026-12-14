@@ -22,12 +22,12 @@ checkouts.
 - [x] **Project name settled: ELPHMCP.**
 - [x] `CLAUDE.md` rewritten for the fork (the upstream dev notes were stale).
 - [x] Updater points at this fork (`paulopegasif/elphmcp`), not upstream.
-- [ ] **Publish the proxy** as `@paulopegasif/elphmcp-proxy` (`cd bin && npm
-      publish --access public`). The admin Connection tab, `bin/README.md` and
-      `mcp-config-examples.json` already reference that name, so the npx
-      snippets do not work until it is published.
-- [ ] Publish a stable (non-pre-release) GitHub release with the
-      `elphmcp-X.Y.Z.zip` asset — the updater ignores pre-releases.
+- [x] Proxy published as `@paulopegasif/elphmcp-proxy`.
+- [x] Stable GitHub releases with the zip asset.
+- [x] Upstream security fixes up to 3.23.1 reviewed and ported (0.1.12).
+- [ ] OAuth: port upstream's per-client token locks and resource binding.
+- [ ] `sync-upstream.yml` fails at `gh pr create` (Actions may not open PRs);
+      stale `sync/upstream-*` branches pile up. Fix, then delete them.
 - [ ] `readme.txt` / `CHANGELOG.md` still carry upstream's v3.x history mixed
       with the fork's 0.x versions; split into "fork" and "inherited" sections.
 
@@ -49,10 +49,7 @@ Written from scratch under the GPL (upstream's `pro/` code is not public).
 - [x] 1e. Project Memory — store, digest, injector, summarizer, abilities,
       admin page
 - [x] 1f. Themer Pro — matchers, conditions
-- [ ] **1g. AI Chat in WordPress** (largest remaining piece) — providers, key
-      crypto, store, tool groups, settings, prompt, web fetch, image reader,
-      controller; admin panel + Elementor/Gutenberg editor panels. Prefer
-      routing providers through a gateway rather than hardcoding SDKs.
+- **1g. AI Chat in WordPress: will not be built** (decided 2026-12-14).
 - [x] 1h. Catalogs and libraries — skill catalog + abilities, brand kits,
       original prompt library
 

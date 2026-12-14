@@ -70,6 +70,7 @@ class ELPHMCP_Uninstaller {
 			'elphmcp_changelog',
 			'elphmcp_mcp_request_log',
 			'elphmcp_self_update',
+			'elphmcp_defaults_checked',
 			'elphmcp_self_update_last',
 		) as $option ) {
 			delete_option( $option );

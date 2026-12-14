@@ -2,6 +2,36 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [0.1.12] - 2026-12-14
+
+### Security
+Fixes ported from upstream's public security releases (up to 3.23.1), plus our own.
+- Tools check the post or term they are given: read tools need read access, the
+  rest need edit access. An Author could read other people's drafts and private
+  posts. Lists and search show only what the user may read.
+- `query` refuses the user tables (password hashes, session tokens) and the
+  server's system schemas, blocks delay functions, and limits rows and time in
+  the database. The SQL check now works on tokens, not text.
+- `read-file` and `search-files` refuse files that hold secrets: `wp-config.php`
+  and its copies, `.env`, `.htpasswd`, `auth.json`, SSH keys, anything in `.git`.
+- A tool switched off on the Tools tab no longer runs through WordPress's own
+  Abilities REST route, and switching the server off closes that route too.
+  Tools that ship off are off from the first request after an update.
+- Terms need the taxonomy's own permissions; creating, publishing and assigning
+  an author need the post type's own.
+- Editing Elementor headers, footers, popups and other sitewide templates needs
+  `edit_theme_options`, everywhere in WordPress.
+- Elementor data saved by a user without `unfiltered_html` is always filtered.
+- `insert-row`, `update-rows` and `delete-rows` refuse unknown column names.
+- PHP snippet check catches more indirect calls to blocked functions.
+- OAuth: the consent screen shows where the sign-in goes and cannot be framed, a
+  bad request no longer redirects before login, and registration is limited.
+- File backups moved from uploads to a private folder with a name that cannot be
+  guessed, and end in `.bak`. Existing copies are moved and undo still works.
+- Downloads check every redirect and every address of a host. The Unsplash key
+  is only sent to Unsplash.
+- Content export needs edit access, and its folder is closed to the web.
+
 ## [0.1.11] - 2026-12-14
 
 ### Fixed

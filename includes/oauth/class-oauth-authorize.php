@@ -65,6 +65,11 @@ class ELPHMCP_OAuth_Authorize {
 		if ( self::PATH !== $path ) {
 			return;
 		}
+		// Consent must never be embedded in another page.
+		if ( ! headers_sent() ) {
+			header( "Content-Security-Policy: frame-ancestors 'none'" );
+			header( 'X-Frame-Options: DENY' );
+		}
 		if ( ! ELPHMCP_OAuth_Server::is_enabled() ) {
 			self::error_page( __( 'OAuth sign-in is not enabled on this site.', 'elphmcp' ) );
 		}
@@ -117,21 +122,25 @@ class ELPHMCP_OAuth_Authorize {
 			self::error_page( __( 'Invalid client or redirect URI for this connection request.', 'elphmcp' ) );
 		}
 
-		$state = (string) ( $params['state'] ?? '' );
 		$valid = self::validate_params( $params, $client );
 		if ( is_wp_error( $valid ) ) {
-			self::redirect_error( $redirect_uri, $valid->get_error_code(), $state );
+			// Shown here, not redirected: apps register themselves, so redirecting
+			// before anyone has logged in would make this site an open redirector.
+			self::error_page( __( 'This connection request is incomplete or uses options this site does not support. Remove the connector in your AI app and add it again.', 'elphmcp' ) );
 		}
 
 		if ( ! is_user_logged_in() ) {
-			wp_redirect( wp_login_url( self::current_url() ) );
+			wp_safe_redirect( wp_login_url( self::current_url() ) );
 			exit;
 		}
 		if ( ! current_user_can( self::required_cap() ) ) {
 			self::error_page( __( 'Only administrators can authorize an MCP connection on this site.', 'elphmcp' ) );
 		}
 
-		echo self::render_consent( array_merge( $valid, array( 'client_name' => $client['client_name'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_consent escapes.
+		echo self::render_consent( array_merge( $valid, array(
+			'client_name'    => $client['client_name'],
+			'client_created' => (int) ( $client['created_at'] ?? 0 ),
+		) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_consent escapes.
 		exit;
 	}
 
@@ -297,6 +306,7 @@ class ELPHMCP_OAuth_Authorize {
 				esc_html( $site )
 			) . '</h1>'
 			. '<p>' . esc_html__( 'It will connect as your WordPress account and can do anything you can through the MCP tools you have enabled.', 'elphmcp' ) . '</p>'
+			. self::render_target( (string) ( $ctx['redirect_uri'] ?? '' ), (int) ( $ctx['client_created'] ?? 0 ) )
 			. '<div class="who">' . sprintf(
 				/* translators: 1: display name, 2: user login */
 				esc_html__( 'Signed in as %1$s (%2$s)', 'elphmcp' ),
@@ -359,9 +369,44 @@ class ELPHMCP_OAuth_Authorize {
 	 * @return string
 	 */
 	private static function current_url(): string {
-		$scheme = ( function_exists( 'is_ssl' ) && is_ssl() ) ? 'https' : 'http';
-		$host   = isset( $_SERVER['HTTP_HOST'] ) ? (string) wp_unslash( $_SERVER['HTTP_HOST'] ) : '';
-		$uri    = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-		return esc_url_raw( $scheme . '://' . $host . $uri );
+		// Built on the configured origin, never on the request's Host header.
+		$params = self::request_params( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- login return only; no state change.
+		$params = array_intersect_key( $params, array_flip( array( 'response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource' ) ) );
+		return add_query_arg( array_map( 'rawurlencode', $params ), self::endpoint_url() );
+	}
+
+	/**
+	 * Where the sign-in code goes, and a warning for an app registered minutes
+	 * ago. The app picks its own name, so the screen has to name the address.
+	 *
+	 * @since 0.1.12
+	 * @param string $redirect_uri Validated redirect URI.
+	 * @param int    $created      When the app registered (unix time), 0 if unknown.
+	 * @return string Escaped HTML.
+	 */
+	private static function render_target( string $redirect_uri, int $created ): string {
+		$parts  = (array) wp_parse_url( $redirect_uri );
+		$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
+		$host   = strtolower( (string) ( $parts['host'] ?? '' ) );
+		$port   = (int) ( $parts['port'] ?? 0 );
+		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+			/* translators: %s: link scheme such as cursor:// */
+			$text  = esc_html__( 'After you approve, the sign-in code goes to the app on your device that opens %s links.', 'elphmcp' );
+			$where = $scheme . '://';
+		} elseif ( in_array( $host, array( 'localhost', '127.0.0.1', '[::1]', '::1' ), true ) ) {
+			/* translators: %s: local address such as 127.0.0.1:33418 */
+			$text  = esc_html__( 'After you approve, the sign-in code goes to an app on this computer (%s).', 'elphmcp' );
+			$where = $host . ( $port ? ':' . $port : '' );
+		} else {
+			/* translators: %s: web address host */
+			$text  = esc_html__( 'After you approve, the sign-in code goes to %s.', 'elphmcp' );
+			$where = $host . ( $port ? ':' . $port : '' );
+		}
+		$html = '<p>' . sprintf( $text, '<b>' . esc_html( $where ) . '</b>' ) . ' '
+			. esc_html__( 'The app chose its own name, so check that this address belongs to the AI client you are connecting.', 'elphmcp' ) . '</p>';
+		if ( $created > 0 && time() - $created < 15 * MINUTE_IN_SECONDS ) {
+			$html .= '<p class="warn">' . esc_html__( 'This app registered a few minutes ago. If you did not just start connecting an AI client yourself, choose Deny.', 'elphmcp' ) . '</p>';
+		}
+		return $html;
 	}
 }

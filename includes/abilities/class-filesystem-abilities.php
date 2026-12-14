@@ -78,6 +78,9 @@ class ELPHMCP_Filesystem_Abilities {
 		if ( ! is_file( $abs ) ) {
 			return new \WP_Error( 'not_found', __( 'File not found.', 'elphmcp' ) );
 		}
+		if ( ELPHMCP_Filesystem_Guard::is_read_protected( $abs ) ) {
+			return new \WP_Error( 'protected_read', __( 'This file holds site secrets and cannot be read through MCP.', 'elphmcp' ) );
+		}
 		$size = (int) filesize( $abs );
 		if ( $size > ELPHMCP_Filesystem_Guard::MAX_READ_BYTES ) {
 			return new \WP_Error( 'too_large', __( 'File exceeds the maximum readable size.', 'elphmcp' ) );
@@ -238,7 +241,12 @@ class ELPHMCP_Filesystem_Abilities {
 			if ( $f->getSize() > ELPHMCP_Filesystem_Guard::MAX_READ_BYTES ) {
 				continue;
 			}
-			$content = (string) file_get_contents( $f->getPathname() );
+			// A symlink is judged, confined and read by its target.
+			$real = ELPHMCP_Filesystem_Guard::resolve_path( $f->getPathname() );
+			if ( is_wp_error( $real ) || ELPHMCP_Filesystem_Guard::is_read_protected( $real ) ) {
+				continue;
+			}
+			$content = (string) file_get_contents( $real );
 			if ( ! ELPHMCP_Filesystem_Guard::is_utf8( $content ) ) {
 				continue;
 			}

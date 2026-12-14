@@ -93,8 +93,10 @@ class ELPHMCP_Composite_Abilities {
 	 *
 	 * @return bool
 	 */
-	public function check_create_permission(): bool {
-		return current_user_can( 'publish_pages' ) || current_user_can( 'edit_pages' );
+	public function check_create_permission( $input = null ): bool {
+		$post_type = is_array( $input ) ? sanitize_key( $input['post_type'] ?? '' ) : '';
+		$status    = is_array( $input ) ? sanitize_key( $input['status'] ?? '' ) : '';
+		return true === ELPHMCP_Post_Authorization::authorize_create( $post_type ? $post_type : 'page', $status ? $status : 'draft' );
 	}
 
 	// -------------------------------------------------------------------------
@@ -199,6 +201,11 @@ class ELPHMCP_Composite_Abilities {
 
 		if ( empty( $title ) ) {
 			return new \WP_Error( 'missing_title', __( 'The title parameter is required.', 'elphmcp' ) );
+		}
+
+		$allowed = ELPHMCP_Post_Authorization::authorize_create( $post_type, $status );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		if ( empty( $structure ) || ! is_array( $structure ) ) {
