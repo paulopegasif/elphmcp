@@ -56,7 +56,7 @@ class DefaultDisabledToolsTest extends TestCase {
 
 	public function test_upgrade_adds_only_new_steps_and_keeps_user_choices(): void {
 		$this->assertSame(
-			array( 'elphmcp/list-pages', 'elphmcp/forminator-write' ),
+			array( 'elphmcp/list-pages', 'elphmcp/forminator-write', 'elphmcp/get-system-kit', 'elphmcp/inspect-system-kit', 'elphmcp/apply-system-kit-preset' ),
 			$this->seed( 25, array( 'elphmcp/list-pages' ) )
 		);
 		$this->assertSame( array( 'elphmcp/list-pages' ), $this->seed( ELPHMCP_Admin::DEFAULTS_VERSION, array( 'elphmcp/list-pages' ) ) );

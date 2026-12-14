@@ -73,7 +73,8 @@ class ELPHMCP_System_Kit_Abilities {
 			array(
 				'label'       => __( 'Get System Kit Settings', 'elphmcp' ),
 				'description' => __( 'Reads the full active Elementor System Kit configuration, including system colors, system typography, custom tokens, and active kit ID.', 'elphmcp' ),
-				'parameters'  => array(
+				'category'    => 'elphmcp',
+				'input_schema' => array(
 					'type'       => 'object',
 					'properties' => array(
 						'include_raw' => array(
@@ -82,8 +83,17 @@ class ELPHMCP_System_Kit_Abilities {
 						),
 					),
 				),
-				'callback'    => array( $this, 'handle_get_system_kit' ),
-				'permission'  => array( $this, 'can_manage' ),
+				'execute_callback' => array( $this, 'handle_get_system_kit' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'output_schema' => array( 'type' => 'object' ),
+				'meta'        => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -139,7 +149,8 @@ class ELPHMCP_System_Kit_Abilities {
 			array(
 				'label'       => __( 'Inspect System Kit Key', 'elphmcp' ),
 				'description' => __( 'Inspects a specific key or setting group inside the active Elementor System Kit.', 'elphmcp' ),
-				'parameters'  => array(
+				'category'    => 'elphmcp',
+				'input_schema' => array(
 					'type'       => 'object',
 					'properties' => array(
 						'key' => array(
@@ -149,8 +160,17 @@ class ELPHMCP_System_Kit_Abilities {
 					),
 					'required'   => array( 'key' ),
 				),
-				'callback'    => array( $this, 'handle_inspect_system_kit' ),
-				'permission'  => array( $this, 'can_manage' ),
+				'execute_callback' => array( $this, 'handle_inspect_system_kit' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'output_schema' => array( 'type' => 'object' ),
+				'meta'        => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -196,7 +216,8 @@ class ELPHMCP_System_Kit_Abilities {
 			array(
 				'label'       => __( 'Apply System Kit Preset', 'elphmcp' ),
 				'description' => __( 'Applies a complete brand-kit preset (colors + typography + custom colors) to the active Elementor Kit via ELPHMCP_System_Kit_Writer.', 'elphmcp' ),
-				'parameters'  => array(
+				'category'    => 'elphmcp',
+				'input_schema' => array(
 					'type'       => 'object',
 					'properties' => array(
 						'slug'          => array( 'type' => 'string' ),
@@ -216,8 +237,17 @@ class ELPHMCP_System_Kit_Abilities {
 					),
 					'required'   => array( 'colors', 'typography' ),
 				),
-				'callback'    => array( $this, 'handle_apply_system_kit_preset' ),
-				'permission'  => array( $this, 'can_manage' ),
+				'execute_callback' => array( $this, 'handle_apply_system_kit_preset' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'output_schema' => array( 'type' => 'object' ),
+				'meta'        => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}

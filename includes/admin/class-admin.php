@@ -872,7 +872,7 @@ class ELPHMCP_Admin {
 	 *
 	 * @since 1.8.0
 	 */
-	const DEFAULTS_VERSION = 26;
+	const DEFAULTS_VERSION = 27;
 
 	/**
 	 * SEO/A11y Pro MCP tool slugs that ship disabled-by-default (v2 defaults).
@@ -1241,6 +1241,8 @@ class ELPHMCP_Admin {
 			// Project Memory. Approved-guidance injection works with these off.
 			25 => self::memory_tool_slugs(),
 			26 => array( 'elphmcp/forminator-write' ),
+			// System kit: never registered before 0.1.8, so the whole group ships off.
+			27 => array( 'elphmcp/get-system-kit', 'elphmcp/inspect-system-kit', 'elphmcp/apply-system-kit-preset' ),
 		);
 	}
 
@@ -4610,6 +4612,21 @@ class ELPHMCP_Admin {
 						'label'       => __( 'Update Global Typography', 'elphmcp' ),
 						'description' => __( 'Updates the site-wide Elementor typography presets.', 'elphmcp' ),
 						'badges'      => array(),
+					),
+					'elphmcp/get-system-kit'           => array(
+						'label'       => __( 'Get System Kit Settings', 'elphmcp' ),
+						'description' => __( 'Reads the active Elementor kit: system colors, typography and custom tokens.', 'elphmcp' ),
+						'badges'      => array( 'read-only' ),
+					),
+					'elphmcp/inspect-system-kit'       => array(
+						'label'       => __( 'Inspect System Kit Key', 'elphmcp' ),
+						'description' => __( 'Reads one setting of the active Elementor kit.', 'elphmcp' ),
+						'badges'      => array( 'read-only' ),
+					),
+					'elphmcp/apply-system-kit-preset'  => array(
+						'label'       => __( 'Apply System Kit Preset', 'elphmcp' ),
+						'description' => __( 'Replaces the site-wide Elementor colors and typography with a complete preset.', 'elphmcp' ),
+						'badges'      => array( 'destructive' ),
 					),
 				),
 			),
