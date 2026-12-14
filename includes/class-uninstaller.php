@@ -62,6 +62,24 @@ class ELPHMCP_Uninstaller {
 		ELPHMCP_Block_Store::instance()->uninstall_cleanup();
 		ELPHMCP_Widget_Store::uninstall_cleanup();
 
+		// Stock-image API keys are credentials; the rest are records of past activity.
+		foreach ( array(
+			'elphmcp_unsplash_access_key',
+			'elphmcp_pexels_api_key',
+			'elphmcp_pixabay_api_key',
+			'elphmcp_changelog',
+			'elphmcp_mcp_request_log',
+			'elphmcp_self_update',
+			'elphmcp_self_update_last',
+		) as $option ) {
+			delete_option( $option );
+		}
+		// The twice-daily update check (ELPHMCP_Self_Updater::HOOK).
+		wp_clear_scheduled_hook( 'elphmcp_self_update' );
+
+		// Project Memory entries and Themer templates are the user's own content
+		// and stay in the database.
+
 		delete_option( 'elphmcp_ai_models' );
 		delete_metadata( 'user', 0, 'elphmcp_ai_keys', '', true );
 		delete_metadata( 'user', 0, 'elphmcp_ai_defaults', '', true );
