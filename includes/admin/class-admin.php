@@ -4551,7 +4551,7 @@ class ELPHMCP_Admin {
 					),
 					'elphmcp/set-element-label'    => array(
 						'label'       => __( 'Set Element Label', 'elphmcp' ),
-						'description' => __( 'Sets an element\'s Navigator label (editor_settings.title).', 'elphmcp' ),
+						'description' => __( 'Renames elements in the Navigator, one or many at once (classic and atomic).', 'elphmcp' ),
 						'badges'      => array(),
 					),
 					'elphmcp/reorder-elements'     => array(

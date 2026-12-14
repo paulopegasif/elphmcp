@@ -2,6 +2,22 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- **`set-element-label` now renames classic elements.** It only wrote
+  `editor_settings.title`, which Elementor reads for v4 atomic elements alone,
+  so renaming a classic container or widget was silently lost. The label now
+  goes to `settings._title` on classic elements and `editor_settings.title` on
+  atomic ones (`ELPHMCP_Element_Label` picks the location per element).
+
+### Added
+- `set-element-label` batch mode: `labels: [{element_id, title}]` renames many
+  elements in one save; nothing is saved if any ID is unknown. An empty title
+  resets an element to its default name. The response reports `stored_in`.
+- `get-page-structure` returns each renamed element's Navigator name as
+  `label`, in summary mode too.
+
 ## [0.1.6] - 2026-12-09
 
 ### Fixed

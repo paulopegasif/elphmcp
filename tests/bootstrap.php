@@ -919,6 +919,7 @@ require_once ELPHMCP_DIR . 'includes/abilities/forms/class-forminator-integratio
 require_once ELPHMCP_DIR . 'includes/abilities/class-acf-abilities.php';
 require_once ELPHMCP_DIR . 'includes/abilities/class-metabox-abilities.php';
 require_once ELPHMCP_DIR . 'includes/class-elementor-data.php';
+require_once ELPHMCP_DIR . 'includes/class-element-label.php';
 require_once ELPHMCP_DIR . 'includes/class-content-extractor.php';
 require_once ELPHMCP_DIR . 'includes/class-color-contrast.php';
 require_once ELPHMCP_DIR . 'includes/class-seo-meta.php';

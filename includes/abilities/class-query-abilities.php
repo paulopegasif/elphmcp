@@ -472,7 +472,7 @@ class ELPHMCP_Query_Abilities {
 			'elphmcp/get-page-structure',
 			array(
 				'label'               => __( 'Get Page Structure', 'elphmcp' ),
-				'description'         => __( 'Returns the element tree for an Elementor page, showing all containers, widgets, and their nesting structure. Each element includes its ID, type, widget type (for widgets), and child elements.', 'elphmcp' ),
+				'description'         => __( 'Returns the element tree for an Elementor page, showing all containers, widgets, and their nesting structure. Each element includes its ID, type, widget type (for widgets), its Navigator label when it has been renamed (label), and child elements.', 'elphmcp' ),
 				'category'            => 'elphmcp',
 				'execute_callback'    => array( $this, 'execute_get_page_structure' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -576,6 +576,12 @@ class ELPHMCP_Query_Abilities {
 
 			if ( ! empty( $element['widgetType'] ) ) {
 				$item['widgetType'] = $element['widgetType'];
+			}
+
+			// Navigator label, when the element was renamed (kept in summary mode).
+			$label = ELPHMCP_Element_Label::read( $element );
+			if ( '' !== $label ) {
+				$item['label'] = $label;
 			}
 
 			// Include key settings for context — omitted in summary mode.
