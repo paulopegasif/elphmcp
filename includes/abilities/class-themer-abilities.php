@@ -23,7 +23,7 @@ class ELPHMCP_Themer_Abilities {
 	/** @var string[] */
 	private $ability_names = array();
 
-	const POST_TYPE = 'elphmcp_theme_template';
+	const POST_TYPE = 'elphmcp_theme_tpl';
 
 	/** @return string[] */
 	public function get_ability_names(): array {

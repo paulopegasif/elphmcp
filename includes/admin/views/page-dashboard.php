@@ -80,7 +80,7 @@ $elphmcp_features = array(
 		'icon'  => 'dashicons-layout',
 		'title' => __( 'ELPHMCP Themer', 'elphmcp' ),
 		'desc'  => __( 'Build headers, footers, and dynamic layouts with any page builder, assigned by display conditions.', 'elphmcp' ),
-		'href'  => admin_url( 'edit.php?post_type=elphmcp_theme_template' ),
+		'href'  => admin_url( 'edit.php?post_type=elphmcp_theme_tpl' ),
 		'show'  => class_exists( 'ELPHMCP_Themer_Module' ) && ELPHMCP_Themer_Module::is_enabled(),
 	),
 	array(

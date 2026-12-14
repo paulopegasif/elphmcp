@@ -1,6 +1,6 @@
 <?php
 /**
- * Singular preview canvas for a Themer template (`elphmcp_theme_template`).
+ * Singular preview canvas for a Themer template (`elphmcp_theme_tpl`).
  *
  * A blank, full-width document that calls `the_content()`. Two jobs:
  *   1. Elementor's editor loads the post's front-end URL in its preview iframe

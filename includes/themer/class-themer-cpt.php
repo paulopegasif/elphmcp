@@ -2,7 +2,7 @@
 /**
  * Themer template CPT + quota gate.
  *
- * Registers `elphmcp_theme_template` (editable by any builder), enables Elementor on
+ * Registers `elphmcp_theme_tpl` (editable by any builder), enables Elementor on
  * it, and enforces the free 1-per-type quota. The cap is a seam: the Pro overlay
  * raises `elphmcp_themer_quota` to PHP_INT_MAX. register() runs on `init`.
  *
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class ELPHMCP_Themer_CPT {
 
-	const POST_TYPE = 'elphmcp_theme_template';
+	const POST_TYPE = 'elphmcp_theme_tpl';
 
 	/** Valid template types. */
 	const TYPES = array( 'header', 'footer', 'single', 'archive', 'search', '404' );
