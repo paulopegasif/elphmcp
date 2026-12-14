@@ -1817,9 +1817,9 @@
 body.elphmcp-modal-open { overflow: hidden; }
 .elphmcp-modules-unsaved { margin-left: 12px; font-size: 12px; font-weight: 600; color: var(--mcp-warning-ink); }
 /* Module card buttons (Show Settings / Configure) — match the theme primary. */
-.button.elphmcp-module-settings-btn { border: 1px solid var(--mcp-primary); color: var(--mcp-primary); background: var(--mcp-white); box-shadow: none; font-weight: 600; text-decoration: none; }
-.button.elphmcp-module-settings-btn:hover, .button.elphmcp-module-settings-btn:focus { background: var(--mcp-primary); color: var(--mcp-white); border-color: var(--mcp-primary); box-shadow: none; }
-.button.elphmcp-module-settings-btn:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
+.elementor-mcp-admin .button.elphmcp-module-settings-btn { border: 1px solid var(--mcp-primary); color: var(--mcp-primary); background: var(--mcp-white); box-shadow: none; font-weight: 600; text-decoration: none; }
+.elementor-mcp-admin .button.elphmcp-module-settings-btn:hover, .elementor-mcp-admin .button.elphmcp-module-settings-btn:focus { background: var(--mcp-primary); color: var(--mcp-white); border-color: var(--mcp-primary); box-shadow: none; }
+.elementor-mcp-admin .button.elphmcp-module-settings-btn:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
 /* Full-width admin header (app bar + tab nav + Help dropdown) ---------------- */
 /* Match the Changelog / Affiliate Program pill buttons (.elphmcp-appbar-changelog). */
 /* =========================================================================

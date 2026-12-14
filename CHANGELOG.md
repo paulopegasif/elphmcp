@@ -2,6 +2,12 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Modules: the "Configure" buttons took the wp-admin color scheme's blue on some
+  sites.
+
 ## [0.1.10] - 2026-12-14
 
 ### Added
