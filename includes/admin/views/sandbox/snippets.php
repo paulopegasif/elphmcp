@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 
 <p class="elphmcp-sandbox-back">
-	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
+	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elph-btn elph-btn--secondary elph-btn--sm">
 		<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
 		<?php esc_html_e( 'Back to Sandbox', 'elphmcp' ); ?>
 	</a>
@@ -33,9 +33,9 @@ $elphmcp_sn_imported = isset( $_GET['imported'] ) ? sanitize_text_field( wp_unsl
 $elphmcp_sn_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field( wp_unslash( $_GET['import_error'] ) ) : '';
 ?>
 <?php if ( '1' === $elphmcp_sn_imported ) : ?>
-	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft snippet.', 'elphmcp' ); ?></p></div>
+	<div class="notice notice-success is-dismissible elph-notice"><p><?php esc_html_e( 'Bundle imported as a new draft snippet.', 'elphmcp' ); ?></p></div>
 <?php elseif ( '' !== $elphmcp_sn_import_error ) : ?>
-	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $elphmcp_sn_import_error ); ?></p></div>
+	<div class="notice notice-error is-dismissible elph-notice"><p><?php echo esc_html( $elphmcp_sn_import_error ); ?></p></div>
 <?php endif; ?>
 
 <?php
@@ -44,14 +44,13 @@ $elphmcp_sn_can   = class_exists( 'ELPHMCP_PHP_Snippet_Store' ) && ELPHMCP_PHP_S
 $elphmcp_sn_list  = class_exists( 'ELPHMCP_PHP_Snippet_Store' ) ? ELPHMCP_PHP_Snippet_Store::list_snippets( 'any' ) : array();
 $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 ?>
-<div class="elementor-mcp-pro-prompts elementor-mcp-php-snippets" data-nonce="<?php echo esc_attr( $elphmcp_sn_nonce ); ?>" style="margin-top: 28px;">
-	<div class="elementor-mcp-pro-prompts-header">
-		<div class="elementor-mcp-pro-prompts-heading">
+<div class="elementor-mcp-pro-prompts elementor-mcp-php-snippets" data-nonce="<?php echo esc_attr( $elphmcp_sn_nonce ); ?>">
+	<div class="elph-page-head">
+		<div>
 			<h2>
-				<?php esc_html_e( 'PHP Snippets', 'elphmcp' ); ?>
-				<span class="elementor-mcp-badge elementor-mcp-badge--free"><?php esc_html_e( 'FREE', 'elphmcp' ); ?></span>
+				<?php esc_html_e( 'PHP snippets', 'elphmcp' ); ?>
 			</h2>
-			<p class="description">
+			<p>
 				<?php esc_html_e( 'Run small pieces of PHP on your site, as a [elphmcp_snippet] shortcode or on a WordPress hook. An AI agent can draft snippets through the MCP tools, but they stay INACTIVE until you review and activate them here.', 'elphmcp' ); ?>
 			</p>
 		</div>
@@ -72,7 +71,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 
 	<?php else : ?>
 
-		<details style="margin: 14px 0;">
+		<details class="elph-card" style="margin: 14px 0;">
 			<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'elphmcp' ); ?></summary>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 12px;">
 				<?php wp_nonce_field( ELPHMCP_Admin::NONCE_SANDBOX_BUNDLE ); ?>
@@ -85,7 +84,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 			</form>
 		</details>
 
-		<details class="elementor-mcp-sn-add" style="margin: 14px 0;">
+		<details class="elph-card elementor-mcp-sn-add" style="margin: 14px 0;">
 			<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Add a snippet', 'elphmcp' ); ?></summary>
 			<form class="elementor-mcp-sn-form" style="margin-top: 12px; max-width: 760px;">
 				<input type="hidden" name="snippet_id" value="0" />
@@ -123,9 +122,9 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 		</details>
 
 		<?php if ( empty( $elphmcp_sn_list ) ) : ?>
-			<p class="description"><?php esc_html_e( 'No snippets yet. Add one above, or ask your AI agent to draft one with the create-php-snippet tool.', 'elphmcp' ); ?></p>
+			<div class="elph-empty"><p><?php esc_html_e( 'No snippets yet. Add one above, or ask your AI agent to draft one with the create-php-snippet tool.', 'elphmcp' ); ?></p></div>
 		<?php else : ?>
-			<table class="widefat striped elementor-mcp-snippets-table" style="margin-top: 8px;">
+			<div class="elph-table-wrap"><table class="widefat elementor-mcp-snippets-table">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Snippet', 'elphmcp' ); ?></th>
@@ -168,7 +167,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 									style="font-size:11px;"
 								><?php echo esc_html( $elphmcp_s['shortcode'] ); ?></code>
 								<?php if ( $elphmcp_swarn > 0 ) : ?>
-									<br /><span style="color:#996800;font-size:12px;">
+									<br /><span class="elph-warn-text">
 										<?php
 										printf(
 											/* translators: %d: number of warnings */
@@ -179,7 +178,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 									</span>
 								<?php endif; ?>
 								<?php if ( ! empty( $elphmcp_s['last_error'] ) ) : ?>
-									<br /><span style="color:#b32d2e;font-size:12px;">
+									<br /><span class="elph-error-text">
 										<?php
 										printf(
 											/* translators: %s: error message */
@@ -197,7 +196,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 								<?php endif; ?>
 							</td>
 							<td>
-								<span class="elementor-mcp-badge <?php echo esc_attr( $elphmcp_sact ? 'elementor-mcp-badge--free' : '' ); ?>">
+								<span class="elph-pill <?php echo esc_attr( $elphmcp_sact ? 'elph-pill--ok' : '' ); ?>">
 									<?php echo $elphmcp_sact ? esc_html__( 'Active', 'elphmcp' ) : esc_html__( 'Inactive', 'elphmcp' ); ?>
 								</span>
 							</td>
@@ -228,7 +227,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
-			</table>
+			</table></div>
 		<?php endif; ?>
 
 		<script>
@@ -251,7 +250,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 				ul.style.margin = '8px 0 0';
 				validation.findings.forEach( function ( f ) {
 					var li = document.createElement( 'li' );
-					li.style.color = ( f.severity === 'critical' ) ? '#b32d2e' : '#996800';
+					li.className = ( f.severity === 'critical' ) ? 'elph-error-text' : 'elph-warn-text';
 					li.textContent = '[' + f.severity + '] ' + ( f.line ? 'line ' + f.line + ': ' : '' ) + f.message;
 					ul.appendChild( li );
 				} );
@@ -284,7 +283,7 @@ $elphmcp_sn_nonce = wp_create_nonce( 'elphmcp_php_snippets' );
 					post( 'elphmcp_save_php_snippet', b ).then( function ( res ) {
 						btn.disabled = false;
 						if ( res && res.success ) { window.location.reload(); return; }
-						msg.style.color = '#b32d2e';
+						msg.classList.add( 'elph-error-text' );
 						msg.textContent = ( res && res.data && res.data.message ) || 'Failed.';
 						if ( res && res.data && res.data.validation ) { renderFindings( findings, res.data.validation ); }
 					} ).catch( function () { btn.disabled = false; msg.textContent = 'Request failed.'; } );

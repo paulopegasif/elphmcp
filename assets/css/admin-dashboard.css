@@ -1,0 +1,63 @@
+/**
+ * ELPHMCP — Dashboard tab.
+ *
+ * @package ELPHMCP
+ */
+.elementor-mcp-admin .elph-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+.elementor-mcp-admin .elph-dash .elph-page-head { margin: 0; }
+.elementor-mcp-admin .elph-dash-main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+
+/* Last visual check: one tile per viewport, the bar drawn to scale. */
+.elementor-mcp-admin .elph-dash-meta { margin-top: 2px; overflow-wrap: anywhere; }
+.elementor-mcp-admin .elph-dash-meta .elph-mono { font-size: 12px; }
+.elementor-mcp-admin .elph-dash-widths { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.elementor-mcp-admin .elph-dash-widths li { margin: 0; padding: 10px; background: var(--mcp-gray-50); border: 1px solid var(--mcp-gray-200); border-radius: 6px; }
+.elementor-mcp-admin .elph-dash-widths li > span { display: block; color: var(--mcp-gray-700); font-size: 11.5px; line-height: 1.5; }
+.elementor-mcp-admin .elph-dash-widths li > .elph-dash-bar { height: 5px; margin-bottom: 9px; background: var(--mcp-primary); border-radius: 1px; }
+.elementor-mcp-admin .elph-dash-widths b { display: block; color: var(--mcp-gray-900); font: 600 12px/1.5 var(--mcp-font-mono); }
+.elementor-mcp-admin .elph-dash-widths .is-bad > .elph-dash-bar { background: var(--mcp-danger); }
+.elementor-mcp-admin .elph-dash-widths .is-bad > span { color: var(--mcp-danger-ink); }
+.elementor-mcp-admin .elph-dash-stale { margin: 0 0 12px; }
+.elementor-mcp-admin .elph-dash-note { margin-top: 12px; overflow-wrap: anywhere; }
+
+/* Empty states inside a card. */
+.elementor-mcp-admin .elph-dash-empty { margin-top: 10px; }
+.elementor-mcp-admin .elph-dash-empty svg { width: 44px; height: 44px; color: var(--mcp-gray-300); }
+.elementor-mcp-admin .elph-dash-empty .elph-dash-dot { fill: var(--mcp-primary); }
+.elementor-mcp-admin .elph-dash-empty p { margin-bottom: 0; }
+
+/* Recent activity. */
+.elementor-mcp-admin .elph-dash-link { color: var(--mcp-primary); font-size: 13px; }
+.elementor-mcp-admin .elph-dash-activity { margin: 0; padding: 0; list-style: none; }
+.elementor-mcp-admin .elph-dash-activity li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(76px, auto); align-items: center; gap: 12px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--mcp-gray-200); }
+.elementor-mcp-admin .elph-dash-activity li:last-child { padding-bottom: 0; border-bottom: 0; }
+.elementor-mcp-admin .elph-dash-what > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elementor-mcp-admin .elph-dash-what .elph-mono { color: var(--mcp-gray-900); font-size: 12px; font-weight: 600; }
+.elementor-mcp-admin .elph-dash-what small { color: var(--mcp-gray-500); font-size: 12px; line-height: 1.4; }
+.elementor-mcp-admin .elph-dash-activity time { color: var(--mcp-gray-500); font: 11.5px var(--mcp-font-mono); text-align: right; }
+
+/* Update and "runs on your server" cards. */
+.elementor-mcp-admin .elph-dash-split { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.elementor-mcp-admin .elph-dash-split > :first-child { min-width: 0; }
+.elementor-mcp-admin .elph-dash-split > :last-child { flex: none; }
+.elementor-mcp-admin .elph-dash-split form { margin: 0; }
+
+/* Section links: compact, single colour. */
+.elementor-mcp-admin .elph-dash-sections h3 { margin: 10px 0; color: var(--mcp-gray-900); font-size: 15px; font-weight: 650; }
+.elementor-mcp-admin .elph-dash-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.elementor-mcp-admin .elph-dash-links a { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 12px 14px; background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); border-radius: var(--mcp-radius); color: var(--mcp-gray-700); text-decoration: none; }
+.elementor-mcp-admin .elph-dash-links a:hover { border-color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-dash-links a:focus-visible,
+.elementor-mcp-admin .elph-dash-link:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 2px; box-shadow: none; }
+.elementor-mcp-admin .elph-dash-links .dashicons { width: 18px; height: 18px; color: var(--mcp-gray-500); font-size: 18px; }
+.elementor-mcp-admin .elph-dash-links a:hover .dashicons { color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-dash-links strong { display: block; color: var(--mcp-gray-900); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.elementor-mcp-admin .elph-dash-links small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; }
+
+@media (max-width: 960px) {
+	.elementor-mcp-admin .elph-dash-main { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+	.elementor-mcp-admin .elph-dash .elph-card-head,
+	.elementor-mcp-admin .elph-dash-split { flex-wrap: wrap; }
+}

@@ -9,75 +9,44 @@
 	'use strict';
 
 	/**
-	 * Tools tab — Enable/Disable all toggles.
+	 * Tools tab: bulk toggles, collapsible sections, search and the save bar.
+	 *
+	 * The markup's default state (defaultChecked / defaultValue) is the saved
+	 * state, so "unsaved" is always a comparison against it. The search only
+	 * hides rows with CSS: every checkbox stays in the form and is submitted.
 	 */
 	function initToolsForm() {
 		var form = document.getElementById( 'elementor-mcp-tools-form' );
 		if ( ! form ) {
 			return;
 		}
+		form.classList.add( 'has-js' );
 
-		// Global enable/disable all.
-		var enableAll = form.querySelector( '.elementor-mcp-enable-all' );
-		var disableAll = form.querySelector( '.elementor-mcp-disable-all' );
-
-		// Scope bulk actions to the per-tool checkboxes only — NOT the separate
-		// low-tools-mode toggle, which also lives in this form. (A bare
-		// form.querySelectorAll('input[type="checkbox"]') would flip low-tools
-		// mode too, silently overriding every individual toggle.)
-		var toolCheckboxSelector = '.elementor-mcp-tool-card input[type="checkbox"]';
-
-		if ( enableAll ) {
-			enableAll.addEventListener( 'click', function () {
-				form.querySelectorAll( toolCheckboxSelector ).forEach( function ( cb ) {
-					if ( ! cb.disabled ) {
-						cb.checked = true;
-					}
-				} );
-				updateCards( form );
+		// Bulk actions touch the per-tool checkboxes only, never the mode cards
+		// that share this form. While a search is active they are limited to the
+		// rows on screen, so nothing changes out of sight.
+		function setAll( scope, checked ) {
+			scope.querySelectorAll( '.elementor-mcp-tool-card:not(.is-filtered-out) input[type="checkbox"]' ).forEach( function ( cb ) {
+				if ( ! cb.disabled ) {
+					cb.checked = checked;
+				}
 			} );
+			updateToolsForm( form );
+		}
+		function onClick( scope, selector, fn ) {
+			var el = scope.querySelector( selector );
+			if ( el ) {
+				el.addEventListener( 'click', fn );
+			}
 		}
 
-		if ( disableAll ) {
-			disableAll.addEventListener( 'click', function () {
-				form.querySelectorAll( toolCheckboxSelector ).forEach( function ( cb ) {
-					if ( ! cb.disabled ) {
-						cb.checked = false;
-					}
-				} );
-				updateCards( form );
-			} );
-		}
+		onClick( form, '.elementor-mcp-enable-all', function () { setAll( form, true ); } );
+		onClick( form, '.elementor-mcp-disable-all', function () { setAll( form, false ); } );
 
-		// Per-category enable/disable + collapsible section headers.
-		// (cat scopes to .elementor-mcp-category, which never contains the
-		// low-tools-mode toggle, so the bulk selects below are safe.)
 		var COLLAPSE_KEY = 'elphmcpToolsCollapsed:';
 		form.querySelectorAll( '.elementor-mcp-category' ).forEach( function ( cat ) {
-			var catEnableAll = cat.querySelector( '.elementor-mcp-cat-enable-all' );
-			var catDisableAll = cat.querySelector( '.elementor-mcp-cat-disable-all' );
-
-			if ( catEnableAll ) {
-				catEnableAll.addEventListener( 'click', function () {
-					cat.querySelectorAll( 'input[type="checkbox"]' ).forEach( function ( cb ) {
-						if ( ! cb.disabled ) {
-							cb.checked = true;
-						}
-					} );
-					updateCards( form );
-				} );
-			}
-
-			if ( catDisableAll ) {
-				catDisableAll.addEventListener( 'click', function () {
-					cat.querySelectorAll( 'input[type="checkbox"]' ).forEach( function ( cb ) {
-						if ( ! cb.disabled ) {
-							cb.checked = false;
-						}
-					} );
-					updateCards( form );
-				} );
-			}
+			onClick( cat, '.elementor-mcp-cat-enable-all', function () { setAll( cat, true ); } );
+			onClick( cat, '.elementor-mcp-cat-disable-all', function () { setAll( cat, false ); } );
 
 			// Collapse/expand the section, persisting state per category.
 			var toggle = cat.querySelector( '.elementor-mcp-category-toggle' );
@@ -89,11 +58,11 @@
 				} catch ( e ) {}
 				if ( '1' === stored ) {
 					cat.classList.add( 'is-collapsed' );
-					toggle.setAttribute( 'elphmcp-expanded', 'false' );
+					toggle.setAttribute( 'aria-expanded', 'false' );
 				}
 				toggle.addEventListener( 'click', function () {
 					var collapsed = cat.classList.toggle( 'is-collapsed' );
-					toggle.setAttribute( 'elphmcp-expanded', collapsed ? 'false' : 'true' );
+					toggle.setAttribute( 'aria-expanded', collapsed ? 'false' : 'true' );
 					try {
 						window.localStorage.setItem( key, collapsed ? '1' : '0' );
 					} catch ( e ) {}
@@ -101,72 +70,189 @@
 			}
 		} );
 
-		// Toggle card visual state on checkbox change.
-		form.addEventListener( 'change', function ( e ) {
-			if ( e.target.type === 'checkbox' ) {
-				updateCards( form );
+		onClick( form, '.elph-discard', function () {
+			trackedFields( form ).forEach( function ( field ) {
+				if ( 'checkbox' === field.type ) {
+					field.checked = field.defaultChecked;
+				} else {
+					field.value = field.defaultValue;
+				}
+			} );
+			updateToolsForm( form );
+			// Discard disables itself; keep keyboard focus nearby.
+			var save = form.querySelector( '.elph-savebar [type="submit"]' );
+			if ( save ) {
+				save.focus();
 			}
 		} );
+
+		initToolSearch( form );
+
+		form.addEventListener( 'change', function () { updateToolsForm( form ); } );
+		form.addEventListener( 'input', function () { updateToolsForm( form ); } );
+		// Browsers may restore edited values on reload or back navigation.
+		window.addEventListener( 'pageshow', function () { updateToolsForm( form ); } );
+		updateToolsForm( form );
 	}
 
 	/**
-	 * Recompute the summary + per-category counts from the live checkbox state.
+	 * Fields that count as settings. The search box has no name, and fields that
+	 * are disabled (unavailable tools) cannot be edited.
+	 *
+	 * @param {HTMLElement} form The tools form.
+	 * @return {HTMLElement[]}
+	 */
+	function trackedFields( form ) {
+		return Array.prototype.filter.call(
+			form.querySelectorAll( 'input[type="checkbox"], input[type="text"]' ),
+			function ( field ) { return field.name && ! field.disabled; }
+		);
+	}
+
+	/**
+	 * Client-side filter over every platform, by slug, label and description.
 	 *
 	 * @param {HTMLElement} form The tools form.
 	 */
-	function updateToolCounts( form ) {
-		var enabled = 0;
-		form.querySelectorAll( '.elementor-mcp-tool-card input[type="checkbox"]' ).forEach( function ( cb ) {
-			if ( cb.checked ) {
-				enabled++;
-			}
-		} );
-		var strong = form.querySelector( '.elementor-mcp-tools-summary strong' );
-		if ( strong ) {
-			// Replace just the leading "enabled" number, keeping the localized
-			// "N of M" wording intact.
-			strong.textContent = strong.textContent.replace( /^\s*\d+/, enabled );
+	function initToolSearch( form ) {
+		var search = form.querySelector( '.elph-tools-search' );
+		if ( ! search ) {
+			return;
 		}
-		form.querySelectorAll( '.elementor-mcp-category' ).forEach( function ( cat ) {
-			var cbs = cat.querySelectorAll( 'input[type="checkbox"]' );
-			var ce = 0;
-			cbs.forEach( function ( cb ) {
-				if ( cb.checked ) {
-					ce++;
+		var status = form.querySelector( '.elph-search-status' );
+		var empty = form.querySelector( '.elph-search-empty' );
+
+		function normalize( text ) {
+			return text.toLowerCase().normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' );
+		}
+		var rows = Array.prototype.map.call( form.querySelectorAll( '.elementor-mcp-tool-card' ), function ( row ) {
+			return { el: row, text: normalize( row.getAttribute( 'data-search' ) || '' ) };
+		} );
+		var sections = form.querySelectorAll( '.elementor-mcp-category, .elementor-mcp-plugin-group, .elementor-mcp-tabpanel' );
+
+		function apply() {
+			// Clients show tools as "elphmcp-<name>"; accept that form too.
+			var terms = normalize( search.value ).replace( /elphmcp-/g, 'elphmcp/' ).split( /\s+/ ).filter( Boolean );
+			var active = terms.length > 0;
+			var found = 0;
+
+			rows.forEach( function ( row ) {
+				var match = terms.every( function ( term ) { return row.text.indexOf( term ) !== -1; } );
+				row.el.classList.toggle( 'is-filtered-out', ! match );
+				if ( match ) {
+					found++;
 				}
 			} );
-			var el = cat.querySelector( '.elementor-mcp-category-count' );
-			if ( el ) {
-				el.textContent = ce + ' / ' + cbs.length;
-			}
-		} );
-		// Plugin-group counts (Plugins tab): sum across the group's plugin cards.
-		form.querySelectorAll( '.elementor-mcp-plugin-group' ).forEach( function ( grp ) {
-			var cbs = grp.querySelectorAll( '.elementor-mcp-tool-card input[type="checkbox"]' );
-			var ge = 0;
-			cbs.forEach( function ( cb ) {
-				if ( cb.checked ) {
-					ge++;
-				}
+			sections.forEach( function ( section ) {
+				section.classList.toggle( 'is-filtered-out', active && ! section.querySelector( '.elementor-mcp-tool-card:not(.is-filtered-out)' ) );
 			} );
-			var el = grp.querySelector( '.elementor-mcp-plugin-group-count' );
-			if ( el ) {
-				el.textContent = ge + ' / ' + cbs.length;
+
+			// Results show expanded whatever the section's remembered state.
+			form.classList.toggle( 'is-searching', active );
+			form.querySelectorAll( '.elementor-mcp-category-toggle' ).forEach( function ( toggle ) {
+				var collapsed = toggle.closest( '.elementor-mcp-category' ).classList.contains( 'is-collapsed' );
+				toggle.disabled = active;
+				toggle.setAttribute( 'aria-expanded', active || ! collapsed ? 'true' : 'false' );
+			} );
+
+			empty.hidden = ! active || found > 0;
+			status.textContent = active && found > 0 ? countText( status, found ) : '';
+		}
+
+		function clear() {
+			search.value = '';
+			apply();
+		}
+
+		search.addEventListener( 'input', apply );
+		search.addEventListener( 'keydown', function ( e ) {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault(); // Enter here must not submit the settings form.
+			} else if ( 'Escape' === e.key && search.value ) {
+				e.preventDefault();
+				clear();
 			}
 		} );
+		form.querySelector( '.elph-search-clear' ).addEventListener( 'click', function () {
+			clear();
+			search.focus();
+		} );
+		// Results span every platform, so picking a platform leaves the search.
+		form.querySelectorAll( '.elementor-mcp-subtab' ).forEach( function ( tab ) {
+			tab.addEventListener( 'click', clear );
+		} );
+		window.addEventListener( 'pageshow', apply );
 	}
 
 	/**
-	 * Update card visual state based on checkbox.
+	 * Pick the localized none/one/many text an element carries in data attributes.
 	 *
-	 * @param {HTMLElement} form The form element.
+	 * @param {HTMLElement} el    Element with data-none, data-one and data-many.
+	 * @param {number}      count Number to describe.
+	 * @return {string}
 	 */
-	function updateCards( form ) {
+	function countText( el, count ) {
+		var text = el.getAttribute( 0 === count ? 'data-none' : ( 1 === count ? 'data-one' : 'data-many' ) ) || '';
+		return text.replace( '%d', count );
+	}
+
+	/**
+	 * Refresh everything derived from the form: row state, counts, save bar.
+	 *
+	 * @param {HTMLElement} form The tools form.
+	 */
+	function updateToolsForm( form ) {
 		form.querySelectorAll( '.elementor-mcp-tool-card' ).forEach( function ( card ) {
 			var cb = card.querySelector( 'input[type="checkbox"]' );
 			card.classList.toggle( 'is-enabled', cb.checked );
 			card.classList.toggle( 'is-disabled', ! cb.checked );
 		} );
+		updateToolCounts( form );
+
+		var changes = trackedFields( form ).filter( function ( field ) {
+			return 'checkbox' === field.type ? field.checked !== field.defaultChecked : field.value !== field.defaultValue;
+		} ).length;
+		var label = form.querySelector( '.elph-unsaved' );
+		var text = countText( label, changes );
+		if ( label.textContent !== text ) {
+			label.textContent = text; // Live region: write only when it changes.
+		}
+		form.querySelector( '.elph-savebar' ).classList.toggle( 'has-changes', changes > 0 );
+		form.querySelector( '.elph-discard' ).disabled = 0 === changes;
+	}
+
+	/**
+	 * Recompute the enabled counts from the live checkbox state.
+	 *
+	 * @param {HTMLElement} form The tools form.
+	 */
+	function updateToolCounts( form ) {
+		function show( holder, scope ) {
+			var el = holder && holder.querySelector( '.elph-on' );
+			if ( el && scope ) {
+				el.textContent = scope.querySelectorAll( '.elementor-mcp-tool-card input[type="checkbox"]:checked' ).length;
+			}
+		}
+		form.querySelectorAll( '.elementor-mcp-category' ).forEach( function ( cat ) {
+			show( cat.querySelector( '.elementor-mcp-category-count' ), cat );
+		} );
+		form.querySelectorAll( '.elementor-mcp-plugin-group' ).forEach( function ( grp ) {
+			show( grp.querySelector( '.elementor-mcp-plugin-group-count' ), grp );
+		} );
+		form.querySelectorAll( '.elementor-mcp-subtab' ).forEach( function ( tab ) {
+			show( tab, document.getElementById( tab.getAttribute( 'aria-controls' ) ) );
+		} );
+
+		// The total leaves out platforms that are not active, so start from the
+		// saved figure and apply the edits instead of counting every checkbox.
+		var total = form.querySelector( '.elementor-mcp-tools-summary .elph-on' );
+		if ( total ) {
+			var delta = 0;
+			form.querySelectorAll( '.elementor-mcp-tool-card input[type="checkbox"]:not(:disabled)' ).forEach( function ( cb ) {
+				delta += Number( cb.checked ) - Number( cb.defaultChecked );
+			} );
+			total.textContent = Number( total.getAttribute( 'data-saved' ) ) + delta;
+		}
 	}
 
 	// Tools-page platform sub-tabs (Elementor / WordPress). Presentation only —
@@ -197,7 +283,7 @@
 			tabs.forEach( function ( tab ) {
 				var on = tab.getAttribute( 'data-tab' ) === tabId;
 				tab.classList.toggle( 'is-active', on );
-				tab.setAttribute( 'elphmcp-selected', on ? 'true' : 'false' );
+				tab.setAttribute( 'aria-selected', on ? 'true' : 'false' );
 			} );
 			// Per-panel header actions (e.g. a Save button in the sub-tab row that
 			// submits the active panel's form). Only the matching one is shown.
@@ -269,12 +355,17 @@
 		// The client picker is always visible now; auto-select so steps show.
 		var picker = document.getElementById( 'elementor-mcp-client-picker' );
 		if ( picker ) {
-			picker.style.display = '';
 			var savedClient = window.localStorage.getItem( 'elphmcpConnClient' );
 			var firstCard = document.querySelector( '.elementor-mcp-client-card' );
 			var pick = savedClient || ( firstCard ? firstCard.getAttribute( 'data-client' ) : '' );
+			// A remembered client may no longer exist; fall back to the first one.
+			if ( pick && ! elphmcpClientById( pick ) && firstCard ) { pick = firstCard.getAttribute( 'data-client' ); }
 			if ( pick ) { elphmcpSelectClient( pick ); }
 		}
+
+		// The previews show the selected account, so refresh them when it changes.
+		var accountEl = document.getElementById( 'elementor-mcp-b64-username' );
+		if ( accountEl ) { accountEl.addEventListener( 'change', elphmcpApplyAuthMethod ); }
 
 		// The Basic Authorization header from the last generated credentials,
 		// used by the auth self-test (#41).
@@ -295,17 +386,18 @@
 				var statusEl = document.getElementById( 'elementor-mcp-authtest-status' );
 				var fixEl = document.getElementById( 'elementor-mcp-authtest-fix' );
 				if ( statusEl ) {
-					statusEl.style.display = '';
-					statusEl.className = 'description';
+					statusEl.hidden = false;
+					statusEl.className = 'elph-note';
 					statusEl.textContent = elphmcpToolsAdmin.authTesting || 'Testing…';
 				}
 				if ( fixEl ) {
-					fixEl.style.display = 'none';
+					fixEl.hidden = true;
 				}
 				authBtn.disabled = true;
 
 				/* global fetch */
-				fetch( elphmcpToolsAdmin.restMeUrl + '?_=' + ( new Date() ).getTime(), {
+				// With plain permalinks the REST URL already has a query string.
+				fetch( elphmcpToolsAdmin.restMeUrl + ( elphmcpToolsAdmin.restMeUrl.indexOf( '?' ) === -1 ? '?' : '&' ) + '_=' + ( new Date() ).getTime(), {
 					method: 'GET',
 					credentials: 'omit',
 					headers: { Authorization: elphmcpAuthHeader }
@@ -315,26 +407,26 @@
 						return;
 					}
 					if ( response.ok ) {
-						statusEl.className = 'description elementor-mcp-authtest-ok';
+						statusEl.className = 'elph-note elph-note--ok';
 						statusEl.textContent = elphmcpToolsAdmin.authOk || 'Authentication works.';
 						if ( fixEl ) {
-							fixEl.style.display = 'none';
+							fixEl.hidden = true;
 						}
 					} else {
-						statusEl.className = 'description elementor-mcp-authtest-bad';
+						statusEl.className = 'elph-note elph-note--error';
 						statusEl.textContent = ( elphmcpToolsAdmin.authFail || 'Authentication failed (HTTP %d).' ).replace( '%d', response.status );
 						if ( fixEl ) {
-							fixEl.style.display = '';
+							fixEl.hidden = false;
 						}
 					}
 				} ).catch( function () {
 					authBtn.disabled = false;
 					if ( statusEl ) {
-						statusEl.className = 'description elementor-mcp-authtest-bad';
+						statusEl.className = 'elph-note elph-note--error';
 						statusEl.textContent = elphmcpToolsAdmin.authError || 'Could not reach the REST API.';
 					}
 					if ( fixEl ) {
-						fixEl.style.display = '';
+						fixEl.hidden = false;
 					}
 				} );
 			} );
@@ -343,8 +435,7 @@
 		generateBtn.addEventListener( 'click', function () {
 			var usernameEl = document.getElementById( 'elementor-mcp-b64-username' );
 			if ( ! usernameEl || ! usernameEl.value ) {
-				/* global alert */
-				alert( 'Please select an administrator account.' );
+				setCredStatus( elphmcpT( 'noAccount' ), true );
 				return;
 			}
 
@@ -355,12 +446,15 @@
 
 			// If an existing password is supplied, use it directly and skip creation.
 			if ( manualPassword ) {
+				setCredStatus( '', false );
+				var generatedRow = document.getElementById( 'elementor-mcp-generated-pw-row' );
+				if ( generatedRow ) { generatedRow.hidden = true; }
 				renderConfigs( selectedLogin, manualPassword );
 				return;
 			}
 
 			if ( typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.ajaxUrl || ! elphmcpToolsAdmin.createPwNonce ) {
-				setCredStatus( 'Cannot create an application password automatically. Enter one manually below.', true );
+				setCredStatus( elphmcpT( 'noAjax' ), true );
 				return;
 			}
 
@@ -386,7 +480,7 @@
 				generateBtn.textContent = origLabel;
 
 				if ( ! result || ! result.success || ! result.data || ! result.data.password ) {
-					var message = ( result && result.data && result.data.message ) ? result.data.message : 'Could not create an application password.';
+					var message = ( result && result.data && result.data.message ) ? result.data.message : elphmcpT( 'createFailed' );
 					setCredStatus( message, true );
 					return;
 				}
@@ -397,7 +491,7 @@
 			} ).catch( function () {
 				generateBtn.disabled = false;
 				generateBtn.textContent = origLabel;
-				setCredStatus( 'Network error while creating the application password.', true );
+				setCredStatus( elphmcpT( 'networkError' ), true );
 			} );
 		} );
 
@@ -412,9 +506,9 @@
 			if ( ! statusEl ) {
 				return;
 			}
-			statusEl.style.display = message ? '' : 'none';
+			statusEl.hidden = ! message;
 			statusEl.textContent = message || '';
-			statusEl.style.color = isError ? '#b32d2e' : '';
+			statusEl.className = 'elph-note ' + ( isError ? 'elph-note--error' : 'elph-note--ok' );
 		}
 
 		/**
@@ -427,7 +521,7 @@
 			var code = document.getElementById( 'elementor-mcp-generated-pw' );
 			var copy = document.getElementById( 'elementor-mcp-generated-pw-copy' );
 			if ( row && code && copy ) {
-				row.style.display = '';
+				row.hidden = false;
 				code.textContent = password;
 				copy.value = password;
 			}
@@ -448,23 +542,27 @@
 			var resultCopy = document.getElementById( 'elementor-mcp-b64-result-copy' );
 
 			if ( resultRow && resultCode && resultCopy ) {
-				resultRow.style.display = '';
+				resultRow.hidden = false;
 				resultCode.textContent = headerValue;
 				resultCopy.value = headerValue;
 			}
 
 			// Arm the auth self-test (#41) with these credentials.
 			elphmcpAuthHeader = headerValue;
-			var authRow = document.getElementById( 'elementor-mcp-authtest-row' );
-			if ( authRow ) {
-				authRow.style.display = '';
+			if ( authBtn ) {
+				authBtn.disabled = false;
 			}
+			// A previous test result says nothing about these new credentials.
+			[ 'elementor-mcp-authtest-status', 'elementor-mcp-authtest-fix' ].forEach( function ( id ) {
+				var el = document.getElementById( id );
+				if ( el ) { el.hidden = true; }
+			} );
 
 			if ( typeof elphmcpToolsAdmin === 'undefined' || ! elphmcpToolsAdmin.mcpEndpoint ) {
 				return;
 			}
 
-			// Stash for the client picker (Step 2/3).
+			// Stash for the client picker (step 3).
 			window.elphmcpConn = {
 				endpoint: elphmcpToolsAdmin.mcpEndpoint,
 				siteUrl: elphmcpToolsAdmin.siteUrl || '',
@@ -473,8 +571,6 @@
 				userId: ( document.getElementById( 'elementor-mcp-b64-username' ) || {} ).value || '',
 				b64: btoa( rawUsername + ':' + rawAppPassword )
 			};
-			var picker = document.getElementById( 'elementor-mcp-client-picker' );
-			if ( picker ) { picker.style.display = ''; }
 			// Re-select a remembered client if any.
 			var saved = window.localStorage.getItem( 'elphmcpConnClient' );
 			if ( saved ) { elphmcpSelectClient( saved ); }
@@ -514,7 +610,7 @@
 	 */
 	function initCopyButtons() {
 		document.addEventListener( 'click', function ( e ) {
-			var btn = e.target.closest( '.elementor-mcp-copy-btn' );
+			var btn = e.target.closest( '.elementor-mcp-copy-btn, .elph-copy-btn' );
 			if ( ! btn ) {
 				return;
 			}
@@ -526,11 +622,16 @@
 
 			var copiedText = ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.copied ) ? elphmcpToolsAdmin.copied : 'Copied!';
 
-			copyToClipboard( source.value ).then( function () {
-				var original = btn.textContent;
+			// Form fields carry the text in .value; static snippets are plain <pre>.
+			var text = 'value' in source ? source.value : source.textContent;
+			copyToClipboard( text ).then( function () {
+				// Keep the first label: a second click within 2s must not store "Copied!".
+				if ( ! btn._elphmcpLabel ) { btn._elphmcpLabel = btn.textContent; }
 				btn.textContent = copiedText;
-				setTimeout( function () {
-					btn.textContent = original;
+				clearTimeout( btn._elphmcpTimer );
+				btn._elphmcpTimer = setTimeout( function () {
+					btn.textContent = btn._elphmcpLabel;
+					btn._elphmcpLabel = '';
 				}, 2000 );
 			} );
 
@@ -1247,6 +1348,35 @@
 		} );
 	}
 
+	// Translated strings for this section, printed by page-connection.php.
+	var elphmcpStrings = null;
+	function elphmcpT( key, value ) {
+		if ( ! elphmcpStrings ) {
+			var host = document.getElementById( 'elementor-mcp-client-options' );
+			try { elphmcpStrings = JSON.parse( host.getAttribute( 'data-strings' ) ) || {}; } catch ( e ) { elphmcpStrings = {}; }
+		}
+		var text = elphmcpStrings[ key ] || key;
+		return undefined === value ? text : text.replace( '%s', function () { return value; } );
+	}
+
+	// The credentials the configs are built from: the generated ones, or
+	// recognisable placeholders so the instructions can be read beforehand.
+	function elphmcpCreds() {
+		var c = window.elphmcpConn || {};
+		return {
+			endpoint: c.endpoint || elphmcpToolsAdmin.mcpEndpoint,
+			siteUrl: c.siteUrl || elphmcpToolsAdmin.siteUrl || '',
+			username: c.b64 ? c.username : elphmcpSelectedLogin(),
+			appPassword: c.b64 ? c.appPassword : 'xxxx xxxx xxxx xxxx xxxx xxxx',
+			b64: c.b64 || 'BASE64_OF_USERNAME:APP_PASSWORD'
+		};
+	}
+	function elphmcpSelectedLogin() {
+		var sel = document.getElementById( 'elementor-mcp-b64-username' );
+		var opt = sel && sel.options[ sel.selectedIndex ];
+		return ( opt && opt.getAttribute( 'data-login' ) ) || 'admin';
+	}
+
 	function elphmcpClientById( id ) {
 		var list = ( elphmcpToolsAdmin.connectionClients || [] );
 		for ( var i = 0; i < list.length; i++ ) { if ( list[ i ].id === id ) { return list[ i ]; } }
@@ -1264,7 +1394,7 @@
 
 	// Build the JSON config object for a given client + json-variant key.
 	function elphmcpJsonConfig( variant ) {
-		var c = window.elphmcpConn;
+		var c = elphmcpCreds();
 		var key = elphmcpServerName();
 		var npx = { command: 'npx', args: [ '-y', '@paulopegasif/elphmcp-proxy@latest' ],
 			env: { WP_URL: c.siteUrl, WP_USERNAME: c.username, WP_APP_PASSWORD: c.appPassword, MCP_PROTOCOL_VERSION: '2024-11-05' } };
@@ -1276,6 +1406,9 @@
 			servers[ key ] = { command: 'npx', args: [ '-y', 'mcp-remote', c.endpoint, '--header', 'Authorization: Basic ' + c.b64 ] };
 			return { mcpServers: servers };
 		}
+		if ( variant === 'wpcli' ) {
+			servers[ key ] = { command: 'wp', args: [ 'mcp-adapter', 'serve', '--server=elphmcp-server', '--user=' + elphmcpSelectedLogin(), '--path=/path/to/wordpress' ] };
+		}
 		return { mcpServers: servers };
 	}
 
@@ -1284,7 +1417,7 @@
 	// already has other top-level keys, so we emit the "mcp" PROPERTY to merge in
 	// rather than a full { … } object that would clobber the file.
 	function elphmcpOpenclawConfig( variant ) {
-		var c = window.elphmcpConn, n = elphmcpServerName(), server;
+		var c = elphmcpCreds(), n = elphmcpServerName(), server;
 		if ( variant === 'npx' ) {
 			server = { command: 'npx', args: [ '-y', '@paulopegasif/elphmcp-proxy@latest' ],
 				env: { WP_URL: c.siteUrl, WP_USERNAME: c.username, WP_APP_PASSWORD: c.appPassword, MCP_PROTOCOL_VERSION: '2024-11-05' } };
@@ -1299,7 +1432,7 @@
 	// Hermes ~/.hermes/config.yaml — mcp_servers (YAML). Hand-rendered so the output
 	// matches Hermes' documented shape exactly.
 	function elphmcpHermesConfig( variant ) {
-		var c = window.elphmcpConn, n = elphmcpServerName();
+		var c = elphmcpCreds(), n = elphmcpServerName();
 		if ( variant === 'npx' ) {
 			return 'mcp_servers:\n' +
 				'  ' + n + ':\n' +
@@ -1320,7 +1453,7 @@
 
 	// Codex config.toml — streamable HTTP (expects `http_headers`, an inline table).
 	function elphmcpTomlConfig() {
-		var c = window.elphmcpConn, n = elphmcpServerName();
+		var c = elphmcpCreds(), n = elphmcpServerName();
 		return '[mcp_servers.' + n + ']\n' +
 			'url = "' + c.endpoint + '"\n' +
 			'http_headers = { "Authorization" = "Basic ' + c.b64 + '" }';
@@ -1329,7 +1462,7 @@
 	// Codex config.toml — Node proxy over stdio (free npx alternative; robust with
 	// clients that struggle with the streamable-HTTP session handshake).
 	function elphmcpTomlStdioConfig() {
-		var c = window.elphmcpConn, n = elphmcpServerName();
+		var c = elphmcpCreds(), n = elphmcpServerName();
 		return '[mcp_servers.' + n + ']\n' +
 			'command = "npx"\n' +
 			'args = ["-y", "@paulopegasif/elphmcp-proxy@latest"]\n\n' +
@@ -1340,20 +1473,62 @@
 			'MCP_PROTOCOL_VERSION = "2024-11-05"';
 	}
 
-	// Render one copy/download block.
-	function elphmcpBlock( title, bodyHtml ) {
-		return '<div class="elementor-mcp-config-card"><div class="elementor-mcp-config-card-header">' +
-			'<span class="elementor-mcp-config-card-title">' + elphmcpEscapeHtml( title ) + '</span></div>' +
-			'<div class="elementor-mcp-config-card-body">' + bodyHtml + '</div></div>';
+	// --- DOM builders. Everything user- or site-derived goes in as a text node. ---
+	function elphmcpEl( tag, className, text ) {
+		var node = document.createElement( tag );
+		if ( className ) { node.className = className; }
+		if ( undefined !== text ) { node.textContent = text; }
+		return node;
 	}
 
-	function elphmcpCopyBlock( title, text ) {
-		var id = 'elphmcp-opt-' + Math.abs( ( title + text ).length );
-		return '<div class="elementor-mcp-config-card"><div class="elementor-mcp-config-card-header">' +
-			'<span class="elementor-mcp-config-card-title">' + elphmcpEscapeHtml( title ) + '</span>' +
-			'<button type="button" class="button elementor-mcp-copy-btn" data-target="' + id + '">Copy</button></div>' +
-			'<pre><code>' + elphmcpEscapeHtml( text ) + '</code></pre>' +
-			'<textarea id="' + id + '" class="elementor-mcp-copy-source">' + elphmcpEscapeHtml( text ) + '</textarea></div>';
+	// Colour keys and strings of a JSON / TOML / YAML snippet. The concatenated
+	// text nodes are always exactly `text`.
+	function elphmcpHighlight( target, text ) {
+		var token = /"(?:\\.|[^"\\])*"|^[ \t]*[\w.-]+(?=\s*[:=])/gm;
+		var last = 0, m;
+		while ( ( m = token.exec( text ) ) ) {
+			target.appendChild( document.createTextNode( text.slice( last, m.index ) ) );
+			var isKey = m[ 0 ].charAt( 0 ) !== '"' || /^\s*[:=]/.test( text.slice( token.lastIndex ) );
+			target.appendChild( elphmcpEl( 'span', isKey ? 'elphmcp-code-key' : 'elphmcp-code-str', m[ 0 ] ) );
+			last = token.lastIndex;
+		}
+		target.appendChild( document.createTextNode( text.slice( last ) ) );
+	}
+
+	/**
+	 * One dark code block with a file name and a Copy button.
+	 *
+	 * @param {string}  title  Line above the block ('' for none).
+	 * @param {string}  file   File name or kind of snippet shown in the header.
+	 * @param {string}  text   Exact text to show and copy.
+	 * @param {boolean} config Config file (coloured, scrolls) or a command / value (wraps).
+	 * @return {DocumentFragment}
+	 */
+	var elphmcpBlockId = 0;
+	function elphmcpCopyBlock( title, file, text, config ) {
+		var out = document.createDocumentFragment();
+		var id = 'elphmcp-opt-' + ( ++elphmcpBlockId );
+		if ( title ) { out.appendChild( elphmcpEl( 'p', 'elphmcp-conn-label', title ) ); }
+
+		var box = elphmcpEl( 'div', 'elph-code' );
+		var head = elphmcpEl( 'div', 'elph-code-head' );
+		head.appendChild( elphmcpEl( 'span', '', file ) );
+		var btn = elphmcpEl( 'button', 'elphmcp-code-copy elph-copy-btn', elphmcpT( 'copy' ) );
+		btn.type = 'button';
+		btn.setAttribute( 'data-target', id );
+		btn.setAttribute( 'aria-label', elphmcpT( 'copyLabel', file ) );
+		head.appendChild( btn );
+		box.appendChild( head );
+
+		var pre = elphmcpEl( 'pre', config ? '' : 'elphmcp-code-wrap' );
+		pre.tabIndex = 0;
+		var code = elphmcpEl( 'code' );
+		code.id = id;
+		if ( config ) { elphmcpHighlight( code, text ); } else { code.textContent = text; }
+		pre.appendChild( code );
+		box.appendChild( pre );
+		out.appendChild( box );
+		return out;
 	}
 
 	// The selected authentication method (falls back to whatever is available).
@@ -1367,9 +1542,11 @@
 	function elphmcpFill( tpl, name, endpoint ) {
 		return String( tpl ).replace( /%NAME%/g, name ).replace( /%ENDPOINT%/g, endpoint );
 	}
-	function elphmcpStep( title, descHtml ) {
-		return '<p class="elphmcp-oauth-step"><strong>' + elphmcpEscapeHtml( title ) + '</strong></p>' +
-			( descHtml ? '<p class="description elphmcp-oauth-desc">' + descHtml + '</p>' : '' );
+	function elphmcpStep( title, desc ) {
+		var out = document.createDocumentFragment();
+		out.appendChild( elphmcpEl( 'p', 'elphmcp-conn-label', title ) );
+		if ( desc ) { out.appendChild( elphmcpEl( 'p', 'elph-muted', desc ) ); }
+		return out;
 	}
 	function elphmcpSigninText() {
 		return ( typeof elphmcpToolsAdmin !== 'undefined' && elphmcpToolsAdmin.oauthSignin ) ||
@@ -1384,65 +1561,161 @@
 			url = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' +
 				encodeURIComponent( name ) + '&connectorUrl=' + encodeURIComponent( endpoint );
 		}
-		if ( ! url ) { return ''; }
-		return '<p><a class="button button-primary elphmcp-oauth-deeplink" href="' + elphmcpEscapeHtml( url ) + '">' +
-			elphmcpEscapeHtml( label ) + '</a></p>';
+		var link = elphmcpEl( 'a', 'elph-btn elph-btn--primary', label );
+		link.href = url;
+		var row = elphmcpEl( 'p' );
+		if ( url ) { row.appendChild( link ); }
+		return row;
 	}
 
 	function elphmcpRenderOAuth( client ) {
-		var endpoint = ( window.elphmcpConn && window.elphmcpConn.endpoint ) || elphmcpToolsAdmin.mcpEndpoint;
+		var endpoint = elphmcpCreds().endpoint;
 		var name = elphmcpServerName();
 		var o = client.oauth;
-		var out = '';
+		var out = document.createDocumentFragment();
+		var signIn = function ( title ) { out.appendChild( elphmcpStep( title, elphmcpSigninText() ) ); };
 
-		if ( ! o || typeof o !== 'object' ) {
-			out += elphmcpCopyBlock( 'a. Add this site as an HTTP MCP server (paste the URL)', endpoint );
-			return out + elphmcpStep( 'b. Sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
-		}
-
-		if ( o.type === 'cmd' ) {
-			out += elphmcpStep( 'a. Run this in your terminal' );
-			out += elphmcpCopyBlock( '', elphmcpFill( o.cmd, name, endpoint ) );
-			return out + elphmcpStep( 'b. Sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
-		}
-
-		if ( o.type === 'connector' ) {
-			if ( o.deeplink ) { out += elphmcpOAuthDeeplink( o.deeplink, name, endpoint, 'Add the connector to ' + ( o.app || 'your client' ) ); }
-			if ( o.note ) { out += '<p class="description">' + elphmcpEscapeHtml( o.note ) + '</p>'; }
-			out += elphmcpStep( 'a. Open Connectors', elphmcpEscapeHtml( 'In ' + ( o.app || 'your client' ) + ', open Settings and go to Connectors.' ) );
-			out += elphmcpStep( 'b. Add a custom connector — give it this name' );
-			out += elphmcpCopyBlock( '', name );
-			out += elphmcpStep( 'c. Enter the server URL', elphmcpEscapeHtml( 'Paste the URL below and save. Leave the OAuth Client ID and Secret (under Advanced settings) empty, then sign in when the browser opens.' ) );
-			out += elphmcpCopyBlock( '', endpoint );
-			return out;
-		}
-
-		if ( o.type === 'steps' ) {
+		if ( o && o.type === 'cmd' ) {
+			out.appendChild( elphmcpStep( elphmcpT( 'runTerminal' ) ) );
+			out.appendChild( elphmcpCopyBlock( '', elphmcpT( 'terminal' ), elphmcpFill( o.cmd, name, endpoint ) ) );
+			signIn( elphmcpT( 'signIn' ) );
+		} else if ( o && o.type === 'connector' ) {
+			var app = o.app || elphmcpT( 'yourClient' );
+			if ( o.deeplink ) { out.appendChild( elphmcpOAuthDeeplink( o.deeplink, name, endpoint, elphmcpT( 'addConnector', app ) ) ); }
+			if ( o.note ) { out.appendChild( elphmcpEl( 'p', 'elph-muted', o.note ) ); }
+			out.appendChild( elphmcpStep( elphmcpT( 'openConnectors' ), elphmcpT( 'openConnDesc', app ) ) );
+			out.appendChild( elphmcpStep( elphmcpT( 'customConn' ) ) );
+			out.appendChild( elphmcpCopyBlock( '', elphmcpT( 'name' ), name ) );
+			out.appendChild( elphmcpStep( elphmcpT( 'enterUrl' ), elphmcpT( 'enterUrlDesc' ) ) );
+			out.appendChild( elphmcpCopyBlock( '', elphmcpT( 'serverUrl' ), endpoint ) );
+		} else if ( o && o.type === 'steps' ) {
 			( o.steps || [] ).forEach( function ( s ) {
-				if ( s.copy ) {
-					out += elphmcpCopyBlock( s.title || '', elphmcpFill( s.copy, name, endpoint ) );
-				} else {
-					out += elphmcpStep( s.title || '', s.desc ? elphmcpEscapeHtml( elphmcpFill( s.desc, name, endpoint ) ) : '' );
-				}
+				out.appendChild( s.copy
+					? elphmcpCopyBlock( '', s.title || '', elphmcpFill( s.copy, name, endpoint ) )
+					: elphmcpStep( s.title || '', s.desc ? elphmcpFill( s.desc, name, endpoint ) : '' ) );
 			} );
-			return out;
-		}
-
-		if ( o.type === 'config' ) {
-			if ( o.deeplink ) { out += elphmcpOAuthDeeplink( o.deeplink, name, endpoint, 'One-click install' ); }
-			var paths = '';
+		} else if ( o && o.type === 'config' ) {
+			if ( o.deeplink ) { out.appendChild( elphmcpOAuthDeeplink( o.deeplink, name, endpoint, elphmcpT( 'oneClick' ) ) ); }
+			out.appendChild( elphmcpStep( elphmcpT( 'openConfig' ) ) );
 			( o.paths || [] ).forEach( function ( p ) {
-				paths += '<code>' + elphmcpEscapeHtml( p.path ) + '</code> <span class="elphmcp-oauth-path-label">' + elphmcpEscapeHtml( p.label || '' ) + '</span><br />';
+				var line = elphmcpEl( 'p', 'elph-muted' );
+				line.appendChild( elphmcpEl( 'code', '', p.path ) );
+				line.appendChild( document.createTextNode( p.label ? ' ' + p.label : '' ) );
+				out.appendChild( line );
 			} );
-			out += elphmcpStep( 'a. Open your config', paths );
-			out += elphmcpStep( 'b. Add this server', elphmcpEscapeHtml( o.merge_msg || 'If your config file already has content, merge this into it instead of replacing it.' ) );
-			out += elphmcpCopyBlock( '', elphmcpFill( o.template, name, endpoint ) );
-			if ( o.note ) { out += '<p class="description">' + elphmcpEscapeHtml( elphmcpFill( o.note, name, endpoint ) ) + '</p>'; }
-			return out + elphmcpStep( 'c. Restart and sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
+			out.appendChild( elphmcpStep( elphmcpT( 'addServer' ), o.merge_msg || elphmcpT( 'mergeDesc' ) ) );
+			var path = ( o.paths && o.paths[ 0 ] && o.paths[ 0 ].path ) || '';
+			out.appendChild( elphmcpCopyBlock( '', path.split( '/' ).pop() || elphmcpT( 'json' ), elphmcpFill( o.template, name, endpoint ), true ) );
+			if ( o.note ) { out.appendChild( elphmcpEl( 'p', 'elph-muted', elphmcpFill( o.note, name, endpoint ) ) ); }
+			signIn( elphmcpT( 'restart' ) );
+		} else {
+			out.appendChild( elphmcpStep( elphmcpT( 'addHttpServer' ) ) );
+			out.appendChild( elphmcpCopyBlock( '', elphmcpT( 'serverUrl' ), endpoint ) );
+			signIn( elphmcpT( 'signIn' ) );
+		}
+		return out;
+	}
+
+	// The .mcpb bundle (Claude Desktop): needs real credentials.
+	function elphmcpRenderBundle( ready ) {
+		var out = document.createDocumentFragment();
+		out.appendChild( elphmcpStep( elphmcpT( 'bundleTitle' ), elphmcpT( 'bundleDesc' ) ) );
+		if ( ready ) {
+			var warn = elphmcpEl( 'p', 'elph-note elph-note--warn' );
+			warn.appendChild( elphmcpEl( 'strong', '', elphmcpT( 'bundleWarnLead' ) ) );
+			warn.appendChild( document.createTextNode( ' ' + elphmcpT( 'bundleWarn' ) ) );
+			out.appendChild( warn );
+		}
+		var row = elphmcpEl( 'div', 'elph-actions' );
+		var dl = elphmcpEl( 'button', 'elph-btn elph-btn--secondary', elphmcpT( 'bundleButton' ) );
+		dl.type = 'button';
+		dl.id = 'elementor-mcp-mcpb-download';
+		dl.disabled = ! ready;
+		dl.addEventListener( 'click', function () {
+			document.getElementById( 'elementor-mcp-mcpb-user-id' ).value = window.elphmcpConn.userId;
+			document.getElementById( 'elementor-mcp-mcpb-app-password' ).value = window.elphmcpConn.appPassword;
+			document.getElementById( 'elementor-mcp-mcpb-form' ).submit();
+		} );
+		row.appendChild( dl );
+		if ( ! ready ) { row.appendChild( elphmcpEl( 'span', 'elph-muted', elphmcpT( 'bundleNeedsPw' ) ) ); }
+		out.appendChild( row );
+		return out;
+	}
+
+	// Config variants: title key, default file name, text builder.
+	function elphmcpConfigBlock( client, variant ) {
+		var json = function () { return JSON.stringify( elphmcpJsonConfig( variant ), null, 4 ); };
+		var map = {
+			'toml': [ 'titleHttp', elphmcpTomlConfig ],
+			'toml-stdio': [ 'titleNpx', elphmcpTomlStdioConfig ],
+			'openclaw-http': [ 'titleHttp', function () { return elphmcpOpenclawConfig( 'http' ); } ],
+			'openclaw-npx': [ 'titleNpx', function () { return elphmcpOpenclawConfig( 'npx' ); } ],
+			'hermes-http': [ 'titleHttp', function () { return elphmcpHermesConfig( 'http' ); } ],
+			'hermes-npx': [ 'titleNpx', function () { return elphmcpHermesConfig( 'npx' ); } ],
+			'npx': [ 'titleNpx', json ],
+			'http': [ 'titleHttp', json ],
+			'remote': [ 'titleRemote', json ],
+			'wpcli': [ 'titleWpcli', json ]
+		};
+		var files = {
+			'claude-desktop': 'claude_desktop_config.json',
+			'claude-code': '.mcp.json',
+			'cursor': 'mcp.json',
+			'codex': 'config.toml',
+			'antigravity': 'mcp_config.json',
+			'openclaw': 'openclaw.json',
+			'hermes': 'config.yaml'
+		};
+		var entry = map[ variant ];
+		return elphmcpCopyBlock( elphmcpT( entry[ 0 ] ), files[ client.id ] || elphmcpT( 'json' ), entry[ 1 ](), true );
+	}
+
+	// Application-password instructions: the recommended way first, the bundle
+	// next, every alternative inside one collapsed section.
+	function elphmcpRenderPassword( client ) {
+		var out = document.createDocumentFragment();
+		var m = client.methods;
+		var c = elphmcpCreds();
+		var ready = !! window.elphmcpConn.b64;
+		var blocks = [];
+
+		if ( m.cli ) {
+			blocks.push( elphmcpCopyBlock( elphmcpT( 'titleCli' ), elphmcpT( 'terminal' ),
+				elphmcpFill( m.cli, elphmcpServerName(), c.endpoint ).replace( /%B64%/g, c.b64 ) ) );
+		}
+		( m.json || [] ).forEach( function ( variant ) { blocks.push( elphmcpConfigBlock( client, variant ) ); } );
+		if ( m.ai_prompt ) {
+			blocks.push( elphmcpCopyBlock( elphmcpT( 'titlePrompt' ), elphmcpT( 'prompt' ),
+				'Add an MCP server named "' + elphmcpServerName() + '" at ' + c.endpoint +
+				' using the HTTP transport with header  Authorization: Basic ' + c.b64 ) );
+		}
+		if ( client.guide ) {
+			// Trusted, server-built HTML; the live values are escaped.
+			var guide = elphmcpEl( 'div', 'elphmcp-conn-guide-box' );
+			guide.innerHTML = client.guide
+				.replace( /%NAME%/g, elphmcpEscapeHtml( elphmcpServerName() ) )
+				.replace( /%ENDPOINT%/g, elphmcpEscapeHtml( c.endpoint ) )
+				.replace( /%B64%/g, elphmcpEscapeHtml( c.b64 ) );
+			var guideWrap = document.createDocumentFragment();
+			guideWrap.appendChild( elphmcpEl( 'p', 'elphmcp-conn-label', client.guide_title || elphmcpT( 'guide' ) ) );
+			guideWrap.appendChild( guide );
+			blocks.push( guideWrap );
 		}
 
-		out += elphmcpCopyBlock( 'a. Connector URL', endpoint );
-		return out + elphmcpStep( 'b. Sign in', elphmcpEscapeHtml( elphmcpSigninText() ) );
+		if ( client.local ) {
+			out.appendChild( elphmcpEl( 'p', 'elph-muted', elphmcpT( 'wpcliNote' ) ) );
+		} else if ( ! ready ) {
+			out.appendChild( elphmcpEl( 'p', 'elph-muted', elphmcpT( 'placeholder' ) ) );
+		}
+		if ( blocks.length ) { out.appendChild( blocks.shift() ); }
+		if ( m.bundle ) { out.appendChild( elphmcpRenderBundle( ready ) ); }
+		if ( blocks.length ) {
+			var more = elphmcpEl( 'details', 'elphmcp-conn-details' );
+			more.appendChild( elphmcpEl( 'summary', '', elphmcpT( 'other' ) ) );
+			blocks.forEach( function ( block ) { more.appendChild( block ); } );
+			out.appendChild( more );
+		}
+		return out;
 	}
 
 	function elphmcpSelectClient( id ) {
@@ -1451,93 +1724,34 @@
 		if ( ! window.elphmcpConn ) { window.elphmcpConn = { endpoint: elphmcpToolsAdmin.mcpEndpoint }; }
 		window.localStorage.setItem( 'elphmcpConnClient', id );
 
-		// toggle card selected state
 		var cards = document.querySelectorAll( '.elementor-mcp-client-card' );
 		for ( var i = 0; i < cards.length; i++ ) {
 			var on = cards[ i ].getAttribute( 'data-client' ) === id;
 			cards[ i ].classList.toggle( 'is-selected', on );
-			cards[ i ].setAttribute( 'elphmcp-selected', on ? 'true' : 'false' );
+			cards[ i ].classList.toggle( 'is-active', on );
+			cards[ i ].setAttribute( 'aria-selected', on ? 'true' : 'false' );
 		}
-
-		var heading = document.getElementById( 'elementor-mcp-connect-heading' );
-		var nameEl = document.getElementById( 'elementor-mcp-connect-client-name' );
-		if ( heading ) { heading.style.display = ''; }
-		if ( nameEl ) { nameEl.textContent = client.label; }
-
-		var html = '';
-		var m = client.methods;
-		var method = elphmcpAuthMethod();
-
-		if ( method === 'oauth' ) {
-			// OAuth mode: no credentials — connect command + browser sign-in.
-			html = elphmcpRenderOAuth( client );
-		} else if ( ! window.elphmcpConn.b64 ) {
-			// App-password mode needs generated credentials first.
-			html = '<p class="description">' +
-				elphmcpEscapeHtml( ( elphmcpToolsAdmin.genFirst || 'Generate your credentials above — the config for %s then appears here.' ).replace( '%s', client.label ) ) +
-				'</p>';
-		} else {
-
-		// 0) Client-specific setup guide (e.g. Codex's custom-MCP form mapping).
-		//    %ENDPOINT%/%B64% are filled with the live, escaped values.
-		if ( client.guide ) {
-			var guide = client.guide
-				.replace( /%NAME%/g, elphmcpEscapeHtml( elphmcpServerName() ) )
-				.replace( /%ENDPOINT%/g, elphmcpEscapeHtml( window.elphmcpConn.endpoint ) )
-				.replace( /%B64%/g, elphmcpEscapeHtml( window.elphmcpConn.b64 ) );
-			html += elphmcpBlock( client.guide_title || 'Setup guide', guide );
-		}
-
-		// 1) Bundle (.mcpb)
-		if ( m.bundle ) {
-			html += elphmcpBlock( 'One-click bundle (.mcpb)',
-				'<p class="description">Download and double-click to install in Claude Desktop — no config files to edit.</p>' +
-				'<p class="elementor-mcp-mcpb-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> ' +
-				'<strong>Treat this file as a secret.</strong> It embeds your WordPress application password in plaintext, so anyone with the file can access this site. ' +
-				'Don\'t email it, share it, commit it to git, or leave it in a cloud-synced folder — and delete it once it\'s imported into Claude Desktop.</p>' +
-				'<p><button type="button" class="button button-primary" id="elementor-mcp-mcpb-download">Download .mcpb bundle</button></p>' );
-		}
-		// 2) CLI command
-		if ( m.cli ) {
-			var cli = m.cli.replace( /%NAME%/g, elphmcpServerName() ).replace( /%ENDPOINT%/g, window.elphmcpConn.endpoint ).replace( /%B64%/g, window.elphmcpConn.b64 );
-			html += elphmcpCopyBlock( 'Terminal command', cli );
-		}
-		// 3) AI setup prompt
-		if ( m.ai_prompt ) {
-			var prompt = 'Add an MCP server named "' + elphmcpServerName() + '" at ' + window.elphmcpConn.endpoint +
-				' using the HTTP transport with header  Authorization: Basic ' + window.elphmcpConn.b64;
-			html += elphmcpCopyBlock( 'Ask your AI to set it up (paste into chat)', prompt );
-		}
-		// 4) Manual JSON / TOML
-		( m.json || [] ).forEach( function ( variant ) {
-			if ( variant === 'toml' ) { html += elphmcpCopyBlock( 'Manual config — direct HTTP (config.toml)', elphmcpTomlConfig() ); }
-			else if ( variant === 'toml-stdio' ) { html += elphmcpCopyBlock( 'Manual config — Node proxy / npx (config.toml)', elphmcpTomlStdioConfig() ); }
-			else if ( variant === 'openclaw-http' ) { html += elphmcpCopyBlock( 'Manual config — direct HTTP (openclaw.json)', elphmcpOpenclawConfig( 'http' ) ); }
-			else if ( variant === 'openclaw-npx' ) { html += elphmcpCopyBlock( 'Manual config — Node proxy / npx (openclaw.json)', elphmcpOpenclawConfig( 'npx' ) ); }
-			else if ( variant === 'hermes-http' ) { html += elphmcpCopyBlock( 'Manual config — direct HTTP (config.yaml)', elphmcpHermesConfig( 'http' ) ); }
-			else if ( variant === 'hermes-npx' ) { html += elphmcpCopyBlock( 'Manual config — Node proxy / npx (config.yaml)', elphmcpHermesConfig( 'npx' ) ); }
-			else {
-				var label = variant === 'npx' ? 'Manual config — Node proxy (npx)'
-					: variant === 'http' ? 'Manual config — direct HTTP'
-					: 'Manual config — npx mcp-remote';
-				html += elphmcpCopyBlock( label, JSON.stringify( elphmcpJsonConfig( variant ), null, 4 ) );
-			}
-		} );
-		} // /else (app-password mode with generated credentials)
 
 		var host = document.getElementById( 'elementor-mcp-client-options' );
-		if ( host ) { host.innerHTML = html; }
-
-		// Wire the .mcpb download button (if present) to submit the hidden form.
-		var dl = document.getElementById( 'elementor-mcp-mcpb-download' );
-		if ( dl ) {
-			dl.addEventListener( 'click', function () {
-				document.getElementById( 'elementor-mcp-mcpb-user-id' ).value = window.elphmcpConn.userId;
-				document.getElementById( 'elementor-mcp-mcpb-app-password' ).value = window.elphmcpConn.appPassword;
-				document.getElementById( 'elementor-mcp-mcpb-form' ).submit();
-			} );
-		}
+		if ( ! host ) { return; }
+		host.setAttribute( 'aria-labelledby', 'elphmcp-client-tab-' + id );
+		host.textContent = '';
+		host.appendChild( 'oauth' === elphmcpAuthMethod() && ! client.local
+			? elphmcpRenderOAuth( client )
+			: elphmcpRenderPassword( client ) );
 	}
+
+	// Arrow keys move between the tabs of the Connection tablists.
+	document.addEventListener( 'keydown', function ( e ) {
+		var dir = { ArrowRight: 1, ArrowLeft: -1 }[ e.key ];
+		var tab = dir && e.target.closest ? e.target.closest( '.elementor-mcp-connection [role="tab"]' ) : null;
+		if ( ! tab ) { return; }
+		var tabs = Array.prototype.slice.call( tab.parentNode.querySelectorAll( '[role="tab"]' ) );
+		var next = tabs[ ( tabs.indexOf( tab ) + dir + tabs.length ) % tabs.length ];
+		e.preventDefault();
+		next.focus();
+		next.click();
+	} );
 
 	// Delegate card clicks.
 	document.addEventListener( 'click', function ( e ) {
@@ -1637,7 +1851,7 @@
 		next.addEventListener( 'click', function () { step( 1 ); } );
 		nav.addEventListener( 'scroll', update, { passive: true } );
 		window.addEventListener( 'resize', update );
-		// Tab widths change once the webfont (Geist) finishes loading, and the
+		// Tab widths change once the webfont finishes loading, and the
 		// container can resize without a window resize (admin menu fold, etc.),
 		// so re-measure on those too. Otherwise the last tab can sit clipped
 		// with no arrow showing.
@@ -1657,6 +1871,23 @@
 		update();
 	}
 
+	/**
+	 * Header Help menu: a native <details>, so it opens by click and keyboard
+	 * without JS. This only adds closing on Escape and on an outside click.
+	 */
+	function initHelpMenu() {
+		var menu = document.querySelector( 'details.elphmcp-help-menu' );
+		if ( ! menu ) { return; }
+		document.addEventListener( 'click', function ( e ) {
+			if ( menu.open && ! menu.contains( e.target ) ) { menu.open = false; }
+		} );
+		menu.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' !== e.key || ! menu.open ) { return; }
+			menu.open = false;
+			menu.querySelector( 'summary' ).focus();
+		} );
+	}
+
 	function initAll() {
 		initToolsForm();
 		initBase64Generator();
@@ -1669,6 +1900,7 @@
 		initClickToCopy();
 		initContextPage();
 		initNavArrows();
+		initHelpMenu();
 	}
 
 	if ( document.readyState === 'loading' ) {

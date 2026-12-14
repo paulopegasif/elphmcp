@@ -2,7 +2,7 @@
 /**
  * Sandbox overview — the parent Sandbox page.
  *
- * Three flat navigation cards (Blocks / Widgets / PHP Snippets). Each card is a
+ * Three flat navigation cards (Blocks / Widgets / PHP snippets). Each card is a
  * single click target into that pillar's full management screen
  * (?page=elphmcp-widgets&view=blocks|widgets|snippets), with a compact count
  * line and a hover affordance. No gradients.
@@ -48,7 +48,7 @@ list( $elphmcp_sb_wd_active, $elphmcp_sb_wd_draft ) = $elphmcp_sb_counts(
 	$elphmcp_sb_widgets_ok ? ELPHMCP_Widget_Store::list_widgets( 'any' ) : array()
 );
 
-// ----- PHP Snippets (Free, capability-gated) -----
+// ----- PHP snippets (Free, capability-gated) -----
 $elphmcp_sb_snip_ok = class_exists( 'ELPHMCP_PHP_Snippet_Store' ) && ELPHMCP_PHP_Snippet_Store::can_edit();
 list( $elphmcp_sb_sn_active, $elphmcp_sb_sn_draft ) = $elphmcp_sb_counts(
 	class_exists( 'ELPHMCP_PHP_Snippet_Store' ) ? ELPHMCP_PHP_Snippet_Store::list_snippets( 'any' ) : array()
@@ -58,10 +58,7 @@ $elphmcp_sb_cards = array(
 	array(
 		'view'        => 'blocks',
 		'label'       => __( 'Blocks', 'elphmcp' ),
-		'badge'       => 'free',
-		'badge_label' => __( 'FREE', 'elphmcp' ),
 		'icon'        => 'dashicons-block-default',
-		'ico_mod'     => 'usage',
 		'desc'        => __( 'AI-generated custom Gutenberg blocks, compiled from a spec and reviewed here before they go live.', 'elphmcp' ),
 		'available'   => $elphmcp_sb_blocks_ok,
 		'active'      => $elphmcp_sb_bl_active,
@@ -71,10 +68,7 @@ $elphmcp_sb_cards = array(
 	array(
 		'view'        => 'widgets',
 		'label'       => __( 'Widgets', 'elphmcp' ),
-		'badge'       => 'free',
-		'badge_label' => __( 'FREE', 'elphmcp' ),
 		'icon'        => 'dashicons-screenoptions',
-		'ico_mod'     => 'tools',
 		'desc'        => __( 'AI-generated custom Elementor widgets, sandboxed and shown in the panel under "Custom (ELPHMCP)".', 'elphmcp' ),
 		'available'   => $elphmcp_sb_widgets_ok,
 		'active'      => $elphmcp_sb_wd_active,
@@ -83,11 +77,8 @@ $elphmcp_sb_cards = array(
 	),
 	array(
 		'view'        => 'snippets',
-		'label'       => __( 'PHP Snippets', 'elphmcp' ),
-		'badge'       => 'free',
-		'badge_label' => __( 'FREE', 'elphmcp' ),
+		'label'       => __( 'PHP snippets', 'elphmcp' ),
 		'icon'        => 'dashicons-editor-code',
-		'ico_mod'     => 'sandbox',
 		'desc'        => __( 'Small PHP snippets an AI agent can draft, run as a shortcode or on a hook, that stay inactive until you review and activate them.', 'elphmcp' ),
 		'available'   => $elphmcp_sb_snip_ok,
 		'active'      => $elphmcp_sb_sn_active,
@@ -98,21 +89,22 @@ $elphmcp_sb_cards = array(
 ?>
 
 <div class="elphmcp-sandbox-overview">
-	<h2><?php esc_html_e( 'Sandbox', 'elphmcp' ); ?></h2>
-	<p class="description">
-		<?php esc_html_e( 'Code your AI agent generated through the MCP tools lives here, isolated under wp-content/elphmcp-sandbox, never in your theme, core, or other plugins.', 'elphmcp' ); ?>
-	</p>
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Sandbox', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Code your agents generated, kept in wp-content/elphmcp-sandbox and off until you activate it.', 'elphmcp' ); ?></p>
+		</div>
+	</div>
 
 	<div class="elphmcp-sandbox-cards">
 		<?php foreach ( $elphmcp_sb_cards as $elphmcp_c ) : ?>
 			<a class="elphmcp-sb-card" href="<?php echo esc_url( $elphmcp_sb_base_url . '&view=' . $elphmcp_c['view'] ); ?>">
 				<span class="elphmcp-sb-card-top">
-					<span class="elphmcp-sb-card-ico elphmcp-dash-ucard-ico--<?php echo esc_attr( $elphmcp_c['ico_mod'] ); ?>">
+					<span class="elphmcp-sb-card-ico">
 						<span class="dashicons <?php echo esc_attr( $elphmcp_c['icon'] ); ?>" aria-hidden="true"></span>
 					</span>
 					<span class="elphmcp-sb-card-titles">
 						<span class="elphmcp-sb-card-title"><?php echo esc_html( $elphmcp_c['label'] ); ?></span>
-						<span class="elementor-mcp-badge elementor-mcp-badge--<?php echo esc_attr( $elphmcp_c['badge'] ); ?>"><?php echo esc_html( $elphmcp_c['badge_label'] ); ?></span>
 					</span>
 					<span class="elphmcp-sb-card-arrow" aria-hidden="true">&rarr;</span>
 				</span>

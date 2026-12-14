@@ -20,6 +20,12 @@ class ELPHMCP_MCP_Request_Log {
 	const OPTION    = 'elphmcp_mcp_request_log';
 	const MAX_COUNT = 100;
 
+	/** Option with tool calls per UTC day: { since: int, days: { 'Y-m-d': int } }. */
+	const COUNTS_OPTION = 'elphmcp_mcp_call_counts';
+
+	/** Days of counts kept. */
+	const COUNT_DAYS = 8;
+
 	/** Test seam: when non-null, overrides the WP_DEBUG check. */
 	public static $debug_override = null;
 
@@ -55,6 +61,101 @@ class ELPHMCP_MCP_Request_Log {
 			$log = array_slice( $log, -self::MAX_COUNT );
 		}
 		update_option( self::OPTION, $log, false );
+
+		if ( self::is_tool_call( $row ) ) {
+			self::count_call( $row['ts'] );
+		}
+	}
+
+	/**
+	 * Whether a logged request is a tool call by a connected client, rather than
+	 * a protocol message (initialize, ping, tools/list…) or a request refused
+	 * for lack of valid credentials, which anyone on the internet can send.
+	 *
+	 * @param array $row Log record.
+	 */
+	private static function is_tool_call( array $row ): bool {
+		if ( in_array( (string) ( $row['status'] ?? '' ), array( '401', '403' ), true ) ) {
+			return false;
+		}
+		$tool = (string) ( $row['tool'] ?? '' );
+		return '' !== $tool && ! str_contains( $tool, '/' ) && ! in_array( $tool, array( 'initialize', 'ping' ), true );
+	}
+
+	/**
+	 * Add one call to its day. Statistics only: a failure here must never reach
+	 * the MCP request being served.
+	 *
+	 * @param int $now Unix timestamp of the call.
+	 */
+	public static function count_call( int $now ): void {
+		try {
+			$counts = self::counts();
+			$today  = gmdate( 'Y-m-d', $now );
+			if ( $counts['since'] <= 0 ) {
+				$counts['since'] = $now;
+			}
+			$counts['days'][ $today ] = ( $counts['days'][ $today ] ?? 0 ) + 1;
+			ksort( $counts['days'] );
+			$counts['days'] = array_slice( $counts['days'], -self::COUNT_DAYS, null, true );
+			update_option( self::COUNTS_OPTION, $counts, false );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+	}
+
+	/**
+	 * Tool calls over the last 7 days: today and the 6 days before it, in UTC.
+	 *
+	 * The daily counter is exact once it has been running for the whole period.
+	 * Before that, the request log fills in. It holds a fixed number of requests,
+	 * so when it cannot cover the period either, the count is only a minimum.
+	 *
+	 * @param int|null $now Unix timestamp; defaults to the current time.
+	 * @return array{count:int,at_least:bool}
+	 */
+	public static function calls_last_week( ?int $now = null ): array {
+		$now    = $now ?? time();
+		$first  = gmdate( 'Y-m-d', $now - 6 * DAY_IN_SECONDS );
+		$counts = self::counts();
+
+		$counted = 0;
+		foreach ( $counts['days'] as $day => $number ) {
+			if ( $day >= $first ) {
+				$counted += $number;
+			}
+		}
+		if ( $counts['since'] > 0 && gmdate( 'Y-m-d', $counts['since'] ) < $first ) {
+			return array( 'count' => $counted, 'at_least' => false );
+		}
+
+		$log    = self::all();
+		$since  = $now - WEEK_IN_SECONDS;
+		$logged = 0;
+		foreach ( $log as $row ) {
+			if ( (int) ( $row['ts'] ?? 0 ) >= $since && self::is_tool_call( $row ) ) {
+				++$logged;
+			}
+		}
+		$oldest = reset( $log );
+		$capped = count( $log ) >= self::MAX_COUNT && (int) ( $oldest['ts'] ?? 0 ) >= $since;
+
+		return array(
+			'count'    => max( $counted, $logged ),
+			// More counted than logged means the log was cleared or overflowed.
+			'at_least' => $capped || $counted > $logged,
+		);
+	}
+
+	/** The stored counts, with both keys present and typed. */
+	private static function counts(): array {
+		$raw  = get_option( self::COUNTS_OPTION, array() );
+		$raw  = is_array( $raw ) ? $raw : array();
+		$days = is_array( $raw['days'] ?? null ) ? $raw['days'] : array();
+		return array(
+			'since' => (int) ( $raw['since'] ?? 0 ),
+			'days'  => array_map( 'intval', array_filter( $days, 'is_numeric' ) ),
+		);
 	}
 
 	/** All records, oldest first. */
@@ -63,7 +164,7 @@ class ELPHMCP_MCP_Request_Log {
 		return is_array( $log ) ? $log : array();
 	}
 
-	/** Clear the log. */
+	/** Clear the log. The daily counts are kept: they are totals, not entries. */
 	public static function clear(): void {
 		update_option( self::OPTION, array(), false );
 	}

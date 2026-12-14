@@ -31,7 +31,7 @@ class ELPHMCP_Prompts_Module extends ELPHMCP_Module {
 	}
 
 	public function description(): string {
-		return __( 'Ready-to-use AI prompt blueprints for building pages, bundled samples plus the premium library.', 'elphmcp' );
+		return __( 'Sample page briefs to copy into your AI client.', 'elphmcp' );
 	}
 
 	public function tier(): string {

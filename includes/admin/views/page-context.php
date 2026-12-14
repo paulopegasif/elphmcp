@@ -18,12 +18,15 @@ $elphmcp_ctx_final = ELPHMCP_Site_Context::compose_instructions( $elphmcp_ctx_ba
 ?>
 
 <div class="elementor-mcp-context">
-	<div class="elementor-mcp-section">
-		<h2><?php esc_html_e( 'Site Context', 'elphmcp' ); ?></h2>
-		<p class="description">
-			<?php esc_html_e( 'Stable, site-wide guidance that every AI agent connecting to this site receives automatically and applies to all of its work here, your business identity, brand voice, content rules, technical constraints, and guardrails. It is delivered as the MCP server\'s instructions at connection; changes take effect the next time an agent connects.', 'elphmcp' ); ?>
-		</p>
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Context', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Site-wide guidance every agent receives when it connects: identity, voice, content rules and limits. Changes apply on the next connection.', 'elphmcp' ); ?></p>
+		</div>
+	</div>
 
+	<div class="elph-stack">
+	<div class="elph-card">
 		<form method="post" action="options.php" class="elementor-mcp-context-form">
 			<?php settings_fields( ELPHMCP_Admin::SETTINGS_GROUP_CONTEXT ); ?>
 
@@ -46,18 +49,19 @@ $elphmcp_ctx_final = ELPHMCP_Site_Context::compose_instructions( $elphmcp_ctx_ba
 				placeholder="<?php esc_attr_e( '# About this site&#10;&#10;Write guidance in Markdown…', 'elphmcp' ); ?>"
 			><?php echo esc_textarea( $elphmcp_ctx ); ?></textarea>
 
-			<p class="elementor-mcp-activate-note elementor-mcp-activate-note--security">
+			<p class="elph-note elph-note--warn">
 				<strong><?php esc_html_e( 'Note:', 'elphmcp' ); ?></strong>
 				<?php esc_html_e( 'Whatever you write here steers every connected agent. Keep it accurate, and avoid instructions you would not want an agent to follow.', 'elphmcp' ); ?>
 			</p>
 
-			<?php submit_button( __( 'Save Context', 'elphmcp' ) ); ?>
+			<?php submit_button( __( 'Save context', 'elphmcp' ) ); ?>
 		</form>
 	</div>
 
-	<div class="elementor-mcp-section">
-		<h2><?php esc_html_e( 'What agents receive', 'elphmcp' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'The exact instructions string sent to an AI client when it connects (server overview + your context).', 'elphmcp' ); ?></p>
+	<div class="elph-card">
+		<h3 class="elph-card-title"><?php esc_html_e( 'What agents receive', 'elphmcp' ); ?></h3>
+		<p class="elph-muted" style="margin-bottom:12px;"><?php esc_html_e( 'The exact instructions string sent to an AI client when it connects (server overview + your context).', 'elphmcp' ); ?></p>
 		<pre class="elementor-mcp-context-preview" id="elementor-mcp-context-preview"><?php echo esc_html( $elphmcp_ctx_final ); ?></pre>
+	</div>
 	</div>
 </div>

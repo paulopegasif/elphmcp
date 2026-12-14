@@ -1,6 +1,6 @@
 <?php
 /**
- * Prompts tab view for the MCP Tools for Elementor admin settings page.
+ * Prompts tab view for the ELPHMCP admin.
  *
  * Renders the bundled sample prompts from prompts/*.md.
  *
@@ -74,11 +74,11 @@ $elphmcp_prompts_dir = ELPHMCP_DIR . 'prompts/';
 		</div>
 	<?php endif; ?>
 
-	<div class="elementor-mcp-prompts-intro">
-		<h2><?php esc_html_e( 'Sample Prompts', 'elphmcp' ); ?></h2>
-		<p class="description">
-			<?php esc_html_e( 'Ready-to-use landing page blueprints for AI agents. Copy any prompt below and paste it into your AI client (Claude, Cursor, etc.), it will automatically build a complete Elementor page using MCP tools.', 'elphmcp' ); ?>
-		</p>
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Prompts', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Landing page briefs to copy into your AI client. The agent builds the page through the MCP tools.', 'elphmcp' ); ?></p>
+		</div>
 	</div>
 
 	<div class="elementor-mcp-prompts-grid">
@@ -100,7 +100,7 @@ $elphmcp_prompts_dir = ELPHMCP_DIR . 'prompts/';
 				<div class="elementor-mcp-prompt-actions">
 					<button type="button" class="button elementor-mcp-copy-btn" data-target="<?php echo esc_attr( $elphmcp_copy_id ); ?>">
 						<svg viewBox="0 0 20 20" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>
-					<?php esc_html_e( 'Copy Prompt', 'elphmcp' ); ?>
+					<?php esc_html_e( 'Copy prompt', 'elphmcp' ); ?>
 					</button>
 				</div>
 				<textarea id="<?php echo esc_attr( $elphmcp_copy_id ); ?>" class="elementor-mcp-copy-source"><?php echo esc_textarea( $elphmcp_content ); ?></textarea>

@@ -2,11 +2,10 @@
 /**
  * Sandbox > Widget Builder view.
  *
- * Pro users: a table of AI-generated custom Elementor widgets with status,
+ * A table of AI-generated custom Elementor widgets with status,
  * last-error, view spec/PHP, activate/deactivate, and delete. The widgets are
  * created by AI agents through the MCP tools and live in an isolated uploads
  * sandbox — this screen is the human management / kill-switch surface.
- * Free users: upgrade CTA.
  *
  * Moved out of page-widgets.php (now a view=-routed thin router) so the
  * Sandbox parent page can show a 3-card overview instead. Markup/logic below
@@ -29,27 +28,27 @@ $elphmcp_wb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 ?>
 
 <p class="elphmcp-sandbox-back">
-	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
+	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elph-btn elph-btn--secondary elph-btn--sm">
 		<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
 		<?php esc_html_e( 'Back to Sandbox', 'elphmcp' ); ?>
 	</a>
 </p>
 
 <?php if ( '1' === $elphmcp_wb_imported ) : ?>
-	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft widget.', 'elphmcp' ); ?></p></div>
+	<div class="notice notice-success is-dismissible elph-notice"><p><?php esc_html_e( 'Bundle imported as a new draft widget.', 'elphmcp' ); ?></p></div>
 <?php elseif ( '' !== $elphmcp_wb_import_error ) : ?>
-	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $elphmcp_wb_import_error ); ?></p></div>
+	<div class="notice notice-error is-dismissible elph-notice"><p><?php echo esc_html( $elphmcp_wb_import_error ); ?></p></div>
 <?php endif; ?>
 
 <div class="elementor-mcp-widget-builder">
 
 	<div class="elementor-mcp-pro-prompts">
-		<div class="elementor-mcp-pro-prompts-header">
-			<div class="elementor-mcp-pro-prompts-heading">
+		<div class="elph-page-head">
+			<div>
 				<h2>
 					<?php esc_html_e( 'Widgets', 'elphmcp' ); ?>
 				</h2>
-				<p class="description">
+				<p>
 					<?php esc_html_e( 'Code your AI agent generated through the MCP tools, starting with custom Elementor widgets. Everything lives in an isolated sandbox under wp-content/elphmcp-sandbox, never in your theme, core, or other plugins. Active widgets appear in the Elementor panel under "Custom (ELPHMCP)".', 'elphmcp' ); ?>
 				</p>
 			</div>
@@ -72,7 +71,7 @@ $elphmcp_wb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 				</p>
 			</div>
 
-			<details style="margin: 14px 0;">
+			<details class="elph-card" style="margin: 14px 0;">
 				<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'elphmcp' ); ?></summary>
 				<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 12px;">
 					<?php wp_nonce_field( ELPHMCP_Admin::NONCE_SANDBOX_BUNDLE ); ?>
@@ -87,13 +86,11 @@ $elphmcp_wb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 
 			<?php if ( empty( $elphmcp_wb_list ) ) : ?>
 
-				<p class="description" style="margin-top: 16px;">
-					<?php esc_html_e( 'No custom widgets yet. Ask your AI agent to create one with the create-custom-widget tool.', 'elphmcp' ); ?>
-				</p>
+				<div class="elph-empty"><p><?php esc_html_e( 'No custom widgets yet. Ask your AI agent to create one with the create-custom-widget tool.', 'elphmcp' ); ?></p></div>
 
 			<?php else : ?>
 
-				<table class="widefat striped elementor-mcp-widgets-table" data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_widgets' ) ); ?>" style="margin-top: 16px;">
+				<div class="elph-table-wrap"><table class="widefat elementor-mcp-widgets-table" data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_widgets' ) ); ?>">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Widget', 'elphmcp' ); ?></th>
@@ -111,7 +108,7 @@ $elphmcp_wb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 								<td>
 									<strong><?php echo esc_html( $elphmcp_w['title'] ); ?></strong>
 									<?php if ( ! empty( $elphmcp_w['last_error'] ) ) : ?>
-										<br /><span style="color:#b32d2e;font-size:12px;">
+										<br /><span class="elph-error-text">
 											<?php
 											printf(
 												/* translators: %s: error message */
@@ -124,7 +121,7 @@ $elphmcp_wb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 								</td>
 								<td><code><?php echo esc_html( $elphmcp_w['widget_name'] ); ?></code></td>
 								<td>
-									<span class="elementor-mcp-badge <?php echo esc_attr( $elphmcp_active ? 'elementor-mcp-badge--pro' : '' ); ?>">
+									<span class="elph-pill <?php echo esc_attr( $elphmcp_active ? 'elph-pill--ok' : '' ); ?>">
 										<?php echo $elphmcp_active ? esc_html__( 'Active', 'elphmcp' ) : esc_html__( 'Inactive', 'elphmcp' ); ?>
 									</span>
 								</td>
@@ -157,7 +154,7 @@ $elphmcp_wb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
-				</table>
+				</table></div>
 
 				<script>
 				( function () {

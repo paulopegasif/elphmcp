@@ -145,6 +145,18 @@ foreach ( explode( "\n", $elphmcp_changelog_raw ) as $elphmcp_line ) {
 		);
 		continue;
 	}
+
+	// Hard-wrapped continuation of the previous bullet: indented plain text.
+	if ( $elphmcp_current['items'] && preg_match( '/^\s+(\S.*)/', $elphmcp_line, $m ) ) {
+		$elphmcp_last = count( $elphmcp_current['items'] ) - 1;
+		$elphmcp_kids = count( $elphmcp_current['items'][ $elphmcp_last ]['children'] );
+		if ( $elphmcp_kids > 0 ) {
+			$elphmcp_current['items'][ $elphmcp_last ]['children'][ $elphmcp_kids - 1 ] .= ' ' . $m[1];
+		} else {
+			$elphmcp_current['items'][ $elphmcp_last ]['text'] .= ' ' . $m[1];
+		}
+		continue;
+	}
 }
 
 if ( null !== $elphmcp_current ) {
@@ -156,11 +168,11 @@ $elphmcp_latest_version = isset( $elphmcp_versions[0]['version'] ) ? $elphmcp_ve
 
 <div class="elementor-mcp-changelog">
 
-	<div class="elementor-mcp-changelog-intro">
-		<h2><?php esc_html_e( 'Changelog', 'elphmcp' ); ?></h2>
-		<p class="description">
-			<?php esc_html_e( 'What changed in each release of ELPHMCP.', 'elphmcp' ); ?>
-		</p>
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Changelog', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'What changed in each release of ELPHMCP.', 'elphmcp' ); ?></p>
+		</div>
 	</div>
 
 	<div class="elementor-mcp-changelog-list">

@@ -2,7 +2,7 @@
 /**
  * Uninstall cleanup.
  *
- * Wired to Freemius's `after_uninstall` action from the bootstrap file. Removes
+ * Called from uninstall.php, where the plugin itself is not loaded. Removes
  * plugin-owned options/transients/user-meta and, critically, the generated
  * executable PHP (custom widgets + PHP snippets) which must never survive an
  * uninstall.
@@ -45,72 +45,41 @@ class ELPHMCP_Uninstaller {
 		// on uninstall — treated as recoverable user content so a user who removes
 		// the plugin can still roll back their pre-kit brand after reinstalling.
 
-		// Widget Builder: generated executable PHP must NOT survive uninstall —
-		// delete every elphmcp_widget post and remove the uploads sandbox tree.
-		if ( ! class_exists( 'ELPHMCP_Widget_Store' ) ) {
-			require_once ELPHMCP_DIR . 'includes/class-widget-store.php';
-		}
-		if ( class_exists( 'ELPHMCP_Widget_Store' ) ) {
-			ELPHMCP_Widget_Store::uninstall_cleanup();
-		}
+		// Generated executable PHP must NOT survive uninstall. WordPress loads
+		// uninstall.php on its own, without the plugin: no ELPHMCP_* constant,
+		// no bootstrap. So everything the stores need is required here, by path.
+		$dir = dirname( __DIR__ ) . '/includes/';
+		require_once $dir . 'sandbox/class-sandbox-paths.php';
+		require_once $dir . 'sandbox/interface-sandbox-artifact.php';
+		require_once $dir . 'sandbox/class-sandbox-store.php';
+		require_once $dir . 'class-php-snippet-store.php';
+		require_once $dir . 'class-block-store.php';
+		require_once $dir . 'class-widget-store.php';
 
-		// PHP Snippets: generated executable PHP must NOT survive uninstall either.
-		if ( ! class_exists( 'ELPHMCP_PHP_Snippet_Store' ) ) {
-			require_once ELPHMCP_DIR . 'includes/class-php-snippet-store.php';
-		}
-		if ( class_exists( 'ELPHMCP_PHP_Snippet_Store' ) ) {
-			ELPHMCP_PHP_Snippet_Store::uninstall_cleanup();
-		}
+		// Posts and files of each kind. Widgets go last: that one removes the
+		// whole sandbox tree.
+		ELPHMCP_PHP_Snippet_Store::uninstall_cleanup();
+		ELPHMCP_Block_Store::instance()->uninstall_cleanup();
+		ELPHMCP_Widget_Store::uninstall_cleanup();
 
-		// Block Builder: generated block source + registry must NOT survive
-		// uninstall either. The store class ships in the private Pro overlay; on
-		// a free install the file is absent, so resolve it defensively
-		// (dual-root, same pattern as AI Chat below) instead of a hard require
-		// that would fatal uninstall.
-		if ( ! class_exists( 'ELPHMCP_Block_Store' ) && class_exists( 'ELPHMCP_Pro_Loader' ) ) {
-			$elphmcp_block_store = ELPHMCP_Pro_Loader::path( 'includes/class-block-store.php' );
-			if ( '' !== $elphmcp_block_store ) {
-				require_once $elphmcp_block_store;
-			}
+		// Stock-image API keys are credentials; the rest are records of past activity.
+		foreach ( array(
+			'elphmcp_unsplash_access_key',
+			'elphmcp_pexels_api_key',
+			'elphmcp_pixabay_api_key',
+			'elphmcp_changelog',
+			'elphmcp_mcp_request_log',
+			'elphmcp_self_update',
+			'elphmcp_self_update_last',
+		) as $option ) {
+			delete_option( $option );
 		}
-		if ( class_exists( 'ELPHMCP_Block_Store' ) ) {
-			ELPHMCP_Block_Store::uninstall_cleanup();
-		}
+		// The twice-daily update check (ELPHMCP_Self_Updater::HOOK).
+		wp_clear_scheduled_hook( 'elphmcp_self_update' );
 
-		// Project Memory: guidance CPT + session/injection options + the rollup cron.
-		if ( ! class_exists( 'ELPHMCP_Memory_Store' ) && class_exists( 'ELPHMCP_Pro_Loader' ) ) {
-			$elphmcp_memory_store = ELPHMCP_Pro_Loader::path( 'includes/memory/class-memory-store.php' );
-			if ( '' !== $elphmcp_memory_store ) {
-				require_once $elphmcp_memory_store;
-			}
-		}
-		if ( class_exists( 'ELPHMCP_Memory_Store' ) ) {
-			ELPHMCP_Memory_Store::uninstall_cleanup();
-		}
-		if ( ! class_exists( 'ELPHMCP_Memory_Summarizer' ) && class_exists( 'ELPHMCP_Pro_Loader' ) ) {
-			$elphmcp_memory_sz = ELPHMCP_Pro_Loader::path( 'includes/memory/class-memory-summarizer.php' );
-			if ( '' !== $elphmcp_memory_sz ) {
-				require_once $elphmcp_memory_sz;
-			}
-		}
-		if ( class_exists( 'ELPHMCP_Memory_Summarizer' ) ) {
-			( new ELPHMCP_Memory_Summarizer() )->unschedule();
-		}
+		// Project Memory entries and Themer templates are the user's own content
+		// and stay in the database.
 
-		// AI Chat: saved conversations + per-user API keys + cached model lists.
-		// The store class ships in the private Pro overlay; on a free install the
-		// file is absent, so resolve it defensively (dual-root) instead of a hard
-		// require that would fatal uninstall. The option/meta deletes below still
-		// clean up regardless.
-		if ( ! class_exists( 'ELPHMCP_AI_Chat_Store' ) && class_exists( 'ELPHMCP_Pro_Loader' ) ) {
-			$elphmcp_store = ELPHMCP_Pro_Loader::path( 'includes/ai-chat/class-ai-chat-store.php' );
-			if ( '' !== $elphmcp_store ) {
-				require_once $elphmcp_store;
-			}
-		}
-		if ( class_exists( 'ELPHMCP_AI_Chat_Store' ) ) {
-			ELPHMCP_AI_Chat_Store::uninstall_cleanup();
-		}
 		delete_option( 'elphmcp_ai_models' );
 		delete_metadata( 'user', 0, 'elphmcp_ai_keys', '', true );
 		delete_metadata( 'user', 0, 'elphmcp_ai_defaults', '', true );

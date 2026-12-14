@@ -24,6 +24,12 @@ final class SystemKitAbilitiesTest extends TestCase {
 		$this->assertContains( 'elphmcp/apply-system-kit-preset', $names );
 	}
 
+	public function test_group_ships_disabled(): void {
+		$steps = ELPHMCP_Admin::default_disabled_tool_steps( array() );
+		$this->abilities->register();
+		$this->assertEqualsCanonicalizing( $this->abilities->get_ability_names(), $steps[27] );
+	}
+
 	public function test_can_manage_checks_capability(): void {
 		$this->assertTrue( $this->abilities->can_manage() );
 	}

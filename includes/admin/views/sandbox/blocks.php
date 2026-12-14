@@ -2,11 +2,11 @@
 /**
  * Sandbox > Blocks view.
  *
- * Pro users: a table of AI-generated custom Gutenberg blocks with status,
+ * A table of AI-generated custom Gutenberg blocks with status,
  * last-error, view spec (block.json + render.php), activate/deactivate, and
  * delete. The blocks are created by AI agents through the MCP tools and live
  * in an isolated uploads sandbox — this screen is the human management /
- * kill-switch surface. Free users: upgrade CTA.
+ * kill-switch surface.
  *
  * Modeled on sandbox/widgets.php (same markup/JS pattern, widget → block).
  *
@@ -27,27 +27,27 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 ?>
 
 <p class="elphmcp-sandbox-back">
-	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elementor-mcp-header-btn elementor-mcp-header-btn--secondary">
+	<a href="<?php echo esc_url( menu_page_url( 'elphmcp-widgets', false ) ); ?>" class="elph-btn elph-btn--secondary elph-btn--sm">
 		<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
 		<?php esc_html_e( 'Back to Sandbox', 'elphmcp' ); ?>
 	</a>
 </p>
 
 <?php if ( '1' === $elphmcp_bb_imported ) : ?>
-	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Bundle imported as a new draft block.', 'elphmcp' ); ?></p></div>
+	<div class="notice notice-success is-dismissible elph-notice"><p><?php esc_html_e( 'Bundle imported as a new draft block.', 'elphmcp' ); ?></p></div>
 <?php elseif ( '' !== $elphmcp_bb_import_error ) : ?>
-	<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $elphmcp_bb_import_error ); ?></p></div>
+	<div class="notice notice-error is-dismissible elph-notice"><p><?php echo esc_html( $elphmcp_bb_import_error ); ?></p></div>
 <?php endif; ?>
 
 <div class="elementor-mcp-widget-builder">
 
 	<div class="elementor-mcp-pro-prompts">
-		<div class="elementor-mcp-pro-prompts-header">
-			<div class="elementor-mcp-pro-prompts-heading">
+		<div class="elph-page-head">
+			<div>
 				<h2>
 					<?php esc_html_e( 'Blocks', 'elphmcp' ); ?>
 				</h2>
-				<p class="description">
+				<p>
 					<?php esc_html_e( 'Custom Gutenberg blocks your AI agent generated through the MCP tools, starting from a structured spec. Everything lives in an isolated sandbox under wp-content/elphmcp-sandbox, never in your theme, core, or other plugins. Active blocks appear in the block editor inserter under "ELPHMCP Custom".', 'elphmcp' ); ?>
 				</p>
 			</div>
@@ -70,7 +70,7 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 				</p>
 			</div>
 
-			<details style="margin: 14px 0;">
+			<details class="elph-card" style="margin: 14px 0;">
 				<summary style="cursor:pointer;font-weight:600;"><?php esc_html_e( '+ Import a bundle', 'elphmcp' ); ?></summary>
 				<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 12px;">
 					<?php wp_nonce_field( ELPHMCP_Admin::NONCE_SANDBOX_BUNDLE ); ?>
@@ -85,13 +85,11 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 
 			<?php if ( empty( $elphmcp_bb_list ) ) : ?>
 
-				<p class="description" style="margin-top: 16px;">
-					<?php esc_html_e( 'No custom blocks yet. Ask your AI agent to create one with the create-custom-block tool.', 'elphmcp' ); ?>
-				</p>
+				<div class="elph-empty"><p><?php esc_html_e( 'No custom blocks yet. Ask your AI agent to create one with the create-custom-block tool.', 'elphmcp' ); ?></p></div>
 
 			<?php else : ?>
 
-				<table class="widefat striped elementor-mcp-blocks-table" data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_blocks' ) ); ?>" style="margin-top: 16px;">
+				<div class="elph-table-wrap"><table class="widefat elementor-mcp-blocks-table" data-nonce="<?php echo esc_attr( wp_create_nonce( 'elphmcp_blocks' ) ); ?>">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Block', 'elphmcp' ); ?></th>
@@ -111,7 +109,7 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 								<td>
 									<strong><?php echo esc_html( $elphmcp_b['title'] ); ?></strong>
 									<?php if ( ! empty( $elphmcp_b['last_error'] ) ) : ?>
-										<br /><span style="color:#b32d2e;font-size:12px;">
+										<br /><span class="elph-error-text">
 											<?php
 											printf(
 												/* translators: %s: error message */
@@ -124,7 +122,7 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 								</td>
 								<td><code><?php echo esc_html( $elphmcp_b['block_name'] ); ?></code></td>
 								<td>
-									<span class="elementor-mcp-badge <?php echo esc_attr( $elphmcp_active ? 'elementor-mcp-badge--pro' : '' ); ?>">
+									<span class="elph-pill <?php echo esc_attr( $elphmcp_active ? 'elph-pill--ok' : '' ); ?>">
 										<?php echo $elphmcp_active ? esc_html__( 'Active', 'elphmcp' ) : esc_html__( 'Inactive', 'elphmcp' ); ?>
 									</span>
 								</td>
@@ -156,7 +154,7 @@ $elphmcp_bb_import_error = isset( $_GET['import_error'] ) ? sanitize_text_field(
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
-				</table>
+				</table></div>
 
 				<script>
 				( function () {

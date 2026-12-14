@@ -210,6 +210,8 @@ class ELPHMCP_Visual_Abilities {
 			return new WP_Error( 'unreadable_screenshot', __( 'The screenshot could not be read back.', 'elphmcp' ) );
 		}
 
+		ELPHMCP_Visual_Last_Check::record( $post_id, 'screenshot-page', $result );
+
 		// The adapter turns this shape into MCP ImageContent, so the model sees
 		// the actual pixels rather than a description of them.
 		return array(
@@ -239,6 +241,8 @@ class ELPHMCP_Visual_Abilities {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
+
+		ELPHMCP_Visual_Last_Check::record( $post_id, 'check-responsive', $result );
 
 		$issues = isset( $result['issues'] ) && is_array( $result['issues'] ) ? $result['issues'] : array();
 		$high   = 0;
@@ -289,6 +293,8 @@ class ELPHMCP_Visual_Abilities {
 			)
 		);
 
+		ELPHMCP_Visual_Last_Check::record( $post_id, 'save-visual-baseline', $result );
+
 		return array(
 			'post_id'     => $post_id,
 			'baselined'   => $names,
@@ -331,6 +337,7 @@ class ELPHMCP_Visual_Abilities {
 
 		$dir         = ELPHMCP_Visual_Runner::artifact_dir( $post_id );
 		$comparisons = array();
+		$diffs       = array();
 		$max         = 0.0;
 		$worst       = '';
 
@@ -352,9 +359,12 @@ class ELPHMCP_Visual_Abilities {
 			if ( '' === $worst || (float) $cmp['difference_percent'] > $max ) {
 				$worst = $name;
 			}
-			$max           = max( $max, (float) $cmp['difference_percent'] );
-			$comparisons[] = array_merge( array( 'breakpoint' => $name ), $cmp );
+			$diffs[ $name ] = (float) $cmp['difference_percent'];
+			$max            = max( $max, $diffs[ $name ] );
+			$comparisons[]  = array_merge( array( 'breakpoint' => $name ), $cmp );
 		}
+
+		ELPHMCP_Visual_Last_Check::record( $post_id, 'visual-diff', $result, $diffs );
 
 		if ( ! empty( $input['overlay'] ) ) {
 			return $this->overlay_image( $post_id, $dir, $worst );

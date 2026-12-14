@@ -23,7 +23,7 @@ class ELPHMCP_Themer_Index {
 	const OPTION = 'elphmcp_themer_index';
 
 	/** Post type storing templates. */
-	const POST_TYPE = 'elphmcp_theme_template';
+	const POST_TYPE = 'elphmcp_theme_tpl';
 
 	/** Meta keys. */
 	const META_TYPE       = '_elphmcp_themer_type';

@@ -41,21 +41,22 @@ $session_cap     = (int) get_option( 'elphmcp_memory_sessions', ELPHMCP_Memory_S
 $nonce           = wp_create_nonce( 'elphmcp_memory' );
 ?>
 
-<div class="elementor-mcp-memory-wrap elementor-mcp-section">
-	<h2><?php esc_html_e( 'Agent Project Memory', 'elphmcp' ); ?></h2>
-	<p class="description">
-		<?php esc_html_e( 'Project Memory allows connected AI agents to retain site context across sessions. Rules, guardrails, facts, and conventions proposed by agents or created by admins are managed here.', 'elphmcp' ); ?>
-	</p>
+<div class="elementor-mcp-memory-wrap">
+	<div class="elph-page-head">
+		<div>
+			<h2><?php esc_html_e( 'Memory', 'elphmcp' ); ?></h2>
+			<p><?php esc_html_e( 'Rules, facts and conventions agents keep between sessions. Entries an agent proposes wait here for your approval.', 'elphmcp' ); ?></p>
+		</div>
+	</div>
 
-	<div class="elementor-mcp-memory-tabs-container" style="margin-top: 20px;">
+	<div class="elementor-mcp-memory-tabs-container elph-stack">
 		<!-- Guidance Memory List -->
-		<div class="elementor-mcp-memory-section" style="margin-bottom: 30px;">
-			<h3><?php esc_html_e( 'Memory Guidelines & Rules', 'elphmcp' ); ?></h3>
-			<table class="widefat striped" style="margin-bottom: 20px;">
+		<div class="elementor-mcp-memory-section elph-table-wrap">
+			<table class="widefat">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Type', 'elphmcp' ); ?></th>
-						<th><?php esc_html_e( 'Guideline / Fact / Rule', 'elphmcp' ); ?></th>
+						<th><?php esc_html_e( 'Entry', 'elphmcp' ); ?></th>
 						<th><?php esc_html_e( 'Source', 'elphmcp' ); ?></th>
 						<th><?php esc_html_e( 'Status', 'elphmcp' ); ?></th>
 						<th><?php esc_html_e( 'Actions', 'elphmcp' ); ?></th>
@@ -64,7 +65,7 @@ $nonce           = wp_create_nonce( 'elphmcp_memory' );
 				<tbody>
 					<?php if ( empty( $all_guidance ) ) : ?>
 						<tr>
-							<td colspan="5"><?php esc_html_e( 'No guidelines found.', 'elphmcp' ); ?></td>
+							<td colspan="5"><?php esc_html_e( 'No entries yet. Add one below, or let an agent propose one.', 'elphmcp' ); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $all_guidance as $g ) : ?>
@@ -73,12 +74,12 @@ $nonce           = wp_create_nonce( 'elphmcp_memory' );
 							$source = get_post_meta( $g->ID, '_elphmcp_memory_source', true ) ?: 'admin';
 							?>
 							<tr id="memory-row-<?php echo esc_attr( (string) $g->ID ); ?>">
-								<td><span class="badge"><?php echo esc_html( strtoupper( (string) $type ) ); ?></span></td>
+								<td><span class="elph-badge"><?php echo esc_html( (string) $type ); ?></span></td>
 								<td><?php echo esc_html( $g->post_content ); ?></td>
 								<td><?php echo esc_html( ucfirst( (string) $source ) ); ?></td>
 								<td>
-									<span class="status-badge status-<?php echo esc_attr( $g->post_status ); ?>">
-										<?php echo esc_html( ucfirst( $g->post_status ) ); ?>
+									<span class="elph-pill<?php echo esc_attr( array( 'publish' => ' elph-pill--ok', 'pending' => ' elph-pill--warn' )[ $g->post_status ] ?? '' ); ?>">
+										<?php echo esc_html( array( 'publish' => __( 'Approved', 'elphmcp' ), 'pending' => __( 'Awaiting approval', 'elphmcp' ) )[ $g->post_status ] ?? __( 'Rejected', 'elphmcp' ) ); ?>
 									</span>
 								</td>
 								<td>
@@ -100,8 +101,8 @@ $nonce           = wp_create_nonce( 'elphmcp_memory' );
 		</div>
 
 		<!-- Add Guidance Form -->
-		<div class="elementor-mcp-memory-section" style="margin-bottom: 30px; background: #fafafa; padding: 15px; border: 1px solid #ccd0d4;">
-			<h3><?php esc_html_e( 'Add Memory Entry', 'elphmcp' ); ?></h3>
+		<div class="elementor-mcp-memory-section elph-card">
+			<h3 class="elph-card-title"><?php esc_html_e( 'Add an entry', 'elphmcp' ); ?></h3>
 			<form id="elphmcp-add-guidance-form">
 				<table class="form-table">
 					<tr>
@@ -117,21 +118,21 @@ $nonce           = wp_create_nonce( 'elphmcp_memory' );
 						</td>
 					</tr>
 					<tr>
-						<th><label for="guidance-body"><?php esc_html_e( 'Memory Content', 'elphmcp' ); ?></label></th>
+						<th><label for="guidance-body"><?php esc_html_e( 'Content', 'elphmcp' ); ?></label></th>
 						<td>
 							<textarea id="guidance-body" name="body" rows="4" class="large-text" required></textarea>
 						</td>
 					</tr>
 				</table>
 				<p class="submit">
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Add Entry', 'elphmcp' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Add entry', 'elphmcp' ); ?></button>
 				</p>
 			</form>
 		</div>
 
 		<!-- Settings Form -->
-		<div class="elementor-mcp-memory-section">
-			<h3><?php esc_html_e( 'Memory Settings', 'elphmcp' ); ?></h3>
+		<div class="elementor-mcp-memory-section elph-card">
+			<h3 class="elph-card-title"><?php esc_html_e( 'Settings', 'elphmcp' ); ?></h3>
 			<form id="elphmcp-memory-settings-form">
 				<table class="form-table">
 					<tr>
@@ -149,7 +150,7 @@ $nonce           = wp_create_nonce( 'elphmcp_memory' );
 						</td>
 					</tr>
 					<tr>
-						<th><label for="session_cap"><?php esc_html_e( 'Max Session Summaries', 'elphmcp' ); ?></label></th>
+						<th><label for="session_cap"><?php esc_html_e( 'Session summaries to keep', 'elphmcp' ); ?></label></th>
 						<td>
 							<input type="number" id="session_cap" name="session_cap" value="<?php echo esc_attr( (string) $session_cap ); ?>" min="5" max="200" />
 							<p class="description"><?php esc_html_e( 'Maximum number of session summaries to keep before evicting the oldest logs.', 'elphmcp' ); ?></p>
@@ -157,7 +158,7 @@ $nonce           = wp_create_nonce( 'elphmcp_memory' );
 					</tr>
 				</table>
 				<p class="submit">
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Settings', 'elphmcp' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Save settings', 'elphmcp' ); ?></button>
 				</p>
 			</form>
 		</div>

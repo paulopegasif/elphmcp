@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php echo esc_html( $detail['title'] ); ?>
 			<code><?php echo esc_html( $detail['type'] ); ?></code>
 			<?php if ( ! empty( $detail['compiled'] ) ) : ?>
-				<span class="dashicons dashicons-yes-alt" style="color:#008a20;" title="<?php esc_attr_e( 'Compiled (attached to a template)', 'elphmcp' ); ?>"></span>
+				<span class="dashicons dashicons-yes-alt" style="color:#1B7A43;" title="<?php esc_attr_e( 'Compiled (attached to a template)', 'elphmcp' ); ?>"></span>
 			<?php endif; ?>
 		</h2>
 
@@ -52,7 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</ul>
 			</div>
 		<?php else : ?>
-			<p style="color:#008a20;margin:6px 0;">&#10003; <?php esc_html_e( 'No validation findings.', 'elphmcp' ); ?></p>
+			<p style="color:#1B7A43;margin:6px 0;">&#10003; <?php esc_html_e( 'No validation findings.', 'elphmcp' ); ?></p>
 		<?php endif; ?>
 
 		<form method="post" action="<?php echo esc_url( $save_url ); ?>" class="elphmcp-themer-php-editor">
@@ -121,7 +121,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<input type="hidden" name="action" value="elphmcp_themer_php_delete">
 								<input type="hidden" name="template_id" value="<?php echo (int) $t['template_id']; ?>">
 								<?php wp_nonce_field( 'elphmcp_themer_php_delete_' . (int) $t['template_id'] ); ?>
-								<button type="submit" class="button-link delete" style="color:#b32d2e;"><?php esc_html_e( 'Delete', 'elphmcp' ); ?></button>
+								<button type="submit" class="button-link delete" style="color:#B42318;"><?php esc_html_e( 'Delete', 'elphmcp' ); ?></button>
 							</form>
 						</td>
 					</tr>

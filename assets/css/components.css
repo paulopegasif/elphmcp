@@ -1,0 +1,119 @@
+/**
+ * ELPHMCP — shared admin components ("Conferência" identity, phase 2).
+ *
+ * Every rule is scoped to .elementor-mcp-admin and uses the --mcp-* tokens
+ * declared in admin.css. Page-specific rules live in admin-<tab>.css.
+ *
+ * @package ELPHMCP
+ */
+
+/* Buttons ----------------------------------------------------------------- */
+.elementor-mcp-admin .elph-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	height: 34px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid transparent;
+	border-radius: var(--mcp-radius-sm);
+	box-shadow: none;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	text-shadow: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.elementor-mcp-admin .elph-btn--primary { background: var(--mcp-primary); border-color: var(--mcp-primary); color: var(--mcp-white); }
+.elementor-mcp-admin .elph-btn--primary:hover,
+.elementor-mcp-admin .elph-btn--primary:focus { background: var(--mcp-primary-hover); border-color: var(--mcp-primary-hover); color: var(--mcp-white); }
+.elementor-mcp-admin .elph-btn--secondary { background: var(--mcp-white); border-color: var(--mcp-gray-300); color: var(--mcp-gray-900); }
+.elementor-mcp-admin .elph-btn--secondary:hover,
+.elementor-mcp-admin .elph-btn--secondary:focus { background: var(--mcp-white); border-color: var(--mcp-primary); color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-btn--ghost { padding: 0 8px; background: transparent; color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-btn--ghost:hover { background: var(--mcp-primary-light); color: var(--mcp-primary-hover); }
+.elementor-mcp-admin .elph-btn--danger { background: var(--mcp-white); border-color: #E3B4AE; color: var(--mcp-danger); }
+.elementor-mcp-admin .elph-btn--danger:hover { background: var(--mcp-danger-light); color: var(--mcp-danger-ink); }
+.elementor-mcp-admin .elph-btn--sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.elementor-mcp-admin .elph-btn[disabled],
+.elementor-mcp-admin .elph-btn[aria-disabled="true"] { background: var(--mcp-gray-100); border-color: var(--mcp-gray-200); color: var(--mcp-gray-500); cursor: not-allowed; }
+.elementor-mcp-admin .elph-btn:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 2px; box-shadow: none; }
+
+/* Page title row ---------------------------------------------------------- */
+.elementor-mcp-admin .elph-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 14px; }
+.elementor-mcp-admin .elph-page-head h2 { margin: 0; padding: 0; color: var(--mcp-gray-900); font-size: 21px; font-weight: 700; line-height: 1.2; }
+.elementor-mcp-admin .elph-page-head p { max-width: 80ch; margin: 3px 0 0; color: var(--mcp-gray-700); font-size: 13px; line-height: 1.5; }
+.elementor-mcp-admin .elph-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Cards, stats and grids -------------------------------------------------- */
+.elementor-mcp-admin .elph-grid { display: grid; gap: 14px; }
+.elementor-mcp-admin .elph-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.elementor-mcp-admin .elph-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.elementor-mcp-admin .elph-card { box-sizing: border-box; min-width: 0; padding: 16px; background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); border-radius: var(--mcp-radius); box-shadow: none; }
+.elementor-mcp-admin .elph-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.elementor-mcp-admin .elph-card-title { margin: 0 0 4px; padding: 0; color: var(--mcp-gray-900); font-family: var(--mcp-font-heading); font-size: 15px; font-weight: 650; line-height: 1.3; }
+.elementor-mcp-admin .elph-muted { margin: 0; color: var(--mcp-gray-500); font-size: 13px; line-height: 1.5; }
+.elementor-mcp-admin .elph-stat { box-sizing: border-box; min-width: 0; padding: 14px 16px; background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); border-radius: var(--mcp-radius); }
+.elementor-mcp-admin .elph-stat-value { color: var(--mcp-gray-900); font-family: var(--mcp-font-heading); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.1; }
+.elementor-mcp-admin .elph-stat-value small { color: var(--mcp-gray-500); font: 500 13px var(--mcp-font-mono); letter-spacing: 0; }
+.elementor-mcp-admin .elph-stat-label { margin-top: 4px; color: var(--mcp-gray-700); font-size: 12px; line-height: 1.4; }
+
+/* Segmented sub-tabs ------------------------------------------------------ */
+.elementor-mcp-admin .elph-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--mcp-gray-100); border-radius: 6px; }
+.elementor-mcp-admin .elph-seg > * { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 7px 11px; background: transparent; border: 0; border-radius: var(--mcp-radius-sm); color: var(--mcp-gray-700); font-size: 12.5px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.elementor-mcp-admin .elph-seg > *:hover { color: var(--mcp-primary); }
+.elementor-mcp-admin .elph-seg > .is-active { background: var(--mcp-white); box-shadow: 0 0 0 1px var(--mcp-gray-200); color: var(--mcp-gray-900); }
+.elementor-mcp-admin .elph-seg > *:focus-visible { outline: 2px solid var(--mcp-primary); outline-offset: 1px; }
+.elementor-mcp-admin .elph-count { color: var(--mcp-gray-500); font: 500 11px var(--mcp-font-mono); }
+
+/* Badges (what a tool does) and pills (what state something is in) --------- */
+.elementor-mcp-admin .elph-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--mcp-gray-100); border-radius: 3px; color: var(--mcp-gray-700); font: 600 10.5px/1 var(--mcp-font-mono); text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.elementor-mcp-admin .elph-badge--read-only { background: var(--mcp-info-light); color: var(--mcp-info-ink); }
+.elementor-mcp-admin .elph-badge--destructive { background: var(--mcp-danger-light); color: var(--mcp-danger-ink); }
+.elementor-mcp-admin .elph-badge--default-off { box-shadow: inset 0 0 0 1px var(--mcp-gray-300); }
+.elementor-mcp-admin .elph-badge--requires { background: var(--mcp-warning-light); color: var(--mcp-warning-ink); }
+.elementor-mcp-admin .elph-badge--visual { background: var(--mcp-accent-light); color: var(--mcp-accent-ink); }
+.elementor-mcp-admin .elph-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; background: var(--mcp-gray-100); border-radius: 99px; color: var(--mcp-gray-700); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.elementor-mcp-admin .elph-pill::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 2px; }
+.elementor-mcp-admin .elph-pill--ok { background: var(--mcp-success-light); color: var(--mcp-success-ink); }
+.elementor-mcp-admin .elph-pill--warn { background: var(--mcp-warning-light); color: var(--mcp-warning-ink); }
+.elementor-mcp-admin .elph-pill--error { background: var(--mcp-danger-light); color: var(--mcp-danger-ink); }
+.elementor-mcp-admin .elph-pill--info { background: var(--mcp-info-light); color: var(--mcp-info-ink); }
+
+/* Bordered list with rows ------------------------------------------------- */
+.elementor-mcp-admin .elph-list { overflow: hidden; background: var(--mcp-white); border: 1px solid var(--mcp-gray-200); border-radius: var(--mcp-radius); }
+.elementor-mcp-admin .elph-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--mcp-gray-50); border-bottom: 1px solid var(--mcp-gray-200); color: var(--mcp-gray-900); font: 650 13px var(--mcp-font-heading); }
+.elementor-mcp-admin .elph-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px; border-bottom: 1px solid var(--mcp-gray-200); }
+.elementor-mcp-admin .elph-row:last-child { border-bottom: 0; }
+.elementor-mcp-admin .elph-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--mcp-gray-900); font: 600 13px var(--mcp-font-mono); }
+.elementor-mcp-admin .elph-row-desc { margin-top: 3px; color: var(--mcp-gray-700); font-size: 12.5px; line-height: 1.45; }
+
+/* Notes ------------------------------------------------------------------- */
+.elementor-mcp-admin .elph-note { padding: 12px 14px; background: var(--mcp-info-light); border-left: 3px solid var(--mcp-info); border-radius: var(--mcp-radius-sm); color: var(--mcp-info-ink); font-size: 13px; line-height: 1.5; }
+.elementor-mcp-admin .elph-note--warn { background: var(--mcp-warning-light); border-color: var(--mcp-warning); color: var(--mcp-warning-ink); }
+.elementor-mcp-admin .elph-note--error { background: var(--mcp-danger-light); border-color: var(--mcp-danger); color: var(--mcp-danger-ink); }
+.elementor-mcp-admin .elph-note--ok { background: var(--mcp-success-light); border-color: var(--mcp-success); color: var(--mcp-success-ink); }
+
+/* Code block -------------------------------------------------------------- */
+.elementor-mcp-admin .elph-code { overflow: hidden; background: var(--mcp-primary-hover); border-radius: var(--mcp-radius); color: #E6EFEF; font: 12.5px/1.65 var(--mcp-font-mono); }
+.elementor-mcp-admin .elph-code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: #A9C2C4; font-size: 11.5px; }
+.elementor-mcp-admin .elph-code pre { margin: 0; padding: 14px; overflow-x: auto; background: transparent; color: inherit; font: inherit; }
+
+/* Empty state ------------------------------------------------------------- */
+.elementor-mcp-admin .elph-empty { padding: 30px 20px; background: var(--mcp-gray-50); border: 1px dashed var(--mcp-gray-300); border-radius: var(--mcp-radius); text-align: center; }
+.elementor-mcp-admin .elph-empty h3 { margin: 10px 0 4px; font-size: 15px; }
+.elementor-mcp-admin .elph-empty p { max-width: 44ch; margin: 0 auto 14px; color: var(--mcp-gray-700); font-size: 13px; }
+
+/* Text field -------------------------------------------------------------- */
+.elementor-mcp-admin .elph-input { box-sizing: border-box; height: 34px; min-height: 0; margin: 0; padding: 0 10px; background: var(--mcp-white); border: 1px solid var(--mcp-gray-300); border-radius: var(--mcp-radius-sm); color: var(--mcp-gray-900); font-size: 13px; }
+.elementor-mcp-admin .elph-input:focus { border-color: var(--mcp-primary); box-shadow: 0 0 0 1px var(--mcp-primary); outline: 0; }
+.elementor-mcp-admin .elph-mono { font-family: var(--mcp-font-mono); }
+
+@media (max-width: 960px) {
+	.elementor-mcp-admin .elph-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.elementor-mcp-admin .elph-grid--2 { grid-template-columns: minmax(0, 1fr); }
+}
