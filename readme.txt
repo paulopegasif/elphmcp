@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1.2
 Elementor tested up to: 4.3.3
 Elementor Pro tested up to: 4.3.3
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -177,6 +177,10 @@ On shared LiteSpeed hosting (e.g. Hostinger) this is usually the host caching/bu
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 0.1.7 =
+* Fixed: set-element-label now renames classic containers and widgets, not only v4 atomic elements; new batch mode and labels in get-page-structure.
+* Changed: new admin visual identity, phase 1 (Petróleo palette, new logo and menu icon, cleaned-up admin copy).
 
 = 0.1.6 =
 * Fixed: the Apply and Restore buttons on the Brand Kits tab now work (they had no server-side handler).
