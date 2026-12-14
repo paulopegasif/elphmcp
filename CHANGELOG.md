@@ -2,7 +2,7 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
-## [Unreleased]
+## [0.1.9] - 2026-12-14
 
 ### Added
 - Brazilian Portuguese (pt_BR) translation of the admin. Tool names, and the
