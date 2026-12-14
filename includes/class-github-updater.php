@@ -30,6 +30,9 @@ class ELPHMCP_GitHub_Updater {
 	 */
 	const REPO = 'paulopegasif/elphmcp';
 
+	/** admin-post action behind the Dashboard's "Check now" button. */
+	const ACTION_CHECK = 'elphmcp_check_update';
+
 	/** Transient caching the parsed latest-release payload (limits API hits). */
 	const TRANSIENT = 'elphmcp_github_release';
 
@@ -65,6 +68,41 @@ class ELPHMCP_GitHub_Updater {
 		add_filter( 'upgrader_source_selection', array( $this, 'rename_source_dir' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( $this, 'clear_cache_after_update' ), 10, 2 );
 		add_action( 'load-update-core.php', array( $this, 'flush_on_force_check' ) );
+		add_action( 'admin_post_' . self::ACTION_CHECK, array( $this, 'handle_check_now' ) );
+	}
+
+	/**
+	 * Ask GitHub for the latest release now and refresh WordPress's update entry
+	 * for this plugin. Entries of other plugins are left as they are.
+	 *
+	 * @since 0.1.10
+	 * @return bool False when GitHub gave no usable answer.
+	 */
+	public function check_now(): bool {
+		delete_transient( self::TRANSIENT );
+		if ( null === $this->get_latest_release() ) {
+			return false;
+		}
+		// Saving the transient runs inject_update() with the fresh release.
+		set_site_transient( 'update_plugins', get_site_transient( 'update_plugins' ) );
+		return true;
+	}
+
+	/**
+	 * Dashboard "Check now" button.
+	 *
+	 * @since 0.1.10
+	 * @return void
+	 */
+	public function handle_check_now(): void {
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do that.', 'elphmcp' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( self::ACTION_CHECK );
+
+		$result = $this->check_now() ? 'ok' : 'failed';
+		wp_safe_redirect( admin_url( 'admin.php?page=elphmcp&elphmcp_update_check=' . $result ) );
+		exit;
 	}
 
 	/**

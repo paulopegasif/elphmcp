@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T17:09:43+00:00\n"
-"Project-Id-Version: ELPHMCP 0.1.8\n"
+"POT-Creation-Date: 2026-12-14T17:19:29+00:00\n"
+"Project-Id-Version: ELPHMCP 0.1.10\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/src\n"
 "X-Domain: elphmcp\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -5158,6 +5158,7 @@ msgstr ""
 #: includes/admin/class-admin.php:850
 #: includes/admin/class-admin.php:2355
 #: includes/admin/class-admin.php:2408
+#: includes/class-github-updater.php:99
 #: includes/class-self-updater.php:225
 #: includes/cloud/class-cloud-connect.php:297
 #: includes/themer/class-themer-hfe-conflict.php:205
@@ -8369,51 +8370,55 @@ msgstr ""
 msgid "automatic updates off"
 msgstr ""
 
+#: includes/admin/views/page-dashboard.php:367
+msgid "Checked just now."
+msgstr ""
+
+#: includes/admin/views/page-dashboard.php:369
+msgid "GitHub did not answer, so the version could not be checked. Try again in a few minutes."
+msgstr ""
+
 #. translators: 1: version, 2: human time difference
-#: includes/admin/views/page-dashboard.php:371
+#: includes/admin/views/page-dashboard.php:380
 #, php-format
 msgid "Last update: v%1$s, %2$s ago."
 msgstr ""
 
 #. translators: 1: version, 2: error message
-#: includes/admin/views/page-dashboard.php:378
+#: includes/admin/views/page-dashboard.php:387
 #, php-format
 msgid "Last attempt to install v%1$s failed: %2$s"
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:390
+#: includes/admin/views/page-dashboard.php:399
 msgid "Update now"
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:398
+#: includes/admin/views/page-dashboard.php:404
+msgid "Check now"
+msgstr ""
+
+#: includes/admin/views/page-dashboard.php:412
 msgid "Turn off automatic updates"
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:398
+#: includes/admin/views/page-dashboard.php:412
 msgid "Turn on automatic updates"
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:398
-msgid "Turn off"
-msgstr ""
-
-#: includes/admin/views/page-dashboard.php:398
-msgid "Turn on"
-msgstr ""
-
-#: includes/admin/views/page-dashboard.php:407
+#: includes/admin/views/page-dashboard.php:421
 msgid "Runs on your server"
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:408
+#: includes/admin/views/page-dashboard.php:422
 msgid "Open source (GPL), no account or license. The site contacts outside services only for update checks on GitHub and for features you use that need them, such as stock image search. Cloud sync is off by default."
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:410
+#: includes/admin/views/page-dashboard.php:424
 msgid "Repository"
 msgstr ""
 
-#: includes/admin/views/page-dashboard.php:415
+#: includes/admin/views/page-dashboard.php:429
 msgid "Sections"
 msgstr ""
 
@@ -9920,15 +9925,15 @@ msgstr ""
 msgid "Could not back up the file before writing."
 msgstr ""
 
-#: includes/class-github-updater.php:268
+#: includes/class-github-updater.php:306
 msgid "Could not rename the downloaded ELPHMCP folder during the update."
 msgstr ""
 
-#: includes/class-github-updater.php:417
+#: includes/class-github-updater.php:455
 msgid "See the full release notes on GitHub."
 msgstr ""
 
-#: includes/class-github-updater.php:457
+#: includes/class-github-updater.php:495
 msgid "View full release notes on GitHub →"
 msgstr ""
 

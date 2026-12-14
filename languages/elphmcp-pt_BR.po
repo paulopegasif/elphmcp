@@ -1053,6 +1053,7 @@ msgstr "Novidades"
 #: includes/admin/class-admin.php:850
 #: includes/admin/class-admin.php:2355
 #: includes/admin/class-admin.php:2408
+#: includes/class-github-updater.php:99
 #: includes/class-self-updater.php:225
 #: includes/cloud/class-cloud-connect.php:297
 #: includes/themer/class-themer-hfe-conflict.php:205
@@ -4264,51 +4265,55 @@ msgstr "atualizações automáticas ligadas · verifica duas vezes por dia"
 msgid "automatic updates off"
 msgstr "atualizações automáticas desligadas"
 
+#: includes/admin/views/page-dashboard.php:367
+msgid "Checked just now."
+msgstr "Verificado agora."
+
+#: includes/admin/views/page-dashboard.php:369
+msgid "GitHub did not answer, so the version could not be checked. Try again in a few minutes."
+msgstr "O GitHub não respondeu, por isso não foi possível verificar a versão. Tente de novo em alguns minutos."
+
 #. translators: 1: version, 2: human time difference
-#: includes/admin/views/page-dashboard.php:371
+#: includes/admin/views/page-dashboard.php:380
 #, php-format
 msgid "Last update: v%1$s, %2$s ago."
 msgstr "Última atualização: v%1$s, há %2$s."
 
 #. translators: 1: version, 2: error message
-#: includes/admin/views/page-dashboard.php:378
+#: includes/admin/views/page-dashboard.php:387
 #, php-format
 msgid "Last attempt to install v%1$s failed: %2$s"
 msgstr "A última tentativa de instalar a v%1$s falhou: %2$s"
 
-#: includes/admin/views/page-dashboard.php:390
+#: includes/admin/views/page-dashboard.php:399
 msgid "Update now"
 msgstr "Atualizar agora"
 
-#: includes/admin/views/page-dashboard.php:398
+#: includes/admin/views/page-dashboard.php:404
+msgid "Check now"
+msgstr "Verificar agora"
+
+#: includes/admin/views/page-dashboard.php:412
 msgid "Turn off automatic updates"
 msgstr "Desligar atualizações automáticas"
 
-#: includes/admin/views/page-dashboard.php:398
+#: includes/admin/views/page-dashboard.php:412
 msgid "Turn on automatic updates"
 msgstr "Ligar atualizações automáticas"
 
-#: includes/admin/views/page-dashboard.php:398
-msgid "Turn off"
-msgstr "Desligar"
-
-#: includes/admin/views/page-dashboard.php:398
-msgid "Turn on"
-msgstr "Ligar"
-
-#: includes/admin/views/page-dashboard.php:407
+#: includes/admin/views/page-dashboard.php:421
 msgid "Runs on your server"
 msgstr "Roda no seu servidor"
 
-#: includes/admin/views/page-dashboard.php:408
+#: includes/admin/views/page-dashboard.php:422
 msgid "Open source (GPL), no account or license. The site contacts outside services only for update checks on GitHub and for features you use that need them, such as stock image search. Cloud sync is off by default."
 msgstr "Código aberto (GPL), sem conta nem licença. O site só acessa serviços externos para verificar atualizações no GitHub e nos recursos que dependem deles, como a busca em bancos de imagens. A sincronização com a nuvem vem desligada por padrão."
 
-#: includes/admin/views/page-dashboard.php:410
+#: includes/admin/views/page-dashboard.php:424
 msgid "Repository"
 msgstr "Repositório"
 
-#: includes/admin/views/page-dashboard.php:415
+#: includes/admin/views/page-dashboard.php:429
 msgid "Sections"
 msgstr "Seções"
 
@@ -5528,15 +5533,15 @@ msgstr "Widget"
 msgid "Delete this widget permanently? Pages using it will lose it."
 msgstr "Excluir este widget permanentemente? Ele deixará de aparecer nas páginas que o usam."
 
-#: includes/class-github-updater.php:268
+#: includes/class-github-updater.php:306
 msgid "Could not rename the downloaded ELPHMCP folder during the update."
 msgstr "Não foi possível renomear a pasta baixada do ELPHMCP durante a atualização."
 
-#: includes/class-github-updater.php:417
+#: includes/class-github-updater.php:455
 msgid "See the full release notes on GitHub."
 msgstr "Veja as notas completas da versão no GitHub."
 
-#: includes/class-github-updater.php:457
+#: includes/class-github-updater.php:495
 msgid "View full release notes on GitHub →"
 msgstr "Ver as notas completas da versão no GitHub →"
 
