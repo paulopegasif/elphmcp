@@ -100,7 +100,6 @@ class ELPHMCP_Themer_Metabox {
 					'all'          => __( 'All', 'elphmcp' ),
 					'searchType'   => __( 'Type 1+ characters…', 'elphmcp' ),
 					'noBuilder'    => __( 'This template type applies automatically, no display conditions needed.', 'elphmcp' ),
-					'proHint'      => __( 'Upgrade to ELPHMCP Pro for Exclude rules, per-page / per-category / per-author targeting, and priority.', 'elphmcp' ),
 					'remove'       => __( 'Remove', 'elphmcp' ),
 				),
 			)
@@ -120,7 +119,7 @@ class ELPHMCP_Themer_Metabox {
 				array(
 					'templates' => $templates,
 					'i18n'      => array(
-						'none'       => __( ', None (use builder content) , ', 'elphmcp' ),
+						'none'       => __( '— None (use builder content) —', 'elphmcp' ),
 						'chooseType' => __( 'Choose a template type first to list matching PHP templates.', 'elphmcp' ),
 						'noMatch'    => __( 'No PHP templates match this type yet. Ask your AI agent to create one.', 'elphmcp' ),
 					),
@@ -201,7 +200,7 @@ JS;
 		echo '<div class="elphmcp-themer-field" style="flex:1 1 260px;min-width:240px;">';
 		echo '<p style="margin-top:0;"><label for="elphmcp-themer-type"><strong>' . esc_html__( 'Template type', 'elphmcp' ) . '</strong> <span style="color:#B42318">*</span></label><br>';
 		echo '<select id="elphmcp-themer-type" name="elphmcp_themer_type" class="elphmcp-themer-type-select" required style="width:100%;max-width:340px;">';
-		printf( '<option value="" %s>%s</option>', selected( $type, '', false ), esc_html__( ', Choose a template type , ', 'elphmcp' ) );
+		printf( '<option value="" %s>%s</option>', selected( $type, '', false ), esc_html__( '— Choose a template type —', 'elphmcp' ) );
 		foreach ( ELPHMCP_Themer_CPT::TYPES as $t ) {
 			printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $t ), selected( $type, $t, false ), esc_html( $type_labels[ $t ] ?? ucfirst( $t ) ) );
 		}
@@ -222,7 +221,7 @@ JS;
 				$attached,
 				$has_type ? '' : 'display:none;'
 			);
-			printf( '<option value="0">%s</option>', esc_html__( ', None (use builder content) , ', 'elphmcp' ) );
+			printf( '<option value="0">%s</option>', esc_html__( '— None (use builder content) —', 'elphmcp' ) );
 			if ( $has_type ) {
 				foreach ( self::eligible_templates( $type ) as $tpl ) {
 					printf(
