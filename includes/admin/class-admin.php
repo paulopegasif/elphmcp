@@ -1794,6 +1794,26 @@ class ELPHMCP_Admin {
 			);
 		}
 
+		// Shared components, then the stylesheet of the tab being viewed (if any).
+		// Both load after admin.css, whose tokens they use.
+		$sheets = array( 'components' );
+		$tab    = $this->get_active_tab();
+		if ( in_array( $tab, array( 'dashboard', 'tools', 'connection' ), true ) ) {
+			$sheets[] = 'admin-' . $tab;
+		}
+		foreach ( $sheets as $sheet ) {
+			$sheet_path = ELPHMCP_DIR . 'assets/css/' . $sheet . '.css';
+			if ( ! file_exists( $sheet_path ) ) {
+				continue;
+			}
+			wp_enqueue_style(
+				'elphmcp-' . $sheet,
+				ELPHMCP_URL . 'assets/css/' . $sheet . '.css',
+				array( 'elementor-mcp-admin' ),
+				( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? (string) filemtime( $sheet_path ) : ELPHMCP_VERSION
+			);
+		}
+
 		// No script on disk -> nothing to enqueue or localize (the notice above
 		// tells the admin how to fix it).
 		if ( ! file_exists( $js_path ) ) {

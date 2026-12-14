@@ -24,13 +24,19 @@
 	--mcp-primary-hover: #072E34;
 	--mcp-primary-light: #E3F0EF;
 	--mcp-accent: #C8F169; /* Lima: dark surfaces only. */
+	--mcp-accent-light: #EEF9CF;
+	--mcp-accent-ink: #3F5200;
 	--mcp-success: #1B7A43;
+	--mcp-success-ink: #14532D;
 	--mcp-success-light: #E4F4EA;
 	--mcp-danger: #B42318;
+	--mcp-danger-ink: #8F1C13;
 	--mcp-danger-light: #FDECEA;
 	--mcp-warning: #8A5300;
+	--mcp-warning-ink: #6B4000;
 	--mcp-warning-light: #FFF1CC;
 	--mcp-info: #1F5FA8;
+	--mcp-info-ink: #174A85;
 	--mcp-info-light: #E7F0FA;
 	/* Purple left the system: the former "pro" tokens are neutral now. */
 	--mcp-pro: var(--mcp-gray-700);
