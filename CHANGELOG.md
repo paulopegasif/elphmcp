@@ -2,6 +2,17 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- `detect-elementor-version` failed on every site without Elementor Pro: its
+  result was refused for not matching its own schema.
+
+### Added
+- Smoke test on a real WordPress in CI (`tests/integration/`): the release zip,
+  wp-admin screens, an MCP session and every read-only tool, with and without
+  Elementor.
+
 ## [0.1.13] - 2026-12-14
 
 ### Security

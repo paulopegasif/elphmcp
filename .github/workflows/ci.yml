@@ -57,3 +57,49 @@ jobs:
       - name: Proxy tests
         working-directory: bin
         run: node --test
+
+  integration:
+    # The release zip on a real WordPress: REST index, wp-admin screens and an
+    # MCP session with real tool calls. The unit suite runs on a stubbed
+    # WordPress and could not have caught the /wp-json/ 500 next to Elementor's
+    # own MCP Adapter, nor a tool whose result breaks its own output schema.
+    name: WordPress ${{ matrix.wp }} · PHP ${{ matrix.php }}${{ matrix.elementor == '1' && ' · Elementor' || '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wp: '6.9', php: '8.1', elementor: '0' }    # oldest supported
+          - { wp: latest, php: '8.4', elementor: '0' }
+          - { wp: latest, php: '8.4', elementor: '1' }   # Elementor bundles its own MCP Adapter
+    services:
+      mysql:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, mbstring, json, mysqli, zip
+          coverage: none
+          tools: wp-cli
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Smoke test on a real WordPress
+        env:
+          DB_HOST: 127.0.0.1:3306
+          DB_USER: root
+          DB_PASS: root
+          WP_VERSION: ${{ matrix.wp }}
+          WITH_ELEMENTOR: ${{ matrix.elementor }}
+        run: tests/integration/run.sh

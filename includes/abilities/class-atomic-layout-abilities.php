@@ -324,7 +324,9 @@ class ELPHMCP_Atomic_Layout_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'elementor_version'     => array( 'type' => 'string' ),
-						'elementor_pro_version' => array( 'type' => 'string' ),
+						// Null without Elementor Pro: a plain 'string' made the
+						// Abilities API reject the whole result on free Elementor.
+						'elementor_pro_version' => array( 'type' => array( 'string', 'null' ) ),
 						'supports_atomic'       => array( 'type' => 'boolean' ),
 						'recommended_mode'      => array( 'type' => 'string' ),
 					),

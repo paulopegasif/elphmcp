@@ -95,8 +95,8 @@ and can hand back a picture instead of a number.
 
 Remaining:
 
-- [ ] Integration test exercising the abilities against a real WordPress, not
-      just the sidecar and the diff in isolation
+- [x] Integration test exercising the abilities against a real WordPress
+      (`tests/integration/`, in CI). Next: write tools and the visual sidecar.
 - [ ] Consider a persistent browser process if per-call startup becomes the
       bottleneck (the stdin/stdout job contract already allows swapping it).
       Auto-verify makes this matter more than it did.
