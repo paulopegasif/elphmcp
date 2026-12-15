@@ -2,7 +2,7 @@
 
 All notable changes to ELPHMCP are documented in this file.
 
-## [Unreleased]
+## [0.1.14] - 2026-12-14
 
 ### Security
 - `query`: a MariaDB executable comment (`/*M! ... */`) hid part of the query
