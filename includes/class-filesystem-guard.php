@@ -45,6 +45,11 @@ class ELPHMCP_Filesystem_Guard {
 
 		$real = realpath( $candidate );
 		if ( false === $real ) {
+			// A dangling symlink: realpath() fails, yet writing to it creates the
+			// target, which may be outside the root.
+			if ( is_link( $candidate ) ) {
+				return new \WP_Error( 'outside_root', __( 'Path is outside the WordPress installation.', 'elphmcp' ) );
+			}
 			$parent = realpath( dirname( $candidate ) );
 			if ( false === $parent ) {
 				return new \WP_Error( 'parent_missing', __( 'The target directory does not exist.', 'elphmcp' ) );

@@ -163,6 +163,10 @@ class ELPHMCP_OAuth_Clients {
 		if ( ! preg_match( '/^[a-z][a-z0-9+.\-]*$/', $scheme ) ) {
 			return false;
 		}
+		// Schemes that run code or read local data are never an app's callback.
+		if ( in_array( $scheme, array( 'javascript', 'data', 'vbscript', 'file', 'blob', 'about' ), true ) ) {
+			return false;
+		}
 		// Plaintext http is allowed only for loopback (RFC 8252 §7.3).
 		if ( 'http' === $scheme ) {
 			$host = isset( $p['host'] ) ? strtolower( trim( $p['host'], '[]' ) ) : '';

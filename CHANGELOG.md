@@ -4,11 +4,24 @@ All notable changes to ELPHMCP are documented in this file.
 
 ## [Unreleased]
 
+### Security
+- `query`: a MariaDB executable comment (`/*M! ... */`) hid part of the query
+  from the check, so the user tables (password hashes) could be read on
+  MariaDB servers. These comments are now refused, like MySQL's `/*! */`.
+- `query` also refuses `SELECT ... INTO @variable` and the MariaDB sequence
+  functions `NEXTVAL()` and `SETVAL()`, which change state.
+- OAuth: an app can no longer register a `javascript:`, `data:`, `vbscript:`,
+  `file:`, `blob:` or `about:` redirect address.
+- File tools refuse a broken symbolic link, since writing to one could create
+  a file outside the WordPress folder.
+
 ### Fixed
 - `detect-elementor-version` failed on every site without Elementor Pro: its
   result was refused for not matching its own schema.
 
 ### Added
+- Tests for the SQL policy (including bypass attempts), the database guard,
+  OAuth validation and the filesystem guard.
 - Smoke test on a real WordPress in CI (`tests/integration/`): the release zip,
   wp-admin screens, an MCP session and every read-only tool, with and without
   Elementor.

@@ -124,11 +124,12 @@ class ELPHMCP_SQL_Lexer {
 
 			// --- block comments --------------------------------------------
 			if ( '/*' === $two ) {
-				// `/*! ... */` is executed by MySQL and `/*+ ... */` is an
-				// optimizer hint. Neither is inert, so neither may be treated as
-				// a comment.
+				// `/*! ... */` is executed by MySQL, `/*M! ... */` by MariaDB
+				// (which hid `, user_pass FROM wp_users` from the guard), and
+				// `/*+ ... */` is an optimizer hint. None is inert, so none may be
+				// treated as a comment.
 				$marker = substr( $sql, $i + 2, 1 );
-				if ( '!' === $marker || '+' === $marker ) {
+				if ( '!' === $marker || '+' === $marker || ( 'm' === strtolower( $marker ) && '!' === substr( $sql, $i + 3, 1 ) ) ) {
 					return self::err( 'executable_comment', __( 'MySQL executable comments and optimizer hints are not allowed.', 'elphmcp' ) );
 				}
 				$end = strpos( $sql, '*/', $i + 2 );

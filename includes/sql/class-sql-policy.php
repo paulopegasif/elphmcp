@@ -80,6 +80,8 @@ class ELPHMCP_SQL_Policy {
 		'flush', 'reset', 'kill', 'shutdown', 'install', 'uninstall',
 		'analyze', 'optimize', 'repair', 'check', 'checksum', 'binlog',
 		'purge', 'change', 'stop', 'restart', 'clone', 'import',
+		// `SELECT ... INTO @var` assigns, like `:=`; INTO OUTFILE is caught below too.
+		'into',
 	);
 
 	/**
@@ -106,6 +108,8 @@ class ELPHMCP_SQL_Policy {
 		'sleep', 'benchmark', 'get_lock', 'release_lock', 'release_all_locks',
 		'is_free_lock', 'is_used_lock', 'master_pos_wait', 'source_pos_wait',
 		'wait_for_executed_gtid_set', 'sys_exec', 'sys_eval',
+		// MariaDB sequences: both advance or reset one, so neither is a read.
+		'nextval', 'setval',
 	);
 
 	/** Schemas that are never a legitimate target of this tool. */

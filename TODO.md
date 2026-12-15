@@ -14,8 +14,9 @@ checkouts.
 
 ## 0. Inherited debt
 
-- [ ] **Test coverage.** 326 tests now, but OAuth, the guards, the change
-      ledger and the dispatcher still have little or no direct coverage.
+- [ ] **Test coverage.** 517 tests now. OAuth validation, the SQL policy, the
+      database and filesystem guards are covered (2026-12-14); the change
+      ledger (rollback) and the compact-mode dispatcher still are not.
 - [x] **CI.** Lint + PHPUnit matrix (PHP 8.1–8.4) + proxy tests.
 - [ ] **PHPCS.** No ruleset in the repo yet; add a `phpcs.xml.dist` (WordPress
       standard, scoped to `includes/`) and a baseline before wiring it into CI.
