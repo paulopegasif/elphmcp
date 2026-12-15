@@ -44,7 +44,9 @@ EXCLUDE=(
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
-git -C "$ROOT" archive HEAD --prefix="$SLUG/" | tar -x -C "$STAGE"
+# BUILD_REF lets tests/integration/run.sh build uncommitted work (a
+# `git stash create` commit); releases always build HEAD.
+git -C "$ROOT" archive "${BUILD_REF:-HEAD}" --prefix="$SLUG/" | tar -x -C "$STAGE"
 
 for path in "${EXCLUDE[@]}"; do
 	rm -rf "${STAGE:?}/$SLUG/$path"

@@ -36,11 +36,14 @@ composer install                 # dev deps (phpunit); runtime vendor/ subset is
 vendor/bin/phpunit               # unit tests (tests/, stubbed WP — no real WordPress)
 (cd bin && node --test)          # MCP proxy tests
 bin/build-zip.sh [out-dir]       # installable zip -> dist/elphmcp-<version>.zip
+tests/integration/local.sh       # release zip on a real WordPress (DB in Docker); WITH_ELEMENTOR=1, WP_VERSION=6.9
 npm install --prefix bin/visual  # optional: Playwright sidecar for the visual tools
 ```
 
-CI (`.github/workflows/ci.yml`) runs `php -l` + PHPUnit on PHP 8.1–8.4 and the
-proxy tests. Keep tests warning- and deprecation-free (`--fail-on-warning`).
+CI (`.github/workflows/ci.yml`) runs `php -l` + PHPUnit on PHP 8.1–8.4, the
+proxy tests, and `tests/integration/run.sh` (the zip on a real WordPress 6.9 and
+latest, with and without Elementor: wp-admin screens, an MCP session, every
+read-only tool against its own output schema, PHP errors from the plugin). Keep tests warning- and deprecation-free (`--fail-on-warning`).
 
 Local MCP connection via WP-CLI:
 `wp mcp-adapter serve --server=elphmcp-server --user=admin --path=/path/to/wp`.
